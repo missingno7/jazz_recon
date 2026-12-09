@@ -23,8 +23,8 @@ SIZES = {'byte': 1, 'shortint': 1, 'char': 1, 'boolean': 1, 'word': 2, 'integer'
 
 def size_of(t: str) -> int:
     t = t.strip()
-    if t.startswith('^'):
-        return 4
+    if t.startswith('^') or re.match(r'(procedure|function)\b', t, re.I):
+        return 4                                    # pointers and procedure variables (far)
     m = re.match(r'array\[([^\]]+)\] of (.+)$', t, re.I)
     if m:
         n = 1

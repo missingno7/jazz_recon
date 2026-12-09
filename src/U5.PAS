@@ -10,7 +10,7 @@ procedure P5_6828;
 
 implementation
 
-uses U6_2CB1, U6B, U6_3CD7;
+uses U6_2CB1, U6B, U6_3CD7, U4B, U4C, U9, U4D, U7_3530, U1C, U7_38A2, MASI;
 
 procedure P5_0002(Ofs: Word); assembler;
 asm
@@ -282,7 +282,7 @@ procedure P5_0292;
 var
   Delta: Integer;
   I: Integer;
-  U1, U2, U3: Integer;
+  Spare1, Spare2, Spare3: Integer; { unreferenced, keeps frame size }
 begin
   SelectAllPlanes;
   Delta := SinMul(15, W_E18A shl 3) + $10;
@@ -565,6 +565,7 @@ end;
   asm
     db 1,2,4,8
   end;
+
 procedure P5_0811(N: Integer);
 var
   Spr: Integer;
@@ -1404,4 +1405,511 @@ begin
   end;
 end;
 
+procedure RenderFrame;
+var
+  I: Word;
+  Spare1, Spare2, Spare3: Integer; { unreferenced, keeps frame size }
+  N: Integer;
+  List: array[0..63] of Integer;
+begin
+  if (C_148A = 2) and (B_E429 = 1) then
+    with A_E66A[W_E21C] do
+    begin
+      SprNo := B_E42A + (W_C544 and 3);
+      PosX := W_C546 + $40;
+      PosY := I_C548 + $14;
+      Tag1 := $FF;
+      Inc(W_E21C);
+    end;
+  P5_4CD7;
+  if I_E208 <> 0 then P5_524C;
+  if I_E192 > 0 then
+  begin
+    if (B_E196 = 0) and (B_DD3C[W_E194] > 1) then B_E196 := 1;
+    if B_E196 > 0 then
+    begin
+      QueueAnim(B_E410, W_C546 + $46, I_C548 + $8C - I_E192, B_E196, W_C544 and 3, $80);
+      Inc(B_E196);
+      if P_78DC^[B_E410].Count < B_E196 then B_E196 := 0;
+    end
+    else
+      QueueAnim(B_E410, W_C546 + $46, I_C548 + $8C - I_E192, 0, W_C544 and 3, $80);
+  end;
+  B_365C := 0;
+  if W_E212 = 2 then
+    P5_547A
+  else
+  begin
+    W_E24A := W_E21C - 1;
+    P5_56E6;
+  end;
+  I_E1BE := $50 - Byte(W_C544 and 3 = 0);
+  I_E1C0 := $51 - Byte(W_C544 and 3 = 0);
+  Dec(W_E21C);
+  SetWriteMode0;
+  SelectAllPlanes;
+  if B_E200 = 0 then
+  begin
+    if B_3658 <> 0 then
+    begin
+      if I_EA6C <> -1 then
+        for I := 0 to I_EA6C do P5_0384(1, I);
+      I_EA6C := -1;
+    end;
+    if I_EA6A <> -1 then
+      for I := 0 to I_EA6A do P5_0384(0, I);
+    I_EA6A := W_E21C;
+  end
+  else
+  begin
+    if B_3658 <> 0 then
+    begin
+      if I_EA6A <> -1 then
+        for I := 0 to I_EA6A do P5_0384(0, I);
+      I_EA6A := -1;
+    end;
+    if I_EA6C <> -1 then
+      for I := 0 to I_EA6C do P5_0384(1, I);
+    I_EA6C := W_E21C;
+  end;
+  if W_E21C <> $FFFF then
+  begin
+    for I := 0 to W_E21C do P5_04BC(I);
+    if I_E192 > 0 then P5_0693(W_E21C + 1);
+    N := 0;
+    for I := 0 to W_E24A do
+      if A_E66A[I].Tag2 and $80 = 0 then
+        P5_18C3(I)
+      else
+      begin
+        List[N] := I;
+        Inc(N);
+      end;
+    if N > 0 then
+      for I := 0 to N - 1 do P5_18C3(List[I]);
+    SetWriteMode1;
+    if (Test8086 <> 2) or (C_148A <> 0) then
+      for I := 0 to W_E24A do
+        if A_E66A[I].Tag2 and $80 = 0 then P5_1499(I);
+    if B_365C <> 0 then
+    begin
+      SetWriteMode0;
+      for I := W_E24A + 1 to W_E21C do P5_18C3(I);
+      SetWriteMode1;
+    end;
+    if I_E192 > 0 then
+    begin
+      Inc(W_E21C);
+      P5_075F;
+      if B_E200 = 0 then Inc(I_EA6A) else Inc(I_EA6C);
+    end;
+  end
+  else
+    SetWriteMode1;
+end;
+
+procedure CheckPlayerTiles;
+var
+  Spare: array[1..22] of Integer; { unreferenced, keeps frame size }
+begin
+  B_3620 := CellFree(I_E186 + 3, I_E188 + $1F) and CellFree(I_E186 + 3, I_E188 + $28);
+  B_3621 := CellFree(I_E186 + 5, I_E188 + $1F) and CellFree(I_E186 + 5, I_E188 + $28);
+  B_3619 := CellFree(I_E186 + 3, I_E188 + $1F) and (B_E1DE = 0) and (B_E430 = 0) and
+    CellFree(I_E186 + 5, I_E188 + $1F);
+  B_361E := B_3619 and CellFree(I_E186 + 3, I_E188 + $22) and CellFree(I_E186 + 5, I_E188 + $22);
+  B_361A := B_3619 and CellFree(I_E186 + 3, I_E188 + $28) and CellFree(I_E186 + 5, I_E188 + $28);
+  B_3618 := CellFree(I_E186 + 5, I_E188) and CellFree(I_E186 + 3, I_E188);
+  B_3642 := False;
+  if I_E188 > 0 then
+    if ((Hi(P_78D8^[I_E186 shr 3, I_E188 shr 5]) and $7F) = $7A) or
+       ((Hi(P_78D8^[(I_E186 + 7) shr 3, I_E188 shr 5]) and $7F) = $7A) or
+       ((Hi(P_78D8^[I_E186 shr 3, (I_E188 + $1E) shr 5]) and $7F) = $7A) or
+       ((Hi(P_78D8^[(I_E186 + 7) shr 3, (I_E188 + $1E) shr 5]) and $7F) = $7A) then
+    begin
+      B_3618 := True;
+      B_3642 := True;
+    end;
+  W_E432 := Hi(P_78D8^[(I_E186 + 3) shr 3, (I_E188 + $13) shr 5]) and $7F;
+  with EventRec(A_C54C[W_E432]) do
+    if (not B_3619 and (Code = $1C)) or (Code = $20) or (Kind = $25) or (Kind = $26) then
+    begin
+      W_E1EC := 0;
+      if B_E431 = 0 then
+      begin
+        W_E438 := W_E18A;
+        if B_E1F1 <> 0 then
+          PlaySfxPan(A_C54C[W_E432][$15], $14)
+        else
+          PlaySfxPan(A_C54C[W_E432][$15], $3C);
+        B_E431 := 1;
+      end
+      else if (W_E18A and $1F) = (W_E438 and $1F) then
+      begin
+        if B_E1F1 <> 0 then
+          PlaySfxPan(A_C54C[W_E432][$15], $14)
+        else
+          PlaySfxPan(A_C54C[W_E432][$15], $3C);
+      end;
+      I_E434 := ShortInt(E7[8]);
+      if E11[$17] = 1 then
+        I_E436 := -E11[$16]
+      else
+        I_E436 := E11[$16];
+      if ((Kind = $25) or (Kind = $26)) and (I_E434 = 0) then
+      begin
+        I_E184 := (I_E184 + $10) and $FFE0;
+        I_E186 := I_E184 shr 2;
+      end;
+      W_E43A := E11[$18];
+    end
+    else
+    begin
+      if (B_E431 <> 0) and (I_E436 < 0) then
+      begin
+        B_3618 := True;
+        B_E1F0 := 0;
+        I_E46E := I_E436 shl 2;
+      end;
+      B_E431 := 0;
+    end;
+end;
+
+procedure ScrollBy;
+begin
+  I_E1BA := I_3612;
+  I_E1BC := I_3614;
+  B_3658 := 0;
+  B_C538 := 0;
+  B_3644 := 0;
+  if I_3614 > 0 then
+  begin
+    while (I_3614 > 0) and (I_C548 <= $758) do
+    begin
+      Inc(I_C548);
+      Inc(W_8E50, $54);
+      if W_8E50 > $4590 then
+      begin
+        B_3658 := 1;
+        Dec(W_8E50, $3ABC);
+      end;
+      P_E4AA;
+      Dec(I_3614);
+    end;
+    B_C538 := 1;
+  end
+  else if I_3614 < 0 then
+  begin
+    while (I_3614 < 0) and (I_C548 > 0) do
+    begin
+      Dec(I_C548);
+      Dec(W_8E50, $54);
+      if W_8E50 < $AD4 then
+      begin
+        B_3658 := 2;
+        Inc(W_8E50, $3ABC);
+      end;
+      P_E4A6;
+      Inc(I_3614);
+    end;
+    B_C538 := 1;
+  end;
+  if I_3612 < 0 then
+  begin
+    while (I_3612 < 0) and (W_C544 > 0) do
+    begin
+      if W_C544 and 3 = 0 then
+      begin
+        Dec(W_8E50);
+        if W_8E50 < $AD4 then
+        begin
+          if B_3658 = 0 then B_3658 := 2 else B_3658 := 0;
+          Inc(W_8E50, $3ABC);
+        end;
+        Dec(W_C546);
+        P_E49E;
+      end;
+      Dec(W_C544);
+      Inc(I_3612);
+    end;
+  end
+  else if I_3612 > 0 then
+  begin
+    while (I_3612 > 0) and (W_C546 < $7AB) do
+    begin
+      if W_C544 and 3 = 3 then
+      begin
+        Inc(W_8E50);
+        if W_8E50 > $4590 then
+        begin
+          if B_3658 = 0 then B_3658 := 1 else B_3658 := 0;
+          Dec(W_8E50, $3ABC);
+        end;
+        P_E4A2;
+        Inc(W_C546);
+      end;
+      Inc(W_C544);
+      Dec(I_3612);
+    end;
+  end;
+  Dec(I_E1BA, I_3612);
+  Dec(I_E1BC, I_3614);
+  if B_3658 <> 0 then B_E200 := Byte(B_E200 = 0);
+end;
+
+procedure CheatInput;
+var
+  Count: Integer;
+  I: Word;
+  Found: Integer;
+  S: string[20];
+  Armed: Boolean;
+begin
+  asm
+    jmp @1
+    db 'Hiya cheatfinders! have fun with this'
+  @1:
+  end;
+  FillChar(Keys, SizeOf(Keys), 0);
+  if LastKey <> $E then LastKey := 0;
+  I_3E4E := I_3E48;
+  I_3E4C := I_3E4A;
+  Found := -1;
+  S := '';
+  Armed := False;
+  repeat
+    if not Armed then
+    begin
+      if LastKey = $E then
+      begin
+        Armed := True;
+        LastKey := 0;
+      end
+      else if LastKey <> 0 then
+        Break;
+    end
+    else
+    begin
+      if Length(S) > 10 then Break;
+      if (LastKey > 1) and (LastKey <> $1C) and (LastKey <> $39) then
+      begin
+        S := S + Chr(LastKey);
+        for I := 0 to 15 do
+          if S = CheatKeys[I] then Found := I;
+        LastKey := 0;
+      end
+      else
+        case LastKey of
+          1, $1C, $39: Break;
+        end;
+    end;
+  until ButtonsChanged or (Found <> -1);
+  if Found <> -1 then
+  begin
+  B_E216 := 1;
+  case Found of
+    0: { GUNHED }
+      begin
+        W_E416 := 6;
+        B_E414 := 1;
+        A_E234[1] := $64;
+        A_E234[2] := $64;
+        A_E234[3] := $64;
+        A_E234[5] := 5;
+        B_E42C := 1;
+        W_362C := $53;
+        W_362E := $1E;
+        S_3662 := 'BIG GUN';
+        P5_2CC4($F, 0, $3F, 0);
+        W_363A := $F;
+      end;
+    4: { DARCY }
+      case W_E20C of
+        0:
+          if I_E456 > 0 then
+            I_E456 := 0
+          else
+            W_E20C := $457;
+        $457:
+          begin
+            I_E456 := 4;
+            W_E20C := 0;
+          end;
+      else
+        W_E20C := 0;
+      end;
+    5: { DOOM }
+      begin
+        P5_2CC4($1F, $3F, 0, 0);
+        W_363A := $1F;
+        asm
+          mov si, offset A_C54C
+          add si, 20h
+          mov cx, 7Eh
+          cld
+        @2:
+          mov byte ptr [si+0Fh], 0
+          mov al, [si+9]
+          and al, al
+          jle @3
+          add al, 0Ah
+          mov [si+9], al
+        @3:
+          add si, 20h
+          dec cx
+          jne @2
+        end;
+      end;
+    6: Halt; { KEN }
+    7: { HOOKER }
+      begin
+        PlaySfx(B_E445);
+        B_E448 := 1;
+        P5_2CC4($F, $3F, $3F, 0);
+        W_363A := $A;
+      end;
+    8: { MARK }
+      begin
+        Inc(I_E1C6);
+        B_E202 := $78;
+        W_3630 := 0;
+      end;
+    9: { BAD }
+      if I_E208 = 0 then
+      begin
+        I_E208 := $457;
+        W_E1F6 := 0;
+        for I := 0 to $1F do
+        begin
+          MemW[segscr[1]: I * 4 + $F000] := I_E184;
+          MemW[segscr[1]: I * 4 + $F002] := I_E188 + ($1F - I) * 2;
+        end;
+      end
+      else
+        I_E208 := 0;
+    $A: { LAMER }
+      if B_E666 = 0 then
+      begin
+        B_E41A := 6;
+        B_E666 := $32;
+        FillBytes(Buf6308, $300, 0);
+        StartFade(@Buf6308, @PalA, $F);
+      end;
+    $B: { HOCUS }
+      begin
+        I := 0;
+        repeat
+          W_3626 := Random($FF);
+          W_3628 := Random($3C);
+          Inc(I);
+        until (I > $3E8) or ((Hi(P_78D8^[W_3626, W_3628]) and $7F) = 1);
+        if I < $3E8 then
+        begin
+          W_362C := $53;
+          W_362E := $1E;
+          S_3662 := 'ABRACADABRA';
+          W_363A := $F;
+          P5_2CC4($F, 0, $3F, $3F);
+          B_3622 := True;
+          W_3626 := W_3626 shl 5;
+          W_3628 := W_3628 shl 5;
+        end;
+      end;
+    3: { CSTRIKE }
+      if W_E20A = $457 then
+      begin
+        W_E20A := 0;
+        if B_E1F1 <> 0 then
+          NewFx3(I_E186, I_E188 + $1D, 1, 1, B_E471)
+        else
+          NewFx3(I_E186, I_E188 + $1D, -1, 1, B_E470);
+      end
+      else
+      begin
+        P5_2CC4($F, 0, $3F, 0);
+        W_363A := $F;
+        if W_E20A = 0 then W_E20A := $457;
+      end;
+    1: { BOUF }
+      begin
+        I_E1C8 := B_E1C2;
+        W_E1F4 := 0;
+        if W_E204 = 0 then
+        begin
+          W_E204 := $1770;
+          P5_2CC4($F, 0, $3F, 0);
+          W_363A := $F;
+        end
+        else
+          W_E204 := 0;
+      end;
+    2: { SABLE }
+      if W_E418 = 0 then
+      begin
+        P5_2CC4($F, 0, $3F, $3F);
+        W_363A := $F;
+        W_E418 := $FA00;
+        if B_0A56 then DrvFn06(Rgb_E47A[2]);
+      end
+      else
+      begin
+        W_E418 := 0;
+        if B_0A56 then DrvFn06(Rgb_E47A[0]);
+      end;
+    $C: { CHECK }
+      begin
+        SetWriteMode0;
+        SelectAllPlanes;
+        DrawWord(0, 5, MaxAvail div $400);
+        DrawWord($3F0, 5, I_E184);
+        DrawWord($3FA, 5, I_E188);
+        DrawWord($404, 5, W_E4AE);
+        Count := 0;
+        for I := 0 to 15 do
+          if B_8E00[I] <> 0 then Inc(Count);
+        DrawWord($7E0, 5, Count);
+        SetWriteMode1;
+      end;
+    $D: { ARJAN }
+      begin
+        W_362C := $53;
+        W_362E := $1E;
+        S_3662 := 'HAHAHA';
+        W_E466 := $3E8;
+        Inc(L_E18C, $2710);
+      end;
+    $E: ShowGreetings; { GREETZ }
+    $F: { TIM }
+      begin
+        W_362C := $53;
+        W_362E := $1E;
+        S_3662 := 'AWESOME';
+        Dec(W_E22E);
+      end;
+  end;
+  end;
+  FillChar(Keys, SizeOf(Keys), 0);
+  I_3E48 := I_3E4E;
+  I_3E4A := I_3E4C;
+end;
+
+begin
+  W_8E50 := $AD4;
+  W_8E52 := W_8E50;
+  B_E253 := 1;
+  B_E200 := 1;
+  B_E1F1 := 1;
+  W_C536 := 0;
+  B_3658 := 0;
+  B_E42C := 0;
+  W_3632 := 0;
+  W_3634 := 0;
+  W_E18A := 0;
+  B_E1DE := 0;
+  W_E1E6 := 0;
+  W_E1E8 := 0;
+  B_E41E := 0;
+  B_3660 := 0;
+  B_364E := 0;
+  W_E1F4 := 0;
+  W_E206 := 0;
 end.

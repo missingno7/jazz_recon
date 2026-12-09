@@ -288,7 +288,8 @@ var
   W_E190: Word;
   I_E192: Integer;
   W_E194: Word;
-  U_E196: array[$E196..$E197] of Byte;
+  B_E196: Byte;
+  U_E197: Byte;
   B_E198: Byte;
   U_E199: Byte;
   U_E19A: array[$E19A..$E19B] of Byte;
@@ -323,10 +324,13 @@ var
   I_E1D8: Integer;
   W_E1DA: Word;
   I_E1DC: Integer;
-  U_E1DE: array[$E1DE..$E1E1] of Byte;
+  B_E1DE: Byte;
+  U_E1DF: Byte;
+  U_E1E0: array[$E1E0..$E1E1] of Byte;
   W_E1E2: Word;
   I_E1E4: Integer;
-  U_E1E6: array[$E1E6..$E1E9] of Byte;
+  W_E1E6: Word;
+  W_E1E8: Word;
   B_E1EA: Byte;
   U_E1EB: Byte;
   W_E1EC: Word;
@@ -346,7 +350,7 @@ var
   B_E202: Byte;
   U_E203: Byte;
   W_E204: Word;
-  U_E206: array[$E206..$E207] of Byte;
+  W_E206: Word;
   I_E208: Integer;
   W_E20A: Word;
   W_E20C: Word;
@@ -380,7 +384,7 @@ var
   U_E247: Byte;
   B_E248: Byte;
   U_E249: Byte;
-  U_E24A: array[$E24A..$E24B] of Byte;
+  W_E24A: Word;
   W_E24C: Word;
   W_E24E: Word;
   W_E250: Word;
@@ -402,7 +406,9 @@ var
   B_E41A: Byte;
   U_E41B: Byte;
   W_E41C: Word;
-  U_E41E: array[$E41E..$E425] of Byte;
+  B_E41E: Byte;
+  U_E41F: Byte;
+  U_E420: array[$E420..$E425] of Byte;
   B_E426: Byte;
   U_E427: Byte;
   B_E428: Byte;
@@ -414,8 +420,12 @@ var
   B_E42E: Byte;
   U_E42F: Byte;
   B_E430: Byte;
-  U_E431: Byte;
-  U_E432: array[$E432..$E43B] of Byte;
+  B_E431: Byte;
+  W_E432: Word;
+  I_E434: Integer;
+  I_E436: Integer;
+  W_E438: Word;
+  W_E43A: Word;
   B_E43C: Byte;
   B_E43D: Byte;
   B_E43E: Byte;
@@ -446,7 +456,8 @@ var
   W_E460: Word;
   I_E462: Integer;
   I_E464: Integer;
-  U_E466: array[$E466..$E469] of Byte;
+  W_E466: Word;
+  U_E468: array[$E468..$E469] of Byte;
   I_E46A: Integer;
   I_E46C: Integer;
   I_E46E: Integer;
@@ -463,7 +474,12 @@ var
   Rgb_E47A: array[0..2] of Byte;
   U_E47D: Byte;
   B_E47E: array[0..$1F] of Byte;
-  U_E49E: array[$E49E..$E4B1] of Byte;
+  P_E49E: procedure;
+  P_E4A2: procedure;
+  P_E4A6: procedure;
+  P_E4AA: procedure;
+  W_E4AE: Word;
+  U_E4B0: array[$E4B0..$E4B1] of Byte;
   SfxName: array[1..32] of string[8];
   S_E5D2: string[12];
   U_E5DF: Byte;
@@ -488,7 +504,8 @@ var
   B_E668: Boolean;
   B_E669: Byte;
   A_E66A: array[0..127] of DrawRec;
-  U_EA6A: array[$EA6A..$EA6D] of Byte;
+  I_EA6A: Integer;
+  I_EA6C: Integer;
   A_EA6E: array[0..255] of SpanRec;
 
 function SinMul(R, Angle: Integer): Integer;
