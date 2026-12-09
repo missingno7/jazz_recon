@@ -16,6 +16,77 @@ type
     SpX, SpY: Word;
   end;
 const
+  { Words that are "on" while an effect is active hold 1111 ($457): FlyMode (airboard), ShieldOneHit and the bird
+    companion state (OrbitShield). FlyMode 2222 ($8AE) is set by the costume pickup 23 and is not cleared by the
+    airboard-off pickup. }
+  FlagOn = $457;
+  FlyAirboard = $457;
+  FlyCostume = $8AE;
+  { Tile map words: high byte = event number in bits 0..6 (bit 7 kept when an event is consumed), low byte = tile. }
+  EventOneWayTile = $7A;
+  EventSpikes = $7E;
+  { DifficultyLevel }
+  DifficultyEasy = 0;
+  DifficultyNormal = 1;
+  DifficultyHard = 2;
+  DifficultyTurbo = 3;
+  { Slots of HeroAnimTab (animation numbers of the hero in the current costume); the pairs are left/right. }
+  HeroWalkL = 0;
+  HeroWalkR = 1;
+  HeroJumpL = 2;
+  HeroJumpR = 3;
+  HeroSpinL = 4;
+  HeroSpinR = 5;
+  HeroShootL = 6;
+  HeroShootR = 7;
+  HeroCrouchL = 8;
+  HeroCrouchR = 9;
+  HeroFallL = 10;
+  HeroFallR = 11;
+  HeroHurtL = 12;
+  HeroHurtR = 13;
+  HeroLeanL = 14;
+  HeroLeanR = 15;
+  HeroBoardL = 16;
+  HeroBoardR = 17;
+  HeroStandL = 18;
+  HeroStandR = 19;
+  HeroBoredL = 20;
+  HeroEdgeL = 22;
+  HeroEdgeR = 23;
+  HeroLookUp = 24;
+  HeroLookDown = 25;
+  HeroSwimL = 26;
+  HeroSwimR = 27;
+  HeroRunL = 28;
+  HeroRunR = 29;
+  HeroDie = 30;
+  HeroSkidL = 32;
+  HeroSkidR = 33;
+  HeroStopL = 34;
+  HeroStopR = 35;
+  HeroSpringR = 36;
+  HeroSpringL = 37;
+  { Weapon slots (index of Weapon and WeaponAmmo). Slot 0 is the unlimited blaster. }
+  WeaponBlaster = 0;
+  WeaponToaster = 1;
+  WeaponRocket = 2;
+  WeaponLauncher = 3;
+  WeaponLevelSpecific = 4;
+  WeaponTnt = 5;
+  WeaponUnused = 6;
+  { Keyboard scan codes used as indices of Keys. }
+  ScanEsc = $01;
+  ScanBackspace = $0E;
+  ScanT = $14;
+  ScanP = $19;
+  ScanL = $26;
+  ScanS = $1F;
+  ScanF2 = $3C;
+  ScanF5 = $3F;
+  ScanF6 = $40;
+  ScanF12 = $58;
+const
   WaveTab: array[0..255] of ShortInt = (15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,
    15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,
    15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,
@@ -96,8 +167,8 @@ var
   HG_361C: array[1..2] of Byte;
   NoFloorNear: Boolean;
   HG_361F: Byte;
-  LeftSideFree: Boolean;
-  RightSideFree: Boolean;
+  LedgeLeft: Boolean;
+  LedgeRight: Boolean;
   WarpTargetFound: Boolean;
   HG_3624: array[1..2] of Byte;
   WarpTargetX: Integer;
@@ -113,9 +184,9 @@ var
   CheatFadeTimer: Integer;
   WaterTarget: Integer;
   IdleAnimNo: Word;
-  B_3640: Byte;
+  HeroQueueIdx: Byte;
   HG_3641: Byte;
-  InTile7A: Boolean;
+  InOneWayTile: Boolean;
   JumpFromPad: Boolean;
   B_3644: Byte;
   IdleAnimActive: Boolean;
@@ -135,7 +206,7 @@ var
   SavedJumpPower: Word;
   OverlayDrawn: Boolean;
   WallPushTicks: Word;
-  B_3660: ShortInt;
+  MoveDir: ShortInt;
   MsgText: string[20];
   PrevWaterLine: Integer;
   HeroTrail: array[0..7] of TrailRec;
@@ -2714,6 +2785,9 @@ asm
   call StartFade
 end;
 
+{ TNT: six debris sparks around the hero, a screen shake (ShakeFrames = 10) and a bright palette flash. Every used actor with
+  positive Hitpoints takes 2 hits (1 when it has only 1 left) and flashes (ActorHitTimer = 4). Actors that reach 0 die
+  like shot ones (score, kill count, death spark, tile event cleared); IntelType 7 with Par17 > 0 restarts instead. }
 procedure DetonateAllActors;
 var
   I: Integer;
@@ -2830,10 +2904,17 @@ begin
   CheatFadeTimer := $E;
 end;
 
+{ Applies the pickup effect of actor A (event Modifier 1..$29) after adding its Score and playing its sample panned by
+  the distance to the screen. The case is a BASM jump table (Modifier -> label); Modifiers 0, 6..8, $1C, $1D, $1F and $20
+  do nothing here (Dflt). Par16/Par17 carry the pickup's parameter (seconds, warp tile, level numbers).
+  A new ammo type becomes the current weapon only while the hero holds nothing but the blaster. }
 procedure CollectPickup(var A: ActRec);
 label
-  L1, L2, L3, L4, L5, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26,
-  L27, L30, L33, L34, L35, L36, L37, L38, L39, L40, L41, Dflt, Done;
+  GetInvincibility, GetCarrot, GetFullEnergy, GetExtraLife, GetHighJump, GetTimeBonus, GetCheckpoint, GetItem,
+  GetFastFire, GetWarp, GetUnusedAmmo10, GetToaster15, GetRocket15, GetLauncher15, GetToaster2, GetRocket2,
+  GetLauncher2, GetUnusedAmmo1, SetCostume0, SetCostume1, SetCostume2, SetCostume3, GetSpeedBoost, GetLevelEnd,
+  GetTnt, GetShield1, GetBird, GetAirboard, GetShield4, GetBonusGem, DropAirboard, GetSpecial15, GetSpecial2,
+  GetSecretExit, Dflt, Done;
 var
   AccX, AccY, StepX, StepY, Spare: Integer;
   I, Cmd: Integer;
@@ -2846,7 +2927,8 @@ begin
     if Modifier <= $29 then
     begin
       Flag := False;
-      if (Weapon = 0) and (WeaponAmmo[1] = 0) and (WeaponAmmo[2] = 0) and (WeaponAmmo[3] = 0) and (WeaponAmmo[4] = 0) then
+      if (Weapon = WeaponBlaster) and (WeaponAmmo[WeaponToaster] = 0) and (WeaponAmmo[WeaponRocket] = 0) and
+        (WeaponAmmo[WeaponLauncher] = 0) and (WeaponAmmo[WeaponLevelSpecific] = 0) then
         Flag := True;
       Cmd := Modifier;
       asm
@@ -2855,70 +2937,70 @@ begin
         jmp word ptr cs:[bx+offset @Tab]
       @Tab:
         dw offset Dflt
-        dw offset L1
-        dw offset L2
-        dw offset L3
-        dw offset L4
-        dw offset L5
+        dw offset GetInvincibility
+        dw offset GetCarrot
+        dw offset GetFullEnergy
+        dw offset GetExtraLife
+        dw offset GetHighJump
         dw offset Dflt
         dw offset Dflt
         dw offset Dflt
-        dw offset L9
-        dw offset L10
-        dw offset L11
-        dw offset L12
-        dw offset L13
-        dw offset L14
-        dw offset L15
-        dw offset L16
-        dw offset L17
-        dw offset L18
-        dw offset L19
-        dw offset L20
-        dw offset L21
-        dw offset L22
-        dw offset L23
-        dw offset L24
-        dw offset L25
-        dw offset L26
-        dw offset L27
+        dw offset GetTimeBonus
+        dw offset GetCheckpoint
+        dw offset GetItem
+        dw offset GetFastFire
+        dw offset GetWarp
+        dw offset GetUnusedAmmo10
+        dw offset GetToaster15
+        dw offset GetRocket15
+        dw offset GetLauncher15
+        dw offset GetToaster2
+        dw offset GetRocket2
+        dw offset GetLauncher2
+        dw offset GetUnusedAmmo1
+        dw offset SetCostume0
+        dw offset SetCostume1
+        dw offset SetCostume2
+        dw offset SetCostume3
+        dw offset GetSpeedBoost
+        dw offset GetLevelEnd
         dw offset Dflt
         dw offset Dflt
-        dw offset L30
+        dw offset GetTnt
         dw offset Dflt
         dw offset Dflt
-        dw offset L33
-        dw offset L34
-        dw offset L35
-        dw offset L36
-        dw offset L37
-        dw offset L38
-        dw offset L39
-        dw offset L40
-        dw offset L41
+        dw offset GetShield1
+        dw offset GetBird
+        dw offset GetAirboard
+        dw offset GetShield4
+        dw offset GetBonusGem
+        dw offset DropAirboard
+        dw offset GetSpecial15
+        dw offset GetSpecial2
+        dw offset GetSecretExit
       end;
-      L1:
+      GetInvincibility:
         begin
           InvincibleTime := Par16 * 60;
           InvincibleWarnSfx := Sample;
         end;
         goto Done;
-      L2:
+      GetCarrot:
         begin
           Inc(PlayerEnergy, 8);
           if MaxEnergy < PlayerEnergy then PlayerEnergy := MaxEnergy;
         end;
         goto Done;
-      L3:
+      GetFullEnergy:
         PlayerEnergy := MaxEnergy;
         goto Done;
-      L4:
+      GetExtraLife:
         Inc(LivesLeft);
         goto Done;
-      L5:
+      GetHighJump:
         Dec(JumpPower);
         goto Done;
-      L9:
+      GetTimeBonus:
         begin
           if TimeLeft < $21B then
             Inc(TimeLeft, $3C)
@@ -2927,7 +3009,7 @@ begin
           MsgX := -$14;
         end;
         goto Done;
-      L10:
+      GetCheckpoint:
         begin
           CheckpointCamX := ScrollX;
           CheckpointCamY := ScrollY;
@@ -2935,10 +3017,10 @@ begin
           CheckpointY := ActY - $28;
         end;
         goto Done;
-      L11:
+      GetItem:
         Inc(ItemsCollected);
         goto Done;
-      L12:
+      GetFastFire:
         if FastFire then
         begin
           if FireInterval > 6 then Dec(FireInterval);
@@ -2949,7 +3031,7 @@ begin
           FastFire := True;
         end;
         goto Done;
-      L13:
+      GetWarp:
         begin
           CheatFadeTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
@@ -2958,73 +3040,73 @@ begin
           WarpTargetY := Par17 shl 5;
         end;
         goto Done;
-      L14:
-        Inc(WeaponAmmo[6], $A);
+      GetUnusedAmmo10:
+        Inc(WeaponAmmo[WeaponUnused], $A);
         goto Done;
-      L15:
+      GetToaster15:
         begin
-          if Flag then Weapon := 1;
-          Inc(WeaponAmmo[1], $F);
+          if Flag then Weapon := WeaponToaster;
+          Inc(WeaponAmmo[WeaponToaster], $F);
         end;
         goto Done;
-      L16:
+      GetRocket15:
         begin
-          if Flag then Weapon := 2;
-          Inc(WeaponAmmo[2], $F);
+          if Flag then Weapon := WeaponRocket;
+          Inc(WeaponAmmo[WeaponRocket], $F);
         end;
         goto Done;
-      L17:
+      GetLauncher15:
         begin
-          if Flag then Weapon := 3;
-          Inc(WeaponAmmo[3], $F);
+          if Flag then Weapon := WeaponLauncher;
+          Inc(WeaponAmmo[WeaponLauncher], $F);
         end;
         goto Done;
-      L18:
+      GetToaster2:
         begin
-          if Flag then Weapon := 1;
-          Inc(WeaponAmmo[1], 2);
+          if Flag then Weapon := WeaponToaster;
+          Inc(WeaponAmmo[WeaponToaster], 2);
         end;
         goto Done;
-      L19:
+      GetRocket2:
         begin
-          if Flag then Weapon := 2;
-          Inc(WeaponAmmo[2], 2);
+          if Flag then Weapon := WeaponRocket;
+          Inc(WeaponAmmo[WeaponRocket], 2);
         end;
         goto Done;
-      L20:
+      GetLauncher2:
         begin
-          if Flag then Weapon := 3;
-          Inc(WeaponAmmo[3], 2);
+          if Flag then Weapon := WeaponLauncher;
+          Inc(WeaponAmmo[WeaponLauncher], 2);
         end;
         goto Done;
-      L21:
-        Inc(WeaponAmmo[6]);
+      GetUnusedAmmo1:
+        Inc(WeaponAmmo[WeaponUnused]);
         goto Done;
-      L22:
+      SetCostume0:
         begin
           MoveBytes(HeroAnimSets[0], HeroAnimTab, $58);
-          if FlyMode = $457 then FlyMode := 0;
+          if FlyMode = FlyAirboard then FlyMode := 0;
         end;
         goto Done;
-      L23:
+      SetCostume1:
         begin
           MoveBytes(HeroAnimSets[1], HeroAnimTab, $58);
-          FlyMode := $8AE;
+          FlyMode := FlyCostume;
         end;
         goto Done;
-      L24:
+      SetCostume2:
         begin
           MoveBytes(HeroAnimSets[2], HeroAnimTab, $58);
-          if FlyMode = $457 then FlyMode := 0;
+          if FlyMode = FlyAirboard then FlyMode := 0;
         end;
         goto Done;
-      L25:
+      SetCostume3:
         begin
           MoveBytes(HeroAnimSets[3], HeroAnimTab, $58);
-          if FlyMode = $457 then FlyMode := 0;
+          if FlyMode = FlyAirboard then FlyMode := 0;
         end;
         goto Done;
-      L26:
+      GetSpeedBoost:
         begin
           if SpeedBoostTime = 0 then
           begin
@@ -3035,22 +3117,22 @@ begin
           if SpeedBoostTime <> $FA00 then SpeedBoostTime := Par16 * 60;
         end;
         goto Done;
-      L27:
+      GetLevelEnd:
         StartLevelEnd(ActY - $64, ActX shl 2 - $94);
         goto Done;
-      L30:
+      GetTnt:
         begin
-          Inc(WeaponAmmo[5]);
+          Inc(WeaponAmmo[WeaponTnt]);
           DeathSparkAnim := Par16;
         end;
         goto Done;
-      L33:
-        ShieldOneHit := $457;
+      GetShield1:
+        ShieldOneHit := FlagOn;
         goto Done;
-      L34:
+      GetBird:
         if OrbitShield = 0 then
         begin
-          OrbitShield := $457;
+          OrbitShield := FlagOn;
           TrailPos := $1F;
           ActX := ActX shl 2;
           StepX := PlayerX - ActX;
@@ -3066,13 +3148,13 @@ begin
           end;
         end;
         goto Done;
-      L35:
-        if FlyMode <> $8AE then FlyMode := $457;
+      GetAirboard:
+        if FlyMode <> FlyCostume then FlyMode := FlyAirboard;
         goto Done;
-      L36:
+      GetShield4:
         ShieldHits := 4;
         goto Done;
-      L37:
+      GetBonusGem:
         begin
           PlaySfx(SfxBonusWarp);
           BonusWarp := True;
@@ -3080,8 +3162,8 @@ begin
           CheatFadeTimer := $A;
         end;
         goto Done;
-      L38:
-        if (FlyMode <> 0) and (FlyMode <> $8AE) then
+      DropAirboard:
+        if (FlyMode <> 0) and (FlyMode <> FlyCostume) then
         begin
           FlyMode := 0;
           if FacingRight then
@@ -3090,13 +3172,13 @@ begin
             NewFx3(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
         end;
         goto Done;
-      L39:
-        Inc(WeaponAmmo[4], $F);
+      GetSpecial15:
+        Inc(WeaponAmmo[WeaponLevelSpecific], $F);
         goto Done;
-      L40:
-        Inc(WeaponAmmo[4], 2);
+      GetSpecial2:
+        Inc(WeaponAmmo[WeaponLevelSpecific], 2);
         goto Done;
-      L41:
+      GetSecretExit:
         begin
           NextLevel := Par16;
           NextPlanet := Par17;
@@ -3114,6 +3196,15 @@ begin
 Done:
 end;
 
+{ Hero against every used actor, once per frame (not while dying or during the end-of-level camera). Platforms
+  (Modifier 6): the first one under the feet makes OnPlatform, snaps PlayerY to its top and sets PlatformSide
+  (-1/0/1 = hero overhangs its left end / neither / right end). Other actors collide when the hero's animation box
+  overlaps the actor's current frame box (AnimHitsBox) or when Hitpoints < 0 (a pickup lying in the level).
+  With a shield (and no invincibility) a touched enemy (Modifier 0, not IntelType $15) loses one hitpoint per frame;
+  at 0 it dies and the shield loses one hit; the hero is not hurt. Without a shield an enemy with Hitpoints > 0
+  (Modifier 0 or 8) calls HurtHero. Otherwise Modifier decides: $0D warp, $1D and $2B springs (PlayerVy := the
+  event's Facing), 7 destructible block, $1F water level trigger; any other value is a pickup (CollectPickup, then
+  the actor is removed). }
 procedure HeroVsActors;
 var
   U1, U2: Integer;  { keep frame size }
@@ -3164,7 +3255,7 @@ begin
             Hit := AnimHitsBox(WalkR, ActX, ActY, AnimFrame);
           if Hit then
           begin
-            if (InvincibleTime = 0) and ((ShieldHits > 0) or (ShieldOneHit = $457)) and
+            if (InvincibleTime = 0) and ((ShieldHits > 0) or (ShieldOneHit = FlagOn)) and
               (IntelType <> $15) and (Modifier = 0) then
             begin
               Dec(Hitpoints);
@@ -3191,7 +3282,7 @@ begin
                 NewFx1(ActX, ActY, V, -1, AnimTimer);
                 if ShieldHits > 0 then
                   Dec(ShieldHits)
-                else if ShieldOneHit = $457 then
+                else if ShieldOneHit = FlagOn then
                   ShieldOneHit := 0;
                 AnimTimer := 0;
                 AnimFrame := 0;
@@ -3278,6 +3369,14 @@ begin
         end;
 end;
 
+{ Queues the hero's sprites for this frame and runs the death / respawn bookkeeping (movement and animation choice
+  are in PlayLevel). Order: walking frame advance (every FrameDivTab[|HeroSpeedX|] ticks), airboard sprite and
+  its bobbing, trail record (8 positions, used by the speed-boost afterimages), then exactly one of: end-of-level
+  or respawn pose, dying (DeathTimer, DeathFrame animation), blinking when hurt (every 3 ticks of 6), speed-boost
+  afterimages (2 or 4 trail copies by DetailLevel), ice sliding jitter, normal. Then the HurtTimer, SpeedBoostTime
+  countdowns, energy < 0 starts the death (DeathTimer = 120 ticks), the time-up message and death on difficulty
+  Hard and Turbo, and when DeathTimer expires: Game over (LivesLeft < 0) or reload of the level state with the
+  loss of ammo, costume, bird, shield, fast fire; RespawnTimer = 31 frames. }
 procedure UpdateHero;
 var
   U1, U2: Integer;  { keep frame size }
@@ -3292,9 +3391,9 @@ begin
     Attr := $35
   else
     Attr := 0;
-  B_3640 := DrawQueueLen;
+  HeroQueueIdx := DrawQueueLen;
   Over := 0;
-  if (FlyMode = $457) and (PlayerY < WaterLevel) then
+  if (FlyMode = FlyAirboard) and (PlayerY < WaterLevel) then
   begin
     PY := PlayerY - BobTab[GameTick and $FF];
     if PY < 0 then PY := 0;
@@ -3315,7 +3414,7 @@ begin
   end;
   if ((LevelEndTimer > 0) and (LevelResult = 0)) or (RespawnTimer > 0) then
   begin
-    QueueAnim(HeroAnimTab[30], PlayerCol, PY, AnimDefs^[HeroAnimTab[30]].Count - 1, PlayerX and 3, 0);
+    QueueAnim(HeroAnimTab[HeroDie], PlayerCol, PY, AnimDefs^[HeroAnimTab[HeroDie]].Count - 1, PlayerX and 3, 0);
     Exit;
   end;
   if (WorldNo = $21) and (PlayerY > WaterLevel) and (GameTick and $3F = 0) then
@@ -3354,12 +3453,12 @@ begin
     end
     else
     begin
-      QueueAnim(HeroAnimTab[30], PlayerCol, PY, DeathFrame, PlayerX and 3, Attr);
+      QueueAnim(HeroAnimTab[HeroDie], PlayerCol, PY, DeathFrame, PlayerX and 3, Attr);
       if GameTick and 7 = 0 then Inc(DeathFrame);
-      if AnimDefs^[HeroAnimTab[30]].Count <= DeathFrame then
+      if AnimDefs^[HeroAnimTab[HeroDie]].Count <= DeathFrame then
       begin
         if DeathTimer = 0 then
-          DeathFrame := AnimDefs^[HeroAnimTab[30]].Count
+          DeathFrame := AnimDefs^[HeroAnimTab[HeroDie]].Count
         else
           DeathTimer := 1;
       end
@@ -3429,7 +3528,7 @@ begin
     PlayerEnergy := 0;
     if DeathTimer = 0 then DeathTimer := $78;
   end;
-  if (DifficultyLevel >= 2) and (CamMode = 0) and (TimeLeft < $3C) then
+  if (DifficultyLevel >= DifficultyHard) and (CamMode = 0) and (TimeLeft < $3C) then
   begin
     if TimeLeft = 0 then
     begin
@@ -3487,7 +3586,7 @@ begin
         PlayerEnergy := MaxEnergy;
         SpeedBoostTime := 0;
         OrbitShield := 0;
-        if FlyMode = $457 then FlyMode := 0;
+        if FlyMode = FlyAirboard then FlyMode := 0;
         ShieldHits := 0;
         EnemiesKilled := 0;
         ItemsCollected := 0;
@@ -3499,7 +3598,7 @@ begin
         BonusWarp := False;
         IdleTimer := 0;
         FillChar(WeaponAmmo, $10, 0);
-        Weapon := 0;
+        Weapon := WeaponBlaster;
         LoadPortrait(0);
         if DeathFadeKind = 1 then
           FadeToColor($1F, $3F, 0, 0)
@@ -3515,6 +3614,12 @@ begin
   end;
 end;
 
+{ Starts the actor for the event number in tile (X, Y) when that cell enters the window around the screen
+  (columns -4..+12, rows -2..+8 of the scroll position), at most once per cell (EventSpawned). Event numbers 0 and
+  $7A..$7F are map markers, not actors. Difficulty codes: 0..2 = from that level upwards; 3 = Easy and Turbo,
+  4 = Normal only, 5 = Easy and Normal (the odd Easy+Turbo reading of 3 follows from the tests below). IntelType
+  $15 = destructible tile (the tile is swapped for a private block copy), $1C = bridge, $19, $25, $26, $28 and
+  $2D never start here ($25/$26 are the tube effect read by CheckPlayerTiles). Others start on a random frame. }
 procedure ActivateTileEvent(X, Y: Integer);
 label
   Spawn;
@@ -3525,7 +3630,7 @@ var
 begin
   if (X < 0) or (X > $FF) or (Y < 0) or (Y > $3F) then Exit;
   Ev := Hi(LevelTiles^[X][Y]) and $7F;
-  if (Ev = 0) or (Ev >= $7A) then Exit;
+  if (Ev = 0) or (Ev >= EventOneWayTile) then Exit;
   with EventDefs[Ev] do
   begin
     if (EventDefs[Ev].Difficulty = 3) and (DifficultyLevel = 0) then
@@ -3599,6 +3704,7 @@ begin
     end;
 end;
 
+{ Starts the actors of every tile in the activation window around the current scroll position. }
 procedure InitTileWindow;
 var
   X, Y: Integer;
@@ -3612,15 +3718,17 @@ begin
   WinPrevRow := WinRow;
 end;
 
+{ Spike tiles under the hero hurt him (unless invincible); when the scroll position crosses a tile boundary the
+  new column or row at the edge of the activation window is run through ActivateTileEvent. }
 procedure UpdateTileWindow;
 var
   V, Col, Row, U: Integer;
 begin
   if (InvincibleTime = 0) and (PlayerY > 0) then
-    if (Hi(LevelTiles^[(PlayerX + $A) shr 5][PlayerY shr 5]) and $7F = $7E) or
-       (Hi(LevelTiles^[(PlayerX + $14) shr 5][PlayerY shr 5]) and $7F = $7E) or
-       (Hi(LevelTiles^[(PlayerX + $14) shr 5][(PlayerY + $1B) shr 5]) and $7F = $7E) or
-       (Hi(LevelTiles^[(PlayerX + $A) shr 5][(PlayerY + $1B) shr 5]) and $7F = $7E) then
+    if (Hi(LevelTiles^[(PlayerX + $A) shr 5][PlayerY shr 5]) and $7F = EventSpikes) or
+       (Hi(LevelTiles^[(PlayerX + $14) shr 5][PlayerY shr 5]) and $7F = EventSpikes) or
+       (Hi(LevelTiles^[(PlayerX + $14) shr 5][(PlayerY + $1B) shr 5]) and $7F = EventSpikes) or
+       (Hi(LevelTiles^[(PlayerX + $A) shr 5][(PlayerY + $1B) shr 5]) and $7F = EventSpikes) then
       HurtHero;
   if WinPrevCol <> WinCol then
   begin
@@ -3656,6 +3764,9 @@ begin
   end;
 end;
 
+{ Invincibility sparkles (ring of 256, one new at the hero per frame while not hurt, life 15 frames, positions wobble by
+  BobTab/WaveTab) while InvincibleTime > 0; otherwise the shield spheres: ShieldHits 1..4 place that many spheres on a
+  circle (CircleTab, OrbitPhase advancing with the hero's speed), the one-hit shield places two. }
 procedure UpdateSparkles;
 var
   X, Y, U, I, N, Anim: Integer;
@@ -3758,6 +3869,9 @@ begin
   end;
 end;
 
+{ Draws the bird companion (OrbitShield <> 0): it follows the hero's position history (32-entry ring at
+  segscr[1]:$F000, TrailPos), averaged and bobbing; a negative OrbitShield counts the lost bird flying off (60 frames,
+  flashing). Leaves its position in ExtraShotX/ExtraShotY, where it fires from. }
 procedure QueueTrailAnim;
 var
   Spr, Xm, X1, Y1, X2, Y2, U1, Y3, U2: Integer;
@@ -3993,6 +4107,9 @@ begin
   SelectAllPlanes;
 end;
 
+{ Builds and draws the frame: queues the sky orb, sparkles, bird, boss bar and the messages after the sprites that
+  the actor/hero code queued in DrawQueue, restores the background under last frame's sprites of this page,
+  draws all queued entries, then re-copies the tiles that must lie in front of them. }
 procedure RenderFrame;
 var
   I: Word;
@@ -4096,26 +4213,32 @@ begin
     SetWriteMode1;
 end;
 
+{ Samples the tile masks around the hero (CellFree takes columns of 4 pixels and rows of pixels; the hero is 8 columns
+  by 32 rows) and sets the flags the movement code uses: LedgeLeft/LedgeRight (no ground under that foot,
+  9 pixels below), FeetFree (nothing under the feet, not on a platform or bridge), NoFloorNear/NoFloorFar (also
+  nothing 3 / 9 pixels lower), HeadFree. Event $7A marks a one-way tile (the hero may jump up through it).
+  Then the event under the hero: belts (Modifier $1C while standing), float zones (Modifier $20) and the push tubes
+  (IntelType $25/$26) set InWind with WindX/WindY from the event's Facing and Par16/Par17 and WindSnap from Par18. }
 procedure CheckPlayerTiles;
 var
   Spare: array[1..22] of Integer; { unreferenced, keeps frame size }
 begin
-  LeftSideFree := CellFree(PlayerCol + 3, PlayerY + $1F) and CellFree(PlayerCol + 3, PlayerY + $28);
-  RightSideFree := CellFree(PlayerCol + 5, PlayerY + $1F) and CellFree(PlayerCol + 5, PlayerY + $28);
+  LedgeLeft := CellFree(PlayerCol + 3, PlayerY + $1F) and CellFree(PlayerCol + 3, PlayerY + $28);
+  LedgeRight := CellFree(PlayerCol + 5, PlayerY + $1F) and CellFree(PlayerCol + 5, PlayerY + $28);
   FeetFree := CellFree(PlayerCol + 3, PlayerY + $1F) and (not OnPlatform) and (not OnBridge) and
     CellFree(PlayerCol + 5, PlayerY + $1F);
   NoFloorNear := FeetFree and CellFree(PlayerCol + 3, PlayerY + $22) and CellFree(PlayerCol + 5, PlayerY + $22);
   NoFloorFar := FeetFree and CellFree(PlayerCol + 3, PlayerY + $28) and CellFree(PlayerCol + 5, PlayerY + $28);
   HeadFree := CellFree(PlayerCol + 5, PlayerY) and CellFree(PlayerCol + 3, PlayerY);
-  InTile7A := False;
+  InOneWayTile := False;
   if PlayerY > 0 then
-    if ((Hi(LevelTiles^[PlayerCol shr 3, PlayerY shr 5]) and $7F) = $7A) or
-       ((Hi(LevelTiles^[(PlayerCol + 7) shr 3, PlayerY shr 5]) and $7F) = $7A) or
-       ((Hi(LevelTiles^[PlayerCol shr 3, (PlayerY + $1E) shr 5]) and $7F) = $7A) or
-       ((Hi(LevelTiles^[(PlayerCol + 7) shr 3, (PlayerY + $1E) shr 5]) and $7F) = $7A) then
+    if ((Hi(LevelTiles^[PlayerCol shr 3, PlayerY shr 5]) and $7F) = EventOneWayTile) or
+       ((Hi(LevelTiles^[(PlayerCol + 7) shr 3, PlayerY shr 5]) and $7F) = EventOneWayTile) or
+       ((Hi(LevelTiles^[PlayerCol shr 3, (PlayerY + $1E) shr 5]) and $7F) = EventOneWayTile) or
+       ((Hi(LevelTiles^[(PlayerCol + 7) shr 3, (PlayerY + $1E) shr 5]) and $7F) = EventOneWayTile) then
     begin
       HeadFree := True;
-      InTile7A := True;
+      InOneWayTile := True;
     end;
   HeroEvent := Hi(LevelTiles^[(PlayerCol + 3) shr 3, (PlayerY + $13) shr 5]) and $7F;
   with EventDefs[HeroEvent] do
@@ -4162,6 +4285,12 @@ begin
     end;
 end;
 
+{ Scrolls the display by ScrollReqX/ScrollReqY pixels, one pixel at a time, within the level (ScrollY 0..$759,
+  ScrollCol up to $7AB). The visible page is a ring of 179 rows in video memory: PageBaseOfs moves by one row (84 bytes)
+  per pixel row and by one byte per 4 pixels of horizontal scroll, and wraps by $3ABC. Every step into a new 4-pixel
+  column or row calls the OnScroll* strip routine of the level theme, which draws the new edge. ScrollDX/ScrollDY
+  leave the distance actually scrolled (the request is cut at the level edge); a wrap of the ring (ScrollWrap
+  1 = down/right, 2 = up/left) toggles FrameParity. }
 procedure ScrollBy;
 begin
   ScrollDX := ScrollReqX;
@@ -4244,6 +4373,9 @@ begin
   if ScrollWrap <> 0 then FrameParity := Byte(FrameParity = 0);
 end;
 
+{ Pause (P) comes here: the player presses Backspace and types scan codes; a match with CheatKeys[0..15] (words in the
+  comment at CheatKeys) runs that cheat and sets CheatUsed. Esc, Enter, Space or any key before Backspace leaves.
+  The clock (SubSecond, TimeLeft) is restored on exit, so pausing costs no time. }
 procedure CheatInput;
 var
   Count: Integer;
@@ -4299,11 +4431,11 @@ begin
       begin
         FireInterval := 6;
         FastFire := True;
-        WeaponAmmo[1] := $64;
-        WeaponAmmo[2] := $64;
-        WeaponAmmo[3] := $64;
-        WeaponAmmo[5] := 5;
-        Weapon := 1;
+        WeaponAmmo[WeaponToaster] := $64;
+        WeaponAmmo[WeaponRocket] := $64;
+        WeaponAmmo[WeaponLauncher] := $64;
+        WeaponAmmo[WeaponTnt] := 5;
+        Weapon := WeaponToaster;
         MsgX := $53;
         MsgY := $1E;
         MsgText := 'BIG GUN';
@@ -4316,8 +4448,8 @@ begin
           if ShieldHits > 0 then
             ShieldHits := 0
           else
-            ShieldOneHit := $457;
-        $457:
+            ShieldOneHit := FlagOn;
+        FlagOn:
           begin
             ShieldHits := 4;
             ShieldOneHit := 0;
@@ -4364,7 +4496,7 @@ begin
     9: { BAD }
       if OrbitShield = 0 then
       begin
-        OrbitShield := $457;
+        OrbitShield := FlagOn;
         TrailPos := 0;
         for I := 0 to $1F do
         begin
@@ -4403,7 +4535,7 @@ begin
         end;
       end;
     3: { CSTRIKE }
-      if FlyMode = $457 then
+      if FlyMode = FlyAirboard then
       begin
         FlyMode := 0;
         if FacingRight then
@@ -4415,7 +4547,7 @@ begin
       begin
         FadeToColor($F, 0, $3F, 0);
         CheatFadeTimer := $F;
-        if FlyMode = 0 then FlyMode := $457;
+        if FlyMode = 0 then FlyMode := FlyAirboard;
       end;
     1: { BOUF }
       begin
@@ -4481,8 +4613,13 @@ begin
 end;
 
 procedure PlayLevel;
-{ The in-level main loop: level setup, then one frame per pass (input, macro record/playback, menus, player
-  movement and animation, camera, actors, display flip) until LevelEndTimer passes $40. }
+{ The in-level main loop. Setup (theme strip routines, difficulty limits, RandSeed := 0 for reproducible demos), then one
+  pass per display frame, in this order: respawn and warp timers; water level easing; CheckPlayerTiles; input (every
+  4th frame demo macro or joystick; the keyboard every frame) and the hero's speed changes, weapon and fire logic;
+  idle timer; wind; horizontal move with slope following; vertical speed and move; UpdateActors; hero animation
+  choice (every second frame); platform carrying; camera; ScrollBy; frame counters; UpdateTileWindow, UpdateHero,
+  HeroVsActors, UpdateShots, UpdateSparks, UpdateFx, UpdateStatus; RenderFrame; the page flip at the vertical retrace;
+  palette animation and fades. Ends when LevelEndTimer passes $40, then fades the sound out. }
 var
   Shot, I: Integer;
   Unused: array[1..8] of Byte; { keeps frame layout: bp-5..bp-0C never referenced }
@@ -4575,7 +4712,7 @@ begin
   OrbitShotFrame := 0;
   EnemyInRange := False;
   case DifficultyLevel of
-    0:
+    DifficultyEasy:
       begin
         MaxSpeedX := 8;
         MaxSpeedY := 7;
@@ -4583,7 +4720,7 @@ begin
         MaxEnergy := $20;
         TimeLimit := $258;
       end;
-    1:
+    DifficultyNormal:
       begin
         MaxSpeedX := $A;
         MaxSpeedY := 8;
@@ -4595,7 +4732,7 @@ begin
     MaxSpeedX := $C;
     MaxSpeedY := 8;
     MaxEnergy := $10;
-    if DifficultyLevel = 2 then TimeLimit := $168 else TimeLimit := $F0;
+    if DifficultyLevel = DifficultyHard then TimeLimit := $168 else TimeLimit := $F0;
   end;
   TimeLeft := TimeLimit;
   if MaxEnergy < PlayerEnergy then PlayerEnergy := MaxEnergy;
@@ -4682,6 +4819,9 @@ begin
     if KnockedBack and (FlyMode > 0) and (HurtTimer < $3C) then KnockedBack := False;
     if (not KnockedBack) and (DeathTimer <= 0) then
     begin
+      { A demo macro entry or the joystick is sampled every 4th frame; the keyboard (Keys) is read every frame.
+        Macro byte: bits 0..1 = x direction + 1, bits 2..3 = y direction + 1, bit 4 fire, bit 5 next weapon,
+        bit 6 jump, bit 7 end of demo. MacroNo < 0 records the joystick input in the same format. }
       if (GameTick and 3) = 1 then
       begin
         if MacroNo > 0 then
@@ -4783,10 +4923,13 @@ begin
           NextWeaponPressed := False;
         end;
       end;
+      { Down: airboard descends (2, or 4 with speed boost); on the ground crouches and, after LookCounter > 60 frames,
+        scrolls the view down; in the air HeroSpeedY grows by 1 per frame. Pixel/frame units: HeroSpeedX/Y move the
+        hero (PlayerX in pixels, PlayerY in pixels); PlayerCol = PlayerX shr 2 is the same position in 4-pixel columns. }
       if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
       begin
         IdleTimer := 0;
-        if FlyMode = $457 then
+        if FlyMode = FlyAirboard then
         begin
           if SpeedBoostTime > 0 then HeroSpeedY := 4 else HeroSpeedY := 2;
           LookCounter := 0;
@@ -4800,9 +4943,13 @@ begin
         else
           Inc(HeroSpeedY);
       end
-      else if (FlyMode = $457) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
+      else if (FlyMode = FlyAirboard) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
         HeroSpeedY := 0;
       if (Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] = 0) and (JoyDirX = 0) then WallPushTicks := 0;
+      { Horizontal acceleration. From standstill the first step is +-1 at once; then +-1 every 8th frame
+        (every 16th under water, every frame with speed boost on alternate frames via FrameParity); reversing brakes
+        1 every 2nd frame (4th on SlideMode 1); without input the speed decays by GravityTick (1 per 4 frames,
+        1 per 8 on SlideMode 1, 1 per 2 under water). The speed limits are applied where the hero moves, below. }
       if ((Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] <> 0)) or (JoyDirX = -1) then
       begin
         IdleTimer := 0;
@@ -4889,22 +5036,22 @@ begin
         else
           Dec(HeroSpeedX, GravityTick);
       end;
-      if Keys[$58] <> 0 then FillChar(Keys, $60, 0);
+      if Keys[ScanF12] <> 0 then FillChar(Keys, $60, 0);
       if FrameParity = 0 then VolumeKeys;
-      if Keys[$14] <> 0 then
+      if Keys[ScanT] <> 0 then
       begin
-        Keys[$14] := 0;
+        Keys[ScanT] := 0;
         SlowMotion := not SlowMotion;
       end
-      else if Keys[$19] <> 0 then
+      else if Keys[ScanP] <> 0 then
       begin
-        Keys[$19] := 0;
+        Keys[ScanP] := 0;
         PauseRequest := 1;
       end
-      else if Keys[1] <> 0 then
+      else if Keys[ScanEsc] <> 0 then
       begin
         if SoundReady and not SpeakerOnly then SongPlaying := True;
-        Keys[1] := 0;
+        Keys[ScanEsc] := 0;
         RetraceBlip;
         if (LevelEndTimer = 0) and not FadeOn then
         begin
@@ -4918,17 +5065,17 @@ begin
                 StartFade(@FadePal, @PalA, $F);
                 Break;
               end;
-            1: Keys[$40] := 1;
-            2: Keys[$3F] := 1;
+            1: Keys[ScanF6] := 1;
+            2: Keys[ScanF5] := 1;
           end;
         end;
         SongPlaying := False;
       end;
-      if not FadeOn and ((Keys[$3F] <> 0) or (Keys[$26] <> 0)) then
+      if not FadeOn and ((Keys[ScanF5] <> 0) or (Keys[ScanL] <> 0)) then
       begin
         if SoundReady and not SpeakerOnly then SongPlaying := True;
-        Keys[$3F] := 0;
-        Keys[$26] := 0;
+        Keys[ScanF5] := 0;
+        Keys[ScanL] := 0;
         if LevelEndTimer = 0 then
         begin
           if SoundReady and not SpeakerOnly then SongPlaying := True;
@@ -4949,10 +5096,10 @@ begin
         end;
         SongPlaying := False;
       end
-      else if not FadeOn and ((Keys[$40] <> 0) or (Keys[$1F] <> 0)) then
+      else if not FadeOn and ((Keys[ScanF6] <> 0) or (Keys[ScanS] <> 0)) then
       begin
-        Keys[$40] := 0;
-        Keys[$1F] := 0;
+        Keys[ScanF6] := 0;
+        Keys[ScanS] := 0;
         if LevelEndTimer = 0 then
         begin
           if SoundReady and not SpeakerOnly then SongPlaying := True;
@@ -4960,41 +5107,41 @@ begin
           SongPlaying := False;
         end;
       end;
-      if (Keys[$0E] <> 0) and (Keys[$3C] <> 0) then
+      if (Keys[ScanBackspace] <> 0) and (Keys[ScanF2] <> 0) then
       begin
         SaveScreenshot;
-        Keys[$3C] := 0;
+        Keys[ScanF2] := 0;
       end;
       if Keys[2] <> 0 then
       begin
-        Weapon := 0;
-        WeaponAmmo[0] := $3E7;
+        Weapon := WeaponBlaster;
+        WeaponAmmo[WeaponBlaster] := $3E7;
         Keys[2] := 0;
       end
       else if Keys[3] <> 0 then
       begin
-        Weapon := 1;
+        Weapon := WeaponToaster;
         Keys[3] := 0;
       end
       else if Keys[4] <> 0 then
       begin
-        Weapon := 2;
+        Weapon := WeaponRocket;
         Keys[4] := 0;
       end
       else if Keys[5] <> 0 then
       begin
-        Weapon := 3;
+        Weapon := WeaponLauncher;
         Keys[5] := 0;
       end
       else if Keys[6] <> 0 then
       begin
-        Weapon := 5;
+        Weapon := WeaponTnt;
         Keys[6] := 0;
       end;
       if (Keys[KeyCfg[0]] <> 0) or (JoyDirY = -1) then
       begin
         IdleTimer := 0;
-        if FlyMode = $457 then
+        if FlyMode = FlyAirboard then
         begin
           if HeadFree then
             if SpeedBoostTime > 0 then HeroSpeedY := -4 else HeroSpeedY := -2;
@@ -5003,7 +5150,7 @@ begin
         else if HeroSpeedX = 0 then
           Dec(LookCounter);
       end
-      else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (FlyMode = $457) then
+      else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (FlyMode = FlyAirboard) then
         HeroSpeedY := 0;
       if LookCounter <> 0 then
       begin
@@ -5018,6 +5165,10 @@ begin
           if LookOffset < -$4A then LookOffset := -$4A
           else if LookOffset > $3C then LookOffset := $3C;
       end;
+      { Jump: PlayerVy := JumpPower (a negative level constant) minus half the horizontal speed, minus 2 with speed
+        boost; PlayerVy rises by 1 every second frame (gravity) and HeroSpeedY follows it. Releasing the jump key
+        while rising adds 1 per frame, so a short press gives a short hop. Three variants: ground (needs headroom
+        and a floor), swimming stroke below the surface (PlayerVy div 3) and under water with headroom. }
       Swimming := False;
       if (((Keys[KeyCfg[6]] <> 0) and (FlyMode = 0)) or JumpPressed) and (HeroSpeedY >= 0) and (PlayerY < WaterLevel) and
         HeadFree and (not NoFloorNear) then
@@ -5074,7 +5225,7 @@ begin
       begin
         NextWeaponPressed := False;
         IdleTimer := Weapon;
-        WeaponAmmo[0] := 1;
+        WeaponAmmo[WeaponBlaster] := 1;
         repeat
           Inc(Weapon);
           asm and Weapon,7 end;
@@ -5088,7 +5239,7 @@ begin
         for I := 4 downto 0 do
           if I = 0 then
           begin
-            Weapon := 0;
+            Weapon := WeaponBlaster;
             Break;
           end
           else if WeaponAmmo[I] > 0 then
@@ -5131,7 +5282,7 @@ begin
             for I := 4 downto 0 do
               if I = 0 then
               begin
-                Weapon := 0;
+                Weapon := WeaponBlaster;
                 Break;
               end
               else if WeaponAmmo[I] > 0 then
@@ -5143,14 +5294,14 @@ begin
           else if Crouching and (HeroSpeedX = 0) then
           begin
             if FacingRight then
-              with AnimDefs^[HeroAnimTab[9]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
+              with AnimDefs^[HeroAnimTab[HeroCrouchR]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
             else
-              with AnimDefs^[HeroAnimTab[8]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
+              with AnimDefs^[HeroAnimTab[HeroCrouchL]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
           end
           else if FacingRight then
-            with AnimDefs^[HeroAnimTab[7]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
+            with AnimDefs^[HeroAnimTab[HeroShootR]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
           else
-            with AnimDefs^[HeroAnimTab[6]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
+            with AnimDefs^[HeroAnimTab[HeroShootL]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
         end;
       end
       else
@@ -5162,7 +5313,7 @@ begin
       begin
         IdleTimer := $7FFF;
         PlayerFrame := 0;
-        IdleAnimNo := $14;
+        IdleAnimNo := HeroBoredL;
         PlaySfx(SfxBored);
       end
       else
@@ -5178,7 +5329,7 @@ begin
     end
     else
       Inc(IdleTimer);
-    B_3660 := 0;
+    MoveDir := 0;
     if InWind then
       if WindSnap <> 0 then
       begin
@@ -5220,11 +5371,15 @@ begin
           else if HeroSpeedY > WindY then Dec(HeroSpeedY);
         end;
       end;
+    { Horizontal move: the probe columns are +0 (left) and +8 (right) at y +6 and +$12; the move happens when either
+      probe is free, else the speed is zeroed. Speed limits per frame: 6 (2 under water); with speed boost or wind
+      MaxSpeedX (8/10/12 by difficulty; 4 under water). After the move a blocked foot probe means a slope: the hero is
+      lifted by the speed (45 degree slopes, speed capped at 5) and, when walking down, dropped back onto the floor. }
     B_3650 := True;
     if HeroSpeedX < 0 then
     begin
       if PlayerX <= 0 then HeroSpeedX := 0;
-      B_3660 := -1;
+      MoveDir := -1;
       if CellFree((PlayerX shr 2) + 0, PlayerY + 6) or CellFree((PlayerX shr 2) + 0, PlayerY + $12) then
       begin
         if (SpeedBoostTime > 0) or InWind then
@@ -5243,9 +5398,9 @@ begin
         PlayerX := PlayerX + HeroSpeedX;
         if not CellFree(PlayerX shr 2, PlayerY + $1E) then
         begin
-          if FlyMode = $457 then
+          if FlyMode = FlyAirboard then
           begin
-            if CellFree(PlayerX shr 2, PlayerY + HeroSpeedX - 1) or InTile7A then
+            if CellFree(PlayerX shr 2, PlayerY + HeroSpeedX - 1) or InOneWayTile then
               PlayerY := PlayerY + HeroSpeedX;
           end
           else
@@ -5266,7 +5421,7 @@ begin
     end
     else if HeroSpeedX > 0 then
     begin
-      B_3660 := 1;
+      MoveDir := 1;
       if CellFree((PlayerX shr 2) + 8, PlayerY + 6) or CellFree((PlayerX shr 2) + 8, PlayerY + $12) then
       begin
         if (SpeedBoostTime > 0) or InWind then
@@ -5285,9 +5440,9 @@ begin
         PlayerX := PlayerX + HeroSpeedX;
         if not CellFree((PlayerX shr 2) + 7, PlayerY + $1E) then
         begin
-          if FlyMode = $457 then
+          if FlyMode = FlyAirboard then
           begin
-            if CellFree((PlayerX shr 2) + 7, PlayerY - HeroSpeedX - 1) or InTile7A then
+            if CellFree((PlayerX shr 2) + 7, PlayerY - HeroSpeedX - 1) or InOneWayTile then
               PlayerY := PlayerY - HeroSpeedX;
           end
           else
@@ -5306,6 +5461,8 @@ begin
       else
         HeroSpeedX := 0;
     end;
+    { Vertical: the loops run 0..|HeroSpeedY|, so the hero moves |speed|+1 pixels per frame and stops at the first
+      blocked pixel. Falling speed is capped at 5 (8 with speed boost or wind); rising at 5 in a jump (12 otherwise). }
     if DeathTimer > 0 then
     begin
       HeroSpeedX := 0;
@@ -5344,7 +5501,7 @@ begin
           if HeroSpeedY < -5 then HeroSpeedY := -5;
         end
         else if HeroSpeedY < -$C then HeroSpeedY := -$C;
-        if InTile7A then
+        if InOneWayTile then
           Inc(PlayerY, HeroSpeedY)
         else
           for I := 0 to -HeroSpeedY do
@@ -5402,32 +5559,34 @@ begin
     end;
     PlayerCol := PlayerX shr 2;
     UpdateActors;
+    { Hero animation choice, every second frame or when a shot was fired: HeroAnim first holds a HeroAnimTab slot
+      (HeroWalkL..), and is replaced by that slot's animation number at the end. }
     if (FrameParity <> 0) or ShotThisFrame then
     begin
       if KnockedBack and (FlyMode = 0) then
       begin
-        if HitFacing then HeroAnim := $D else HeroAnim := $C;
+        if HitFacing then HeroAnim := HeroHurtR else HeroAnim := HeroHurtL;
       end
       else if PlayerY > WaterLevel then
       begin
-        if FacingRight then HeroAnim := $1B else HeroAnim := $1A;
+        if FacingRight then HeroAnim := HeroSwimR else HeroAnim := HeroSwimL;
       end
-      else if FlyMode = $457 then
+      else if FlyMode = FlyAirboard then
       begin
         if KnockedBack then
         begin
-          if HitFacing then HeroAnim := $11 else HeroAnim := $10;
+          if HitFacing then HeroAnim := HeroBoardR else HeroAnim := HeroBoardL;
         end
-        else if FacingRight then HeroAnim := $11 else HeroAnim := $10;
+        else if FacingRight then HeroAnim := HeroBoardR else HeroAnim := HeroBoardL;
       end
       else if (((Keys[KeyCfg[3]] <> 0) and (Keys[KeyCfg[2]] = 0)) or (JoyDirX = 1)) and (not NoFloorFar) then
       begin
         if HeroSpeedX = 0 then
         begin
-          HeroAnim := 1;
+          HeroAnim := HeroWalkR;
           if not CellFree(PlayerCol + 8, PlayerY + 8) and not CellFree(PlayerCol + 8, PlayerY + $12) then
           begin
-            if WallPushTicks > $34 then HeroAnim := $F;
+            if WallPushTicks > $34 then HeroAnim := HeroLeanR;
             Inc(WallPushTicks);
             if (WallPushTicks and $3F) = $34 then
               if FacingRight then PlaySfxPan(SfxPush, $14) else PlaySfxPan(SfxPush, $3C);
@@ -5435,19 +5594,19 @@ begin
         end
         else if HeroSpeedX < 0 then
         begin
-          if SlideMode = 1 then HeroAnim := $10 else HeroAnim := $20;
+          if SlideMode = 1 then HeroAnim := HeroBoardL else HeroAnim := HeroSkidL;
         end
         else if HeroSpeedX >= 4 then HeroAnim := $1D
-        else HeroAnim := 1;
+        else HeroAnim := HeroWalkR;
       end
       else if (((Keys[KeyCfg[2]] <> 0) and (Keys[KeyCfg[3]] = 0)) or (JoyDirX = -1)) and (not NoFloorFar) then
       begin
         if HeroSpeedX = 0 then
         begin
-          HeroAnim := 0;
+          HeroAnim := HeroWalkL;
           if not CellFree(PlayerCol, PlayerY + 8) and not CellFree(PlayerCol, PlayerY + $12) then
           begin
-            if WallPushTicks > $34 then HeroAnim := $E;
+            if WallPushTicks > $34 then HeroAnim := HeroLeanL;
             Inc(WallPushTicks);
             if (WallPushTicks and $3F) = $34 then
               if FacingRight then PlaySfxPan(SfxPush, $14) else PlaySfxPan(SfxPush, $3C);
@@ -5455,53 +5614,53 @@ begin
         end
         else if HeroSpeedX > 0 then
         begin
-          if SlideMode = 1 then HeroAnim := $11 else HeroAnim := $21;
+          if SlideMode = 1 then HeroAnim := HeroBoardR else HeroAnim := HeroSkidR;
         end
         else if HeroSpeedX <= -4 then HeroAnim := $1C
-        else HeroAnim := 0;
+        else HeroAnim := HeroWalkL;
       end
       else if Swimming then
       begin
-        if FacingRight then HeroAnim := $1B else HeroAnim := $1A;
+        if FacingRight then HeroAnim := HeroSwimR else HeroAnim := HeroSwimL;
       end
       else if (HeroSpeedX = 0) and (LookOffset <> 0) then
       begin
         if LookOffset < 0 then HeroAnim := $18
         else if LastShotTick + 8 > GameTick then
         begin
-          if FacingRight then HeroAnim := 9 else HeroAnim := 8;
+          if FacingRight then HeroAnim := HeroCrouchR else HeroAnim := HeroCrouchL;
         end
-        else HeroAnim := $19;
+        else HeroAnim := HeroLookDown;
       end
       else if (HeroSpeedY < 0) and FeetFree then
       begin
         if not JumpActive then
         begin
-          if FacingRight then HeroAnim := $24 else HeroAnim := $25;
+          if FacingRight then HeroAnim := HeroSpringR else HeroAnim := HeroSpringL;
         end
         else if JumpAnimPhase < 3 then
         begin
-          if FacingRight then HeroAnim := 5 else HeroAnim := 4;
+          if FacingRight then HeroAnim := HeroSpinR else HeroAnim := HeroSpinL;
         end
         else if SpeedBoostTime > 0 then
         begin
-          if FacingRight then HeroAnim := $1D else HeroAnim := $1C;
+          if FacingRight then HeroAnim := HeroRunR else HeroAnim := HeroRunL;
         end
         else if FacingRight then HeroAnim := 3
-        else HeroAnim := 2;
+        else HeroAnim := HeroJumpL;
       end
       else if Crouching then
       begin
-        if FacingRight then HeroAnim := 9 else HeroAnim := 8;
+        if FacingRight then HeroAnim := HeroCrouchR else HeroAnim := HeroCrouchL;
       end
       else if FeetFree and NoFloorFar then
       begin
         if Abs(HeroSpeedX) > 5 then
         begin
-          if FacingRight then HeroAnim := $1D else HeroAnim := $1C;
+          if FacingRight then HeroAnim := HeroRunR else HeroAnim := HeroRunL;
         end
         else if FacingRight then HeroAnim := $B
-        else HeroAnim := $A;
+        else HeroAnim := HeroFallL;
       end
       else if IdleAnimActive then
         HeroAnim := IdleAnimNo
@@ -5509,34 +5668,37 @@ begin
       begin
         if HeroSpeedX < 0 then
         begin
-          if SlideMode = 1 then HeroAnim := $10 else HeroAnim := $22;
+          if SlideMode = 1 then HeroAnim := HeroBoardL else HeroAnim := HeroStopL;
         end
         else if HeroSpeedX > 0 then
         begin
-          if SlideMode = 1 then HeroAnim := $11 else HeroAnim := $23;
+          if SlideMode = 1 then HeroAnim := HeroBoardR else HeroAnim := HeroStopR;
         end
         else if OnBridge then
         begin
-          if FacingRight then HeroAnim := $13 else HeroAnim := $12;
+          if FacingRight then HeroAnim := HeroStandR else HeroAnim := HeroStandL;
         end
         else if OnPlatform then
         begin
           if FacingRight then
           begin
-            if PlatformSide > 0 then HeroAnim := $17 else HeroAnim := $13;
+            if PlatformSide > 0 then HeroAnim := HeroEdgeR else HeroAnim := HeroStandR;
           end
           else if PlatformSide < 0 then HeroAnim := $16
-          else HeroAnim := $12;
+          else HeroAnim := HeroStandL;
         end
-        else if FacingRight and RightSideFree then HeroAnim := $17
-        else if (not FacingRight) and LeftSideFree then HeroAnim := $16
+        else if FacingRight and LedgeRight then HeroAnim := $17
+        else if (not FacingRight) and LedgeLeft then HeroAnim := $16
         else if FacingRight then HeroAnim := $13
-        else HeroAnim := $12;
+        else HeroAnim := HeroStandL;
         if (LastShotTick + 8 > GameTick) and (GameTick > LastShotTick) then
-          if FacingRight then HeroAnim := 7 else HeroAnim := 6;
+          if FacingRight then HeroAnim := HeroShootR else HeroAnim := HeroShootL;
       end;
       HeroAnim := HeroAnimTab[HeroAnim];
     end;
+    { Carried by a platform (set by HeroVsActors, PlatformDX/DY by the platform's actor in UpdateActors): one pixel
+      at a time, blocked by walls; a ceiling above a rising platform pushes the hero down 13 pixels and sideways with
+      the hurt sound (no energy lost). }
     if OnPlatform then
     begin
       if PlatformDX > 0 then
@@ -5582,6 +5744,11 @@ begin
       ShakeX := -10 + Random($14);
       ShakeY := -10 + Random($14);
     end;
+    { Camera. The hero is kept at ScrollX + $92; the request is the distance, limited to MaxSpeedX pixels per frame,
+      and the hero's own speed when centred. Vertically a 2-pixel dead zone at ScrollY + $4E..$50 (shifted by
+      LookOffset) with MaxSpeedY; the request is then averaged with the two previous ones. B_E429 >= 3 moves the
+      zone down (rows $1E / $32 above). CamMode 1 (end of level) glides to CamTargetX/Y at up to 2 pixels per frame,
+      then CamMode 2 shows the results. }
     if CamMode = 0 then
     begin
       if PlayerX < ScrollX + $92 then
@@ -5662,6 +5829,7 @@ begin
         if (Abs(CamTargetY - ScrollY) <= 1) and (Abs(CamTargetX - ScrollX) <= 1) then CamMode := 2;
       end;
     end;
+    { Display pages alternate every frame: VisPageOfs is the page just drawn, shown after the frame. }
     FrameParity := Byte(FrameParity = 0);
     ScrollBy;
     PlayerCol := PlayerX shr 2;
@@ -5686,6 +5854,9 @@ begin
     DrawQueueLen := 0;
     FillBytes(DrawQueue, $400, 0);
     if SoundReady then DrvFn04;
+    { Page flip: wait until the retrace has ended, load the CRTC start address, wait for the next retrace start, then set
+      the pixel panning (ScrollX and 3, in units of 2) of the attribute controller. This locks the loop to the display
+      refresh; the timer interrupt (70 Hz, U1C) runs independently. }
     asm
       mov dx,3DAh
 @1:   in al,dx
@@ -5771,12 +5942,12 @@ end;
 begin
   PageBaseOfs := $AD4;
   VisPageOfs := PageBaseOfs;
-  HeroAnim := 1;
+  HeroAnim := HeroWalkR;
   FrameParity := 1;
   FacingRight := True;
   PlayerFrame := 0;
   ScrollWrap := 0;
-  Weapon := 0;
+  Weapon := WeaponBlaster;
   WinPrevCol := 0;
   WinPrevRow := 0;
   GameTick := 0;
@@ -5784,7 +5955,7 @@ begin
   PlatformDX := 0;
   PlatformDY := 0;
   Crouching := False;
-  B_3660 := 0;
+  MoveDir := 0;
   B_364E := 0;
   HurtTimer := 0;
   InvincibleWarnSfx := 0;

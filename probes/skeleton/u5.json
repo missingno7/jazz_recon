@@ -335,7 +335,7 @@
     "unit": "U5"
    },
    {
-    "name": "B_3660",
+    "name": "MoveDir",
     "storage": "var",
     "type": "ShortInt",
     "offset": "0x3660",
@@ -383,7 +383,7 @@
     "unit": "U5"
    },
    {
-    "name": "LeftSideFree",
+    "name": "LedgeLeft",
     "storage": "var",
     "type": "Boolean",
     "offset": "0x3620",
@@ -391,7 +391,7 @@
     "unit": "U5"
    },
    {
-    "name": "RightSideFree",
+    "name": "LedgeRight",
     "storage": "var",
     "type": "Boolean",
     "offset": "0x3621",
@@ -399,7 +399,7 @@
     "unit": "U5"
    },
    {
-    "name": "InTile7A",
+    "name": "InOneWayTile",
     "storage": "var",
     "type": "Boolean",
     "offset": "0x3642",
@@ -527,7 +527,7 @@
     "unit": "U5"
    },
    {
-    "name": "B_3640",
+    "name": "HeroQueueIdx",
     "storage": "var",
     "type": "Byte",
     "offset": "0x3640",

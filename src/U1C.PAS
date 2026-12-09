@@ -27,6 +27,11 @@ uses Dos, U6B, U6_3CD7, MASI;
 type
   Proc = procedure;
 
+{ Timer interrupt (IRQ 0, 70 Hz after StartTimer($46)): counts Ticks, runs the music driver step while a song plays under
+  the interrupt (SongPlaying; during a level the main loop steps it once per frame instead), counts SubSecond down
+  from 69 and decrements TimeLeft each time it reaches 0 (so a "second" is 69 ticks), and chains the BIOS handler at
+  its original rate: Accum gains 1000 per tick and the BIOS handler runs (and sends the EOI) when it reaches Period,
+  that is 3.84 ticks at 70 Hz = 18.2 Hz. Otherwise it acknowledges the interrupt itself. }
 procedure TimerInt;
 var
   Dummy: Integer; { keeps frame size }
@@ -52,6 +57,7 @@ begin
 end;
 
 
+{ Programs PIT channel 0 (mode 3, divisor 1193180 div Rate) and installs TimerInt. Rate is in Hz ($46 = 70). }
 procedure StartTimer(Rate: Word);
 var
   Divisor: Word;
@@ -73,6 +79,7 @@ begin
   end;
 end;
 
+{ Restores the BIOS handler and the PIT divisor 0 (18.2 Hz). }
 procedure StopTimer;
 begin
   if TimerOn then

@@ -61,6 +61,8 @@ asm
   mov ds, dx
 end;
 
+{ Draws Value right-aligned in Width digit glyphs (2 video bytes = 8 pixels apart) at video offset Pos. Digits come from the
+  glyph strip at the end of video memory; a space is drawn like a 0, so counters show leading zeros. }
 procedure DrawWord(Pos, Width: Integer; Value: Word);
 var
   I: Integer;
@@ -77,6 +79,7 @@ begin
   end;
 end;
 
+{ As DrawWord for a Longint (the score, 7 digits). }
 procedure DrawLong(Pos, Width: Integer; Value: Longint);
 var
   I: Integer;
@@ -113,6 +116,10 @@ asm
   mov es:[di+1F8h], ax
 end;
 
+{ Energy bar for the three difficulties (BarEasy, BarNormal, BarHard): not proportional but one step per 8 energy units
+  (MaxEnergy $20, $18, $10), the target length in pixels (max 63) and colour taken from PlayerEnergy; EnergyShown
+  follows it by one pixel per call. Below 8 the short bar blinks colour with GameTick; energy < 0 draws nothing. The bar
+  is drawn into a 16-byte strip and copied into 6 rows. Easy lengths 63/50/37/20/10, Normal 63/47/31/15, Hard 63/42/21. }
 procedure BarEasy; assembler;
 var
   Spare, Color, Level: Integer; { Spare keeps frame size }
@@ -823,6 +830,11 @@ asm
   pop ds
 end;
 
+{ Per-frame panel refresh (called once per frame by PlayLevel): seconds tenths digit (SubSecond div 7) and, when TimeLeft
+  changed, m:ss (TimeLeft is clamped to $257 = 9:59), skipped in the end-of-level camera and while respawning; lives; the
+  score counts down by 10 per frame and up by 50 (1 when close) on every second frame; ammo counts by 2 per frame
+  (the blaster shows two infinity glyphs); the weapon icon sparkles away and back when the weapon changes
+  (WeaponIconRows/WeaponIconId drive it); the energy bar every second frame. }
 procedure UpdateStatus;
 var
   J1, J2, J3, J4: Integer; { keeps frame size }
@@ -942,6 +954,7 @@ begin
   SetWriteMode1;
 end;
 
+{ Draws the whole panel at level start: clock, lives, score, ammo, world and level number, weapon icon, energy bar. }
 procedure InitStatus;
 var
   J1: Integer; { keeps frame size }
