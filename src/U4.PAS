@@ -535,9 +535,9 @@ var
   Saved: Word;
 begin
   SetMode13;
-  ScrPtr := Ptr(W_78D4, $7D00);
-  P7_1D5A(1);
-  P7_1EA5('FONTMN1', 1);
+  P_39CC := Ptr(W_78D4, $7D00);
+  ClearFont(1);
+  LoadFont('FONTMN1', 1);
   W_39D8 := 1;
   Str(N, S);
   if Length(S) = 1 then
@@ -552,14 +552,14 @@ begin
   ReadBlock(F, Mem[W_78D4:$6F40], $DC0);
   Close(F);
   W_39D0 := W_78D4;
-  BannerWA := F7_13DB(Name);
+  BannerWA := TextWidth(Name);
   FillBytes(Mem[W_39D0:$1040], $4B00, 0);
-  P7_1893(0, 13, Name);
+  DrawTextKey(0, 13, Name);
   BannerA := Ptr(W_39D0, $1040);
   Name := 'NOW APPROACHING';
-  P7_1893(0, 35, Name);
+  DrawTextKey(0, 35, Name);
   BannerB := Ptr(W_39D0, $2BC0);
-  BannerWB := F7_13DB(Name);
+  BannerWB := TextWidth(Name);
   FixBannerPalette;
   for Cnt := 0 to $1FF do
     InitStar(Cnt);

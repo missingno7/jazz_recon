@@ -142,12 +142,12 @@ begin
       else
       begin
         B_0A4C := 0;
-        if P_6982^ = 0 then Proc6_380D;
+        if Info^.Unknown00[0] = 0 then StopSound;
       end;
     end
     else if (Keys[$0D] <> 0) and (B_0A4C < $F0) then
     begin
-      if P_6982^ <> 0 then Proc6_376B;
+      if Info^.Unknown00[0] <> 0 then StartSong;
       Inc(B_0A4C, 4);
       B_E21B := B_0A4C;
       if B_0A4C <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
@@ -167,7 +167,7 @@ begin
   end;
   if B_0A54 and B_0A56 and (Keys[$32] <> 0) then
   begin
-    if P_6982^ = 0 then Proc6_380D else Proc6_376B;
+    if Info^.Unknown00[0] = 0 then StopSound else StartSong;
     Keys[$32] := 0;
   end;
 end;

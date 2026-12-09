@@ -80,7 +80,7 @@ begin
   W_E1F4 := $79;
   if I_E208 <> 0 then
   begin
-    if B_E1F1 <> 0 then P6_33CF(B_E444, $14) else P6_33CF(B_E444, $3C);
+    if B_E1F1 <> 0 then PlaySfxPan(B_E444, $14) else PlaySfxPan(B_E444, $3C);
     I_E208 := -1;
     X := MemW[segscr[1]: W_E1F6 shl 2 + $F000];
     Y := MemW[segscr[1]: W_E1F6 shl 2 + $F002];
@@ -100,7 +100,7 @@ begin
   else
   begin
     Dec(I_E1C8, 8);
-    if B_E1F1 <> 0 then P6_33CF(B_E43D, $14) else P6_33CF(B_E43D, $3C);
+    if B_E1F1 <> 0 then PlaySfxPan(B_E43D, $14) else PlaySfxPan(B_E43D, $3C);
   end;
 end;
 
@@ -644,9 +644,9 @@ begin
             end;
         end;
     if C >= 0 then
-      P6_33CF(A_DE4C[D].B13, $14)
+      PlaySfxPan(A_DE4C[D].B13, $14)
     else
-      P6_33CF(A_DE4C[D].B13, $14);
+      PlaySfxPan(A_DE4C[D].B13, $14);
   end;
   end;
 end;
@@ -696,7 +696,7 @@ begin
             if V > 0 then
               if AnimHitsRectA(B_E253, I_E186, I_E188, W_C536, V, SX, SY) then Proc9_0056;
             SpawnSpark(SX + B_A09E[Kind] shr 1, SY + B_A1C4[Kind] shr 1, A_DE4C[Tag and $1F].B10, 0);
-            P6_33CF(A_DE4C[Tag and $1F].B11, SX - W_C546);
+            PlaySfxPan(A_DE4C[Tag and $1F].B11, SX - W_C546);
           end
           else
           begin
@@ -774,7 +774,7 @@ begin
                       end
                       else
                         SpawnSpark(B_A09E[Kind] + SX, SY, A_DE4C[B4 and $1F].B10, 0);
-                      P6_33CF(B15, SX - W_C546);
+                      PlaySfxPan(B15, SX - W_C546);
                       B9 := -99;
                       B7 := 0;
                       B12 := 0;
@@ -819,7 +819,7 @@ begin
                     else
                     begin
                       SpawnSpark(B_A09E[Kind] + SX, SY, A_DE4C[B4 and $1F].B10, 0);
-                      P6_33CF(A_DE4C[B4 and $1F].B11, SX - W_C546);
+                      PlaySfxPan(A_DE4C[B4 and $1F].B11, SX - W_C546);
                     end;
                   end;
                   J := $2F;
@@ -855,7 +855,7 @@ begin
               Inc(State);
               Vx := -Vx;
             end;
-            if Saved <> State then P6_33CF(A_DE4C[Tag and $1F].B11, SX - W_C546);
+            if Saved <> State then PlaySfxPan(A_DE4C[Tag and $1F].B11, SX - W_C546);
             if State > $10 then
             begin
               if Vx > 0 then X := SX + B_A09E[Kind] else X := SX;
@@ -877,7 +877,7 @@ begin
                 if V = 0 then
                 begin
                   SpawnSpark(X, Y, A_DE4C[Tag and $1F].B10, 0);
-                  P6_33CF(A_DE4C[Tag and $1F].B11, X - W_C546);
+                  PlaySfxPan(A_DE4C[Tag and $1F].B11, X - W_C546);
                   Kind := 0;
                 end
                 else
@@ -904,7 +904,7 @@ begin
               begin
                 Proc9_0056;
                 SpawnSpark(B_A09E[Kind] shr 1 + SX, B_A1C4[Kind] shr 1 + SY, A_DE4C[Tag and $1F].B10, 0);
-                P6_3364(A_DE4C[Tag and $1F].B11);
+                PlaySfx(A_DE4C[Tag and $1F].B11);
                 Kind := 0;
               end
               else
@@ -914,7 +914,7 @@ begin
                 if not CellFree(X, Y) then
                 begin
                   SpawnSpark(X, Y, A_DE4C[Tag and $1F].B10, 0);
-                  P6_33CF(A_DE4C[Tag and $1F].B11, X - W_C546);
+                  PlaySfxPan(A_DE4C[Tag and $1F].B11, X - W_C546);
                   Kind := 0;
                 end;
               end;

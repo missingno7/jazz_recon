@@ -156,6 +156,14 @@ def main(argv=None):
             failures.append("comparator self-test failed: " + st.stdout.decode("latin-1")[-1500:])
         else:
             print("[verify] comparator self-test OK", file=sys.stderr)
+        if not a.area:  # src/ as a whole must compile: every landed unit against the real landed owners
+            st = subprocess.run([sys.executable, "tools/srccheck.py"], cwd=ROOT, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+            out = st.stdout.decode("latin-1").strip()
+            if st.returncode:
+                failures.append("source tree: " + out[-1500:])
+            else:
+                print("[verify] " + out.splitlines()[-1], file=sys.stderr)
     st = subprocess.run([sys.executable, "tools/status.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT)
     if st.returncode:

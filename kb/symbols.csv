@@ -763,13 +763,13 @@ DS:2FF4,var,StarY,U4,^StarArr,PROV,S20:tools/prove_u4.py,,
 DS:2FF8,var,StarZ,U4,^StarArr,PROV,S20:tools/prove_u4.py,,-1 = unused
 DS:2FFC,var,StarCap,U4,Integer,PROV,S20:tools/prove_u4.py,,target number of live stars
 DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot index
-7:1D5A,proc,P7_1D5A,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,,called with 1 after SetMode13 (font/text setup) | PROV: ClearFont (S20:tools/prove_u7a.py)
-7:1EA5,proc,P7_1EA5,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,,"called with (FONTMN1, 1): load font"
-7:13DB,func,F7_13DB,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,,width of a text string (used to scale the banners) | PROV: TextWidth (S20:tools/prove_u7a.py)
-7:1893,proc,P7_1893,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,,"draw S at X,Y into ScrPtr"
+7:1D5A,proc,ClearFont,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,P7_1D5A,called with 1 after SetMode13 (font/text setup) | PROV: ClearFont (S20:tools/prove_u7a.py)
+7:1EA5,proc,LoadFont,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,P7_1EA5,"called with (FONTMN1, 1): load font"
+7:13DB,func,TextWidth,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,F7_13DB,width of a text string (used to scale the banners) | PROV: TextWidth (S20:tools/prove_u7a.py)
+7:1893,proc,DrawTextKey,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,P7_1893,"draw S at X,Y into ScrPtr"
 6:2CFD,proc,SetVoicesGame,U6B,; far,IMPL,S20:tools/prove_u6b.py,P6_2CFD(PROV S20),"W_7794 := 8 and DrvFn05($10,$C0) when MasiMode is 2, else 4 and DrvFn05(8,$C0)"
 6:3364,proc,PlaySfx,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,P6_3364(PROV S20),play digitized effect N (1..32) on the next of 4 voices (W_7796) via DrvFn15/DrvFn12; PC speaker when B_0A52
-DS:39CC,var,ScrPtr,U7A,Pointer,PROV,S20:tools/prove_u4.py,,set to W_78D4:7D00 by the planet screen
+DS:39CC,var,P_39CC,U7A,Pointer,PROV,S20:tools/prove_u4.py,ScrPtr,set to W_78D4:7D00 by the planet screen
 DS:39D0,var,W_39D0,U7A,Word,PROV,S20:tools/prove_u4.py,,= W_78D4 in the planet screen; segment of the banner buffers | PROV: W_39D0 (S20:build/workers/skel_opus/u2.json)
 DS:39D8,var,W_39D8,U7A,Word,PROV,S20:tools/prove_u4.py,,set to 1 by the planet screen
 DS:0796,const,B_0796,U7_3530,Byte,PROV,S20:tools/prove_u4.py,,cleared with Keys

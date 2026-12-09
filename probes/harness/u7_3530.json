@@ -34,13 +34,17 @@
    "unit": "U6B",
    "routines": [
     {
-     "declaration": "procedure Proc6_380D",
+     "declaration": "procedure StopSound",
      "body": ""
     },
     {
-     "declaration": "procedure Proc6_376B",
+     "declaration": "procedure StartSong",
      "body": ""
     }
+   ],
+   "types": [
+    "type",
+    "TMasiInfo = record Unknown00: array[$00..$4F] of Byte; DosBuf1, DosBuf2: Pointer; end;"
    ]
   },
   {
@@ -452,9 +456,9 @@
   },
   {
    "unit": "U6B",
-   "name": "P_6982",
+   "name": "Info",
    "storage": "var",
-   "type": "^Byte",
+   "type": "^TMasiInfo",
    "offset": "0x6982",
    "size": 4
   },

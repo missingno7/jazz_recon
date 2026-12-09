@@ -27,19 +27,19 @@
    "unit": "U7A",
    "routines": [
     {
-     "declaration": "procedure P7_1D5A(A: Integer)",
+     "declaration": "procedure ClearFont(A: Integer)",
      "body": ""
     },
     {
-     "declaration": "procedure P7_1EA5(const S: string; A: Integer)",
+     "declaration": "procedure LoadFont(const S: string; A: Integer)",
      "body": ""
     },
     {
-     "declaration": "function F7_13DB(const S: string): Integer",
-     "body": "F7_13DB := 0;"
+     "declaration": "function TextWidth(const S: string): Integer",
+     "body": "TextWidth := 0;"
     },
     {
-     "declaration": "procedure P7_1893(X, Y: Integer; const S: string)",
+     "declaration": "procedure DrawTextKey(X, Y: Integer; const S: string)",
      "body": ""
     }
    ]
@@ -132,7 +132,7 @@
   },
   {
    "unit": "U7A",
-   "name": "ScrPtr",
+   "name": "P_39CC",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x39cc",

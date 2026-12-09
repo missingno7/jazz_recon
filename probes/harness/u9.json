@@ -35,11 +35,11 @@
    ],
    "routines": [
     {
-     "declaration": "procedure P6_33CF(A, B: Word)",
+     "declaration": "procedure PlaySfxPan(A, B: Word)",
      "body": ""
     },
     {
-     "declaration": "procedure P6_3364(A: Word)",
+     "declaration": "procedure PlaySfx(A: Word)",
      "body": ""
     }
    ]
