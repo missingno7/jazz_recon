@@ -5,16 +5,24 @@ application 43.6 KB STRICT EXACT, 68.8 KB RELOCATION EQUIVALENT, 77.2 KB PARTIAL
 All 22 Pascal units compile against src/ (srccheck); U5 is assembled from skeleton slices (probes/skeleton/u5.json).
 Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git history.
 
-## Running (wave 9)
+## Phase 2: source quality (owner decision 2026-12-09)
+Binary matching is closed; the goal now is a coherent, readable, deeply understood source: DEBT.md, provisional
+structures, anonymous variables and fields, uncertain unit boundaries, unexplained constants, matching-specific
+constructs. Every change keeps the full build identical (verify.py enforces it). No invented certainty: where the
+original structure cannot be recovered uniquely, the alternatives are recorded.
+
+Metrics at the start (2026-12-09): 165 placeholder data names, 7 placeholder routine names, 44 anonymous
+record fields in U6_3CD7, 83 U_/HG_/Gap fillers, 6 `absolute`, 48 Spare locals, 258 BASM statements in Pascal
+routines (forms: ~120 PROVEN hard, ~70 STRONG after a failed Pascal trial), 149 DEBT rows.
+
+### Running (wave 10)
 | Worker | Scope | Model |
 |---|---|---|
-| `w8_full` | whole-program build prototype (all units, oracle order; report + fixes) | Opus |
-| `w9_pal` | U6_2CB1 palette block 427C-577B as natural declarations; users without aliases | Sonnet |
-| `w9_nmg1`, `w9_nmg2` | names for the U6_3CD7 globals below / from DS:E200 (renames.csv) | Sonnet |
-| `w9_nmr5`, `w9_nmr2` | names for U5 routines/data; U2, U6_0994, U1A, U3, U6B, MASI routines/data | Sonnet |
-
-Naming deliveries are `renames.csv` files applied with `python tools/rename.py FILE --write` (one at a time,
-then `python tools/verify.py`); collisions between workers are settled at landing.
+| `w10_link` | DS:01BC zero block owner/type; the 3 uses edges without reference; U6A/U6_2CB1 cut | Opus |
+| `w10_recs` | record types: named, typed fields (ActRec, SpanRec, DrawRec, AnimDef, TMenu, ...) | Sonnet |
+| `w10_types` | global variable/constant types (DEBT "type" rows, naming notes) | Sonnet |
+| `w10_debt` | DEBT.md triage against the complete tree; work packages (read-only) | Sonnet |
+| `w10_nm7`, `w10_nm4` | names for the remaining placeholder data (rename lists, applied after source copies) | Sonnet |
 
 ## Binary matching: complete
 `src/` alone builds JAZZ.EXE (`tools/build_full.py`); the documented post-link step `tools/package.py` makes it
