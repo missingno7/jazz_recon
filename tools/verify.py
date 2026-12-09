@@ -4,6 +4,14 @@
     python tools/verify.py --fast          # hashes + ledger consistency only (no rebuilds)
     python tools/verify.py --area NAME     # re-prove one ledger
     python tools/verify.py --summary-md    # coverage table for docs/STATUS.md
+    python tools/verify.py --full          # final criterion: fresh whole-program build, byte-identical file
+
+Three levels, never mixed: (1) incremental = every ledger proof re-run (default; an incomplete
+reconstruction passes); (2) --full = tools/build_full.py builds the whole program from scratch into a fresh
+directory and the result must equal the oracle file byte for byte, after only the documented packaging
+step (MZ stub loader names rtm.exe->rtm.000, dpmi16bi.ovl->dpmi.000, tools/package.py) - any other
+difference fails, and a missing build_full.py fails with "no full build yet"; (3) the stub step itself is
+reported separately so compiler output and packaging are never confused. No stale executable is ever read.
 
 Each ledger `config/ledger/<area>.json` names a proof command that rebuilds from source with the pinned
 toolchain and prints {"results": [{"oracle": "SEG:OFF", "length": N, "class": ...}]} on stdout.
@@ -89,11 +97,31 @@ def summary_md(cov) -> str:
     return "\n".join(lines)
 
 
+def verify_full() -> list[str]:
+    """Fresh full build (tools/build_full.py prints the built file path) compared with the oracle file."""
+    script = ROOT / "tools" / "build_full.py"
+    if not script.is_file():
+        return ["FULL: no full build yet (tools/build_full.py missing) - incremental verification only"]
+    p = subprocess.run([sys.executable, str(script)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                       timeout=3600)
+    if p.returncode:
+        return [f"FULL: build_full.py exit {p.returncode}: {p.stderr.decode('latin-1')[-800:]}"]
+    built = Path(p.stdout.decode().strip().splitlines()[-1])
+    data, orig = built.read_bytes(), orc.ORACLE.read_bytes()
+    if hashlib.sha256(data).hexdigest() == orc.ORACLE_SHA:
+        print("[verify] FULL BUILD IDENTICAL to the oracle", file=sys.stderr)
+        return []
+    diffs = [i for i in range(min(len(data), len(orig))) if data[i] != orig[i]]
+    return [f"FULL: built {len(data)} B vs oracle {len(orig)} B, {len(diffs)} differing bytes, first at "
+            f"0x{diffs[0]:X}" if diffs else f"FULL: sizes differ {len(data)} vs {len(orig)}"]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--area")
     ap.add_argument("--summary-md", action="store_true")
+    ap.add_argument("--full", action="store_true", help="fresh whole-program build must equal the oracle file")
     a = ap.parse_args(argv)
     failures = []
     failures += orc.verify_assets()
@@ -117,10 +145,8 @@ def main(argv=None):
                     failures.append(f"STALE {led['area']}:{e['name']} {e['oracle']}+{e['length']}: "
                                     f"ledger {e['class']} understates proof {cls}; record the proven class")
             print(f"[verify] {led['area']}: {len(led['entries'])} entries re-proved", file=sys.stderr)
-    full = ROOT / "build" / "full" / "JAZZ.EXE"
-    if full.is_file():
-        same = hashlib.sha256(full.read_bytes()).hexdigest() == orc.ORACLE_SHA
-        print(f"[verify] full build {'IDENTICAL' if same else 'differs from'} oracle", file=sys.stderr)
+    if a.full:
+        failures += verify_full()
     cov = coverage(load_ledgers())
     if a.summary_md:
         print(summary_md(cov))

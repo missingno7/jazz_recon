@@ -82,6 +82,10 @@ def main():
     print('will change:', *[str(p.relative_to(ROOT)) for p in touched], sep='\n  ')
     if a.dry_run:
         return
+    if not a.no_verify:
+        rc, out = run([sys.executable, 'tools/verify.py'])
+        if rc:
+            fail(f'gate is red before landing; fix it first: {out[-800:]}')
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     bdir = ROOT / 'build' / 'landing_backup' / f'{wd.name}-{stamp}'
     bdir.mkdir(parents=True)
@@ -121,14 +125,12 @@ def main():
         if rc:
             rollback(f'kb check: {out[-800:]}')
         if not a.no_verify:
-            if led:
-                rc, out = run([sys.executable, 'tools/verify.py', '--area', led['area']])
-                print(out.strip()[-1500:])
-                if rc:
-                    rollback(f'verify --area {led["area"]}')
-            rc, out = run([sys.executable, 'tools/verify.py', '--fast'])
+            # the complete gate (every ledger proof rebuilt) inside the rollback boundary: a delivery that
+            # changes a shared source, probe or harness and breaks another area's proof is rolled back
+            rc, out = run([sys.executable, 'tools/verify.py'])
+            print(out.strip()[-1500:])
             if rc:
-                rollback(f'verify --fast: {out[-800:]}')
+                rollback(f'verify (full incremental gate): {out[-800:]}')
     except SystemExit:
         raise
     except Exception as exc:  # noqa: BLE001
