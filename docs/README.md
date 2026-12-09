@@ -12,6 +12,7 @@ file in 11 bytes, the DPMI loader names that the publisher patched after linking
 |---|---|
 | understand the game | [engine/README.md](engine/README.md), then `src/GAME.PAS` (`PlayLevel` is the main loop) |
 | implement it natively | [engine/exactness.md](engine/exactness.md): clocks, arithmetic, random numbers, replay, open points |
+| correct OpenJazz | [openjazz/README.md](openjazz/README.md): where it differs from the original, by importance |
 | find a variable or routine in the original or a running game | [engine/symmap.md](engine/symmap.md), `tools/symmap.py`, `tools/observe.py`, [notes/runtime_experiments.md](notes/runtime_experiments.md) |
 | know how far a name can be trusted | [13_semantic_recovery.md](13_semantic_recovery.md) (tiers: ORIG, XBIN, IMPL, COMM, PROV), `python -P tools/kb.py find NAME` |
 | see what is still unexplained | [DEBT.md](DEBT.md), exactness.md section 6 |
