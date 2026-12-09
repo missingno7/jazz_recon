@@ -589,7 +589,7 @@ DS:3E74,var,MacroBuf,U7_38A2,array[0..1023] of Byte,PROV,S20:tools/prove_u7_38a2
 DS:4274,var,MacroNo,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4276,var,MacroMark,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,PROV: MacroState (S20:tools/prove_u3.py)
-DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus),3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
+DS:E1D4,var,I_E1D4,U6_3CD7,Integer,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus); W_E1D4(PROV S20:tools/rename.py),3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E44A,var,W_E44A,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,GameMode(PROV pilot_opus),1st word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
@@ -804,7 +804,7 @@ DS:E1C8,var,I_E1C8,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,energy level | P
 DS:E1DA,var,W_E1DA,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,counter shown at 06BAh
 DS:E1DC,var,W_E1DC,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw | PROV: I_E1DC (S20:tools/prove_u9.py)
 DS:E200,var,B_E200,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,nonzero enables score count-up and bar updates | PROV: B_E200 (S20:tools/prove_u9.py)
-DS:E212,var,W_E212,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw | PROV: W_E212 (S20:tools/prove_u5.py)
+DS:E212,var,I_E212,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,W_E212(PROV S20:tools/rename.py),nonzero suppresses the timer redraw | PROV: I_E212 (S20:tools/prove_u5.py)
 DS:E234,var,A_E234,U6_3CD7,array[0..3] of Word,PROV,S20:tools/prove_u4c.py,,per-character counter indexed by B_E42C (extent guessed)
 DS:E42C,var,B_E42C,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,selected character (portrait face index)
 DS:E450,var,B_E450,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,portrait state: face loaded or effect countdown above F1h
@@ -981,13 +981,13 @@ DS:E134,var,A_E134,U6_3CD7,array[0..15] of Integer,PROV,S20:tools/prove_u9.py,,a
 DS:E154,var,B_E154,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,"animation list animation number (+ $80 flag), 0 = free"
 DS:E164,var,B_E164,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,animation list frame
 DS:E1EA,var,B_E1EA,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,gravity step added to the vertical velocity of effects
-DS:E1E2,var,W_E1E2,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,index of the last spawned actor | PROV: I_E1E2 (S20:tools/prove_u8.py)
+DS:E1E2,var,I_E1E2,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,W_E1E2(PROV S20:tools/rename.py),index of the last spawned actor | PROV: I_E1E2 (S20:tools/prove_u8.py)
 DS:E1EC,var,W_E1EC,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
 DS:E1EE,var,W_E1EE,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
 DS:E1F0,var,B_E1F0,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
 DS:E1F2,var,B_E1F2,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
 DS:E1F3,var,B_E1F3,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
-DS:E1F4,var,W_E1F4,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,PROV: W_E1F4 (S20:tools/prove_u5.py) | PROV: W_E1F4 (S20:tools/prove_u5.py signed compares at 5:40FF)
+DS:E1F4,var,I_E1F4,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,W_E1F4(PROV S20:tools/rename.py),PROV: I_E1F4 (S20:tools/prove_u5.py) | PROV: I_E1F4 (S20:tools/prove_u5.py signed compares at 5:40FF)
 DS:E1F6,var,W_E1F6,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,trail ring index (0..31)
 DS:E1FC,var,I_E1FC,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,,
 DS:E202,var,B_E202,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
@@ -1099,7 +1099,7 @@ DS:1652,var,FileMode,,Byte,ORIG,S09:System ; S20:tools/prove_u2.py,,System.FileM
 2:0DF8,proc,ShowLevelTitle,U2,(Kind: Integer); near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"level title card: builds the title (loading + planet name from PLANET.nnn + level number) per Kind 0 level, 1 secret, 2 bonus, 3 skipping; sets the palette and blits the banner"
 2:13D3,proc,StartMenuSong,U2,; near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"if sound on and no song running: DrvFn15 for the voices, LoadSong(MENUSNG.PSM), StartSong, B_7798 := True"
 2:1444,proc,StopMenuSong,U2,; near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"stops and frees the running song (B_7798), DrvFn28 when B_0A54"
-2:14C7,proc,LevelEndFlow,U2,; near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"level end sequence: title cards and .0SC screens (BONUS, CONTINUE, CHEAT, ENDE1, ORDER, DEAD) driven by B_E41A, I_E1C6 and the level words W_E1D4/W_E1D6"
+2:14C7,proc,LevelEndFlow,U2,; near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"level end sequence: title cards and .0SC screens (BONUS, CONTINUE, CHEAT, ENDE1, ORDER, DEAD) driven by B_E41A, I_E1C6 and the level words I_E1D4/W_E1D6"
 2:183D,proc,EnterGraphics,U2,(Dummy: Word); near,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"SetUpVideoMode; when W_E44A = $FFFF runs the U1A/U5 screens, else U3 routine; the parameter is unused"
 DS:1678,var,I_1678,U2,Integer,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,frame counter of DrawTitleFx / DrawPlasma (cdq: Integer)
 DS:167A,var,I_167A,U2,Integer,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,last timer tick seen by DrawTitleFx (copy of I_3E48)
@@ -1112,7 +1112,7 @@ DS:25E8,var,A_25E8,U2,array[0..511] of Byte,PROV,S20:tools/prove_u2.py (build/wo
 DS:27E8,var,A_27E8,U2,array[0..24] of Word,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,text column saved by ScrollTextIn
 DS:281A,var,W_281A,U2,Word,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,ScrollTextIn column offset
 DS:E244,var,B_E244,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"saved level (copy of W_E1D6 low byte), 99 = none"
-DS:E245,var,B_E245,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"saved planet (copy of W_E1D4 low byte), 99 = none"
+DS:E245,var,B_E245,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"saved planet (copy of I_E1D4 low byte), 99 = none"
 DS:E41A,var,B_E41A,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,"level end result code (1 quit, 2 finished, 4, 5/6 secret/skip, 9 bonus) | PROV: B_E41A (S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton))"
 DS:E44C,var,B_E44C,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,non-zero: bonus level pending
 DS:E5E0,var,S_E5E0,U6_3CD7,string[27],PROV,S20:tools/prove_u2.py (build/workers/w6_u2a/trials.jsonl),,screen file name shown at level start (P7_301E argument)
@@ -1166,7 +1166,7 @@ DS:78E4,var,W_78E4,U6_3CD7,Word,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/pr
 2:65DB,proc,Blend,U2,"(SegA, SegB, DstOfs, SrcOfs: Word; MulA, MulB: Byte); near; nested in EpisodeMenu (static link)",PROV,S20:tools/prove_u2.py,,"cross-fade of the 136x110 box at A000:3F24 (x164,y50): XlatTab[i]=Gray[i]*MulA/128+16, XlatTab2[i]=Gray[i]*MulB/128, then per pixel XlatTab[GS image]+XlatTab2[FS image] (386 loop, bp as row counter)"
 2:66B9,proc,PutPicture,U2,(var Src; Dest: Word); near; assembler; nested in EpisodeMenu (static link),PROV,S20:tools/prove_u2.py,,copies a 134x110 box (rep movsw per row) from Src to page Dest at offset 3F24
 2:66DD,proc,MessageBox,U2,"(const L1, L2, L3, L4: string); near; nested in EpisodeMenu (static link)",PROV,S20:tools/prove_u2.py,,"centred framed 4-line message box (width = widest line + 40, y 70..144) drawn on page 6 then shown; restores W_39D0"
-2:68E0,func,EpisodeAvailable,U2,(): Boolean; near; nested in EpisodeMenu (static link),PROV,S20:tools/prove_u2.py,,"wraps I_E1D8 to 0..9, sets W_E1D4/W_E44A (macro header words) and tests that LEVEL0.nnn and SPRITES.nnn exist; sets W_E1DA := 0"
+2:68E0,func,EpisodeAvailable,U2,(): Boolean; near; nested in EpisodeMenu (static link),PROV,S20:tools/prove_u2.py,,"wraps I_E1D8 to 0..9, sets I_E1D4/W_E44A (macro header words) and tests that LEVEL0.nnn and SPRITES.nnn exist; sets W_E1DA := 0"
 2:6A92,proc,GrayPalette,U2,(); near; nested in EpisodeMenu (static link),PROV,S20:tools/prove_u2.py,,"palette 4E7C to PalA and Pal457C, colours $50..$EF to grey (30R+59G+11B)/100, FadeToPalette(Pal457C,16)"
 2:6B29,proc,RestorePalette,U2,(); near; nested in EpisodeMenu (static link),PROV,S20:tools/prove_u2.py,,"MoveBytes(4E7C, Pal457C, $300); FadeToPalette(Pal457C, 16)"
 2:6B4E,proc,Highlight,U2,"(Idx, Delta: Integer); near; assembler; nested in EpisodeMenu (static link)",PROV,S20:tools/prove_u2.py,,"146x15 box at (MenuX[Idx]+6, MenuY[Idx]+2) of W_39D0: pixel := Lo(Delta) - (pixel and 7)"
@@ -1360,14 +1360,14 @@ DS:361E,var,B_361E,U5,Boolean,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),
 DS:3620,var,B_3620,U5,Boolean,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,HYPOTHESIS: left cells (I_E186+3) at I_E188+$1F and +$28 free | PROV: B_3620 (S20:tools/prove_u5.py)
 DS:3621,var,B_3621,U5,Boolean,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,HYPOTHESIS: right cells (I_E186+5) at I_E188+$1F and +$28 free | PROV: B_3621 (S20:tools/prove_u5.py)
 DS:3622,var,B_3622,U5,Boolean,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,set by the HOCUS cheat when a random warp target was found | PROV: B_3622 (S20:tools/prove_u5.py)
-DS:3626,var,W_3626,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,"HOCUS cheat: random tile column, then x32 as the warp target X | PROV: I_3626 (S20:tools/prove_u5.py)"
-DS:3628,var,W_3628,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,"HOCUS cheat: random tile row, then x32 as the warp target Y | PROV: I_3628 (S20:tools/prove_u5.py)"
+DS:3626,var,I_3626,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_3626(PROV S20:tools/rename.py),"HOCUS cheat: random tile column, then x32 as the warp target X | PROV: I_3626 (S20:tools/prove_u5.py)"
+DS:3628,var,I_3628,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_3628(PROV S20:tools/rename.py),"HOCUS cheat: random tile row, then x32 as the warp target Y | PROV: I_3628 (S20:tools/prove_u5.py)"
 DS:362C,var,W_362C,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,HUD message X position ($53 set by the cheats) | PROV: W_362C (S20:tools/prove_u5.py)
 DS:362E,var,W_362E,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,HUD message Y position ($1E set by the cheats) | PROV: W_362E (S20:tools/prove_u5.py)
-DS:3630,var,W_3630,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by cheat MARK; use unknown | PROV: W_3630 (S20:tools/prove_u5.py) | PROV: I_3630 (S20:tools/prove_u5.py)
+DS:3630,var,I_3630,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_3630(PROV S20:tools/rename.py),cleared by cheat MARK; use unknown | PROV: I_3630 (S20:tools/prove_u5.py) | PROV: I_3630 (S20:tools/prove_u5.py)
 DS:3632,var,W_3632,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; use unknown
 DS:3634,var,W_3634,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; use unknown
-DS:363A,var,W_363A,U5,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cheat message timer / palette flash steps set with the HUD message | PROV: I_363A (S20:tools/prove_u5.py)
+DS:363A,var,I_363A,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_363A(PROV S20:tools/rename.py),cheat message timer / palette flash steps set with the HUD message | PROV: I_363A (S20:tools/prove_u5.py)
 DS:3642,var,B_3642,U5,Boolean,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,HYPOTHESIS: a corner tile of type $7A is under the player (CheckPlayerTiles) | PROV: B_3642 (S20:tools/prove_u5.py)
 DS:3644,var,B_3644,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by ScrollBy; use unknown
 DS:364E,var,B_364E,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; use unknown
@@ -1376,15 +1376,15 @@ DS:365C,var,B_365C,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cl
 DS:3660,var,B_3660,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; use unknown | PROV: B_3660 (S20:tools/prove_u5.py)
 DS:3662,var,S_3662,U5,string[20],PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,"HUD message text (cheat names, BIG GUN ...) | PROV: S_3662 (S20:tools/prove_u5.py)"
 DS:E1DE,var,B_E1DE,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; tested by CheckPlayerTiles | PROV: B_E1DE (S20:tools/prove_u5.py)
-DS:E1E6,var,W_E1E6,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E6 (S20:tools/prove_u5.py) | PROV: I_E1E6 (S20:tools/prove_u8.py)
-DS:E1E8,var,W_E1E8,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E8 (S20:tools/prove_u5.py) | PROV: I_E1E8 (S20:tools/prove_u8.py)
+DS:E1E6,var,I_E1E6,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_E1E6(PROV S20:tools/rename.py),cleared by the unit initialisation | PROV: I_E1E6 (S20:tools/prove_u5.py) | PROV: I_E1E6 (S20:tools/prove_u8.py)
+DS:E1E8,var,I_E1E8,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_E1E8(PROV S20:tools/rename.py),cleared by the unit initialisation | PROV: I_E1E8 (S20:tools/prove_u5.py) | PROV: I_E1E8 (S20:tools/prove_u8.py)
 DS:E41E,var,B_E41E,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: B_E41E (S20:tools/prove_u5.py)
 DS:E206,var,W_E206,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation
 DS:E49E,var,P_E49E,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves left | PROV: P_E49E (S20:tools/prove_u5.py)
 DS:E4A2,var,P_E4A2,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves right | PROV: P_E4A2 (S20:tools/prove_u5.py)
 DS:E4A6,var,P_E4A6,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves up | PROV: P_E4A6 (S20:tools/prove_u5.py)
 DS:E4AA,var,P_E4AA,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves down | PROV: P_E4AA (S20:tools/prove_u5.py)
-DS:E4AE,var,W_E4AE,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,shown by the CHECK cheat | PROV: I_E4AE (S20:tools/prove_u8.py)
+DS:E4AE,var,I_E4AE,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_E4AE(PROV S20:tools/rename.py),shown by the CHECK cheat | PROV: I_E4AE (S20:tools/prove_u8.py)
 DS:E196,var,B_E196,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,animation frame counter of the fixed element drawn by RenderFrame (reset when it passes the animation frame count)
 DS:E24A,var,W_E24A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,last draw record index of the first sprite pass (set by RenderFrame / P5_56E6)
 DS:EA6C,var,I_EA6C,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,last span record index of page 1 (-1 = none) | PROV: I_EA6C (S20:tools/prove_u1a.py)
@@ -1394,9 +1394,9 @@ DS:E436,var,I_E436,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_
 DS:E438,var,W_E438,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,copy of W_E18A taken when the event sound was started
 DS:E43A,var,W_E43A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,byte 24 of that event record | PROV: W_E43A (S20:tools/prove_u5.py)
 DS:E431,var,B_E431,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,event sound already started | PROV: B_E431 (S20:tools/prove_u5.py)
-DS:E466,var,W_E466,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,set to 1000 by cheat ARJAN | PROV: I_E466 (S20:tools/prove_u5.py)
+DS:E466,var,I_E466,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),W_E466(PROV S20:tools/rename.py),set to 1000 by cheat ARJAN | PROV: I_E466 (S20:tools/prove_u5.py)
 5:6828,proc,P5_6828,U5,; far,PROV,S20:tools/prove_u5.py,,"in-level main loop (called by U2 LevelEndFlow/EnterGraphics): level setup, then per frame input, demo macro record/playback, menus (GameMenu/SlotMenu), player movement against CellFree, animation choice B_E253, camera, actors, display flip; ends when B_E666 > $40; literal pool 681E-6827 (GET READY)"
-8:3D2B,proc,P8_3D2B,U8,; far,PROV,S20:tools/prove_u5.py,,called once per frame by P5_6828 after the player move; no arguments | PROV: UpdateActors (S20:tools/prove_u8.py)
+8:3D2B,proc,UpdateActors,U8,; far,PROV,S20:tools/prove_u5.py,P8_3D2B(PROV S20:tools/rename.py),called once per frame by P5_6828 after the player move; no arguments | PROV: UpdateActors (S20:tools/prove_u8.py)
 DS:3608,var,A_3608,U5,array[0..1] of Integer,PROV,S20:tools/prove_u5.py,,two-slot history of the camera X step
 DS:360C,var,A_360C,U5,array[0..1] of Integer,PROV,S20:tools/prove_u5.py,,"two-slot history of the camera Y step, smoothed"
 DS:3610,var,I_3610,U5,Integer,PROV,S20:tools/prove_u5.py,,history slot 0/1
@@ -1420,12 +1420,12 @@ DS:E19A,var,W_E19A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,W_E18A frame of the 
 DS:E1E0,var,I_E1E0,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,PROV: I_E1E0 (S20:tools/prove_u5.py)
 DS:E1F8,var,I_E1F8,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,X base of the extra shot source (with B_E472/B_E473 sprite offsets)
 DS:E1FA,var,I_E1FA,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,Y base of the extra shot source
-DS:E222,var,W_E222,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E184 when I_E1DC runs out | PROV: I_E222 (S20:tools/prove_u1a.py)
-DS:E224,var,W_E224,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E188 | PROV: I_E224 (S20:tools/prove_u1a.py)
+DS:E222,var,I_E222,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,W_E222(PROV S20:tools/rename.py),value restored into I_E184 when I_E1DC runs out | PROV: I_E222 (S20:tools/prove_u1a.py)
+DS:E224,var,I_E224,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,W_E224(PROV S20:tools/rename.py),value restored into I_E188 | PROV: I_E224 (S20:tools/prove_u1a.py)
 DS:E226,var,W_E226,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into W_C544 | PROV: W_E226 (S20:tools/prove_u1a.py)
-DS:E228,var,W_E228,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_C548 | PROV: I_E228 (S20:tools/prove_u1a.py)
+DS:E228,var,I_E228,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,W_E228(PROV S20:tools/rename.py),value restored into I_C548 | PROV: I_E228 (S20:tools/prove_u1a.py)
 DS:E254,var,B_E254,U6_3CD7,array[0..43] of Word,PROV,S20:tools/prove_u5.py,,"player animation table (copied from B_E2AC[n]); indexed by B_E253; entries 6..9 shot-source sprites; type was array[0..87] of Byte | PROV: B_E254 (S20:tools/prove_u5.py word reads DS:E260-E266 / E290; 5:8766 shl di,1)"
-DS:E416,var,W_E416,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,autofire interval (cwd in P5_6828); type was Word
+DS:E416,var,I_E416,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,W_E416(PROV S20:tools/rename.py),autofire interval (cwd in P5_6828); type was Word
 DS:E422,var,B_E422,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py,,extra shot source active
 DS:E424,var,W_E424,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,W_E18A frame of the last extra shot
 DS:E44E,var,B_E44E,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py,,last selected weapon
@@ -1443,7 +1443,7 @@ DS:E17E,var,I_E17E,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,copied to W_E182 
 5:2CC4,proc,P5_2CC4,U5,"(Steps, R, G, B: Byte); near",PROV,S20:tools/prove_u5.py call sites 5:3A32 / 5:464F,,declaration hypothesis (w8_u5b): calls push 4 imm8 words | PROV: P5_2CC4 (S20:tools/prove_u5.py)
 5:31B8,proc,P5_31B8,U5,(var A: ActRec); near,PROV,S20:tools/prove_u5.py call site 5:3D8E pushes ds:di of A_D55C[I],,declaration hypothesis | PROV: P5_31B8 (S20:tools/prove_u5.py)
 5:2BAC,proc,P5_2BAC,U5,"(Ext, Num: Integer); near",PROV,S20:tools/prove_u5.py call site 5:458F,,declaration hypothesis (w8_u5b) | PROV: P5_2BAC (S20:tools/prove_u5.py)
-1:2ED3,proc,StartLevel,U1A,; far,IMPL,S20:tools/prove_u1a.py,P1_2ED3(PROV S20:src/U1A.PAS placeholder),"level start (far callers 2:1599, 2:184D): LoadWorld, theme palettes by B_E428 (DS:427C/487C/4B7C/4E7C/517C/547C), music/sfx reload, clears actor/shot/effect/draw lists, planet approach (ShowApproach) when C_148E <> W_E1D4, split screen + panel, scroll origin from W_E22A/W_E22C, fade-in"
+1:2ED3,proc,StartLevel,U1A,; far,IMPL,S20:tools/prove_u1a.py,P1_2ED3(PROV S20:src/U1A.PAS placeholder),"level start (far callers 2:1599, 2:184D): LoadWorld, theme palettes by B_E428 (DS:427C/487C/4B7C/4E7C/517C/547C), music/sfx reload, clears actor/shot/effect/draw lists, planet approach (ShowApproach) when C_148E <> I_E1D4, split screen + panel, scroll origin from W_E22A/W_E22C, fade-in"
 DS:E184,var,I_E184,U6_3CD7,Integer,PROV,S20:tools/prove_u1a.py,,I_E186 * 4 at level start (x origin in pixels)
 DS:39B2,var,B_39B2,U7A,array[0..2] of Byte,IMPL,S20:tools/prove_u7a.py,,line height per font slot (header byte 2 of the .0FN file; added to W_39E4 on a new text line)
 DS:39B6,var,B_39B6,U7A,array[0..2] of Byte,IMPL,S20:tools/prove_u7a.py,,space/missing-glyph advance per font slot (header byte 1 of the .0FN file)
@@ -1510,8 +1510,8 @@ DS:E4B0,var,I_E4B0,U6_3CD7,Integer,PROV,S20:tools/prove_u8.py,,live actor count 
 5:524C,proc,P5_524C,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: hero position trail: writes I_E184/I_E188 into the 32-entry ring at segscr[1]:$F000 (index W_E1F6), averages four older samples into W_E1F8/W_E1FA (bob from A_03D8) and queues the trailing animation with QueueAnim"
 5:547A,proc,P5_547A,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: level result tally animation: every third call moves I_E1AC / I_E1A6 into the score L_E18C (10 or 1 at a time), counts I_E19C/I_E19E up to I_E1A2/I_E1A4, plays B_E441 per step, draws the counters with P5_2705 (percent signs on the two ratios, score x10) and ends the level with the fade to Buf6308/PalA when nothing changed for $B4 ticks"
 5:56E6,proc,P5_56E6,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: overlay messages: DEMO while a macro plays (MacroNo > 0), the sliding text S_3662 (W_362C/W_362E) and PAUSE (W_3654 = 1) via P5_2534; sets B_365C when something was drawn, otherwise resets W_E24A"
-5:5791,proc,P5_5791,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: level end: adds the pending bonus I_E1AC/I_E1A6 to the score L_E18C, raises I_E19C/I_E19E to I_E1A2/I_E1A4, sets W_E212 = 3 and B_E41A (9 bonus / 2 finished), clears Buf6308 and starts the fade to PalA"
-5:585E,proc,P5_585E,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: results screen text: labels Time, enemies, items, perfect, score with P5_2903 and, when W_E212 = 3, the values (counters with %, score with a trailing 0) with P5_2A2A"
+5:5791,proc,P5_5791,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: level end: adds the pending bonus I_E1AC/I_E1A6 to the score L_E18C, raises I_E19C/I_E19E to I_E1A2/I_E1A4, sets I_E212 = 3 and B_E41A (9 bonus / 2 finished), clears Buf6308 and starts the fade to PalA"
+5:585E,proc,P5_585E,U5,; near,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"HYPOTHESIS: results screen text: labels Time, enemies, items, perfect, score with P5_2903 and, when I_E212 = 3, the values (counters with %, score with a trailing 0) with P5_2A2A"
 DS:02D8,const,A_02D8,U5,array[0..255] of ShortInt,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,wave table (1..31) indexed by B0 of a SparkRec (P5_4CD7)
 DS:04D8,const,C_04D8,U5,array[0..255] of Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,frame/phase table 0..3 indexed by B0 of a SparkRec (P5_4CD7); the former 384-byte C_04D8 is split here (04D8-05D7) and A_05D8 (05D8-0657)
 DS:05D8,const,A_05D8,U5,array[0..127] of ShortInt,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"circle table (-16..16, period 128) read at W_364A + k and $7F for the orbiting animations of P5_4CD7"

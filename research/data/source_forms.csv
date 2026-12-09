@@ -180,7 +180,7 @@ loc,routine,form,label,evidence
 1:2ED3,U1A.StartLevel,asm statement,STRONG,"failed Pascal trial (step2_u1a trials.jsonl line 3): T3 Pascal attempt for theme-0 asm loop: for I := 0 to $3FFF do WordBuf(P_8DF0^)[I] := ... and $7FFF; predict DIFF (memory loop counter, no cx/dec/jne)"
 7:211F,U7A.RevealPage,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 7:223D,U7A.RunPage,asm statement,PROVEN,"hard: rep stosw, 386 operand/address size (66h/67h)"
-8:3D2B,U8.P8_3D2B,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
+8:3D2B,U8.UpdateActors,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
 5:1499,U5.P5_1499,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < W_C546 then A := W_C546; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
 5:284B,U5.P5_284B,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
 5:2B54,U5.P5_2B54,assembler,PROVEN,frameless; hard: loop
