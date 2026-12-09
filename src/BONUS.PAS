@@ -12,8 +12,10 @@ unit Bonus;
 interface
 
 type
-  { An event cell found around the player this frame: event number, world position of the cell in texels (low byte
-    of the tile number times 32) and the offset of the cell in the event map (to clear it when collected). }
+  { An event cell found around the player this frame: event number, position of the cell in texels in the frame of
+    CamX/CamY (X = (cell column - 4) mod 256 * 32, Y likewise: the event map is read 4 cells to the right and below
+    where the hero's position CamX/CamY sits, because the hero's own cell is CamTile + 4) and the offset of the cell in
+    the event map (to clear it when collected). ProjectSprite then adds 16 for the centre of the cell. }
   BonusHit = record
     Ev, X, Y, Ofs: Word;
   end;
@@ -96,7 +98,18 @@ implementation
 uses Crt, MASI, Clock, SprComp, U6A, Audio, Vga, Globals, VMode, Keyboard, MacroJoy;
 
 const
-  { Collision class of each group of 16 floor tiles (indexed by tile number shr 4). }
+  { Indices of KeyCfg (the configured scan code of each action) and the fixed scan codes this unit reads. }
+  KeyUp = 0;     { accelerate }
+  KeyDown = 1;   { brake and reverse }
+  KeyLeft = 2;
+  KeyRight = 3;
+  KeyFire = 4;   { dash }
+  KeyJump = 6;
+  ScanP = $19;
+  ScanT = $14;
+  ScanF1 = $3B;
+
+  { Collision class of each group of 16 floor tiles (indexed by the floor texel colour shr 4). }
   CellKind: array[0..15] of Byte = (0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4);
 
 const
@@ -282,7 +295,10 @@ end;
   (i shr 8) + 64, column (i and $FF) + 64, modulo 256 (the map is a torus). The tile set file holds an
   832 x 20 background ($4100 bytes: a 512-pixel panorama whose first 320 columns are repeated after it to allow
   wrap-around scrolling), the 768-byte palette and the tiles (up to 60 of 32 x 32 bytes). The background is copied to
-  video memory twice, the second copy starting at plane 2 (shifted by two pixels), for DrawSky. }
+  video memory twice, the second copy starting at plane 2 (shifted by two pixels), for DrawSky. The background chunk
+  decodes to $6800 bytes (832 x 32), of which only the first $4100 are used; the tiles then overwrite it. The 16 sound
+  rates are words (SfxRate) and the 16 sound names 9-byte Pascal strings (the first $90 bytes of SfxName). The chunk
+  that fills the maps is $FFFF bytes long, so the cell that would land at offset $403F keeps stale contents. }
 procedure LoadBonusMap;
 var
   F: File;
@@ -354,8 +370,15 @@ asm
   db 11h, 22h, 44h, 88h
 end;
 
-{ Loads the bonus sprites from Name (BONUS.000: entry count, index of the first font entry, then 8-byte entry
-  headers w, h, kind, size). Three kinds are compiled to code, packed into the 64000-byte buffers segscr[6..15] and
+{ Loads the bonus sprites from Name. BONUS.000: word entry count, word index of the first font entry, then per entry
+  a header of four words (w, h, a, b) followed by its data; the unit of w and the meaning of a, b depend on the kind:
+    plain (a = $FFFF): w in pixels, b bytes of 8-bit pixels (w * h, colour 0 transparent);
+    masked hero sprite (entries before the font): w in groups of 4 pixels, b = w * h bytes, the plane mask of each group
+      (as in LOADER's latch frames, but without a row table), read first, then the four planes of a bytes each: the
+      groups that are not empty, which go to video memory;
+    font (entries from the font index on): w in pixels, a = bytes of each of the four planes (a plane is w / 4
+      rounded up, times h), b unused, then the four planes.
+  Three kinds are compiled to code, packed into the 64000-byte buffers segscr[6..15] and
   addressed by FramePtr/FrameW/FrameH; Tabs.FirstFrame[entry] gives the first frame of an entry:
     plain (kind $FFFF, the map objects): scaled to ScaleSteps sizes (size k = k / 10, k = 1..32), one frame each;
     masked hero sprites (entries before the font): planar data goes to off-screen video memory from $A900, the code
@@ -917,7 +940,7 @@ var
   RelY, RelX: Integer;
   Unused12: Integer;
   SX, SY, Z: Integer;
-  L, L2: Longint;
+  ZLong, LatLong: Longint; { 32-bit depth and lateral offset before they are narrowed to Z and SX }
   Unused24: array[0..3] of Integer;
   CA, CB: Integer;
   Unused2E: Integer;
@@ -977,17 +1000,17 @@ begin
     idiv cx
     mov CB, ax
   end;
-  L := (RelX * CA - RelY * CB) div RotShift;
-  if (L <= -NearZ) or (L > CullRange) then
+  ZLong := (RelX * CA - RelY * CB) div RotShift;
+  if (ZLong <= -NearZ) or (ZLong > CullRange) then
   begin
     ProjectSprite := 0;
     Exit;
   end;
-  Z := L;
+  Z := ZLong;
   SY := ProjFocal div (Z + NearZ) + HorizonY;
-  L2 := (RelY * CA + RelX * CB) div RotShift;
-  L2 := L2 * LateralScale div (Z div 4 + 20) + ScreenMidX;
-  SX := L2;
+  LatLong := (RelY * CA + RelX * CB) div RotShift;
+  LatLong := LatLong * LateralScale div (Z div 4 + 20) + ScreenMidX;
+  SX := LatLong;
   if (SY > 0) and (SY < 210) and (SX > -8) and (SX < 320) then
   begin
     ProjY := SY;
@@ -5473,7 +5496,7 @@ begin
           BumpPhase := GameTick and 3;
           ForwardSpeed := -ForwardSpeed;
           DashTimer := 0;
-          Keys[KeyCfg[4]] := 0;
+          Keys[KeyCfg[KeyFire]] := 0;
         end;
       FloorSoft2, FloorSoft3:
         if FloorDiv > NearGroundDiv then
@@ -5772,7 +5795,7 @@ begin
         Unread2F54 := GameTick shr 1 and 1;
         if (JoyOn = True) and (JoyDirX = 0) then Unread2F50 := 0;
         Braking := False;
-        if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (BumpAnim = 0) then
+        if ((Keys[KeyCfg[KeyLeft]] <> 0) or (JoyDirX = -1)) and (BumpAnim = 0) then
         begin
           IdleTicks := 0;
           if JoyDirX = -1 then
@@ -5782,9 +5805,9 @@ begin
           else if TurnSpeed > -5 then
             Dec(TurnSpeed, FrameParity);
         end
-        else if (Keys[KeyCfg[3]] = 0) and (JoyDirX <> 1) and (TurnSpeed < 0) then
+        else if (Keys[KeyCfg[KeyRight]] = 0) and (JoyDirX <> 1) and (TurnSpeed < 0) then
           Inc(TurnSpeed);
-        if ((Keys[KeyCfg[3]] <> 0) or (JoyDirX = 1)) and (BumpAnim = 0) then
+        if ((Keys[KeyCfg[KeyRight]] <> 0) or (JoyDirX = 1)) and (BumpAnim = 0) then
         begin
           IdleTicks := 0;
           if JoyDirX = 1 then
@@ -5794,34 +5817,34 @@ begin
           else if TurnSpeed < 5 then
             Inc(TurnSpeed, FrameParity);
         end
-        else if (Keys[KeyCfg[2]] = 0) and (JoyDirX <> -1) and (TurnSpeed > 0) then
+        else if (Keys[KeyCfg[KeyLeft]] = 0) and (JoyDirX <> -1) and (TurnSpeed > 0) then
           Dec(TurnSpeed, FrameParity);
-        if (Keys[KeyCfg[4]] <> 0) and (BumpAnim = 0) then
+        if (Keys[KeyCfg[KeyFire]] <> 0) and (BumpAnim = 0) then
         begin
           IdleTicks := 0;
           DashTimer := DashFrames;
-          Keys[KeyCfg[4]] := 0;
+          Keys[KeyCfg[KeyFire]] := 0;
         end;
         Inc(TapTimer);
         if TapTimer > 10000 then TapTimer := 1000;
-        if ((Keys[KeyCfg[0]] <> 0) or FirePressed) and (BumpAnim = 0) then
+        if ((Keys[KeyCfg[KeyUp]] <> 0) or FirePressed) and (BumpAnim = 0) then
         begin
           case Lo(TapTimer) of  { original bug: only the low byte, so 258..261 etc. also count as a double tap }
             2..5:
               begin
                 DashTimer := DashFrames;
                 FirePressed := False;
-                Keys[KeyCfg[0]] := 0;
+                Keys[KeyCfg[KeyUp]] := 0;
               end;
           end;
           TapTimer := 0;
           IdleTicks := 0;
           if ForwardSpeed < MaxRunSpeed then Inc(ForwardSpeed, FrameParity);
         end
-        else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (DashTimer = 0) and (ForwardSpeed > 0) and
+        else if (Keys[KeyCfg[KeyDown]] = 0) and (JoyDirY <> 1) and (DashTimer = 0) and (ForwardSpeed > 0) and
           (GameTick and 3 = 1) then
           Dec(ForwardSpeed);
-        if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
+        if (Keys[KeyCfg[KeyDown]] <> 0) or (JoyDirY = 1) then
         begin
           IdleTicks := 0;
           if ForwardSpeed > -8 then
@@ -5842,9 +5865,9 @@ begin
             Dec(ForwardSpeed, FrameParity);
           end;
         end
-        else if (Keys[KeyCfg[0]] = 0) and (ForwardSpeed < 0) then
+        else if (Keys[KeyCfg[KeyUp]] = 0) and (ForwardSpeed < 0) then
           Inc(ForwardSpeed, FrameParity);
-        if (Keys[KeyCfg[6]] <> 0) or JumpPressed then
+        if (Keys[KeyCfg[KeyJump]] <> 0) or JumpPressed then
         begin
           IdleTicks := 0;
           if (BumpAnim = 0) and (FloorDivVel >= 8) then
@@ -5860,7 +5883,7 @@ begin
               PlaySfx(1);
           end;
         end;
-        if (Keys[$19] <> 0) and (WarpCounter > $26) then  { P: pause }
+        if (Keys[ScanP] <> 0) and (WarpCounter > $26) then  { P: pause }
         begin
           SavedTimeLeft := TimeLeft;
           SavedSubSecond := SubSecond;
@@ -5905,22 +5928,22 @@ begin
           TimeLeft := SavedTimeLeft;
           SubSecond := SavedSubSecond;
         end;
-        if Keys[$58] <> 0 then FillBytes(Keys, SizeOf(Keys), 0);  { F12 }
+        if Keys[ScanF12] <> 0 then FillBytes(Keys, SizeOf(Keys), 0);  { F12 }
         VolumeKeys;
-        if Keys[$3B] <> 0 then  { F1: next floor renderer }
+        if Keys[ScanF1] <> 0 then  { F1: next floor renderer }
         begin
           Inc(DrawMode);
           if DrawMode > 2 then DrawMode := 0;
-          Keys[$3B] := 0;
+          Keys[ScanF1] := 0;
         end;
-        if Keys[$14] <> 0 then  { T: slow motion }
+        if Keys[ScanT] <> 0 then  { T: slow motion }
         begin
-          Keys[$14] := 0;
+          Keys[ScanT] := 0;
           SlowMotion := not SlowMotion;
         end;
-        if (Keys[1] <> 0) and (LevelEndTimer = 0) and (WarpCounter > $26) then  { Esc: QUIT Y/N }
+        if (Keys[ScanEsc] <> 0) and (LevelEndTimer = 0) and (WarpCounter > $26) then  { Esc: QUIT Y/N }
         begin
-          Keys[1] := 0;
+          Keys[ScanEsc] := 0;
           SavedTimeLeft := TimeLeft;
           SavedSubSecond := SubSecond;
           Unread2F5E := GameTick;
@@ -5945,7 +5968,7 @@ begin
           repeat
             if SoundReady then PollMusic;
           until KeyPressed;
-          if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
+          if (Keys[ScanY] <> 0) or (Keys[ScanZ] <> 0) then  { Y, or Z on German keyboards }
           begin
             LevelResult := BonusQuit;
             LevelEndTimer := 1;

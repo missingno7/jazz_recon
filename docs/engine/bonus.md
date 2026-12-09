@@ -61,7 +61,11 @@ InitTables' ramp and `RowOfs` table are dead code: built, never read.
 ## Fixed point and coordinates
 - `CamX/CamY`: 24 bits, tile in bits 16..23, texel in bits 11..15, so 1 texel = 2048 units; wraps at 256 tiles. `CamTile` is `Cam shr 16`.
 - The hero is 4 tiles ahead of the camera: floor origin `FloorOrg = Cam * 32 + $800000` (16.16 texels, +128 texels), and
-  `MovePlayer` tests `Cam + $40000`.
+  `MovePlayer` tests `Cam + $40000`. This is a fixed offset of (+4, +4) tiles in map space, not "ahead" along the
+  heading: the hero's map cell is always `CamTile + 4` in both axes. Two coordinate frames follow from it (PROVEN, data
+  flow): floor and collision use the map as stored (cell = `Cam` tile + 4); sprites use `Cam` itself as the origin
+  of the projection, so an event is read from event-map cell c (`CamTile + 0..7`) but registered at texel
+  `(c - 4) * 32`. An event in the hero's own cell is therefore at relative position 0 (+16 texels, the cell centre).
 - `CamAngle`: 512 per turn (SinTab index = 2 * angle; cos = +$80). Heading 0 steps -Y; positive TurnSpeed turns toward +X.
 - Heading step per sub-step = sin/128 (<= 255 units, about 1/8 texel); speed unit = one sub-step per frame.
 - `FloorDiv`: camera height divisor, 600 on the ground; sin/cos for the floor are divided by it, sprites use `$400 - FloorDiv`.

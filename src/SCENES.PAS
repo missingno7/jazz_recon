@@ -1144,7 +1144,7 @@ procedure DrawTextAligned(S: string); far;
 type
   PInt = ^Integer;
 var
-  T0, T1, T2: Integer;
+  Width, SavedY, Spare: Integer; { Width: text width, then reused for the saved TextCurX; Spare unused, keeps frame layout }
   I: Integer;
   P: PInt;
 begin
@@ -1155,37 +1155,37 @@ begin
     case TextAlign of
       1:
         begin
-          T0 := 0;
+          Width := 0;
           for I := 1 to Length(S) do
             if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
             begin
               P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
-              Inc(T0, P^ + 1);
+              Inc(Width, P^ + 1);
             end
             else
-              Inc(T0, FontAdvance[FontIdx]);
-          TextCurX := WinRight - T0;
+              Inc(Width, FontAdvance[FontIdx]);
+          TextCurX := WinRight - Width;
         end;
       2:
         begin
-          T0 := 0;
+          Width := 0;
           for I := 1 to Length(S) do
             if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
             begin
               P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
-              Inc(T0, P^ + 1);
+              Inc(Width, P^ + 1);
             end
             else
-              Inc(T0, FontAdvance[FontIdx]);
-          TextCurX := (WinRight - WinLeft + 1) div 2 - T0 div 2;
+              Inc(Width, FontAdvance[FontIdx]);
+          TextCurX := (WinRight - WinLeft + 1) div 2 - Width div 2;
         end;
     else
       TextAlign := 0;
     end;
     if ShadowOn then
     begin
-      T0 := TextCurX;
-      T1 := TextCurY;
+      Width := TextCurX;
+      SavedY := TextCurY;
       for I := 1 to Length(S) do
         if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
@@ -1194,8 +1194,8 @@ begin
         end
         else
           Inc(TextCurX, FontAdvance[FontIdx]);
-      TextCurX := T0;
-      TextCurY := T1;
+      TextCurX := Width;
+      TextCurY := SavedY;
     end;
     if (TextAdd and $FF) <> 0 then
     begin
@@ -1224,7 +1224,7 @@ end;
   LineSpacing. }
 procedure NextTextLine(S: string); far;
 var
-  T0, T1: Integer;
+  Spare1, Spare2: Integer; { unused, keep frame layout }
 begin
   if Length(S) > 0 then
     DrawTextAligned(S);

@@ -52,8 +52,12 @@ end;
 
 { Reads one RLE chunk of F: a word with the stored size, then the data, which is read into the buffer at ScratchSeg:0
   and expanded into Dest. A count byte 1..127 copies that many literal bytes, 128..255 repeats the following byte
-  (count - 128) times, and 0 ends the chunk after copying one more literal byte. Size (the decoded size callers
-  expect) is not used, so Dest must be large enough; the stored size is at most one segment. }
+  (count - 128) times, and 0 ends the chunk after copying one more literal byte (so a chunk always ends with 00 and a
+  last data byte). The count 128 also ends it: it skips its repeat byte and then copies one literal, a case no shipped
+  chunk uses. Size (the decoded size callers expect) is not used: the stream alone decides how much is written, so
+  Dest must be large enough; the stored size is at most one segment. In the shipped files the decoded length equals
+  Size, except the CDBONUS1.000 background chunk (Size $4100, decodes to $6800) and the two bonus maps ($FFFF given,
+  $FFFF decoded: the map is 65535 bytes, not 65536). }
 procedure ReadRleChunk(var F: File; var Dest; Size: Word);
 var
   W: Word;

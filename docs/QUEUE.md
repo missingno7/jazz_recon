@@ -40,7 +40,6 @@ visual pages; comprehension test (a model of the hero against 23 000 recorded pa
 | Worker | Scope | Model |
 |---|---|---|
 | `w15_play` | read gameplay units as a newcomer: water, wind, airboard, platforms, warps, bosses, level end; local names, comments | Sonnet |
-| `w15_rest` | the same for Bonus, Menus, Scenes, Loader, Approach, InGame, Panel | Sonnet |
 
 ### Next
 1. Land wave 15, then the final account.

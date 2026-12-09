@@ -1011,8 +1011,12 @@ end;
   LevelResult (0 not finished, 1 left through the ESC menu, 2 finished, 5 secret exit, 6 level skipped, 9 finished
   through a bonus warp; 4 is tested but never set) the next level and scenes. When the lives ran out CONTINUE.0SC asks
   whether to try again (YesAnswer); declining plays DEAD.0SC and returns to level 0 of world 0. After the final level
-  (next level and planet $63/$63) CHEAT.0SC (cheats used), ENDE1 and in the shareware version ORDER.0SC play.
-  EpisodeNo 999 (bonus-only mode) goes to BonusStats; BonusStart plays one bonus level and halts. }
+  (next level and planet $63/$63) CHEAT.0SC (cheats used), ENDE1 and in the shareware version ORDER.0SC play, but only
+  when the last world was $12 (18): no HH94 world has that number (they are 50..52), so there the last level only plays
+  its own end scene (ENDEX.0SC for world 52) before the return to the menu. The next level and world come
+  from the level file (a world differing from LastWorld makes StartLevel show the planet approach). A result 2 or 4
+  keeps LastWorld at the finished world; 5 and 6 (secret exit, skip) set LastWorld to the new one, so no approach is
+  shown. EpisodeNo 999 (bonus-only mode) goes to BonusStats; BonusStart plays one bonus level and halts. }
 procedure LevelEndFlow;
 var
   Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer; { unused, keeps the frame layout }
@@ -1692,7 +1696,10 @@ end;
 { ======== Bonus level statistics screen ======== }
 
 { Bonus-only mode (episode BONUS LEVELS, EpisodeNo 999): plays the BONUSMAP.0nn files in order (missing numbers are
-  skipped, up to $3C) until LevelResult is 8 (quit), then shows stages finished, total gems and the average time left. }
+  skipped, up to $3C) until LevelResult is 8 (quit), then shows stages finished, total gems and the average time left.
+  Only a won stage (LevelResult 0) counts: its remaining time (SavedTimeLeft) goes into A and the next map is tried. A map
+  file without the trailer words keeps the 120 s preset here as its time limit. A holds 27 stages (the shipped set has
+  3; nothing checks the bound). EpisodeNo is 0 while the stages run (sound archive SOUNDS.000) and 999 again at the end. }
 procedure BonusStats;
 var
   S: string[20];
@@ -2951,6 +2958,10 @@ var
     DstSeg: Word;
     DstOfs: Word;
 
+    { Plots one moving pixel into all 32 frames: position (X, Y) and colour V run from (X0, Y0, V0) to (X1, Y1, V1) in 32
+      equal steps, kept as 8.8 fixed point (delta * 256 / 32 per frame, a step is added before the first store). Frame k
+      gets colour byte V at row Y * 128 + column X, in the layout BufSeg[k div 5] + (k mod 5) * $3200; the 32 stores are
+      unrolled. }
     procedure LineGradient(X0, Y0, V0, X1, Y1, V1: Integer); assembler;
     asm
         mov ax, word ptr X1
@@ -3240,6 +3251,14 @@ var
         mov byte ptr es:[bx + 03200h], ah
         pop bp
     end;
+    { Pixel scanners of the transition. ScanA (and ScanB for the second portrait, whose column index is offset by $40) looks
+      for the next opaque (non-zero) pixel of the portrait whose top left is at offset Base of segscr[9]: ScanOfsA is the
+      offset of the current row, ScanColA / ScanRowA count columns 0..127 and rows 0..98. Its colour goes to PointAVal and
+      its column to PointAX. While ScanStateA is 1 it walks the rows in order and, inside a row, the columns in the
+      shuffled order ScratchTab[(col + row) and $7F]. When the rows run out it sets ScanStateA to -1 and from then on takes
+      a row from ScratchTab[$80 + (col + row) and $7F] (a shuffle of 0..98), so the portrait is scanned again in random
+      order: the smaller portrait is reused until the larger is used up. Modes 1 and 2 use only StepA and NextA, which
+      step the cursor over the first portrait in plain row and column order, once (the end is ScanStateA = -1). }
     procedure StepA;
     begin
       Inc(ScanColA);

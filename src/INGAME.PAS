@@ -42,7 +42,8 @@ const
 { Writes SAVE.<Slot> (layout in the engine notes): 16 byte title, $1A, the random seed, 0..1999 random filler bytes,
   the seed again, nine words masked with the following random numbers (level, world, difficulty, start X, start Y,
   episode, world count, bonus map; the cheat flag unmasked), 0..999 more filler bytes and the greeting text.
-  Returns 0, or -1 on an I/O error. }
+  Random and RandSeed are those of the Borland System unit (seed := seed * $08088405 + 1, Random(n) = seed * n shr 32),
+  which a reader of the file has to reproduce exactly. Returns 0, or -1 on an I/O error. }
 function WriteSaveFile(Slot: Byte; Title: string): Integer;
 var
   S: string[1];

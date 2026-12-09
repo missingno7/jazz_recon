@@ -1214,7 +1214,11 @@ begin
   FlyMode := 0;
 end;
 
-{ Program start: hardware checks, command line, memory, keyboard and timer. }
+{ Program start: hardware checks, command line, memory, keyboard and timer. Command line (a leading - / : \ is ignored,
+  case does not matter): PATH=dir (where the configuration files are), VGA, CONFIG / SETUP / C (SetupRequested), the
+  debug word LAMEPLAY followed by "w l [m]" (world w, level l; m = MacroMark: missing = ordinary menu, 0 = start the
+  level at once on difficulty 1, m > 0 = ask the difficulty, play and record the macro m; see MainMenuLoop) or "B n"
+  (bonus stage n, as BonusStart); anything else prints the usage and halts. }
 procedure InitJazz;
 var
   Unused2: array[1..$AC] of Byte; { keeps frame size }
