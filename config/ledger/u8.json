@@ -6,7 +6,7 @@
   ],
   "entries": [
     {
-      "name": "U8.CalcLevelStats",
+      "name": "U8.StartLevelEnd",
       "oracle": "8:0002",
       "length": 306,
       "class": "STRICT EXACT",

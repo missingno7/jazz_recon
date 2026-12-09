@@ -936,7 +936,7 @@
    },
    {
     "unit": "U1C",
-    "name": "I_3E48",
+    "name": "SubSecond",
     "storage": "var",
     "type": "Integer",
     "offset": "0x3E48",
@@ -944,7 +944,7 @@
    },
    {
     "unit": "U1C",
-    "name": "I_3E4A",
+    "name": "TimeLeft",
     "storage": "var",
     "type": "Integer",
     "offset": "0x3E4A",
@@ -952,7 +952,7 @@
    },
    {
     "unit": "U1C",
-    "name": "I_3E4C",
+    "name": "SavedTimeLeft",
     "storage": "var",
     "type": "Integer",
     "offset": "0x3E4C",
@@ -960,7 +960,7 @@
    },
    {
     "unit": "U1C",
-    "name": "I_3E4E",
+    "name": "SavedSubSecond",
     "storage": "var",
     "type": "Integer",
     "offset": "0x3E4E",
@@ -1320,7 +1320,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "I_E456",
+    "name": "ShieldHits",
     "storage": "var",
     "type": "Integer",
     "offset": "0xe456",
@@ -1328,7 +1328,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E470",
+    "name": "FlyAnimLeft",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe470",
@@ -1336,7 +1336,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E471",
+    "name": "FlyAnimRight",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe471",
@@ -1600,7 +1600,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E472",
+    "name": "ExtraShotAnimLeft",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe472",
@@ -1608,7 +1608,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E473",
+    "name": "ExtraShotAnimRight",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe473",
@@ -1664,7 +1664,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E20E",
+    "name": "ShieldOneHitAnim",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe20e",
@@ -1672,7 +1672,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "B_E454",
+    "name": "ShieldAnim",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe454",
@@ -1960,7 +1960,7 @@
    "length": 91
   },
   {
-   "public": "Proc9_0056",
+   "public": "HurtHero",
    "oracle": "9:0056",
    "length": 364
   }

@@ -6,7 +6,7 @@
   ],
   "entries": [
     {
-      "name": "U7A.Unpack_0002",
+      "name": "U7A.UnpackDeltaAbove",
       "oracle": "7:0002",
       "length": 124,
       "class": "STRICT EXACT",
@@ -14,7 +14,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.Unpack_007E",
+      "name": "U7A.UnpackDelta",
       "oracle": "7:007E",
       "length": 100,
       "class": "STRICT EXACT",
@@ -22,7 +22,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.Unpack_00E2",
+      "name": "U7A.UnpackRle",
       "oracle": "7:00E2",
       "length": 53,
       "class": "STRICT EXACT",
@@ -30,7 +30,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.Unpack_0117",
+      "name": "U7A.UnpackRleAbove",
       "oracle": "7:0117",
       "length": 134,
       "class": "STRICT EXACT",
@@ -78,7 +78,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.DrawSprite_09B0",
+      "name": "U7A.BlitImage",
       "oracle": "7:09B0",
       "length": 170,
       "class": "STRICT EXACT",
@@ -86,7 +86,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.DrawSpriteColor_0A5A",
+      "name": "U7A.DrawGlyphColor",
       "oracle": "7:0A5A",
       "length": 74,
       "class": "STRICT EXACT",
@@ -94,7 +94,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.DrawSpriteKey_0AA4",
+      "name": "U7A.DrawGlyphKey",
       "oracle": "7:0AA4",
       "length": 71,
       "class": "STRICT EXACT",
@@ -102,7 +102,7 @@
       "source": "src/U7A.PAS"
     },
     {
-      "name": "U7A.DrawSpriteAdd_0AEB",
+      "name": "U7A.DrawGlyphAdd",
       "oracle": "7:0AEB",
       "length": 76,
       "class": "STRICT EXACT",

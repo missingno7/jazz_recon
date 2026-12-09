@@ -16,7 +16,7 @@ var
 
 procedure S33FC;  { 6:37B7 }
 begin
-  Err := P9_33FC(RecA, RecB);
+  Err := StartPsm(RecA, RecB);
 end;
 
 procedure S3503;  { 3:54D5.. }

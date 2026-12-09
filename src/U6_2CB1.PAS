@@ -42,7 +42,7 @@ procedure MapPalette(var Src: PaletteType; var Dest; Scale: Word);
 procedure RemapRect(DataSeg, X1, Y1, X2, Y2: Word; var Table);
 
 var
-  B_427A, B_427B: Byte;
+  ColorAnimOn, ColorAnimSlow: Byte;
   LevelPal: PaletteType;
   Pal457C: PaletteType;
   BlockPal: array[0..2] of PaletteType;
@@ -997,7 +997,7 @@ end;
 begin
   PalPtr := @PalA;
   FadeOn := False;
-  B_427B := 0;
-  B_427A := 0;
+  ColorAnimSlow := 0;
+  ColorAnimOn := 0;
   Ptr6304 := @FadePal;
 end.

@@ -53,7 +53,7 @@ def main():
     # real dependencies placed elsewhere in the harness: bind each routine (or the MASI object) to its oracle range
     # (each is proven by its own ledger area: masi, masiasm, u4e, u6_3cd7)
     masi = next(m for m in mods if m['name'].upper() == 'MASI' and m['kind'] == 'CODE')
-    bind.append(Binding(masi['seg'], pubs['P9_3380'][0][1] - (0x3380 - 0x31E9), 1398, 9, 0x31E9))
+    bind.append(Binding(masi['seg'], pubs['GETDRIVERMODE'][0][1] - (0x3380 - 0x31E9), 1398, 9, 0x31E9))
     for pub, ooff, n in (('DONEDRIVER', 0x2625, 97), ('LOADSAMPLE', 0x2696, 241), ('LOADPSM', 0x280E, 2019),
                          ('FREEPSM', 0x2FF1, 384), ('FREESAMPLE', 0x3171, 102)):
         bseg, boff = pubs[pub][0]

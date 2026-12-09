@@ -16,7 +16,7 @@ procedure StopTimer;
 var
   Ticks: Longint;
   ChainCount: Word;
-  I_3E48, I_3E4A, I_3E4C, I_3E4E: Integer;
+  SubSecond, TimeLeft, SavedTimeLeft, SavedSubSecond: Integer;
   Accum, Period: Longint;
   OldInt8: Pointer;
 
@@ -33,11 +33,11 @@ var
 begin
   Inc(Ticks);
   if SoundReady and SongPlaying then DrvFn04;
-  Dec(I_3E48);
-  if I_3E48 <= 0 then
+  Dec(SubSecond);
+  if SubSecond <= 0 then
   begin
-    Dec(I_3E4A);
-    I_3E48 := 69;
+    Dec(TimeLeft);
+    SubSecond := 69;
   end;
   Inc(Accum, 1000);
   if Accum >= Period then

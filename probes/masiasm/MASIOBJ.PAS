@@ -5,17 +5,17 @@ unit MasiObj;
   only bind the PUBLIC names of the object. }
 {$G+,S-}
 interface
-procedure P9_3275;
-procedure P9_3288;
-procedure P9_32BD;
+procedure SetCodeAlias;
+procedure DeltaDecode;
+procedure DriverSetup;
 procedure DrvFn01;
-procedure P9_3380;
-procedure P9_3385;
-procedure P9_338F;
-procedure P9_3393;
-procedure P9_339D;
-procedure P9_33A7;
-procedure P9_33FC;
+procedure GetDriverMode;
+procedure GetDriverResult2;
+procedure GetVersion;
+procedure GetDriverInfo;
+procedure GetDriverEntry;
+procedure GetVoiceRec;
+procedure StartPsm;
 procedure DrvFn08;
 procedure DrvFn09;
 procedure DrvFn10;
@@ -40,20 +40,20 @@ procedure DrvFn25;
 procedure DrvFn26;
 procedure DrvFn27;
 procedure DrvFn28;
-procedure P9_375A;
+procedure GetDriverStatus;
 implementation
 {$L MASIASM.OBJ}
-procedure P9_3275; external;
-procedure P9_3288; external;
-procedure P9_32BD; external;
+procedure SetCodeAlias; external;
+procedure DeltaDecode; external;
+procedure DriverSetup; external;
 procedure DrvFn01; external;
-procedure P9_3380; external;
-procedure P9_3385; external;
-procedure P9_338F; external;
-procedure P9_3393; external;
-procedure P9_339D; external;
-procedure P9_33A7; external;
-procedure P9_33FC; external;
+procedure GetDriverMode; external;
+procedure GetDriverResult2; external;
+procedure GetVersion; external;
+procedure GetDriverInfo; external;
+procedure GetDriverEntry; external;
+procedure GetVoiceRec; external;
+procedure StartPsm; external;
 procedure DrvFn08; external;
 procedure DrvFn09; external;
 procedure DrvFn10; external;
@@ -78,5 +78,5 @@ procedure DrvFn25; external;
 procedure DrvFn26; external;
 procedure DrvFn27; external;
 procedure DrvFn28; external;
-procedure P9_375A; external;
+procedure GetDriverStatus; external;
 end.

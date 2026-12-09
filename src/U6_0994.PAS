@@ -49,7 +49,7 @@ var
   Spare: Word; { keeps frame size }
   I, J: Word;
 begin
-  if (B_427A = 0) or ((Test8086 = 2) and (DetailLevel = 0)) then Exit;
+  if (ColorAnimOn = 0) or ((Test8086 = 2) and (DetailLevel = 0)) then Exit;
   if LevelTheme = 11 then
   begin
     G := ScrollY - WaterLevel;
@@ -136,7 +136,7 @@ begin
         out dx, al
         inc dl
         jcxz @mid
-        cmp B_427B, 1
+        cmp ColorAnimSlow, 1
         jne @slow1
       @fast1:
         lodsb
@@ -153,7 +153,7 @@ begin
         out dx, al
         inc dl
         jcxz @done
-        cmp B_427B, 1
+        cmp ColorAnimSlow, 1
         jne @slow2
       @fast2:
         lodsb
@@ -194,7 +194,7 @@ begin
           mov al, 80h
           out dx, al
           inc dl
-          cmp B_427B, 1
+          cmp ColorAnimSlow, 1
           jne @slow
         @fast:
           lodsb
@@ -220,7 +220,7 @@ begin
           mov al, 80h
           out dx, al
           inc dl
-          cmp B_427B, 1
+          cmp ColorAnimSlow, 1
           jne @slow
         @fast:
           lodsb
@@ -263,7 +263,7 @@ begin
           mov al, 0A0h
           out dx, al
           inc dl
-          cmp B_427B, 1
+          cmp ColorAnimSlow, 1
           jne @slow
         @fast:
           lodsb
@@ -297,7 +297,7 @@ begin
           mov al, 80h
           out dx, al
           inc dl
-          cmp B_427B, 1
+          cmp ColorAnimSlow, 1
           jne @slow
         @fast:
           lodsb
@@ -324,7 +324,7 @@ begin
         mov al, 70h
         out dx, al
         inc dx
-        cmp B_427B, 1
+        cmp ColorAnimSlow, 1
         jne @slow
       @fast:
         lodsb
@@ -349,7 +349,7 @@ begin
             mov al, 0F0h
             out dx, al
             inc dx
-            cmp B_427B, 1
+            cmp ColorAnimSlow, 1
             jne @slow
           @fast:
             lodsb

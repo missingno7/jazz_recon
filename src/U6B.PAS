@@ -131,7 +131,7 @@ end;
 
 procedure SetVoicesGame;
 begin
-  if P9_3380 = 2 then
+  if GetDriverMode = 2 then
   begin
     VoiceCount := 8;
     DrvFn05($10, $C0);
@@ -145,7 +145,7 @@ end;
 
 procedure SetVoicesMenu;
 begin
-  if P9_3380 = 2 then
+  if GetDriverMode = 2 then
   begin
     VoiceCount := 8;
     DrvFn05($10, $C0);
@@ -569,7 +569,7 @@ begin
     CurSong := 'MAINSONG';
     if SongLoaded then
     begin
-      P9_33FC(Song, CurSong[1]);
+      StartPsm(Song, CurSong[1]);
       SongSpeed[0] := $7D;
       SongSpeed[2] := $A0;
       if MusicVolume <= 0 then

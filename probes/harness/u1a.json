@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U1A placed at 1:0053 (built in seg 2 at the same offset). Real callees: the landed units in \"sources\" (U6_0994 and MASI with their objects, assembled by tools/prove_u1a.py). Stubs (harness only): U7A (its font tables W_36B2/W_39C6 and P_39CC anchored as data rows) and U4. Crt/System are stock.",
+ "comment": "Jazz unit U1A placed at 1:0053 (built in seg 2 at the same offset). Real callees: the landed units in \"sources\" (U6_0994 and MASI with their objects, assembled by tools/prove_u1a.py). Stubs (harness only): U7A (its font tables GlyphOfs/FontDataSeg and FontFree anchored as data rows) and U4. Crt/System are stock.",
  "unit": "U1A",
  "sources": [
   "src/U1A.PAS",
@@ -117,7 +117,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_36B2",
+   "name": "GlyphOfs",
    "storage": "var",
    "type": "array[0..2, 0..127] of Word",
    "offset": "0x36B2",
@@ -125,7 +125,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39C6",
+   "name": "FontDataSeg",
    "storage": "var",
    "type": "array[0..2] of Word",
    "offset": "0x39C6",
@@ -133,7 +133,7 @@
   },
   {
    "unit": "U7A",
-   "name": "P_39CC",
+   "name": "FontFree",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x39CC",

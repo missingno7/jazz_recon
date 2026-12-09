@@ -21,9 +21,9 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = 'probes/harness/u7a.json'
 ROUTINES = [  # name, oracle offset in seg 7 (literal pool included), length
-    ('Unpack_0002', 0x0002, 124), ('Unpack_007E', 0x007E, 100), ('Unpack_00E2', 0x00E2, 53), ('Unpack_0117', 0x0117, 134),
+    ('UnpackDeltaAbove', 0x0002, 124), ('UnpackDelta', 0x007E, 100), ('UnpackRle', 0x00E2, 53), ('UnpackRleAbove', 0x0117, 134),
     ('StartDriver', 0x019D, 69), ('StopDriver', 0x01E2, 32), ('LoadPage', 0x0202, 899), ('PlaySlot', 0x0585, 871), ('ScanSlots', 0x08EC, 196),
-    ('DrawSprite_09B0', 0x09B0, 170), ('DrawSpriteColor_0A5A', 0x0A5A, 74), ('DrawSpriteKey_0AA4', 0x0AA4, 71), ('DrawSpriteAdd_0AEB', 0x0AEB, 76),
+    ('BlitImage', 0x09B0, 170), ('DrawGlyphColor', 0x0A5A, 74), ('DrawGlyphKey', 0x0AA4, 71), ('DrawGlyphAdd', 0x0AEB, 76),
     ('DecodeMacros', 0x0B37, 1362), ('EncodeText', 0x1089, 850), ('TextWidth', 0x13DB, 184), ('ExpandText', 0x1493, 454),
     ('DrawText', 0x1659, 570), ('DrawTextKey', 0x1893, 217), ('DrawTextAligned', 0x196C, 933), ('NextTextLine', 0x1D11, 73),
     ('ClearFont', 0x1D5A, 51), ('ShiftFont', 0x1D8D, 273),
@@ -54,7 +54,7 @@ def main():
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     # landed owners (each proven by its own ledger area), bound per routine / as a whole
     masi = next(m for m in mods if m['name'].upper() == 'MASI' and m['kind'] == 'CODE')
-    bind.append(Binding(masi['seg'], pubs['P9_3380'][0][1] - (0x3380 - 0x31E9), 1398, 9, 0x31E9))
+    bind.append(Binding(masi['seg'], pubs['GETDRIVERMODE'][0][1] - (0x3380 - 0x31E9), 1398, 9, 0x31E9))
     for pub, oseg, ooff, n in (('DONEDRIVER', 9, 0x2625, 97), ('LOADSAMPLE', 9, 0x2696, 241), ('LOADPSM', 9, 0x280E, 2019),
                                ('FREEPSM', 9, 0x2FF1, 384), ('FREESAMPLE', 9, 0x3171, 102), ('FREESOUNDIMAGES', 4, 0x3F63, 31),
                                ('OPENFILE', 6, 0x3C20, 100)):

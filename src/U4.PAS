@@ -489,7 +489,7 @@ end;
 procedure FixBannerPalette;
 begin
   asm
-    mov ax, W_39D0
+    mov ax, DrawSeg
     mov es, ax
     mov di, $1040
     mov dx, $1D60
@@ -535,10 +535,10 @@ var
   Saved: Word;
 begin
   SetMode13;
-  P_39CC := Ptr(ScratchSeg, $7D00);
+  FontFree := Ptr(ScratchSeg, $7D00);
   ClearFont(1);
   LoadFont('FONTMN1', 1);
-  W_39D8 := 1;
+  FontIdx := 1;
   Str(N, S);
   if Length(S) = 1 then
     S := '00' + S
@@ -551,14 +551,14 @@ begin
   ReadBlock(F, Pal, 768);
   ReadBlock(F, Mem[ScratchSeg:$6F40], $DC0);
   Close(F);
-  W_39D0 := ScratchSeg;
+  DrawSeg := ScratchSeg;
   BannerWA := TextWidth(Name);
-  FillBytes(Mem[W_39D0:$1040], $4B00, 0);
+  FillBytes(Mem[DrawSeg:$1040], $4B00, 0);
   DrawTextKey(0, 13, Name);
-  BannerA := Ptr(W_39D0, $1040);
+  BannerA := Ptr(DrawSeg, $1040);
   Name := 'NOW APPROACHING';
   DrawTextKey(0, 35, Name);
-  BannerB := Ptr(W_39D0, $2BC0);
+  BannerB := Ptr(DrawSeg, $2BC0);
   BannerWB := TextWidth(Name);
   FixBannerPalette;
   for Cnt := 0 to $1FF do

@@ -20,55 +20,55 @@ type
   end;
 
 var
-  W_36B2: array[0..2, 0..127] of Word;
-  B_39B2: array[0..2] of Byte;
-  B_39B6: array[0..2] of Byte;
-  W_39BA: array[0..2] of Word;
-  W_39C0: array[0..2] of Word;
-  W_39C6: array[0..2] of Word;
-  P_39CC: Pointer;
-  W_39D0: Word;
-  B_39D2: Boolean;
+  GlyphOfs: array[0..2, 0..127] of Word;
+  FontHeight: array[0..2] of Byte;
+  FontAdvance: array[0..2] of Byte;
+  FontBytes: array[0..2] of Word;
+  FontBase: array[0..2] of Word;
+  FontDataSeg: array[0..2] of Word;
+  FontFree: Pointer;
+  DrawSeg: Word;
+  ShadowOn: Boolean;
   B_39D3: Byte;
-  B_39D4: Byte;
+  ShadowColor: Byte;
   B_39D5: Byte;
-  W_39D6: Word;
-  W_39D8: Integer;
-  W_39DA: Integer;
-  W_39DC: Integer;
-  W_39DE: Integer;
-  W_39E0: Integer;
-  W_39E2: Integer;
-  W_39E4: Integer;
-  B_39E6: array[0..3] of Byte;
-  B_39EA: Boolean;
+  TextAdd: Word;
+  FontIdx: Integer;
+  WinLeft: Integer;
+  WinTop: Integer;
+  WinRight: Integer;
+  WinBottom: Integer;
+  TextCurX: Integer;
+  TextCurY: Integer;
+  FontLoaded: array[0..3] of Byte;
+  SceneOpened: Boolean;
   U_39EB: Byte; { unreferenced DS:39EB }
-  B_39EC: Boolean;
+  YesAnswer: Boolean;
   U_39ED: Byte; { unreferenced DS:39ED }
   U_39EE: array[$39EE..$3A6D] of Byte;
-  F_3A6E: File;
-  W_3AEE: Integer;
-  W_3AF0: Integer;
-  W_3AF2: Integer;
-  W_3AF4: Word;
-  W_3AF6: Word;
-  B_3AF8: Boolean;
+  SceneFile: File;
+  PageCount: Integer;
+  CurPage: Integer;
+  MacroSeen: Integer;
+  ChunkIdx: Word;
+  PageTicks: Word;
+  KeysAdvance: Boolean;
   U_3AF9: Byte; { unreferenced DS:3AF9 }
-  B_3AFA: Boolean;
-  W_3AFC: Integer;
-  B_3AFE: Byte;
+  SceneDone: Boolean;
+  LineSpacing: Integer;
+  TextAlign: Byte;
   U_3AFF: Byte;
-  W_3B00: Integer;
-  A_3B02: array[0..7] of TSlot;
-  L_3B82: Longint;
+  Transition: Integer;
+  AnimSlots: array[0..7] of TSlot;
+  LastScanTick: Longint;
 
 const
-  B_0702: Boolean = False;
+  UpCaseText: Boolean = False;
 
-procedure DrawSprite_09B0(X, Y: Integer; var Src);
-procedure DrawSpriteColor_0A5A(X, Y: Integer; Color: Byte; var Src);
-procedure DrawSpriteKey_0AA4(X, Y: Integer; var Src);
-procedure DrawSpriteAdd_0AEB(X, Y: Integer; Add: Word; var Src);
+procedure BlitImage(X, Y: Integer; var Src);
+procedure DrawGlyphColor(X, Y: Integer; Color: Byte; var Src);
+procedure DrawGlyphKey(X, Y: Integer; var Src);
+procedure DrawGlyphAdd(X, Y: Integer; Add: Word; var Src);
 function TextWidth(S: string): Integer;
 procedure DrawText(X, Y: Integer; S: string);
 function DrawTextKey(X, Y: Integer; S: string): Integer;
@@ -99,11 +99,11 @@ const
   Tag_ST: string[2] = 'ST';
   Tag_SL: string[2] = 'SL';
 
-procedure Unpack_0002(Dest, SrcSeg: Word); assembler;
+procedure UnpackDeltaAbove(Dest, SrcSeg: Word); assembler;
 asm
   cld
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   mov ds, SrcSeg
   mov di, Dest
@@ -168,11 +168,11 @@ asm
   pop ds
 end;
 
-procedure Unpack_007E(Dest, SrcSeg: Word); assembler;
+procedure UnpackDelta(Dest, SrcSeg: Word); assembler;
 asm
   cld
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   mov ds, SrcSeg
   mov di, Dest
@@ -224,7 +224,7 @@ asm
   pop ds
 end;
 
-procedure Unpack_00E2(DestOfs, SrcSeg, DestSeg: Word); assembler;
+procedure UnpackRle(DestOfs, SrcSeg, DestSeg: Word); assembler;
 asm
   push ds
   mov ax, DestSeg
@@ -254,7 +254,7 @@ asm
   pop ds
 end;
 
-procedure Unpack_0117(SrcSeg, DestSeg: Word); assembler;
+procedure UnpackRleAbove(SrcSeg, DestSeg: Word); assembler;
 asm
   push ds
   mov ax, DestSeg
@@ -365,21 +365,21 @@ var
   B1: Byte;
   Pal: PaletteType;
 begin
-  A_3B02[Slot].Dest := Dest;
-  A_3B02[Slot].Interval := 70 div Rate;
-  A_3B02[Slot].Active := 0;
-  A_3B02[Slot].Stamp := 0;
+  AnimSlots[Slot].Dest := Dest;
+  AnimSlots[Slot].Interval := 70 div Rate;
+  AnimSlots[Slot].Active := 0;
+  AnimSlots[Slot].Stamp := 0;
   repeat
     Done := False;
-    ReadBlock(F_3A6E, Tag[1], 4);
+    ReadBlock(SceneFile, Tag[1], 4);
     Size := Hi shl 8 + Lo;
     Tag[0] := #2;
     if Tag = Tag_AN then
-      ReadBlock(F_3A6E, V1, Size)
+      ReadBlock(SceneFile, V1, Size)
     else if (Tag = Tag_MX) and SoundReady and not SpeakerOnly then
     begin
       NameBuf[0] := Chr(Size);
-      ReadBlock(F_3A6E, NameBuf[1], Size);
+      ReadBlock(SceneFile, NameBuf[1], Size);
       StartDriver(NameBuf);
     end
     else if (Tag = Tag_SL) and SoundReady and not SpeakerOnly then
@@ -393,11 +393,11 @@ begin
         Sfx[I].Data := -1;
         Sfx[I].Name[0] := #$FF;
       end;
-      ReadBlock(F_3A6E, B1, 1);
+      ReadBlock(SceneFile, B1, 1);
       for I := 1 to B1 do
       begin
-        ReadBlock(F_3A6E, NameBuf[0], 1);
-        ReadBlock(F_3A6E, NameBuf[1], Ord(NameBuf[0]));
+        ReadBlock(SceneFile, NameBuf[0], 1);
+        ReadBlock(SceneFile, NameBuf[1], Ord(NameBuf[0]));
         LoadResult := LoadSfxFile(NameBuf, Sfx[I], 16, 7, $40, $55F0);
       end;
       SfxLoaded := True;
@@ -406,38 +406,38 @@ begin
     end
     else if (Tag = Tag_ST) and SoundReady then
     begin
-      ReadBlock(F_3A6E, B1, 1);
-      ReadBlock(F_3A6E, W, 2);
+      ReadBlock(SceneFile, B1, 1);
+      ReadBlock(SceneFile, W, 2);
       Longint(Sfx[B1].Unknown45) := W;
       if not SpeakerOnly then
         PlaySfx(B1);
     end
     else if Tag = Tag_11 then
     begin
-      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_00E2(0, Seg, W_39D0);
+      AnimSlots[Slot].ImagePos := FilePos(SceneFile) - 4;
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackRle(0, Seg, DrawSeg);
       Done := True;
     end
     else if Tag = Tag_1L then
     begin
-      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0117(Seg, W_39D0);
+      AnimSlots[Slot].ImagePos := FilePos(SceneFile) - 4;
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackRleAbove(Seg, DrawSeg);
       Done := True;
     end
     else if Tag = Tag_FF then
     begin
-      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0002(0, Seg);
+      AnimSlots[Slot].ImagePos := FilePos(SceneFile) - 4;
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackDeltaAbove(0, Seg);
       Done := True;
     end
     else
-      SeekPos(F_3A6E, FilePos(F_3A6E) + Size);
+      SeekPos(SceneFile, FilePos(SceneFile) + Size);
   until Done;
-  A_3B02[Slot].LoopPos := FilePos(F_3A6E);
-  A_3B02[Slot].DataPos := FilePos(F_3A6E);
+  AnimSlots[Slot].LoopPos := FilePos(SceneFile);
+  AnimSlots[Slot].DataPos := FilePos(SceneFile);
 end;
 
 procedure PlaySlot(Slot: Integer; Seg: Word);
@@ -456,19 +456,19 @@ var
   U4: Byte;
   Pal: PaletteType;
 begin
-  SeekPos(F_3A6E, A_3B02[Slot].DataPos);
-  Pos := A_3B02[Slot].Dest;
+  SeekPos(SceneFile, AnimSlots[Slot].DataPos);
+  Pos := AnimSlots[Slot].Dest;
   U4 := 0;
   Done := False;
   repeat
     Played := False;
-    ReadBlock(F_3A6E, Tag[1], 4);
+    ReadBlock(SceneFile, Tag[1], 4);
     Size := Hi shl 8 + Lo;
     Tag[0] := #2;
     if (Tag = Tag_ST) and SoundReady then
     begin
-      ReadBlock(F_3A6E, B1, 1);
-      ReadBlock(F_3A6E, W, 2);
+      ReadBlock(SceneFile, B1, 1);
+      ReadBlock(SceneFile, W, 2);
       Longint(Sfx[B1].Unknown45) := W;
       if not SpeakerOnly then
         PlaySfx(B1);
@@ -476,61 +476,61 @@ begin
     else if Tag = Tag_UE then
     begin
       Done := True;
-      A_3B02[Slot].Active := 0;
+      AnimSlots[Slot].Active := 0;
     end
     else if Tag = Tag_RB then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_007E(Pos, Seg);
-      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackDelta(Pos, Seg);
+      SeekPos(SceneFile, AnimSlots[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RC then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0002(0, Seg);
-      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackDeltaAbove(0, Seg);
+      SeekPos(SceneFile, AnimSlots[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RL then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0117(Seg, SegA000);
-      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackRleAbove(Seg, SegA000);
+      SeekPos(SceneFile, AnimSlots[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RR then
-      SeekPos(F_3A6E, A_3B02[Slot].ImagePos)
+      SeekPos(SceneFile, AnimSlots[Slot].ImagePos)
     else if (Tag = Tag_11) or (Tag = Tag_RN) then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_00E2(Pos, Seg, SegA000);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackRle(Pos, Seg, SegA000);
       Played := True;
     end
     else if (Tag = Tag_1L) or (Tag = Tag_BA) then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0117(Seg, W_39D0);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackRleAbove(Seg, DrawSeg);
       Played := True;
     end
     else if Tag = Tag_FF then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_0002(0, Seg);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackDeltaAbove(0, Seg);
       Played := True;
     end
     else if Tag = Tag_PB then
     begin
-      ReadBlock(F_3A6E, Mem[Seg: 0], Size);
-      Unpack_007E(Pos, Seg);
+      ReadBlock(SceneFile, Mem[Seg: 0], Size);
+      UnpackDelta(Pos, Seg);
       Played := True;
     end
     else if Tag = Tag_00 then
       Played := True
     else
-      SeekPos(F_3A6E, FilePos(F_3A6E) + Size);
+      SeekPos(SceneFile, FilePos(SceneFile) + Size);
   until Played or Done;
-  A_3B02[Slot].DataPos := FilePos(F_3A6E);
+  AnimSlots[Slot].DataPos := FilePos(SceneFile);
 end;
 
 function ScanSlots(Seg: Word): Boolean;
@@ -541,30 +541,30 @@ var
   Diff: Longint;
 begin
   Any := False;
-  Saved := FilePos(F_3A6E);
+  Saved := FilePos(SceneFile);
   for I := 0 to 7 do
-    if A_3B02[I].Active <> 0 then
+    if AnimSlots[I].Active <> 0 then
     begin
       Any := True;
       Diff := Ticks;
-      Dec(Diff, A_3B02[I].Stamp);
-      if Abs(Diff) > A_3B02[I].Interval then
+      Dec(Diff, AnimSlots[I].Stamp);
+      if Abs(Diff) > AnimSlots[I].Interval then
       begin
-        A_3B02[I].Stamp := Ticks;
+        AnimSlots[I].Stamp := Ticks;
         PlaySlot(I, Seg);
       end;
     end;
-  L_3B82 := Ticks;
-  SeekPos(F_3A6E, Saved);
+  LastScanTick := Ticks;
+  SeekPos(SceneFile, Saved);
   ScanSlots := Any;
 end;
 
-procedure DrawSprite_09B0(X, Y: Integer; var Src); assembler;
+procedure BlitImage(X, Y: Integer; var Src); assembler;
 var
   RowSkip, RowLen: Word;
 asm
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   lds si, Src
   mov di, Y
@@ -636,12 +636,12 @@ asm
   pop ds
 end;
 
-procedure DrawSpriteColor_0A5A(X, Y: Integer; Color: Byte; var Src); assembler;
+procedure DrawGlyphColor(X, Y: Integer; Color: Byte; var Src); assembler;
 var
   Unused: Word;
 asm
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   lds si, Src
   mov di, Y
@@ -672,15 +672,15 @@ asm
   jne @row
   pop ds
   inc bx
-  add W_39E2, bx
+  add TextCurX, bx
 end;
 
-procedure DrawSpriteKey_0AA4(X, Y: Integer; var Src); assembler;
+procedure DrawGlyphKey(X, Y: Integer; var Src); assembler;
 var
   Unused: Word;
 asm
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   lds si, Src
   mov di, Y
@@ -710,15 +710,15 @@ asm
   jne @row
   pop ds
   inc bx
-  add W_39E2, bx
+  add TextCurX, bx
 end;
 
-procedure DrawSpriteAdd_0AEB(X, Y: Integer; Add: Word; var Src); assembler;
+procedure DrawGlyphAdd(X, Y: Integer; Add: Word; var Src); assembler;
 var
   Unused: Word;
 asm
   push ds
-  mov ax, W_39D0
+  mov ax, DrawSeg
   mov es, ax
   lds si, Src
   mov di, Y
@@ -750,7 +750,7 @@ asm
   jne @row
   pop ds
   inc bx
-  add W_39E2, bx
+  add TextCurX, bx
 end;
 
 procedure DecodeMacros(var S: string); far;
@@ -763,11 +763,11 @@ var
   Plain: Boolean;
 begin
   Res[0] := #0;
-  W_3AF2 := 0;
+  MacroSeen := 0;
   for I := 1 to Length(S) do
   begin
     Plain := True;
-    if B_0702 then
+    if UpCaseText then
       S[I] := UpCase(S[I]);
     if S[I] = '@' then
     begin
@@ -795,7 +795,7 @@ begin
       begin
         Res := Res + Tmp;
         Inc(I, 5);
-        W_3AF2 := 1;
+        MacroSeen := 1;
       end;
     end;
     if Plain then
@@ -881,7 +881,7 @@ begin
     case S[I] of
       'A'..'Z': Idx := Ord(S[I]) - Ord('A');
       'a'..'z':
-        if B_0702 then
+        if UpCaseText then
           Idx := Ord(S[I]) - Ord('a')
         else
           Idx := Ord(S[I]) + 26 - Ord('a');
@@ -955,10 +955,10 @@ begin
   EncodeText(S);
   Total := 0;
   for I := 1 to Length(S) do
-    if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
-      Inc(Total, MemW[W_39C6[W_39D8]: W_36B2[W_39D8, Ord(S[I])]] + 1)
+    if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
+      Inc(Total, MemW[FontDataSeg[FontIdx]: GlyphOfs[FontIdx, Ord(S[I])]] + 1)
     else
-      Inc(Total, B_39B6[W_39D8]);
+      Inc(Total, FontAdvance[FontIdx]);
   TextWidth := Total;
 end;
 
@@ -976,9 +976,9 @@ begin
     Ch := S[I];
     Tmp[0] := #0;
     if Ch = #$8A then
-      Str(W_3AEE: 0, Tmp)
+      Str(PageCount: 0, Tmp)
     else if Ch = #$8B then
-      Str(W_3AF0: 0, Tmp)
+      Str(CurPage: 0, Tmp)
     else if Ch = #$8C then
     begin
       Str(PlayerScore: 0, Tmp);
@@ -1012,43 +1012,43 @@ begin
   if S <> '' then
   begin
     EncodeText(S);
-    W_39E2 := X;
-    W_39E4 := Y;
-    if B_39D2 then
+    TextCurX := X;
+    TextCurY := Y;
+    if ShadowOn then
     begin
-      SX := W_39E2;
-      SY := W_39E4;
+      SX := TextCurX;
+      SY := TextCurY;
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteColor_0A5A(W_39E2 - 1, W_39E4 + 1, B_39D4, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphColor(TextCurX - 1, TextCurY + 1, ShadowColor, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
-      W_39E2 := SX;
-      W_39E4 := SY;
+          Inc(TextCurX, FontAdvance[FontIdx]);
+      TextCurX := SX;
+      TextCurY := SY;
     end;
-    if (W_39D6 and $FF) <> 0 then
+    if (TextAdd and $FF) <> 0 then
     begin
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteAdd_0AEB(W_39E2, W_39E4, W_39D6, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphAdd(TextCurX, TextCurY, TextAdd, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
+          Inc(TextCurX, FontAdvance[FontIdx]);
     end
     else
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteKey_0AA4(W_39E2, W_39E4, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphKey(TextCurX, TextCurY, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
+          Inc(TextCurX, FontAdvance[FontIdx]);
   end;
 end;
 
@@ -1061,18 +1061,18 @@ begin
   if S <> '' then
   begin
     EncodeText(S);
-    W_39E2 := X;
-    W_39E4 := Y;
+    TextCurX := X;
+    TextCurY := Y;
     for I := 1 to Length(S) do
     begin
-      if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+      if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
       begin
-        P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-        DrawSpriteKey_0AA4(W_39E2, W_39E4, P^);
+        P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+        DrawGlyphKey(TextCurX, TextCurY, P^);
       end
       else
-        Inc(W_39E2, B_39B6[W_39D8]);
-      Dec(W_39E2);
+        Inc(TextCurX, FontAdvance[FontIdx]);
+      Dec(TextCurX);
     end;
   end;
 end;
@@ -1087,73 +1087,73 @@ var
 begin
   if S <> '' then
   begin
-    if (W_39D8 < 0) or (W_39D8 > 2) then
+    if (FontIdx < 0) or (FontIdx > 2) then
       Fatal(3, '');
-    case B_3AFE of
+    case TextAlign of
       1:
         begin
           T0 := 0;
           for I := 1 to Length(S) do
-            if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+            if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
             begin
-              P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
+              P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
               Inc(T0, P^ + 1);
             end
             else
-              Inc(T0, B_39B6[W_39D8]);
-          W_39E2 := W_39DE - T0;
+              Inc(T0, FontAdvance[FontIdx]);
+          TextCurX := WinRight - T0;
         end;
       2:
         begin
           T0 := 0;
           for I := 1 to Length(S) do
-            if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+            if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
             begin
-              P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
+              P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
               Inc(T0, P^ + 1);
             end
             else
-              Inc(T0, B_39B6[W_39D8]);
-          W_39E2 := (W_39DE - W_39DA + 1) div 2 - T0 div 2;
+              Inc(T0, FontAdvance[FontIdx]);
+          TextCurX := (WinRight - WinLeft + 1) div 2 - T0 div 2;
         end;
     else
-      B_3AFE := 0;
+      TextAlign := 0;
     end;
-    if B_39D2 then
+    if ShadowOn then
     begin
-      T0 := W_39E2;
-      T1 := W_39E4;
+      T0 := TextCurX;
+      T1 := TextCurY;
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteColor_0A5A(W_39E2 - 1, W_39E4 + 2, B_39D4, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphColor(TextCurX - 1, TextCurY + 2, ShadowColor, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
-      W_39E2 := T0;
-      W_39E4 := T1;
+          Inc(TextCurX, FontAdvance[FontIdx]);
+      TextCurX := T0;
+      TextCurY := T1;
     end;
-    if (W_39D6 and $FF) <> 0 then
+    if (TextAdd and $FF) <> 0 then
     begin
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteAdd_0AEB(W_39E2, W_39E4, W_39D6, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphAdd(TextCurX, TextCurY, TextAdd, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
+          Inc(TextCurX, FontAdvance[FontIdx]);
     end
     else
       for I := 1 to Length(S) do
-        if W_36B2[W_39D8, Ord(S[I])] <> $FFFF then
+        if GlyphOfs[FontIdx, Ord(S[I])] <> $FFFF then
         begin
-          P := Ptr(W_39C6[W_39D8], W_36B2[W_39D8, Ord(S[I])]);
-          DrawSpriteKey_0AA4(W_39E2, W_39E4, P^);
+          P := Ptr(FontDataSeg[FontIdx], GlyphOfs[FontIdx, Ord(S[I])]);
+          DrawGlyphKey(TextCurX, TextCurY, P^);
         end
         else
-          Inc(W_39E2, B_39B6[W_39D8]);
+          Inc(TextCurX, FontAdvance[FontIdx]);
   end;
 end;
 
@@ -1163,17 +1163,17 @@ var
 begin
   if Length(S) > 0 then
     DrawTextAligned(S);
-  Inc(W_39E4, B_39B2[W_39D8] + W_3AFC);
-  W_39E2 := W_39DA;
+  Inc(TextCurY, FontHeight[FontIdx] + LineSpacing);
+  TextCurX := WinLeft;
 end;
 
 procedure ClearFont(Idx: Integer);
 var
   I: Integer;
 begin
-  B_39E6[Idx] := 0;
+  FontLoaded[Idx] := 0;
   for I := 0 to 127 do
-    W_36B2[Idx, I] := $FFFF;
+    GlyphOfs[Idx, I] := $FFFF;
 end;
 
 procedure ShiftFont(Idx: Integer);
@@ -1183,24 +1183,24 @@ var
   T: Word;
   U3, I, SegV, OfsV, U4, U5, U6, J, K, U7: Integer;
 begin
-  if B_39E6[Idx] <> 0 then
+  if FontLoaded[Idx] <> 0 then
   begin
-    B_39E6[Idx] := 0;
+    FontLoaded[Idx] := 0;
     for I := 0 to 127 do
-      W_36B2[Idx, I] := $FFFF;
-    A := W_39C0[Idx];
-    B := W_39BA[Idx];
-    SegV := Seg(P_39CC^);
-    OfsV := Ofs(P_39CC^);
+      GlyphOfs[Idx, I] := $FFFF;
+    A := FontBase[Idx];
+    B := FontBytes[Idx];
+    SegV := Seg(FontFree^);
+    OfsV := Ofs(FontFree^);
     Move(Mem[SegV: A + B], Mem[SegV: A], $FA00 - B - A);
     for J := 0 to 2 do
-      if B_39E6[J] <> 0 then
+      if FontLoaded[J] <> 0 then
         for K := 0 to 127 do
-          if W_36B2[J, K] <> $FFFF then
-            if W_36B2[J, K] > A then
+          if GlyphOfs[J, K] <> $FFFF then
+            if GlyphOfs[J, K] > A then
             begin
-              T := W_36B2[J, K] - B;
-              W_36B2[J, K] := T;
+              T := GlyphOfs[J, K] - B;
+              GlyphOfs[J, K] := T;
             end;
   end;
 end;
@@ -1220,7 +1220,7 @@ var
 begin
   if Idx > 2 then
     Fatal(2, S);
-  if B_39E6[Idx] = 0 then
+  if FontLoaded[Idx] = 0 then
   begin
     P := Pos('.', S);
     if P > 0 then
@@ -1231,23 +1231,23 @@ begin
     Hdr[0] := #19;
     if Hdr <> Company then
       Fatal(3, S);
-    ReadBlock(F, B_39B6[Idx], 1);
-    ReadBlock(F, B_39B2[Idx], 1);
-    SegV := Seg(P_39CC^);
-    W_39C6[Idx] := SegV;
-    OfsV := Ofs(P_39CC^);
-    W_39C0[Idx] := OfsV;
+    ReadBlock(F, FontAdvance[Idx], 1);
+    ReadBlock(F, FontHeight[Idx], 1);
+    SegV := Seg(FontFree^);
+    FontDataSeg[Idx] := SegV;
+    OfsV := Ofs(FontFree^);
+    FontBase[Idx] := OfsV;
     Total := 0;
     I := 0;
     while not Eof(F) do
     begin
       ReadBlock(F, Len, 2);
       if Len <= 0 then
-        W_36B2[Idx, I] := $FFFF
+        GlyphOfs[Idx, I] := $FFFF
       else
       begin
-        W_36B2[Idx, I] := OfsV;
-        Data := Ptr(W_39C6[Idx], W_36B2[Idx, I]);
+        GlyphOfs[Idx, I] := OfsV;
+        Data := Ptr(FontDataSeg[Idx], GlyphOfs[Idx, I]);
         ReadRleChunk(F, Data^, Len);
         Inc(OfsV, Len);
         Inc(Total, Len);
@@ -1256,12 +1256,12 @@ begin
       end;
       Inc(I);
     end;
-    W_39BA[Idx] := Total;
-    P_39CC := Ptr(SegV, OfsV);
+    FontBytes[Idx] := Total;
+    FontFree := Ptr(SegV, OfsV);
     Close(F);
     if IOResult <> 0 then
       Fatal(8, S);
-    B_39E6[Idx] := 1;
+    FontLoaded[Idx] := 1;
   end;
 end;
 
@@ -1319,7 +1319,7 @@ var
 
   procedure LeavePage;
   begin
-    case W_3B00 of
+    case Transition of
       3: ScrollClear;
       4: ;
     else
@@ -1350,7 +1350,7 @@ var
         SetMode13;
         ModeNeeded := False;
       end;
-      case W_3B00 of
+      case Transition of
         1:
           begin
             asm
@@ -1364,8 +1364,8 @@ var
             end;
             Palette(LevelPal);
             Move(LevelPal, PalA, $300);
-            Dissolve(W_39D0, 8);
-            W_39D0 := SegA000;
+            Dissolve(DrawSeg, 8);
+            DrawSeg := SegA000;
           end;
         2:
           begin
@@ -1380,8 +1380,8 @@ var
             end;
             Palette(LevelPal);
             Move(LevelPal, PalA, $300);
-            CircleWipe(W_39D0);
-            W_39D0 := SegA000;
+            CircleWipe(DrawSeg);
+            DrawSeg := SegA000;
           end;
         4:
           begin
@@ -1390,14 +1390,14 @@ var
             asm
               mov dx, ds
               mov es, SegA000
-              mov ds, W_39D0
+              mov ds, DrawSeg
               xor di, di
               xor si, si
               mov cx, 3E80h
               cld
               db 66h; rep movsw
               mov ds, dx
-              mov W_39D0, es
+              mov DrawSeg, es
             end;
           end;
       else
@@ -1405,7 +1405,7 @@ var
           mov dx, ds
           mov ax, SegA000
           mov es, ax
-          mov ax, W_39D0
+          mov ax, DrawSeg
           mov ds, ax
           xor di, di
           xor si, si
@@ -1414,7 +1414,7 @@ var
           db 66h; rep movsw
           mov ds, dx
         end;
-        W_39D0 := SegA000;
+        DrawSeg := SegA000;
         FadeIn(LevelPal, 15);
       end;
     end;
@@ -1426,144 +1426,144 @@ var
     ResumeMusic := False;
     StopMusic := False;
     for I := 0 to 7 do
-      A_3B02[I].Active := 0;
+      AnimSlots[I].Active := 0;
     Hold := False;
     FadeNeeded := True;
-    W_3AF6 := 0;
+    PageTicks := 0;
     Anim := False;
-    B_3AF8 := True;
+    KeysAdvance := True;
     Ticks := 0;
-    L_3B82 := 0;
-    W_39DA := 0;
-    W_39DE := 319;
-    W_39DC := 0;
-    W_39E0 := 199;
-    W_39E2 := 0;
-    W_39E4 := 0;
-    W_39D0 := BufSeg;
+    LastScanTick := 0;
+    WinLeft := 0;
+    WinRight := 319;
+    WinTop := 0;
+    WinBottom := 199;
+    TextCurX := 0;
+    TextCurY := 0;
+    DrawSeg := BufSeg;
     asm
-      mov ax, W_39D0
+      mov ax, DrawSeg
       mov es, ax
       db 66h; xor ax, ax
       xor di, di
       mov cx, 3E80h
       db 66h; rep stosw
     end;
-    if (Page < 1) or (Page > W_3AEE) then
+    if (Page < 1) or (Page > PageCount) then
       Fatal(2, Name);
-    SeekPos(F_3A6E, Page * 4 + 25 - 4);
-    ReadBlock(F_3A6E, PagePos, 4);
-    SeekPos(F_3A6E, PagePos);
+    SeekPos(SceneFile, Page * 4 + 25 - 4);
+    ReadBlock(SceneFile, PagePos, 4);
+    SeekPos(SceneFile, PagePos);
     while True do
     begin
-      ReadBlock(F_3A6E, Cmd, 1);
+      ReadBlock(SceneFile, Cmd, 1);
       if Cmd = CmdPalette then
       begin
-        ReadBlock(F_3A6E, W_3AF0, 2);
-        ReadBlock(F_3A6E, W_3AF4, 2);
-        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+        ReadBlock(SceneFile, CurPage, 2);
+        ReadBlock(SceneFile, ChunkIdx, 2);
+        if (ChunkIdx < 0) or (ChunkIdx > Count) then
           Fatal(2, Name);
-        SavePos := FilePos(F_3A6E);
-        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
-        ReadBlock(F_3A6E, DataPos, 4);
-        SeekPos(F_3A6E, DataPos);
-        ReadRleChunk(F_3A6E, LevelPal, 0);
-        SeekPos(F_3A6E, SavePos);
+        SavePos := FilePos(SceneFile);
+        SeekPos(SceneFile, TablePos + 2 + ChunkIdx * 4);
+        ReadBlock(SceneFile, DataPos, 4);
+        SeekPos(SceneFile, DataPos);
+        ReadRleChunk(SceneFile, LevelPal, 0);
+        SeekPos(SceneFile, SavePos);
       end
       else if Cmd = CmdShow then
         RevealPage
       else if Cmd = CmdEnd then
       begin
-        if W_39D0 <> SegA000 then
+        if DrawSeg <> SegA000 then
           RevealPage;
         Break;
       end
       else if Cmd = CmdSprite then
       begin
-        ReadBlock(F_3A6E, X, 2);
-        ReadBlock(F_3A6E, Y, 2);
-        ReadBlock(F_3A6E, W_3AF4, 2);
-        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+        ReadBlock(SceneFile, X, 2);
+        ReadBlock(SceneFile, Y, 2);
+        ReadBlock(SceneFile, ChunkIdx, 2);
+        if (ChunkIdx < 0) or (ChunkIdx > Count) then
           Fatal(2, Name);
-        SavePos := FilePos(F_3A6E);
-        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
-        ReadBlock(F_3A6E, DataPos, 4);
-        SeekPos(F_3A6E, DataPos);
-        ReadRleChunk(F_3A6E, Mem[DataSeg: 0], 0);
-        DrawSprite_09B0(X, Y, Mem[DataSeg: 0]);
-        SeekPos(F_3A6E, SavePos);
+        SavePos := FilePos(SceneFile);
+        SeekPos(SceneFile, TablePos + 2 + ChunkIdx * 4);
+        ReadBlock(SceneFile, DataPos, 4);
+        SeekPos(SceneFile, DataPos);
+        ReadRleChunk(SceneFile, Mem[DataSeg: 0], 0);
+        BlitImage(X, Y, Mem[DataSeg: 0]);
+        SeekPos(SceneFile, SavePos);
       end
       else if Cmd = CmdTile then
       begin
-        ReadBlock(F_3A6E, W_3AF4, 2);
-        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+        ReadBlock(SceneFile, ChunkIdx, 2);
+        if (ChunkIdx < 0) or (ChunkIdx > Count) then
           Fatal(2, Name);
-        SavePos := FilePos(F_3A6E);
-        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
-        ReadBlock(F_3A6E, DataPos, 4);
-        SeekPos(F_3A6E, DataPos);
-        ReadRleChunk(F_3A6E, Mem[DataSeg: 0], 0);
+        SavePos := FilePos(SceneFile);
+        SeekPos(SceneFile, TablePos + 2 + ChunkIdx * 4);
+        ReadBlock(SceneFile, DataPos, 4);
+        SeekPos(SceneFile, DataPos);
+        ReadRleChunk(SceneFile, Mem[DataSeg: 0], 0);
         X := MemW[DataSeg: 0];
         Y := MemW[DataSeg: 2];
         for TY := 200 div Y downto 0 do
           for TX := 320 div X downto 0 do
-            DrawSprite_09B0(TX * X, TY * Y, Mem[DataSeg: 0]);
-        SeekPos(F_3A6E, SavePos);
+            BlitImage(TX * X, TY * Y, Mem[DataSeg: 0]);
+        SeekPos(SceneFile, SavePos);
       end
       else if Cmd = CmdSelectFont then
       begin
-        ReadBlock(F_3A6E, W_39D8, 2);
-        if B_39E6[W_39D8] = 0 then
+        ReadBlock(SceneFile, FontIdx, 2);
+        if FontLoaded[FontIdx] = 0 then
           Fatal(2, '');
       end
       else if Cmd = CmdLineSpace then
-        ReadBlock(F_3A6E, W_3AFC, 2)
+        ReadBlock(SceneFile, LineSpacing, 2)
       else if Cmd = CmdTextAdd then
-        ReadBlock(F_3A6E, W_39D6, 2)
+        ReadBlock(SceneFile, TextAdd, 2)
       else if Cmd = CmdShadow then
       begin
-        ReadBlock(F_3A6E, B_39D2, 1);
-        ReadBlock(F_3A6E, B_39D4, 1);
+        ReadBlock(SceneFile, ShadowOn, 1);
+        ReadBlock(SceneFile, ShadowColor, 1);
       end
       else if Cmd = CmdAlign then
-        ReadBlock(F_3A6E, B_3AFE, 1)
+        ReadBlock(SceneFile, TextAlign, 1)
       else if Cmd = CmdTransition then
-        ReadBlock(F_3A6E, W_3B00, 1)
+        ReadBlock(SceneFile, Transition, 1)
       else if Cmd = CmdYesNo then
         YesNo := True
       else if Cmd = CmdWindow then
       begin
-        ReadBlock(F_3A6E, W_39DA, 2);
-        W_39E2 := W_39DA;
-        ReadBlock(F_3A6E, W_39DC, 2);
-        W_39E4 := W_39DC;
-        ReadBlock(F_3A6E, W_39DE, 2);
-        ReadBlock(F_3A6E, W_39E0, 2);
+        ReadBlock(SceneFile, WinLeft, 2);
+        TextCurX := WinLeft;
+        ReadBlock(SceneFile, WinTop, 2);
+        TextCurY := WinTop;
+        ReadBlock(SceneFile, WinRight, 2);
+        ReadBlock(SceneFile, WinBottom, 2);
       end
       else if Cmd = CmdRemap then
       begin
-        ReadBlock(F_3A6E, I, 2);
+        ReadBlock(SceneFile, I, 2);
         MapPalette(LevelPal, XlatTab, I);
-        RemapRect(W_39D0, W_39DA, W_39DC, W_39DE, W_39E0, XlatTab);
+        RemapRect(DrawSeg, WinLeft, WinTop, WinRight, WinBottom, XlatTab);
       end
       else if Cmd = CmdFill then
       begin
-        ReadBlock(F_3A6E, Color, 1);
+        ReadBlock(SceneFile, Color, 1);
         asm
-          mov ax, W_39D0
+          mov ax, DrawSeg
           mov es, ax
-          mov di, W_39DC
+          mov di, WinTop
           mov dx, di
           shl di, 8
           shl dx, 6
           add di, dx
-          add di, W_39DA
-          mov bx, W_39DE
-          sub bx, W_39DA
+          add di, WinLeft
+          mov bx, WinRight
+          sub bx, WinLeft
           mov al, Color
           mov ah, al
-          mov dx, W_39E0
-          sub dx, W_39DC
+          mov dx, WinBottom
+          sub dx, WinTop
         @row:
           mov cx, bx
           shr cx, 1
@@ -1576,60 +1576,60 @@ var
       end
       else if Cmd = CmdShiftFont then
       begin
-        ReadBlock(F_3A6E, I, 2);
+        ReadBlock(SceneFile, I, 2);
         ShiftFont(I);
       end
       else if Cmd = CmdNext then
-        B_3AFA := True
+        SceneDone := True
       else if Cmd = CmdTextPos then
       begin
-        ReadBlock(F_3A6E, W_39E2, 2);
-        ReadBlock(F_3A6E, W_39E4, 2);
+        ReadBlock(SceneFile, TextCurX, 2);
+        ReadBlock(SceneFile, TextCurY, 2);
       end
       else if Cmd = CmdTime then
       begin
-        ReadBlock(F_3A6E, Rate, 1);
+        ReadBlock(SceneFile, Rate, 1);
         ChainCount := 0;
-        W_3AF6 := Rate * 18;
-        ReadBlock(F_3A6E, B_3AF8, 1);
+        PageTicks := Rate * 18;
+        ReadBlock(SceneFile, KeysAdvance, 1);
       end
       else if Cmd = CmdAnim then
       begin
-        ReadBlock(F_3A6E, Slot, 1);
-        ReadBlock(F_3A6E, X, 2);
-        ReadBlock(F_3A6E, Y, 2);
-        ReadBlock(F_3A6E, Rate, 1);
-        ReadBlock(F_3A6E, W_3AF4, 2);
-        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+        ReadBlock(SceneFile, Slot, 1);
+        ReadBlock(SceneFile, X, 2);
+        ReadBlock(SceneFile, Y, 2);
+        ReadBlock(SceneFile, Rate, 1);
+        ReadBlock(SceneFile, ChunkIdx, 2);
+        if (ChunkIdx < 0) or (ChunkIdx > Count) then
           Fatal(2, Name);
-        SavePos := FilePos(F_3A6E);
-        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
-        ReadBlock(F_3A6E, DataPos, 4);
-        SeekPos(F_3A6E, DataPos);
+        SavePos := FilePos(SceneFile);
+        SeekPos(SceneFile, TablePos + 2 + ChunkIdx * 4);
+        ReadBlock(SceneFile, DataPos, 4);
+        SeekPos(SceneFile, DataPos);
         LoadPage(Slot, Rate, DataSeg, Y * 320 + X);
-        SeekPos(F_3A6E, SavePos);
+        SeekPos(SceneFile, SavePos);
       end
       else if Cmd = CmdUpCase then
-        ReadBlock(F_3A6E, B_0702, 1)
+        ReadBlock(SceneFile, UpCaseText, 1)
       else if Cmd = CmdHold then
         Hold := True
       else if Cmd = CmdAnimPlay then
       begin
-        ReadBlock(F_3A6E, Slot, 1);
-        A_3B02[Slot].Active := 1;
+        ReadBlock(SceneFile, Slot, 1);
+        AnimSlots[Slot].Active := 1;
         Anim := True;
       end
       else if Cmd = CmdFont then
       begin
-        ReadBlock(F_3A6E, W_39D8, 2);
-        ReadBlock(F_3A6E, Text[0], 1);
-        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
-        LoadFont(Text, W_39D8);
+        ReadBlock(SceneFile, FontIdx, 2);
+        ReadBlock(SceneFile, Text[0], 1);
+        ReadBlock(SceneFile, Text[1], Ord(Text[0]));
+        LoadFont(Text, FontIdx);
       end
       else if Cmd = CmdMusic then
       begin
-        ReadBlock(F_3A6E, Text[0], 1);
-        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        ReadBlock(SceneFile, Text[0], 1);
+        ReadBlock(SceneFile, Text[1], Ord(Text[0]));
         if SoundReady then
         begin
           if StopMusic then
@@ -1639,8 +1639,8 @@ var
       end
       else if Cmd = CmdMusicName then
       begin
-        ReadBlock(F_3A6E, MusicName[0], 1);
-        ReadBlock(F_3A6E, MusicName[1], Ord(MusicName[0]));
+        ReadBlock(SceneFile, MusicName[0], 1);
+        ReadBlock(SceneFile, MusicName[1], Ord(MusicName[0]));
         if SoundReady then
         begin
           if StopMusic then
@@ -1656,33 +1656,33 @@ var
       else if Cmd = CmdTextScreen then
       begin
         SetTextMode;
-        ReadBlock(F_3A6E, W_3AF4, 2);
-        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+        ReadBlock(SceneFile, ChunkIdx, 2);
+        if (ChunkIdx < 0) or (ChunkIdx > Count) then
           Fatal(2, Name);
-        SavePos := FilePos(F_3A6E);
-        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
-        ReadBlock(F_3A6E, DataPos, 4);
-        SeekPos(F_3A6E, DataPos);
-        ReadRleChunk(F_3A6E, Mem[SegB800: 0], 4000);
-        SeekPos(F_3A6E, SavePos);
-        B_3AFA := True;
+        SavePos := FilePos(SceneFile);
+        SeekPos(SceneFile, TablePos + 2 + ChunkIdx * 4);
+        ReadBlock(SceneFile, DataPos, 4);
+        SeekPos(SceneFile, DataPos);
+        ReadRleChunk(SceneFile, Mem[SegB800: 0], 4000);
+        SeekPos(SceneFile, SavePos);
+        SceneDone := True;
       end
       else if Cmd = CmdCursor then
       begin
-        ReadBlock(F_3A6E, X, 2);
-        ReadBlock(F_3A6E, Y, 2);
+        ReadBlock(SceneFile, X, 2);
+        ReadBlock(SceneFile, Y, 2);
         GotoXY(X, Y);
       end
       else if Cmd = CmdText then
       begin
-        ReadBlock(F_3A6E, Text[0], 1);
-        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        ReadBlock(SceneFile, Text[0], 1);
+        ReadBlock(SceneFile, Text[1], Ord(Text[0]));
         NextTextLine(Text);
       end
       else if Cmd = CmdTextExpand then
       begin
-        ReadBlock(F_3A6E, Text[0], 1);
-        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        ReadBlock(SceneFile, Text[0], 1);
+        ReadBlock(SceneFile, Text[1], Ord(Text[0]));
         ExpandText(Text);
         NextTextLine(Text);
       end;
@@ -1703,23 +1703,23 @@ var
         if (Keys[$01] <> 0) or (Keys[$31] <> 0) then
         begin
           Done := True;
-          B_3AFA := True;
+          SceneDone := True;
           Keys[$01] := 0;
           Keys[$31] := 0;
-          B_39EC := False;
+          YesAnswer := False;
         end;
         if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then
         begin
-          Inc(W_3AF0);
-          if W_3AF0 > W_3AEE then
+          Inc(CurPage);
+          if CurPage > PageCount then
           begin
-            W_3AF0 := W_3AEE;
+            CurPage := PageCount;
             Quit := True;
           end;
           Done := True;
           Keys[$15] := 0;
           Keys[$2C] := 0;
-          B_39EC := True;
+          YesAnswer := True;
         end;
       end
       else
@@ -1737,15 +1737,15 @@ var
           Quit := True;
           Done := True;
         end
-        else if B_3AF8 then
+        else if KeysAdvance then
         begin
           if (Keys[$48] <> 0) or (Keys[$4B] <> 0) or (Keys[$49] <> 0) then
           begin
-            if W_3AF0 > 1 then
+            if CurPage > 1 then
             begin
-              Dec(W_3AF0);
+              Dec(CurPage);
               Done := True;
-              B_3AFA := False;
+              SceneDone := False;
             end;
             Keys[$48] := 0;
             Keys[$49] := 0;
@@ -1756,10 +1756,10 @@ var
           else if (Keys[$39] <> 0) or (Keys[$50] <> 0) or (Keys[$4D] <> 0) or (Keys[$51] <> 0) or
             (Keys[$1C] <> 0) then
           begin
-            Inc(W_3AF0);
-            if W_3AF0 > W_3AEE then
+            Inc(CurPage);
+            if CurPage > PageCount then
             begin
-              W_3AF0 := W_3AEE;
+              CurPage := PageCount;
               Quit := True;
             end;
             Done := True;
@@ -1772,13 +1772,13 @@ var
             Keys[$51] := 0;
           end;
         end;
-        if ((W_3AF6 = 0) and not Anim and not B_3AF8) or ((W_3AF6 <> 0) and (ChainCount > W_3AF6)) then
+        if ((PageTicks = 0) and not Anim and not KeysAdvance) or ((PageTicks <> 0) and (ChainCount > PageTicks)) then
         begin
           Done := True;
-          Inc(W_3AF0);
-          if W_3AF0 > W_3AEE then
+          Inc(CurPage);
+          if CurPage > PageCount then
           begin
-            W_3AF0 := W_3AEE;
+            CurPage := PageCount;
             Quit := True;
           end;
         end;
@@ -1800,63 +1800,63 @@ begin
   if SoundReady and not SpeakerOnly then
     SongPlaying := True;
   KeyPressed := False;
-  B_39EC := False;
+  YesAnswer := False;
   StopMusic := False;
-  B_0702 := False;
+  UpCaseText := False;
   FadeNeeded := False;
   DirectVideo := False;
   ModeNeeded := True;
-  B_39D2 := False;
-  W_3AFC := 0;
-  B_3AFE := 0;
-  W_3B00 := 0;
-  W_39D6 := 0;
-  W_3AF0 := 1;
-  W_39D8 := $FF;
+  ShadowOn := False;
+  LineSpacing := 0;
+  TextAlign := 0;
+  Transition := 0;
+  TextAdd := 0;
+  CurPage := 1;
+  FontIdx := $FF;
   Quit := False;
   for I := 0 to 2 do
-    B_39E6[I] := 0;
+    FontLoaded[I] := 0;
   for I := 0 to 2 do
     for J := 0 to 127 do
-      W_36B2[I, J] := $FFFF;
-  P_39CC := Ptr(FontSeg, 0);
+      GlyphOfs[I, J] := $FFFF;
+  FontFree := Ptr(FontSeg, 0);
   if Pos('.', Name) = 0 then
     Name := Name + '.0SC';
-  Assign(F_3A6E, Name);
+  Assign(SceneFile, Name);
   {$I-}
-  Reset(F_3A6E, 1);
+  Reset(SceneFile, 1);
   {$I+}
   if IOResult <> 0 then
-    B_39EA := False
+    SceneOpened := False
   else
   begin
-    SeekPos(F_3A6E, 19);
-    ReadBlock(F_3A6E, TablePos, 4);
-    ReadBlock(F_3A6E, W_3AEE, 2);
-    SeekPos(F_3A6E, TablePos);
-    ReadBlock(F_3A6E, Count, 2);
-    B_3AFA := False;
+    SeekPos(SceneFile, 19);
+    ReadBlock(SceneFile, TablePos, 4);
+    ReadBlock(SceneFile, PageCount, 2);
+    SeekPos(SceneFile, TablePos);
+    ReadBlock(SceneFile, Count, 2);
+    SceneDone := False;
     if KeysInstalled then
     begin
       FillChar(Keys, SizeOf(Keys), 0);
       KeyPressed := False;
     end;
     repeat
-      RunPage(W_3AF0);
-    until Quit or B_3AFA;
+      RunPage(CurPage);
+    until Quit or SceneDone;
     if StopMusic then
       StopDriver;
     if ResumeMusic then
       StartDriver(MusicName);
     if FadeNeeded then
       FadeOut(15);
-    Close(F_3A6E);
-    W_39DA := 0;
-    W_39DE := 319;
-    W_39DC := 0;
-    W_39E0 := 199;
-    B_39EA := True;
-    B_0702 := True;
+    Close(SceneFile);
+    WinLeft := 0;
+    WinRight := 319;
+    WinTop := 0;
+    WinBottom := 199;
+    SceneOpened := True;
+    UpCaseText := True;
     NoSound;
   end;
 end;

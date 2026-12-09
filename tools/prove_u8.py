@@ -24,7 +24,7 @@ from proofkit import check, emit  # noqa: E402
 SPEC = 'probes/harness/u8.json'
 ASM = 'src/MASIASM.ASM'
 ROUTINES = [  # name, oracle offset in seg 8, length
-    ('CalcLevelStats', 0x0002, 306), ('StartBridge', 0x0134, 337), ('ReleaseBridge', 0x0285, 26),
+    ('StartLevelEnd', 0x0002, 306), ('StartBridge', 0x0134, 337), ('ReleaseBridge', 0x0285, 26),
     ('UpdateBridge', 0x029F, 764), ('MoveSwingA', 0x059B, 574), ('MoveSwingB', 0x07D9, 430),
     ('MoveSwingC', 0x0987, 729), ('MoveSwingD', 0x0C60, 709),
     ('MovePathActor', 0x0F25, 614), ('MoveDropActor', 0x118B, 969), ('MoveBoss', 0x1554, 647), ('MoveStateActor', 0x17DB, 999), ('MoveFlyActor', 0x1BC2, 877), ('MoveWalkActor', 0x1F2F, 1077), ('StepSideways', 0x2364, 285), ('MoveShuttleActor', 0x2481, 797), ('MoveGunner', 0x279E, 1455), ('SetTile', 0x2D4D, 83), ('SpawnTemplate', 0x2DA0, 238), ('MoveSpawner', 0x2E8E, 866), ('MoveHomingActor', 0x31F0, 657), ('MoveCurtainBoss', 0x3481, 1467), ('MoveFallActor', 0x3A3C, 501), ('ClearActors', 0x3C31, 250),

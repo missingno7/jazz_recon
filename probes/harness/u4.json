@@ -139,7 +139,7 @@
   },
   {
    "unit": "U7A",
-   "name": "P_39CC",
+   "name": "FontFree",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x39cc",
@@ -147,7 +147,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39D0",
+   "name": "DrawSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x39d0",
@@ -155,7 +155,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39D8",
+   "name": "FontIdx",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39d8",
@@ -227,7 +227,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427A",
+   "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427a",
@@ -235,7 +235,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427B",
+   "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427b",

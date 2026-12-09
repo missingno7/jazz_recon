@@ -15,7 +15,7 @@ const
   Greeting: string[34] = 'try figure diz out! greetz, arjan';
 
 var
-  W_3000, W_3002: Integer;
+  PrevJoyX, PrevJoyY: Integer;
   TextEnd: Integer;
 
 implementation
@@ -135,8 +135,8 @@ begin
   SpeedBoostTime := 0;
   PlayerEnergy := MaxEnergy;
   PlayerScore := 0;
-  B_E454 := 0;
-  I_E456 := 0;
+  ShieldAnim := 0;
+  ShieldHits := 0;
   InvincibleTime := 0;
   EnemiesKilled := 0;
   BonusWarp := False;
@@ -422,30 +422,30 @@ begin
     if JoyOn = True then
     begin
       PollJoystick;
-      if (JoyDirY = 1) and (W_3002 <> 1) then
+      if (JoyDirY = 1) and (PrevJoyY <> 1) then
       begin
         Dir := 1;
-        W_3002 := 1;
+        PrevJoyY := 1;
       end
-      else if (JoyDirY = -1) and (W_3002 <> -1) then
+      else if (JoyDirY = -1) and (PrevJoyY <> -1) then
       begin
         Dir := -1;
-        W_3002 := -1;
+        PrevJoyY := -1;
       end
       else if JoyDirY = 0 then
-        W_3002 := 0;
-      if (JoyDirX = 1) and (W_3000 <> 1) then
+        PrevJoyY := 0;
+      if (JoyDirX = 1) and (PrevJoyX <> 1) then
       begin
         Dir := 11;
-        W_3000 := 1;
+        PrevJoyX := 1;
       end
-      else if (JoyDirX = -1) and (W_3000 <> -1) then
+      else if (JoyDirX = -1) and (PrevJoyX <> -1) then
       begin
         Dir := -11;
-        W_3000 := -1;
+        PrevJoyX := -1;
       end
       else if JoyDirX = 0 then
-        W_3000 := 0;
+        PrevJoyX := 0;
       if ButtonsChanged then Dir := 1111;
     end;
     if Keys[$4D] <> 0 then
@@ -575,8 +575,8 @@ var
   Key, Hi, Sel: Integer;
 begin
   NoSound;
-  I_3E4E := I_3E48;
-  I_3E4C := I_3E4A;
+  SavedSubSecond := SubSecond;
+  SavedTimeLeft := TimeLeft;
   OpenBox(20, 20, 168, 146);
   DrawText(30, 21, 0, 'esc pressed');
   Sel := 0;
@@ -737,8 +737,8 @@ begin
     end;
   end;
   RestoreStrip;
-  I_3E48 := I_3E4E;
-  I_3E4A := I_3E4C;
+  SubSecond := SavedSubSecond;
+  TimeLeft := SavedTimeLeft;
   GameMenu := Sel;
 end;
 
@@ -765,8 +765,8 @@ var
 
 begin
   NoSound;
-  I_3E4E := I_3E48;
-  I_3E4C := I_3E4A;
+  SavedSubSecond := SubSecond;
+  SavedTimeLeft := TimeLeft;
   FindFirst(SoundDir + 'SAVE.?', Archive, SR);
   for I := 0 to 3 do Slots[I] := 'EMPTY';
   while DosError = 0 do
@@ -883,8 +883,8 @@ begin
     end;
   end;
   if Sel = 4 then Sel := -1;
-  I_3E48 := I_3E4E;
-  I_3E4A := I_3E4C;
+  SubSecond := SavedSubSecond;
+  TimeLeft := SavedTimeLeft;
   RestoreStrip;
   SlotMenu := Sel;
 end;

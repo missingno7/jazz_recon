@@ -19,12 +19,12 @@ endm
 	codeseg
 	assume	ds:@code
 
-	public	P9_3275, P9_3288, P9_32BD, DrvFn01
-	public	P9_3380, P9_3385, P9_338F, P9_3393, P9_339D, P9_33A7, P9_33FC
+	public	SetCodeAlias, DeltaDecode, DriverSetup, DrvFn01
+	public	GetDriverMode, GetDriverResult2, GetVersion, GetDriverInfo, GetDriverEntry, GetVoiceRec, StartPsm
 	public	DrvFn08, DrvFn09, DrvFn10, DrvFn18, DrvFn12, DrvFn13, DrvFn15, DrvFn16
 	public	DrvFn17, DrvFn19, DrvFn20, DrvFn02, DrvFn03, DrvFn04, DrvFn05, DrvFn06
 	public	DrvFn21, DrvFn22, DrvFn23, DrvFn24, DrvFn25, DrvFn26, DrvFn27, DrvFn28
-	public	P9_375A
+	public	GetDriverStatus
 
 MasiBanner	db	"Generic MASI Interface Routines v1.14a",0
 		db	"Copyright 1992,93,94 Joshua C. Jensen",0
@@ -41,16 +41,16 @@ Var326D		dd	0
 Var3271		dw	0
 CodeAlias	dw	0
 
-proc	P9_3275
+proc	SetCodeAlias
 	arg	Alias:dword
 	uses	ds
 	mov	eax,[Alias]
 	mov	ds,ax
 	mov	[CodeAlias],ax
 	ret
-endp	P9_3275
+endp	SetCodeAlias
 
-proc	P9_3288
+proc	DeltaDecode
 	arg	Buf:dword, Count:dword, SelInc:word
 	uses	ds,es
 	lds	si,[Buf]
@@ -73,9 +73,9 @@ proc	P9_3288
 	dec	ecx
 	jnz	@@Next
 	ret
-endp	P9_3288
+endp	DeltaDecode
 
-proc	P9_32BD
+proc	DriverSetup
 	arg	A1:dword, A2:word, A3:word, A4:word, A5:word
 	uses	ds
 	CodeDS
@@ -125,7 +125,7 @@ proc	P9_32BD
 	mov	[Var326B],ax
 	mov	ax,[Var3265]
 	ret
-endp	P9_32BD
+endp	DriverSetup
 
 proc	DrvFn01
 	uses	ds
@@ -135,35 +135,35 @@ proc	DrvFn01
 	ret
 endp	DrvFn01
 
-proc	P9_3380
+proc	GetDriverMode
 	mov	ax,[cs:Var3265]
 	ret
-endp	P9_3380
+endp	GetDriverMode
 
-proc	P9_3385
+proc	GetDriverResult2
 	mov	ax,[word cs:Var3267]
 	mov	dx,[word cs:Var3267+2]
 	ret
-endp	P9_3385
+endp	GetDriverResult2
 
-proc	P9_338F
+proc	GetVersion
 	mov	ax,114Ah
 	ret
-endp	P9_338F
+endp	GetVersion
 
-proc	P9_3393
+proc	GetDriverInfo
 	mov	ax,[word cs:Var3255]
 	mov	dx,[word cs:Var3255+2]
 	ret
-endp	P9_3393
+endp	GetDriverInfo
 
-proc	P9_339D
+proc	GetDriverEntry
 	mov	ax,[word cs:DrvEntry]
 	mov	dx,[word cs:DrvEntry+2]
 	ret
-endp	P9_339D
+endp	GetDriverEntry
 
-proc	P9_33A7
+proc	GetVoiceRec
 	arg	Index:word
 	mov	ax,[cs:Var3271]
 	mul	[Index]
@@ -172,7 +172,7 @@ proc	P9_33A7
 	mov	ax,bx
 	mov	dx,[word cs:Var326D+2]
 	ret
-endp	P9_33A7
+endp	GetVoiceRec
 
 ListHead	dd	0
 
@@ -200,7 +200,7 @@ proc	P9_33C8	near
 	jmp	@@Compare
 endp	P9_33C8
 
-proc	P9_33FC
+proc	StartPsm
 	arg	Rec:dword, Key:dword
 	uses	ds,es
 	CodeDS
@@ -257,7 +257,7 @@ proc	P9_33FC
 @@Fail:
 	mov	ax,1
 	ret
-endp	P9_33FC
+endp	StartPsm
 
 proc	DrvFn08
 	uses	ds
@@ -502,9 +502,9 @@ proc	DrvFn28
 	ret
 endp	DrvFn28
 
-proc	P9_375A
+proc	GetDriverStatus
 	mov	ax,[cs:Var326B]
 	ret
-endp	P9_375A
+endp	GetDriverStatus
 
 	end

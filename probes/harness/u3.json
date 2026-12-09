@@ -66,7 +66,7 @@
   },
   {
    "unit": "U3",
-   "name": "C_0198",
+   "name": "HeroAnimByAngle",
    "storage": "const",
    "type": "array[0..7] of Byte",
    "offset": "0x198",
@@ -146,7 +146,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4A",
+   "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3e4a",
@@ -154,7 +154,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427A",
+   "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427a",

@@ -13,7 +13,7 @@ procedure UpdateStatus;
 procedure InitStatus;
 
 const
-  C_0768: Word = 213;
+  AmmoShown: Word = 213;
   C_076A: Word = 213;
   C_076C: Word = 213;
 
@@ -829,25 +829,25 @@ var
 begin
   SetWriteMode0;
   SelectAllPlanes;
-  if (CamMode = 0) and (I_E1DC = 0) then
+  if (CamMode = 0) and (RespawnTimer = 0) then
   begin
-    if I_3E4A > 0 then
-      DrawWord($21B, 1, I_3E48 div 7);
-    if ShownTime <> I_3E4A then
+    if TimeLeft > 0 then
+      DrawWord($21B, 1, SubSecond div 7);
+    if ShownTime <> TimeLeft then
     begin
-      if I_3E4A > $257 then
-        I_3E4A := $257;
-      if I_3E4A < 0 then
+      if TimeLeft > $257 then
+        TimeLeft := $257;
+      if TimeLeft < 0 then
       begin
         DrawWord($213, 1, 0);
         DrawWord($216, 2, 0);
       end
       else
       begin
-        DrawWord($213, 1, I_3E4A div 60);
-        DrawWord($216, 2, I_3E4A mod 60);
+        DrawWord($213, 1, TimeLeft div 60);
+        DrawWord($216, 2, TimeLeft mod 60);
       end;
-      ShownTime := I_3E4A;
+      ShownTime := TimeLeft;
     end;
   end;
   if ShownLives <> LivesLeft then
@@ -883,25 +883,25 @@ begin
     DrawGlyph($6C8, 10);
     DrawGlyph($6CA, 11);
     BlankIcon($6CC);
-    C_0768 := 0;
+    AmmoShown := 0;
   end
-  else if WeaponAmmo[Weapon] <> C_0768 then
+  else if WeaponAmmo[Weapon] <> AmmoShown then
   begin
     if WeaponAmmo[Weapon] > 999 then
       WeaponAmmo[Weapon] := 999;
-    if WeaponAmmo[Weapon] > C_0768 then
+    if WeaponAmmo[Weapon] > AmmoShown then
     begin
-      Inc(C_0768);
-      if WeaponAmmo[Weapon] > C_0768 then
-        Inc(C_0768);
+      Inc(AmmoShown);
+      if WeaponAmmo[Weapon] > AmmoShown then
+        Inc(AmmoShown);
     end
-    else if WeaponAmmo[Weapon] < C_0768 then
+    else if WeaponAmmo[Weapon] < AmmoShown then
     begin
-      Dec(C_0768);
-      if WeaponAmmo[Weapon] < C_0768 then
-        Dec(C_0768);
+      Dec(AmmoShown);
+      if WeaponAmmo[Weapon] < AmmoShown then
+        Dec(AmmoShown);
     end;
-    DrawWord($6C8, 3, C_0768);
+    DrawWord($6C8, 3, AmmoShown);
   end;
   if WeaponIconId > $F1 then
   begin
@@ -950,19 +950,19 @@ begin
   W_3B86 := 0;
   SetWriteMode0;
   SelectAllPlanes;
-  if I_3E4A > $257 then
-    I_3E4A := $257;
-  if I_3E4A < 0 then
+  if TimeLeft > $257 then
+    TimeLeft := $257;
+  if TimeLeft < 0 then
   begin
     DrawWord($213, 1, 0);
     DrawWord($216, 2, 0);
   end
   else
   begin
-    DrawWord($213, 1, I_3E4A div 60);
-    DrawWord($216, 2, I_3E4A mod 60);
+    DrawWord($213, 1, TimeLeft div 60);
+    DrawWord($216, 2, TimeLeft mod 60);
   end;
-  ShownTime := I_3E4A;
+  ShownTime := TimeLeft;
   if LivesLeft <= 0 then
     DrawWord($6AB, 2, 0)
   else
@@ -975,12 +975,12 @@ begin
     DrawGlyph($6C8, 10);
     DrawGlyph($6CA, 11);
     BlankIcon($6CC);
-    C_0768 := 0;
+    AmmoShown := 0;
   end
   else
   begin
     DrawWord($6C8, 3, WeaponAmmo[Weapon]);
-    C_0768 := WeaponAmmo[Weapon];
+    AmmoShown := WeaponAmmo[Weapon];
   end;
   DrawWord($6BA, 2, WorldCount);
   DrawWord($6BF, 1, LevelNo + 1);

@@ -2922,10 +2922,10 @@ begin
         goto Done;
       L9:
         begin
-          if I_3E4A < $21B then
-            Inc(I_3E4A, $3C)
+          if TimeLeft < $21B then
+            Inc(TimeLeft, $3C)
           else
-            I_3E4A := $257;
+            TimeLeft := $257;
           MsgX := -$14;
         end;
         goto Done;
@@ -3038,7 +3038,7 @@ begin
         end;
         goto Done;
       L27:
-        CalcLevelStats(ActY - $64, ActX shl 2 - $94);
+        StartLevelEnd(ActY - $64, ActX shl 2 - $94);
         goto Done;
       L30:
         begin
@@ -3072,7 +3072,7 @@ begin
         if FlyMode <> $8AE then FlyMode := $457;
         goto Done;
       L36:
-        I_E456 := 4;
+        ShieldHits := 4;
         goto Done;
       L37:
         begin
@@ -3087,9 +3087,9 @@ begin
         begin
           FlyMode := 0;
           if FacingRight then
-            NewFx3(PlayerCol, PlayerY + $1D, 1, 1, B_E471)
+            NewFx3(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
           else
-            NewFx3(PlayerCol, PlayerY + $1D, -1, 1, B_E470);
+            NewFx3(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
         end;
         goto Done;
       L39:
@@ -3166,7 +3166,8 @@ begin
             Hit := AnimHitsBox(WalkR, ActX, ActY, AnimFrame);
           if Hit then
           begin
-            if (InvincibleTime = 0) and ((I_E456 > 0) or (ShieldOneHit = $457)) and (IntelType <> $15) and (Modifier = 0) then
+            if (InvincibleTime = 0) and ((ShieldHits > 0) or (ShieldOneHit = $457)) and
+              (IntelType <> $15) and (Modifier = 0) then
             begin
               Dec(Hitpoints);
               if (Hitpoints = 0) and (Modifier <> 8) then
@@ -3190,8 +3191,8 @@ begin
                 else
                   V := HeroSpeedX div 4 + (-1);
                 NewFx1(ActX, ActY, V, -1, AnimTimer);
-                if I_E456 > 0 then
-                  Dec(I_E456)
+                if ShieldHits > 0 then
+                  Dec(ShieldHits)
                 else if ShieldOneHit = $457 then
                   ShieldOneHit := 0;
                 AnimTimer := 0;
@@ -3200,7 +3201,7 @@ begin
               end;
             end
             else if (Hitpoints > 0) and ((Modifier = 0) or (Modifier = 8)) then
-              Proc9_0056
+              HurtHero
             else if Hitpoints <= 0 then
               case Modifier of
                 $0D:
@@ -3219,8 +3220,8 @@ begin
                     Par17 := 1;
                     PlayerVy := EventDefs[Idx].Facing;
                     Dec(PlayerY, 4);
-                    B_E1F0 := False;
-                    B_E1F2 := False;
+                    JumpActive := False;
+                    KnockedBack := False;
                     IdleTimer := 0;
                     PlaySfx(Sample);
                     if Par1B = 1 then
@@ -3236,8 +3237,8 @@ begin
                     LookOffset := 0;
                     PlayerVy := EventDefs[Idx].Facing;
                     Dec(PlayerY, 4);
-                    B_E1F0 := False;
-                    B_E1F2 := False;
+                    JumpActive := False;
+                    KnockedBack := False;
                     IdleTimer := 0;
                     PlaySfx(Sample);
                   end;
@@ -3300,9 +3301,9 @@ begin
     PY := PlayerY - BobTab[GameTick and $FF];
     if PY < 0 then PY := 0;
     if FacingRight then
-      Over := B_E471
+      Over := FlyAnimRight
     else
-      Over := B_E470;
+      Over := FlyAnimLeft;
     QueueAnim(Over, PlayerCol, PY + $1D, GameTick and $FF, PlayerX and 3, Attr);
   end
   else
@@ -3314,7 +3315,7 @@ begin
     TX := PlayerX;
     TY := PY;
   end;
-  if ((LevelEndTimer > 0) and (LevelResult = 0)) or (I_E1DC > 0) then
+  if ((LevelEndTimer > 0) and (LevelResult = 0)) or (RespawnTimer > 0) then
   begin
     QueueAnim(HeroAnimTab[30], PlayerCol, PY, AnimDefs^[HeroAnimTab[30]].Count - 1, PlayerX and 3, 0);
     Exit;
@@ -3345,9 +3346,9 @@ begin
         SpawnActor($12, K, PlayerY - $1E, HeroSpeedX);
     end;
   end;
-  if (DeathTimer > 0) or (I_E1DC > 0) then
+  if (DeathTimer > 0) or (RespawnTimer > 0) then
   begin
-    if B_E1F2 then
+    if KnockedBack then
     begin
       QueueAnim(HeroAnim, PlayerCol, PY, PlayerFrame, PlayerX and 3, Attr);
       DeathTimer := $78;
@@ -3368,7 +3369,7 @@ begin
         DeathTimer := $78;
     end;
   end
-  else if (HeroHurt or ((HurtTimer > 0) and (not B_E1F2))) and (MaxEnergy > PlayerEnergy) then
+  else if (HeroHurt or ((HurtTimer > 0) and (not KnockedBack))) and (MaxEnergy > PlayerEnergy) then
   begin
     if GameTick mod 6 < 3 then
       QueueAnim(HeroAnim, PlayerCol, PY, PlayerFrame, PlayerX and 3, Attr)
@@ -3407,7 +3408,7 @@ begin
       QueueAnim(HeroAnim, PlayerCol, PY, PlayerFrame, PlayerX and 3, Attr);
     end;
   end
-  else if (B_E478 <> 0) and not IdleAnimActive and (HeroSpeedX = 0) and (HeroSpeedY = 0) then
+  else if (SlideMode <> 0) and not IdleAnimActive and (HeroSpeedX = 0) and (HeroSpeedY = 0) then
   begin
     LoopIdx := PlayerX + GameTick shr 1 and 1;
     QueueAnim(HeroAnim, LoopIdx shr 2, PY, PlayerFrame, LoopIdx and 3, Attr);
@@ -3417,7 +3418,7 @@ begin
   if HurtTimer > 0 then
   begin
     Dec(HurtTimer);
-    if HurtTimer < $3C then B_E1F2 := False;
+    if HurtTimer < $3C then KnockedBack := False;
   end;
   if (SpeedBoostTime > 0) and (SpeedBoostTime < $FA00) then
   begin
@@ -3430,9 +3431,9 @@ begin
     PlayerEnergy := 0;
     if DeathTimer = 0 then DeathTimer := $78;
   end;
-  if (DifficultyLevel >= 2) and (CamMode = 0) and (I_3E4A < $3C) then
+  if (DifficultyLevel >= 2) and (CamMode = 0) and (TimeLeft < $3C) then
   begin
-    if I_3E4A = 0 then
+    if TimeLeft = 0 then
     begin
       if DeathTimer = 0 then
       begin
@@ -3443,9 +3444,9 @@ begin
       MsgY := $1E;
       MsgText := 'TIME UP';
     end
-    else if I_3E4A > 0 then
+    else if TimeLeft > 0 then
     begin
-      Str(I_3E4A, MsgText);
+      Str(TimeLeft, MsgText);
       if Length(MsgText) = 1 then MsgText := '0' + MsgText;
       MsgX := 10;
       MsgY := $FF;
@@ -3489,7 +3490,7 @@ begin
         SpeedBoostTime := 0;
         OrbitShield := 0;
         if FlyMode = $457 then FlyMode := 0;
-        I_E456 := 0;
+        ShieldHits := 0;
         EnemiesKilled := 0;
         ItemsCollected := 0;
         LookOffset := 0;
@@ -3502,15 +3503,15 @@ begin
         FillChar(WeaponAmmo, $10, 0);
         Weapon := 0;
         LoadPortrait(0);
-        if B_E42E = 1 then
+        if DeathFadeKind = 1 then
           FadeToColor($1F, $3F, 0, 0)
         else
         begin
           FillBytes(FadePal, $300, 0);
           StartFade(@FadePal, @PalA, $1F);
         end;
-        I_E1DC := $1F;
-        I_3E4A := TimeLimit;
+        RespawnTimer := $1F;
+        TimeLeft := TimeLimit;
       end;
     end;
   end;
@@ -3622,7 +3623,7 @@ begin
        (Hi(LevelTiles^[(PlayerX + $14) shr 5][PlayerY shr 5]) and $7F = $7E) or
        (Hi(LevelTiles^[(PlayerX + $14) shr 5][(PlayerY + $1B) shr 5]) and $7F = $7E) or
        (Hi(LevelTiles^[(PlayerX + $A) shr 5][(PlayerY + $1B) shr 5]) and $7F = $7E) then
-      Proc9_0056;
+      HurtHero;
   if WinPrevCol <> WinCol then
   begin
     if ScrollDX < 0 then
@@ -3698,14 +3699,14 @@ begin
   else
   begin
     FillBytes(SparkTab, $600, 0);
-    if not ((ShieldOneHit > 0) or (I_E456 > 0)) then Exit;
-    if I_E456 > 0 then
+    if not ((ShieldOneHit > 0) or (ShieldHits > 0)) then Exit;
+    if ShieldHits > 0 then
     begin
-      Anim := B_E454;
+      Anim := ShieldAnim;
       ShieldOneHit := 0;
     end
     else
-      Anim := B_E20E;
+      Anim := ShieldOneHitAnim;
     if HeroSpeedX = 0 then
       if FacingRight then
         Inc(OrbitPhase, 2)
@@ -3713,9 +3714,9 @@ begin
         Dec(OrbitPhase, 2)
     else
       Inc(OrbitPhase, HeroSpeedX);
-    if I_E456 >= 4 then
+    if ShieldHits >= 4 then
     begin
-      I_E456 := 4;
+      ShieldHits := 4;
       X := CircleTab[(OrbitPhase + $20) and $7F] + PlayerX;
       Y := CircleTab[OrbitPhase and $7F] + PlayerY;
       QueueAnim(Anim, X shr 2, Y, GameTick shr 2, X and 3, 0);
@@ -3729,7 +3730,7 @@ begin
       Y := CircleTab[(OrbitPhase + $20 + $40) and $7F] + PlayerY;
       QueueAnim(Anim, X shr 2, Y, GameTick shr 2, X and 3, 0);
     end
-    else if I_E456 = 3 then
+    else if ShieldHits = 3 then
     begin
       X := CircleTab[(OrbitPhase + $20) and $7F] + PlayerX;
       Y := CircleTab[OrbitPhase and $7F] + PlayerY;
@@ -3741,7 +3742,7 @@ begin
       Y := CircleTab[(OrbitPhase + $55) and $7F] + PlayerY;
       QueueAnim(Anim, X shr 2, Y, GameTick shr 2, X and 3, 0);
     end
-    else if (I_E456 = 2) or (ShieldOneHit > 0) then
+    else if (ShieldHits = 2) or (ShieldOneHit > 0) then
     begin
       X := CircleTab[(OrbitPhase + $20) and $7F] + PlayerX;
       Y := CircleTab[OrbitPhase and $7F] + PlayerY;
@@ -3791,13 +3792,13 @@ begin
   if ExtraShotY + $14 > WaterLevel then ExtraShotY := WaterLevel - $14;
   if OrbitShield < 0 then
     if GameTick and 3 < 2 then
-      QueueAnim(B_E472, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, $35)
+      QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, $35)
     else
-      QueueAnim(B_E472, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
+      QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
   else if FacingRight then
-    QueueAnim(B_E473, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
+    QueueAnim(ExtraShotAnimRight, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
   else
-    QueueAnim(B_E472, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr);
+    QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr);
   Ofs := (TrailPos shl 2) + $F000;
   MemW[segscr[1]: Ofs] := PlayerX;
   Inc(Ofs, 2);
@@ -4017,12 +4018,12 @@ begin
     if (BossBarFrame = 0) and (ActorHitTimer[BossActorNo] > 1) then BossBarFrame := 1;
     if BossBarFrame > 0 then
     begin
-      QueueAnim(B_E410, ScrollCol + $46, ScrollY + $8C - BossEnergy, BossBarFrame, ScrollX and 3, $80);
+      QueueAnim(BossBarAnim, ScrollCol + $46, ScrollY + $8C - BossEnergy, BossBarFrame, ScrollX and 3, $80);
       Inc(BossBarFrame);
-      if AnimDefs^[B_E410].Count < BossBarFrame then BossBarFrame := 0;
+      if AnimDefs^[BossBarAnim].Count < BossBarFrame then BossBarFrame := 0;
     end
     else
-      QueueAnim(B_E410, ScrollCol + $46, ScrollY + $8C - BossEnergy, 0, ScrollX and 3, $80);
+      QueueAnim(BossBarAnim, ScrollCol + $46, ScrollY + $8C - BossEnergy, 0, ScrollX and 3, $80);
   end;
   OverlayDrawn := False;
   if CamMode = 2 then
@@ -4156,7 +4157,7 @@ begin
       if InWind and (WindY < 0) then
       begin
         HeadFree := True;
-        B_E1F0 := False;
+        JumpActive := False;
         HeroSpeedY := WindY shl 2;
       end;
       InWind := False;
@@ -4260,8 +4261,8 @@ begin
   end;
   FillChar(Keys, SizeOf(Keys), 0);
   if LastKey <> $E then LastKey := 0;
-  I_3E4E := I_3E48;
-  I_3E4C := I_3E4A;
+  SavedSubSecond := SubSecond;
+  SavedTimeLeft := TimeLeft;
   Found := -1;
   S := '';
   Armed := False;
@@ -4314,13 +4315,13 @@ begin
     4: { DARCY }
       case ShieldOneHit of
         0:
-          if I_E456 > 0 then
-            I_E456 := 0
+          if ShieldHits > 0 then
+            ShieldHits := 0
           else
             ShieldOneHit := $457;
         $457:
           begin
-            I_E456 := 4;
+            ShieldHits := 4;
             ShieldOneHit := 0;
           end;
       else
@@ -4408,9 +4409,9 @@ begin
       begin
         FlyMode := 0;
         if FacingRight then
-          NewFx3(PlayerCol, PlayerY + $1D, 1, 1, B_E471)
+          NewFx3(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
         else
-          NewFx3(PlayerCol, PlayerY + $1D, -1, 1, B_E470);
+          NewFx3(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
       end
       else
       begin
@@ -4477,8 +4478,8 @@ begin
   end;
   end;
   FillChar(Keys, SizeOf(Keys), 0);
-  I_3E48 := I_3E4E;
-  I_3E4A := I_3E4C;
+  SubSecond := SavedSubSecond;
+  TimeLeft := SavedTimeLeft;
 end;
 
 procedure PlayLevel;
@@ -4562,7 +4563,7 @@ begin
   PauseRequest := 0;
   TimeBonus := 0;
   GameTick := 0;
-  I_E1DC := 0;
+  RespawnTimer := 0;
   CheatFadeTimer := 0;
   EnemiesKilled := 0;
   ShakeX := 0;
@@ -4598,7 +4599,7 @@ begin
     MaxEnergy := $10;
     if DifficultyLevel = 2 then TimeLimit := $168 else TimeLimit := $F0;
   end;
-  I_3E4A := TimeLimit;
+  TimeLeft := TimeLimit;
   if MaxEnergy < PlayerEnergy then PlayerEnergy := MaxEnergy;
   if JoyOn = True then PollJoystick;
   FirePressed := False;
@@ -4611,13 +4612,13 @@ begin
     MsgText := 'GET READY';
   end;
   LastWeapon := Weapon;
-  B_E1F2 := False;
+  KnockedBack := False;
   SongPlaying := False;
   repeat
-    if I_E1DC > 0 then
+    if RespawnTimer > 0 then
     begin
-      Dec(I_E1DC);
-      if I_E1DC = 0 then
+      Dec(RespawnTimer);
+      if RespawnTimer = 0 then
       begin
         PlayerX := CheckpointX;
         PlayerCol := PlayerX shr 2;
@@ -4634,7 +4635,7 @@ begin
         AnimateLevelPalette;
         FillBytes(FadePal, $300, 0);
         StartFade(@PalA, @FadePal, $1F);
-        I_3E4A := TimeLimit;
+        TimeLeft := TimeLimit;
         InvincibleTime := $78;
         HurtTimer := $79;
         SongPlaying := False;
@@ -4680,8 +4681,8 @@ begin
     IdleAnimActive := False;
     Crouching := False;
     ShotThisFrame := False;
-    if B_E1F2 and (FlyMode > 0) and (HurtTimer < $3C) then B_E1F2 := False;
-    if (not B_E1F2) and (DeathTimer <= 0) then
+    if KnockedBack and (FlyMode > 0) and (HurtTimer < $3C) then KnockedBack := False;
+    if (not KnockedBack) and (DeathTimer <= 0) then
     begin
       if (GameTick and 3) = 1 then
       begin
@@ -4814,7 +4815,7 @@ begin
           else if (GameTick and $F) = 0 then Dec(HeroSpeedX);
         end
         else if SpeedBoostTime > 0 then Dec(HeroSpeedX, FrameParity)
-        else if B_E478 = 1 then
+        else if SlideMode = 1 then
         begin
           if HeroSpeedX > 0 then
           begin
@@ -4840,7 +4841,7 @@ begin
         begin
           if (GameTick and 1) = 0 then Inc(HeroSpeedX);
         end
-        else if B_E478 = 1 then
+        else if SlideMode = 1 then
         begin
           if (GameTick and 7) = 0 then Inc(HeroSpeedX);
         end
@@ -4857,7 +4858,7 @@ begin
           else if (GameTick and $F) = 0 then Inc(HeroSpeedX);
         end
         else if SpeedBoostTime > 0 then Inc(HeroSpeedX, FrameParity)
-        else if B_E478 = 1 then
+        else if SlideMode = 1 then
         begin
           if HeroSpeedX < 0 then
           begin
@@ -4883,7 +4884,7 @@ begin
         begin
           if (GameTick and 1) = 0 then Dec(HeroSpeedX);
         end
-        else if B_E478 = 1 then
+        else if SlideMode = 1 then
         begin
           if (GameTick and 7) = 0 then Dec(HeroSpeedX);
         end
@@ -5027,14 +5028,14 @@ begin
         LookCounter := 0;
         LookOffset := 0;
         PlayerVy := JumpPower;
-        B_E1F0 := True;
+        JumpActive := True;
         if SpeedBoostTime > 0 then Dec(PlayerVy, 2);
         IdleTimer := 0;
         Dec(PlayerVy, Abs(HeroSpeedX) shr 1);
         if PlayerY > WaterLevel then Inc(PlayerVy);
-        if SpeedBoostTime > 0 then W_E1EE := 1
-        else if Abs(HeroSpeedX) < 4 then W_E1EE := 8
-        else W_E1EE := Random(10);
+        if SpeedBoostTime > 0 then JumpAnimPhase := 1
+        else if Abs(HeroSpeedX) < 4 then JumpAnimPhase := 8
+        else JumpAnimPhase := Random(10);
         if Abs(GameTick - LastJumpFrame) > 7 then PlaySfx(SfxJump);
         LastJumpFrame := GameTick;
       end
@@ -5044,11 +5045,11 @@ begin
         LookOffset := 0;
         if JumpPressed then JumpFromPad := True else JumpFromPad := False;
         PlayerVy := JumpPower;
-        B_E1F0 := True;
+        JumpActive := True;
         if SpeedBoostTime > 0 then Dec(PlayerVy, 2);
         PlayerVy := PlayerVy div 3;
         IdleTimer := 0;
-        W_E1EE := 8;
+        JumpAnimPhase := 8;
         Swimming := True;
         LastJumpFrame := GameTick;
       end
@@ -5058,18 +5059,18 @@ begin
         LookOffset := 0;
         if JumpPressed then JumpFromPad := True else JumpFromPad := False;
         PlayerVy := JumpPower;
-        B_E1F0 := True;
+        JumpActive := True;
         if SpeedBoostTime > 0 then Dec(PlayerVy, 2);
         IdleTimer := 0;
-        W_E1EE := 8;
+        JumpAnimPhase := 8;
         LastJumpFrame := GameTick;
       end;
       if JumpFromPad then
       begin
-        if B_E1F0 and (PlayerVy < 0) and not JumpPressed then
+        if JumpActive and (PlayerVy < 0) and not JumpPressed then
           if PlayerY > WaterLevel then Inc(PlayerVy, GravityTick) else Inc(PlayerVy);
       end
-      else if B_E1F0 and (PlayerVy < 0) and (Keys[KeyCfg[6]] = 0) then
+      else if JumpActive and (PlayerVy < 0) and (Keys[KeyCfg[6]] = 0) then
         if PlayerY > WaterLevel then Inc(PlayerVy, GravityTick) else Inc(PlayerVy);
       if (Keys[KeyCfg[5]] <> 0) or NextWeaponPressed then
       begin
@@ -5103,9 +5104,9 @@ begin
       begin
         OrbitShotFrame := GameTick;
         if FacingRight then
-          with AnimDefs^[B_E473] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, 1, B_E252, 1)
+          with AnimDefs^[ExtraShotAnimRight] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, 1, ExtraShotKind, 1)
         else
-          with AnimDefs^[B_E472] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, -1, B_E252, 1);
+          with AnimDefs^[ExtraShotAnimLeft] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, -1, ExtraShotKind, 1);
       end;
       if ((Keys[KeyCfg[4]] <> 0) or FirePressed) and (DeathTimer = 0) then
       begin
@@ -5340,7 +5341,7 @@ begin
     begin
       if HeadFree then
       begin
-        if B_E1F0 then
+        if JumpActive then
         begin
           if HeroSpeedY < -5 then HeroSpeedY := -5;
         end
@@ -5397,7 +5398,7 @@ begin
       end
       else
       begin
-        B_E1F2 := False;
+        KnockedBack := False;
         HeroSpeedY := 0;
       end;
     end;
@@ -5405,7 +5406,7 @@ begin
     UpdateActors;
     if (FrameParity <> 0) or ShotThisFrame then
     begin
-      if B_E1F2 and (FlyMode = 0) then
+      if KnockedBack and (FlyMode = 0) then
       begin
         if HitFacing then HeroAnim := $D else HeroAnim := $C;
       end
@@ -5415,7 +5416,7 @@ begin
       end
       else if FlyMode = $457 then
       begin
-        if B_E1F2 then
+        if KnockedBack then
         begin
           if HitFacing then HeroAnim := $11 else HeroAnim := $10;
         end
@@ -5436,7 +5437,7 @@ begin
         end
         else if HeroSpeedX < 0 then
         begin
-          if B_E478 = 1 then HeroAnim := $10 else HeroAnim := $20;
+          if SlideMode = 1 then HeroAnim := $10 else HeroAnim := $20;
         end
         else if HeroSpeedX >= 4 then HeroAnim := $1D
         else HeroAnim := 1;
@@ -5456,7 +5457,7 @@ begin
         end
         else if HeroSpeedX > 0 then
         begin
-          if B_E478 = 1 then HeroAnim := $11 else HeroAnim := $21;
+          if SlideMode = 1 then HeroAnim := $11 else HeroAnim := $21;
         end
         else if HeroSpeedX <= -4 then HeroAnim := $1C
         else HeroAnim := 0;
@@ -5476,11 +5477,11 @@ begin
       end
       else if (HeroSpeedY < 0) and FeetFree then
       begin
-        if not B_E1F0 then
+        if not JumpActive then
         begin
           if FacingRight then HeroAnim := $24 else HeroAnim := $25;
         end
-        else if W_E1EE < 3 then
+        else if JumpAnimPhase < 3 then
         begin
           if FacingRight then HeroAnim := 5 else HeroAnim := 4;
         end
@@ -5510,11 +5511,11 @@ begin
       begin
         if HeroSpeedX < 0 then
         begin
-          if B_E478 = 1 then HeroAnim := $10 else HeroAnim := $22;
+          if SlideMode = 1 then HeroAnim := $10 else HeroAnim := $22;
         end
         else if HeroSpeedX > 0 then
         begin
-          if B_E478 = 1 then HeroAnim := $11 else HeroAnim := $23;
+          if SlideMode = 1 then HeroAnim := $11 else HeroAnim := $23;
         end
         else if OnBridge then
         begin
@@ -5568,10 +5569,10 @@ begin
         Inc(PlayerY, PlatformDY);
         if not CellFree(PlayerCol + 2, PlayerY + 3) or not CellFree(PlayerCol + 6, PlayerY + 3) then
         begin
-          W_E1EE := $A;
+          JumpAnimPhase := $A;
           if FacingRight then HeroSpeedX := -4 else HeroSpeedX := 4;
           PlayerVy := -1;
-          B_E1F0 := False;
+          JumpActive := False;
           Inc(PlayerY, $D);
           PlaySfx(SfxHurt);
         end;

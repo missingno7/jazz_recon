@@ -56,7 +56,7 @@
  "data": [
   {
    "unit": "U7A",
-   "name": "W_36B2",
+   "name": "GlyphOfs",
    "storage": "var",
    "type": "array[0..2, 0..127] of Word",
    "offset": "0x36b2",
@@ -64,7 +64,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39B2",
+   "name": "FontHeight",
    "storage": "var",
    "type": "array[0..2] of Byte",
    "offset": "0x39b2",
@@ -72,7 +72,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39B6",
+   "name": "FontAdvance",
    "storage": "var",
    "type": "array[0..2] of Byte",
    "offset": "0x39b6",
@@ -80,7 +80,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39BA",
+   "name": "FontBytes",
    "storage": "var",
    "type": "array[0..2] of Word",
    "offset": "0x39ba",
@@ -88,7 +88,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39C0",
+   "name": "FontBase",
    "storage": "var",
    "type": "array[0..2] of Word",
    "offset": "0x39c0",
@@ -96,7 +96,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39C6",
+   "name": "FontDataSeg",
    "storage": "var",
    "type": "array[0..2] of Word",
    "offset": "0x39c6",
@@ -104,7 +104,7 @@
   },
   {
    "unit": "U7A",
-   "name": "P_39CC",
+   "name": "FontFree",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x39cc",
@@ -112,7 +112,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39D0",
+   "name": "DrawSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x39d0",
@@ -120,7 +120,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39D2",
+   "name": "ShadowOn",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x39d2",
@@ -136,7 +136,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39D4",
+   "name": "ShadowColor",
    "storage": "var",
    "type": "Byte",
    "offset": "0x39d4",
@@ -152,7 +152,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39D6",
+   "name": "TextAdd",
    "storage": "var",
    "type": "Word",
    "offset": "0x39d6",
@@ -160,7 +160,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39D8",
+   "name": "FontIdx",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39d8",
@@ -168,7 +168,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39DA",
+   "name": "WinLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39da",
@@ -176,7 +176,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39DC",
+   "name": "WinTop",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39dc",
@@ -184,7 +184,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39DE",
+   "name": "WinRight",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39de",
@@ -192,7 +192,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39E0",
+   "name": "WinBottom",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39e0",
@@ -200,7 +200,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39E2",
+   "name": "TextCurX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39e2",
@@ -208,7 +208,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_39E4",
+   "name": "TextCurY",
    "storage": "var",
    "type": "Integer",
    "offset": "0x39e4",
@@ -216,7 +216,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39E6",
+   "name": "FontLoaded",
    "storage": "var",
    "type": "array[0..3] of Byte",
    "offset": "0x39e6",
@@ -224,7 +224,7 @@
   },
   {
    "unit": "U7A",
-   "name": "F_3A6E",
+   "name": "SceneFile",
    "storage": "var",
    "type": "File",
    "offset": "0x3a6e",
@@ -232,7 +232,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AEE",
+   "name": "PageCount",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3aee",
@@ -240,7 +240,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AF0",
+   "name": "CurPage",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3af0",
@@ -248,7 +248,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AF2",
+   "name": "MacroSeen",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3af2",
@@ -256,7 +256,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AFC",
+   "name": "LineSpacing",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3afc",
@@ -264,7 +264,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_3AFE",
+   "name": "TextAlign",
    "storage": "var",
    "type": "Byte",
    "offset": "0x3afe",
@@ -272,7 +272,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3B00",
+   "name": "Transition",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3b00",
@@ -280,7 +280,7 @@
   },
   {
    "unit": "U7A",
-   "name": "A_3B02",
+   "name": "AnimSlots",
    "storage": "var",
    "type": "array[0..7] of TSlot",
    "offset": "0x3b02",
@@ -288,7 +288,7 @@
   },
   {
    "unit": "U7A",
-   "name": "L_3B82",
+   "name": "LastScanTick",
    "storage": "var",
    "type": "Longint",
    "offset": "0x3b82",
@@ -296,7 +296,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_0702",
+   "name": "UpCaseText",
    "storage": "const",
    "type": "Boolean",
    "offset": "0x702",
@@ -400,7 +400,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E48",
+   "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E48",
@@ -408,7 +408,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4A",
+   "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4A",
@@ -416,7 +416,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4C",
+   "name": "SavedTimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4C",
@@ -424,7 +424,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4E",
+   "name": "SavedSubSecond",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4E",
@@ -464,7 +464,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427A",
+   "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427a",
@@ -768,7 +768,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427B",
+   "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427b",
@@ -880,7 +880,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39EA",
+   "name": "SceneOpened",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x39ea",
@@ -888,7 +888,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39EC",
+   "name": "YesAnswer",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x39ec",
@@ -896,7 +896,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AF4",
+   "name": "ChunkIdx",
    "storage": "var",
    "type": "Word",
    "offset": "0x3af4",
@@ -904,7 +904,7 @@
   },
   {
    "unit": "U7A",
-   "name": "W_3AF6",
+   "name": "PageTicks",
    "storage": "var",
    "type": "Word",
    "offset": "0x3af6",
@@ -912,7 +912,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_3AF8",
+   "name": "KeysAdvance",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x3af8",
@@ -920,7 +920,7 @@
   },
   {
    "unit": "U7A",
-   "name": "B_3AFA",
+   "name": "SceneDone",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x3afa",

@@ -73,7 +73,7 @@
  "data": [
   {
    "unit": "U4C",
-   "name": "C_0768",
+   "name": "AmmoShown",
    "storage": "const",
    "type": "Word",
    "offset": "0x768",
@@ -106,7 +106,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E48",
+   "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3e48",
@@ -114,7 +114,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4A",
+   "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3e4a",
@@ -194,7 +194,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1DC",
+   "name": "RespawnTimer",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1dc",

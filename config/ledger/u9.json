@@ -14,7 +14,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.Proc9_0056",
+      "name": "U9.HurtHero",
       "oracle": "9:0056",
       "length": 364,
       "class": "STRICT EXACT",

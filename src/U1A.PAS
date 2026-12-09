@@ -219,7 +219,7 @@ var
 begin
   VOfs := $BB08;
   VTotal := VOfs;
-  W_C540 := 0;
+  VideoSpriteBytes := 0;
   W_C53E := 0;
   SpriteBytes := 0;
   LoadSegIdx := 7;
@@ -327,7 +327,7 @@ begin
           SelectPlane(3);
           ReadBlock(F, Mem[SegA000:VOfs], PlaneSize);
           FrameInfo[I] := VOfs;
-          Inc(W_C540, PlaneSize);
+          Inc(VideoSpriteBytes, PlaneSize);
           Inc(VOfs, PlaneSize);
           Inc(VTotal, PlaneSize);
       end;
@@ -436,7 +436,7 @@ begin
         SelectPlane(3);
         ReadBlock(F, Mem[SegA000:VOfs], PlaneSize);
         FrameInfo[I] := VOfs;
-        Inc(W_C540, PlaneSize);
+        Inc(VideoSpriteBytes, PlaneSize);
         Inc(VOfs, PlaneSize);
         Inc(VTotal, PlaneSize);
       end;
@@ -534,7 +534,7 @@ begin
   Close(F);
   if IOResult <> 0 then Fatal(8, 'FONTS.000');
   ScratchSeg := segscr[1];
-  P_39CC := Ptr(segscr[16], $7D00);
+  FontFree := Ptr(segscr[16], $7D00);
   asm
     mov ax, ds
     mov es, ax
@@ -553,16 +553,16 @@ begin
     mov byte ptr es:[di + $F6], $02
     mov byte ptr es:[di + $F7], $00
   end;
-  L_E21E := 0;
+  GlyphBytes := 0;
   ClearFont(0);
   LoadFont('FONTMN2', 0);
   GlyphWidth[0] := 8;
   GlyphCode[0] := nil;
-  W_36B2[0, 0] := $FFFF;
+  GlyphOfs[0, 0] := $FFFF;
   for I := 1 to 62 do
-    if W_36B2[0, I] <> $FFFF then
+    if GlyphOfs[0, I] <> $FFFF then
     begin
-      P := Ptr(W_39C6[0], W_36B2[0, I] + 4);
+      P := Ptr(FontDataSeg[0], GlyphOfs[0, I] + 4);
       asm
         les di, P
         sub di, 4
@@ -597,7 +597,7 @@ begin
       end;
       GlyphCode[I] := Ptr(SegCodeAlias[LoadSegIdx], LoadSegOfs);
       Move(Mem[segscr[1]:0], Mem[LoadSegSel:LoadSegOfs], Size);
-      Inc(L_E21E, Size);
+      Inc(GlyphBytes, Size);
       Inc(LoadSegOfs, Size);
       Inc(CodeBytes, Size);
     end;
@@ -671,7 +671,7 @@ begin
     seges lodsw
     mov IdleLimit, ax
     seges lodsb
-    mov B_E252, al
+    mov ExtraShotKind, al
   end;
   ReadRleChunk(LevelFile, HeroAnimSets, $160);
   ReadBlock(LevelFile, Mem[ScratchSeg:0], 4);
@@ -682,7 +682,7 @@ begin
     seges lodsb
     mov LevelSparkAnim, al
     seges lodsb
-    mov B_E410, al
+    mov BossBarAnim, al
     seges lodsb
     mov B_E411, al
     seges lodsb
@@ -703,7 +703,7 @@ begin
     seges lodsb
     mov B_E42A, al
     seges lodsb
-    mov B_E42E, al
+    mov DeathFadeKind, al
     seges lodsb
     mov SfxJump, al
     seges lodsb
@@ -731,21 +731,21 @@ begin
     seges lodsb
     mov Weapon4Shot, al
     seges lodsb
-    mov B_E454, al
+    mov ShieldAnim, al
     seges lodsb
-    mov B_E470, al
+    mov FlyAnimLeft, al
     seges lodsb
-    mov B_E471, al
+    mov FlyAnimRight, al
     seges lodsb
-    mov B_E472, al
+    mov ExtraShotAnimLeft, al
     seges lodsb
-    mov B_E473, al
+    mov ExtraShotAnimRight, al
     seges lodsb
     mov B_E474, al
     seges lodsb
-    mov B_E478, al
+    mov SlideMode, al
     seges lodsb
-    mov B_E20E, al
+    mov ShieldOneHitAnim, al
   end;
   if LevelCheat and (B_E429 = 2) then B_E429 := 0;
   ReadRleChunk(LevelFile, B_E47E, $20);
@@ -1126,7 +1126,7 @@ begin
   EnergyShown := 0;
   SpeedBoostTime := 0;
   ShieldOneHit := 0;
-  I_E456 := 0;
+  ShieldHits := 0;
   OrbitShield := 0;
   FlyMode := 0;
 end;
@@ -1180,10 +1180,10 @@ begin
   if GetWinFlags and wf_CPU486 <> 0 then
   begin
     Test8086 := 3;
-    if GetWinFlags and wf_80x87 <> 0 then S_8DE6 := '486DX' else S_8DE6 := '486SX';
+    if GetWinFlags and wf_80x87 <> 0 then CpuName := '486DX' else CpuName := '486SX';
   end
-  else S_8DE6 := '386';
-  Writeln(S_8DE6 + ' processor found');
+  else CpuName := '386';
+  Writeln(CpuName + ' processor found');
   if not (FileExist('ORDER.0SC') and FileExist('CONTINUE.0SC') and FileExist('STARTUP.0SC') and
     FileExist('INSTRUCT.0SC') and FileExist('MENU.000') and FileExist('ENDING.000') and
     FileExist('MAINCHAR.000') and FileExist('FONTS.000') and FileExist('PANEL.000') and
@@ -1320,7 +1320,7 @@ var
   J, I: Integer;
 begin
   LoadWorld(WorldNo, LevelNo);
-  if (B_427A = 0) and (LevelTheme = 2) then
+  if (ColorAnimOn = 0) and (LevelTheme = 2) then
     for I := 0 to 50 do
     begin
       LevelPal[I + $9C] := BlockPal[0][I * 2];
@@ -1468,7 +1468,7 @@ begin
     end;
     FreeSfx;
     FreeSong;
-    if P9_3380 = 2 then
+    if GetDriverMode = 2 then
     begin
       LoadSong(LevelSongName);
       LoadSfx;
@@ -1542,7 +1542,7 @@ begin
   CheckpointCamY := ScrollY;
   CheckpointX := PlayerX;
   CheckpointY := PlayerY;
-  I_3E4A := TimeLimit;
+  TimeLeft := TimeLimit;
   RedrawBackground(True);
   ScrollDirty := True;
   AnimateLevelPalette;

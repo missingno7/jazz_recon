@@ -281,7 +281,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E198",
+   "name": "BossHitGuard",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe198",
@@ -305,7 +305,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1DC",
+   "name": "RespawnTimer",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1dc",
@@ -337,7 +337,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1EE",
+   "name": "JumpAnimPhase",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1ee",
@@ -345,7 +345,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1F0",
+   "name": "JumpActive",
    "storage": "var",
    "type": "Boolean",
    "offset": "0xe1f0",
@@ -361,7 +361,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1F2",
+   "name": "KnockedBack",
    "storage": "var",
    "type": "Boolean",
    "offset": "0xe1f2",
@@ -481,7 +481,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E456",
+   "name": "ShieldHits",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe456",
@@ -673,7 +673,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1E4",
+   "name": "PlatformPhaseDX",
    "storage": "var",
    "type": "Integer",
    "offset": "0xE1E4",
@@ -769,7 +769,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4A",
+   "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4A",
@@ -785,7 +785,7 @@
   },
   {
    "unit": "U8",
-   "name": "B_3B8D",
+   "name": "ActorShift",
    "storage": "var",
    "type": "Byte",
    "offset": "0x3B8D",
@@ -793,7 +793,7 @@
   },
   {
    "unit": "U8",
-   "name": "B_3B8E",
+   "name": "ActorTag",
    "storage": "var",
    "type": "Byte",
    "offset": "0x3B8E",
@@ -809,7 +809,7 @@
   },
   {
    "unit": "U8",
-   "name": "W_3DB8",
+   "name": "WalkerSpawnsLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DB8",
@@ -817,7 +817,7 @@
   },
   {
    "unit": "U8",
-   "name": "W_3DBA",
+   "name": "WalkerX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBA",
@@ -825,7 +825,7 @@
   },
   {
    "unit": "U8",
-   "name": "W_3DBC",
+   "name": "WalkerY",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBC",
@@ -833,7 +833,7 @@
   },
   {
    "unit": "U8",
-   "name": "W_3DBE",
+   "name": "WalkerDir",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBE",
@@ -849,7 +849,7 @@
   },
   {
    "unit": "U8",
-   "name": "W_3DCA",
+   "name": "WalkerTargetX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DCA",
@@ -1154,7 +1154,7 @@
  ],
  "retain": [
   "U9.CellFree",
-  "U9.Proc9_0056",
+  "U9.HurtHero",
   "U9.SpawnActor",
   "U9.NewFx2",
   "U9.NewFx1",
@@ -1167,7 +1167,7 @@
   "U9.ShotAim",
   "U9.FireShot",
   "U9.UpdateShots",
-  "U8.CalcLevelStats",
+  "U8.StartLevelEnd",
   "U8.StartBridge",
   "U8.ClearActors",
   "U8.UpdateActors",

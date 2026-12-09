@@ -83,17 +83,17 @@ function LoadPsm(Name: String; var Song: TMasiSong; Offset: Longint): Integer;
 procedure FreePsm(var Song: TMasiSong);
 procedure FreeSample(var Smp: TMasiSample);
 
-procedure P9_3275(Sel: Longint);
-procedure P9_3288(var Data; Len: Longint; SelInc: Word);
-function P9_32BD(var Cfg; DataAlias, DataSeg, CodeAlias, CodeSeg: Word): Integer;
+procedure SetCodeAlias(Sel: Longint);
+procedure DeltaDecode(var Data; Len: Longint; SelInc: Word);
+function DriverSetup(var Cfg; DataAlias, DataSeg, CodeAlias, CodeSeg: Word): Integer;
 procedure DrvFn01;
-function P9_3380: Word;
-function P9_3393: PMasiInfo;
+function GetDriverMode: Word;
+function GetDriverInfo: PMasiInfo;
 procedure DrvFn18(var Smp; P: Pointer);
 procedure DrvFn21;
 function DrvFn23(Len: Longint): Longint;
 procedure DrvFn24(Handle, Len: Longint);
-function P9_33FC(var Rec, Key): Integer;
+function StartPsm(var Rec, Key): Integer;
 procedure DrvFn08;
 function DrvFn12(var Smp): Word;
 procedure DrvFn15(A: Word);
@@ -143,17 +143,17 @@ type
     Size: Longint;
   end;
 
-procedure P9_3275; external;
-procedure P9_3288; external;
-function P9_32BD; external;
+procedure SetCodeAlias; external;
+procedure DeltaDecode; external;
+function DriverSetup; external;
 procedure DrvFn01; external;
-function P9_3380; external;
-function P9_3393; external;
+function GetDriverMode; external;
+function GetDriverInfo; external;
 procedure DrvFn18; external;
 procedure DrvFn21; external;
 function DrvFn23; external;
 procedure DrvFn24; external;
-function P9_33FC; external;
+function StartPsm; external;
 procedure DrvFn08; external;
 function DrvFn12; external;
 procedure DrvFn15; external;
@@ -272,10 +272,10 @@ var
   Spare: Word;
   Info: PMasiInfo;
 begin
-  CodeSel := Seg(P9_32BD);
+  CodeSel := Seg(DriverSetup);
   CodeAlias := AllocSelector(CodeSel);
   CodeAlias := PrestoChangoSelector(CodeSel, CodeAlias);
-  P9_3275(CodeAlias);
+  SetCodeAlias(CodeAlias);
   DrvCodeSeg := Seg(DrvCode);
   DrvCodeAlias := AllocDStoCSAlias(Seg(DrvCode));
   DrvDataSeg := Seg(DrvData);
@@ -296,9 +296,9 @@ begin
   DosBlock := Pointer(L);
   Cfg.DosBlock := DosBlock;
   Cfg.Size := $44;
-  InitDriver := P9_32BD(Cfg, DrvDataAlias, DrvDataSeg, DrvCodeAlias, DrvCodeSeg);
-  MasiMode := P9_3380;
-  Info := P9_3393;
+  InitDriver := DriverSetup(Cfg, DrvDataAlias, DrvDataSeg, DrvCodeAlias, DrvCodeSeg);
+  MasiMode := GetDriverMode;
+  Info := GetDriverInfo;
   Info^.DosBuf1 := Pointer(GlobalDosAlloc($400) shl 16);
   if Info^.DosBuf1 = nil then
   begin
@@ -320,9 +320,9 @@ var
 begin
   DrvFn01;
   GlobalDosFree(Seg(DosBlock^));
-  Info := P9_3393;
-  GlobalDosFree(Seg(P9_3393^.DosBuf1^));
-  GlobalDosFree(Seg(P9_3393^.DosBuf2^));
+  Info := GetDriverInfo;
+  GlobalDosFree(Seg(GetDriverInfo^.DosBuf1^));
+  GlobalDosFree(Seg(GetDriverInfo^.DosBuf2^));
   FreeSelector(CodeAlias);
   FreeSelector(DrvCodeAlias);
   FreeSelector(DrvDataAlias);
@@ -357,7 +357,7 @@ begin
     else
       Smp.Data := Longint(P);
     if Smp.Flags and $10 = 0 then
-      P9_3288(P^, Smp.Length, SelectorInc);
+      DeltaDecode(P^, Smp.Length, SelectorInc);
     if MasiMode <> 0 then
       DrvFn18(Smp, P);
     if MasiMode = 2 then

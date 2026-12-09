@@ -62,7 +62,7 @@
  "data": [
   {
    "unit": "U6_2CB1",
-   "name": "B_427A",
+   "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427a",
@@ -70,7 +70,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427B",
+   "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427b",

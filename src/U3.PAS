@@ -16,7 +16,7 @@ const
   C_0190: Word = 1;
   C_0192: Word = 1;
   FloorOrgBias: Longint = $800000;
-  C_0198: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
+  HeroAnimByAngle: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
 
 var
   FrameCount: Word;
@@ -73,7 +73,7 @@ var
   U_2F55: Byte;
   GemGoal: Word;
   PauseVel: Integer;
-  W_2F5A: Integer;
+  WarpCounter: Integer;
   PauseY: Integer;
   W_2F5E: Word;
   PausePage: Byte;
@@ -123,9 +123,9 @@ var
   FramePtr: array[0..511] of Pointer absolute ActorTab;
   Events: array[0..15] of BonusEvent absolute EventDefs;
   DrawList: array[0..255] of BonusDrawRec absolute DrawQueue;
-  W_A536: array[0..83] of Word absolute Paths;
+  RowDistance: array[0..83] of Word absolute Paths;
 
-{ Fills the perspective tables: row distances W_A536, the doubled ramp at DS:89EB and the row offsets
+{ Fills the perspective tables: row distances RowDistance, the doubled ramp at DS:89EB and the row offsets
   (multiples of 84) at DS:80F0 derived from it; the game's BlockMask/BlockPtrs memory is reused. }
 procedure InitTables; assembler;
 var
@@ -134,7 +134,7 @@ asm
   mov cx, 446
   mov ax, ds
   mov es, ax
-  mov di, offset W_A536
+  mov di, offset RowDistance
   mov bx, 84
 @1:
   mov ax, 04B0h
@@ -205,7 +205,7 @@ begin
   ReadBlock(F, W, 2);
   if W = $FFFF then
   begin
-    ReadBlock(F, I_3E4A, 2);
+    ReadBlock(F, TimeLeft, 2);
     ReadBlock(F, GemGoal, 2);
     ReadBlock(F, StartTileX, 2);
     ReadBlock(F, StartTileY, 2);
@@ -274,7 +274,7 @@ var
 begin
   OpenFile(Name, F);
   VidOfs := $A900;
-  W_C540 := 0;
+  VideoSpriteBytes := 0;
   W_C53E := 0;
   SpriteBytes := 0;
   SegNo := 6;
@@ -423,7 +423,7 @@ begin
       SelectPlane(3);
       ReadBlock(F, Mem[SegA000:VidOfs], Kind);
       FrameInfo[I] := VidOfs;
-      Inc(W_C540, Kind);
+      Inc(VideoSpriteBytes, Kind);
       Inc(VidOfs, Kind);
       Size := CompileSpriteA(I, ScratchSeg, 0);
       if Size = 0 then Fatal(0, '');
@@ -1098,8 +1098,8 @@ begin
               case Kind of
                 1:
                   begin
-                    Inc(I_3E4A, 60);
-                    if I_3E4A > 599 then I_3E4A := 599;
+                    Inc(TimeLeft, 60);
+                    if TimeLeft > 599 then TimeLeft := 599;
                   end;
                 2: Inc(BonusGems);
                 7:
@@ -1125,9 +1125,9 @@ begin
           end;
         end;
   if IntroSpin > 0 then
-    HeroAnim := C_0198[((640 - CamAngle) and $1FF) div 64]
+    HeroAnim := HeroAnimByAngle[((640 - CamAngle) and $1FF) div 64]
   else if LevelEndTimer > 0 then
-    HeroAnim := C_0198[((512 - CamAngle) and $1FF) div 64]
+    HeroAnim := HeroAnimByAngle[((512 - CamAngle) and $1FF) div 64]
   else if DashTimer > 0 then
   begin
     if GameTick and 3 = 0 then Inc(RunFrame);
@@ -1260,7 +1260,7 @@ begin
   end;
 end;
 
-{ Draws the rotated floor: 84 rows (distance W_A536) sampled from the 256x256 texture at FloorTexSeg around the
+{ Draws the rotated floor: 84 rows (distance RowDistance) sampled from the 256x256 texture at FloorTexSeg around the
   player position FloorOrgX/FloorOrgY, turned by CamAngle. }
 procedure DrawFloor; assembler;
 var
@@ -1306,7 +1306,7 @@ asm
   mov Rows, 54h
 @Row:
   mov bx, RowIdx
-  mov ax, word ptr W_A536[bx]
+  mov ax, word ptr RowDistance[bx]
   mov bx, ax
   imul StepV
   add ax, word ptr FloorOrgY
@@ -1845,7 +1845,7 @@ asm
   mov Rows, 54h
 @Row:
   mov bx, RowIdx
-  mov ax, word ptr W_A536[bx]
+  mov ax, word ptr RowDistance[bx]
   mov bx, ax
   imul StepV
   add ax, word ptr FloorOrgY
@@ -2846,7 +2846,7 @@ asm
   mov Rows, 54h
 @Row:
   mov bx, RowIdx
-  mov ax, word ptr W_A536[bx]
+  mov ax, word ptr RowDistance[bx]
   mov bx, ax
   imul StepV
   add ax, word ptr FloorOrgY
@@ -4977,7 +4977,7 @@ var
   end;
 
 begin
-  if B_427A = 0 then Exit;
+  if ColorAnimOn = 0 then Exit;
   P := Ofs(PalA[192]);
   Rotate(112 * 3);
   Rotate(192 * 3);
@@ -4993,7 +4993,7 @@ begin
       out dx, al
       inc dl
       cld
-      cmp B_427B, 1
+      cmp ColorAnimSlow, 1
       jne @FastA
   @SlowA:
       lodsb
@@ -5011,7 +5011,7 @@ begin
       out dx, al
       inc dl
       mov cx, 30h
-      cmp B_427B, 1
+      cmp ColorAnimSlow, 1
       jne @FastB
   @SlowB:
       lodsb
@@ -5082,13 +5082,13 @@ begin
   SetBorderColor(0);
 end;
 
-{ Warp effect: shifts 8 pairs of screen rows left/right by W_2F5A..1 bytes, then advances W_2F5A. }
+{ Warp effect: shifts 8 pairs of screen rows left/right by WarpCounter..1 bytes, then advances WarpCounter. }
 procedure WarpRows; assembler;
 var
   U2: Word;
   Rows: Word;
 asm
-  mov bx, W_2F5A
+  mov bx, WarpCounter
   cmp bx, 0
   js @Done
   je @Done
@@ -5136,7 +5136,7 @@ asm
   out dx, ax
   pop ds
 @Done:
-  inc W_2F5A
+  inc WarpCounter
 end;
 
 { Moves the player: turns by TurnSpeed, steps along the heading Speed times with collision against the floor tiles
@@ -5367,8 +5367,8 @@ begin
   JumpVel := 5;
   DashTimer := 0;
   BumpAnim := 0;
-  I_3E48 := $45;
-  I_3E4C := $C9;
+  SubSecond := $45;
+  SavedTimeLeft := $C9;
   LevelResult := 0;
   LevelEndTimer := 0;
   BonusGems := 0;
@@ -5398,7 +5398,7 @@ begin
   SpriteTop[1] := $2B;
   GameTick := 1;
   FrameParity := 1;
-  TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
+  TextBuf := Chr(TimeLeft div 60 + 48) + ':' + Chr(TimeLeft mod 60 div 10 + 48) + Chr(TimeLeft mod 10 + 48);
   VisPageOfs := Page2;
   DrawText($E6, 0, TextBuf);
   DrawSky($2B);
@@ -5418,7 +5418,7 @@ begin
   DrawText($50, $14, TextBuf);
   VisPageOfs := 0;
   DrawText($50, $14, TextBuf);
-  W_2F5A := -180;
+  WarpCounter := -180;
   if SoundReady then
     for I := 0 to VoiceCount - 1 do
       DrvFn15(Handles[I]);
@@ -5628,10 +5628,10 @@ begin
               PlaySfx(1);
           end;
         end;
-        if (Keys[$19] <> 0) and (W_2F5A > $26) then  { P: pause }
+        if (Keys[$19] <> 0) and (WarpCounter > $26) then  { P: pause }
         begin
-          I_3E4C := I_3E4A;
-          I_3E4E := I_3E48;
+          SavedTimeLeft := TimeLeft;
+          SavedSubSecond := SubSecond;
           W_2F5E := GameTick;
           PausePage := FrameParity;
           PauseVel := -13;
@@ -5667,11 +5667,11 @@ begin
           until PauseVel = 0;
           WaitKey;
           if SoundReady and SongLoaded then StartSong;
-          W_2F5A := -1;
+          WarpCounter := -1;
           SpriteTop[0] := $21;
           SpriteTop[1] := $21;
-          I_3E4A := I_3E4C;
-          I_3E48 := I_3E4E;
+          TimeLeft := SavedTimeLeft;
+          SubSecond := SavedSubSecond;
         end;
         if Keys[$58] <> 0 then FillBytes(Keys, SizeOf(Keys), 0);  { F12 }
         VolumeKeys;
@@ -5686,11 +5686,11 @@ begin
           Keys[$14] := 0;
           SlowMotion := not SlowMotion;
         end;
-        if (Keys[1] <> 0) and (LevelEndTimer = 0) and (W_2F5A > $26) then  { Esc: QUIT Y/N }
+        if (Keys[1] <> 0) and (LevelEndTimer = 0) and (WarpCounter > $26) then  { Esc: QUIT Y/N }
         begin
           Keys[1] := 0;
-          I_3E4C := I_3E4A;
-          I_3E4E := I_3E48;
+          SavedTimeLeft := TimeLeft;
+          SavedSubSecond := SubSecond;
           W_2F5E := GameTick;
           PausePage := FrameParity;
           if FrameParity = 0 then
@@ -5724,11 +5724,11 @@ begin
             VisPageOfs := Page2
           else
             VisPageOfs := 0;
-          W_2F5A := -1;
+          WarpCounter := -1;
           SpriteTop[0] := $21;
           SpriteTop[1] := $21;
-          I_3E4A := I_3E4C;
-          I_3E48 := I_3E4E;
+          TimeLeft := SavedTimeLeft;
+          SubSecond := SavedSubSecond;
         end;
       end;
     end;
@@ -5762,21 +5762,21 @@ begin
     end;
     Inc(IdleTicks);
     MovePlayer;
-    if (I_3E4A <> I_3E4C) and (LevelEndTimer = 0) then
+    if (TimeLeft <> SavedTimeLeft) and (LevelEndTimer = 0) then
     begin
-      TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
+      TextBuf := Chr(TimeLeft div 60 + 48) + ':' + Chr(TimeLeft mod 60 div 10 + 48) + Chr(TimeLeft mod 10 + 48);
       VisPageOfs := Page2;
       DrawText($E6, 0, TextBuf);
       VisPageOfs := 0;
       DrawText($E6, 0, TextBuf);
-      if (I_3E4A <= 0) and (LevelEndTimer = 0) then
+      if (TimeLeft <= 0) and (LevelEndTimer = 0) then
       begin
         LevelEndTimer := 1;
         LevelResult := 3;
       end;
-      I_3E4C := I_3E4A;
+      SavedTimeLeft := TimeLeft;
     end
-    else if I_3E4A <= 0 then
+    else if TimeLeft <= 0 then
     begin
       if LevelEndTimer = 30 then
       begin
@@ -5820,7 +5820,7 @@ begin
     else
       DrawFloorFull;
     DrawSky(SpriteTop[FrameParity]);
-    if W_2F5A < 40 then WarpRows;
+    if WarpCounter < 40 then WarpRows;
     UpdateBonus;
     if MacroNo > 0 then DrawText($82, $B4, 'demo');
     if SpeakerOnly and (SpkTicks > 0) then
@@ -5879,7 +5879,7 @@ begin
     FrameParity := GameTick and 1;
   until LevelEndTimer > 60;
   NoSound;
-  I_3E4C := I_3E4A;
+  SavedTimeLeft := TimeLeft;
   while FadeOn do
   begin
     asm

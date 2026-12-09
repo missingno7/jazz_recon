@@ -85,7 +85,7 @@
   },
   {
    "unit": "U4B",
-   "name": "W_3000",
+   "name": "PrevJoyX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3000",
@@ -93,7 +93,7 @@
   },
   {
    "unit": "U4B",
-   "name": "W_3002",
+   "name": "PrevJoyY",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3002",
@@ -181,7 +181,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E48",
+   "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E48",
@@ -189,7 +189,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4A",
+   "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4A",
@@ -197,7 +197,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4C",
+   "name": "SavedTimeLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4C",
@@ -205,7 +205,7 @@
   },
   {
    "unit": "U1C",
-   "name": "I_3E4E",
+   "name": "SavedSubSecond",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3E4E",
@@ -381,7 +381,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427A",
+   "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427a",
@@ -389,7 +389,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "B_427B",
+   "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
    "offset": "0x427b",
@@ -861,7 +861,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E454",
+   "name": "ShieldAnim",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe454",
@@ -869,7 +869,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E456",
+   "name": "ShieldHits",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe456",

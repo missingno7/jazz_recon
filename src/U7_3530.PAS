@@ -34,13 +34,13 @@ uses Dos, U7_38A2, U1C, U6B, U6_3CD7, MASI;
 procedure WaitKey;
 begin
   FillChar(Keys, SizeOf(Keys), 0);
-  I_3E4E := I_3E48;
-  I_3E4C := I_3E4A;
+  SavedSubSecond := SubSecond;
+  SavedTimeLeft := TimeLeft;
   KeyPressed := False;
   repeat until KeyPressed or ButtonsChanged;
   FillChar(Keys, SizeOf(Keys), 0);
-  I_3E48 := I_3E4E;
-  I_3E4A := I_3E4C;
+  SubSecond := SavedSubSecond;
+  TimeLeft := SavedTimeLeft;
 end;
 
 procedure KeyInt;

@@ -20,7 +20,7 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = 'probes/harness/u9.json'
 ROUTINES = [  # name, oracle offset in seg 9, length
-    ('CellFree', 0x0002, 84), ('Proc9_0056', 0x0056, 364), ('SpawnActor', 0x01C2, 226),
+    ('CellFree', 0x0002, 84), ('HurtHero', 0x0056, 364), ('SpawnActor', 0x01C2, 226),
     ('NewFx2', 0x02A4, 79), ('NewFx1', 0x02F3, 88), ('NewFx4', 0x034B, 91), ('NewFx0', 0x03A6, 91),
     ('NewFx3', 0x0401, 91), ('UpdateFx', 0x045C, 1063), ('SpawnSpark', 0x0883, 158),
     ('UpdateSparks', 0x0921, 242), ('ShotAim.FindFreeShot', 0x0A13, 53), ('ShotAim', 0x0A48, 757),

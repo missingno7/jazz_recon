@@ -42,7 +42,7 @@ FOREIGN = [  # map public, oracle range start, oracle entry, length (ranges prov
     ('COMPILESPRITEA', '4:00A9', 0x00A9, 0x1DA), ('COMPILESPRITEB', '4:0283', 0x0284, 0x14D),
     ('COMPILEBITMAP', '4:03D0', 0x03D0, 0x143),
     ('STOPSOUND', '6:380D', 0x380D, 0x6B), ('FREESFX', '6:3490', 0x3490, 0x9F), ('FREESONG', '6:352F', 0x352F, 0x27),
-    ('LOADSONG', '6:3556', 0x3562, 0x140), ('LOADSFX', '6:3696', 0x3696, 0xC0), ('P9_3380', '9:31E9', 0x3380, 0x576),
+    ('LOADSONG', '6:3556', 0x3562, 0x140), ('LOADSFX', '6:3696', 0x3696, 0xC0), ('GetDriverMode', '9:31E9', 0x3380, 0x576),
     ('SETMODEX', '7:3978', 0x3978, 0x5F),
     ('WAITRETRACE', '6:23DB', 0x23DB, 0xE), ('PALETTE', '6:2766', 0x2766, 0x2E), ('STARTFADE', '6:29E8', 0x29E8, 0x4B),
     ('SETPAGE', '6:2794', 0x2794, 0x1D), ('SELECTALLPLANES', '6:266B', 0x266B, 0x8),

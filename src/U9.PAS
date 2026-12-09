@@ -6,7 +6,7 @@ unit U9;
 interface
 
 function CellFree(X, Y: Integer): Boolean;
-procedure Proc9_0056;
+procedure HurtHero;
 procedure SpawnActor(Kind: Integer; PX, PY: Word; Dir: Integer);
 procedure NewFx2(PX, PY, Life: Integer);
 procedure NewFx1(PX, PY, P4: Integer; P5: ShortInt; P6: Integer);
@@ -60,21 +60,21 @@ asm
 end;
 
 { Hero action step with a 32-entry position trail. }
-procedure Proc9_0056;
+procedure HurtHero;
 var
   Y, X, I: Integer;
 begin
-  if (DeathTimer > 0) or (I_E1DC > 0) or (InvincibleTime <> 0) or HeroHurt or (LevelEndTimer <> 0) then Exit;
-  if I_E456 < 1 then
+  if (DeathTimer > 0) or (RespawnTimer > 0) or (InvincibleTime <> 0) or HeroHurt or (LevelEndTimer <> 0) then Exit;
+  if ShieldHits < 1 then
   begin
     HeroHurt := True;
-    W_E1EE := 10;
+    JumpAnimPhase := 10;
     IdleTimer := 0;
-    B_E1F2 := True;
+    KnockedBack := True;
     HitFacing := FacingRight;
     if FacingRight then HeroSpeedX := -4 else HeroSpeedX := 4;
     PlayerVy := -5;
-    B_E1F0 := False;
+    JumpActive := False;
   end;
   InvincibleTime := $78;
   HurtTimer := $79;
@@ -95,8 +95,8 @@ begin
   end
   else if ShieldOneHit <> 0 then
     ShieldOneHit := 0
-  else if I_E456 > 0 then
-    Dec(I_E456)
+  else if ShieldHits > 0 then
+    Dec(ShieldHits)
   else
   begin
     Dec(PlayerEnergy, 8);
@@ -694,7 +694,7 @@ begin
           begin
             V := AnimDefs^[ShotTypes[Tag and $1F].HitAnim].Frames[0];
             if V > 0 then
-              if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, V, SX, SY) then Proc9_0056;
+              if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, V, SX, SY) then HurtHero;
             SpawnSpark(SX + FrameWidth[Spr] shr 1, SY + FrameHeight[Spr] shr 1, ShotTypes[Tag and $1F].HitAnim, 0);
             PlaySfxPan(ShotTypes[Tag and $1F].HitSfx, SX - ScrollCol);
           end
@@ -744,7 +744,7 @@ begin
                   Dec(Hitpoints);
                   if Modifier = 8 then
                   begin
-                    if B_E198 <> 0 then B_E198 := 0 else BossDeathTimer := $7E;
+                    if BossHitGuard <> 0 then BossHitGuard := 0 else BossDeathTimer := $7E;
                   end
                   else if Hitpoints = 0 then
                   begin
@@ -902,7 +902,7 @@ begin
             begin
               if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, Spr, SX, SY) then
               begin
-                Proc9_0056;
+                HurtHero;
                 SpawnSpark(FrameWidth[Spr] shr 1 + SX, FrameHeight[Spr] shr 1 + SY, ShotTypes[Tag and $1F].HitAnim, 0);
                 PlaySfx(ShotTypes[Tag and $1F].HitSfx);
                 Spr := 0;
