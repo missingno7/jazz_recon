@@ -3,6 +3,11 @@
 Goal: historically faithful, readable Borland Pascal 7 / TASM source that the original toolchain rebuilds into a
 byte-identical `assets/dos_v1.3_hh94/JAZZ.EXE` (Holiday Hare 1994 / CD v1.3, SHA-256 `928d2623…8078`).
 Matching decompilation, not a port; the source should also serve a later port or level editor (docs/13).
+Scope (owner decisions 2026-12-09): v1.3 HH94 only (other versions are evidence); the product is the reconstruction
+itself - meaningful names, accurate types, natural structure, original algorithms and data layouts, reproducible build.
+Data formats and non-obvious mechanics are documented only as by-products where the source does not already say it;
+other executables/tools are evidence, reconstructed only if that substantially helps JAZZ.EXE; OpenJazz work is out
+of scope. Pace: full speed, 7-10 matching workers in parallel.
 Read docs/README.md (index), docs/10_next_steps.md, docs/13_semantic_recovery.md and docs/LEDGER.md first;
 docs/COMPILER.md (proven compiler facts, mismatch triage order) before any matching work.
 

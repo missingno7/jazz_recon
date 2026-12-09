@@ -91,3 +91,16 @@ the Pascal that produces it; the source form is decided during matching.
       best source path | next discriminating experiment`;
   4. proposed shared-file changes (KB kind fixes, docs).
 - Disk budget 200 MB; delete scratch builds you no longer need.
+
+## Natural source and reconstruction debt
+- Prefer natural, historically plausible Pascal. Investigate unusual constructs before accepting them - artificial
+  padding, Gap arrays, redundant declarations, unnatural type conversions: they often mean a wrong type, a missing
+  variable, an alignment rule (COMPILER.md BP-CONSTSEC, BP-ALIGNLOC) or a misunderstood unit layout.
+- Do not assume the original was clean: unused locals, odd operand order and redundant statements may be genuine.
+- A matching-specific construct with no better-supported natural form stays, with a short neutral comment
+  (`{ keeps frame size }`, `{ unreferenced DS:092C-0A4B }`). List it in the report and as deliver.json
+  `"debt"` rows `{"what", "where", "evidence", "impact": "low|shared-layout|type"}`; the integrator records them in
+  docs/DEBT.md. Unexplained padding is provisional reconstruction debt, not resolved structure.
+- Effort in proportion to downstream impact: do not spend thousands of tokens on a harmless unused local; do
+  investigate suspicious shared data layouts (vars/types other units use) thoroughly.
+- Never trade strict matching for cosmetics, and never take byte equality as proof that every declaration is right.
