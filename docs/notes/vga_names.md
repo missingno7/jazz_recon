@@ -4,7 +4,7 @@ Source: `assets/universal game editor/LBM.EXE` (TP 7.0 real mode, TDInfo symbols
 SetPage 0087:0030, FileExist 0087:004F, SetUpMode 0087:00D6; load image offset = paragraph*16 after the 0x1A0-byte
 header). Target: `JAZZ.EXE` (all code segments scanned for port 3C4/3C8/3C9/3CE/3D4/3DA, INT 10h, `mov ax,13h`,
 Assign/Reset/IOResult/Close sequences). Table: `research/data/lbm_jazz_pairs.csv`. Similarity = difflib ratio over
-instructions with immediates/displacements/memory operands zeroed (`build/workers/vga_names/pairs.py`).
+instructions with immediates/displacements/memory operands zeroed (`research/lbm_pairs/pairs.py`).
 
 ## Result
 

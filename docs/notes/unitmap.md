@@ -2,7 +2,7 @@
 
 Worker unitmap, 2026-12-09. Data: `research/data/unitmap.csv` (one row per unit or object range, all bytes of
 segs 1-9 including the 2-byte segment headers), `research/data/routines.csv` (492 routines; a routine's start
-includes the string-literal pool BP7 emits in front of it). Tools (in `build/workers/unitmap/`): `analyze.py`
+includes the string-literal pool BP7 emits in front of it). Tools (in `research/unitmap/`): `analyze.py`
 (routine discovery: PTR32 and SEL16 `@Proc` targets, near calls, CS jump tables), `atoms.py`/`autoatoms.py`
 (near-call blocks merged by backward far calls; `JAZZ_EXE=` selects another build), `xmatch.py` (routine
 correspondence to another build), `units.py` (the map in link order + checks), `dsblocks.py` (DS partition),
@@ -49,7 +49,7 @@ $C classes: D = default `{$C MOVEABLE DEMANDLOAD DISCARDABLE}` (NE 0x1D10), P = 
 first referenced address is known. Link positions that the evidence leaves free: U9 anywhere between U8 and
 MASI; WinAPI anywhere after U1C and after MASI; U6A anywhere before U6_2CB1 after the timer.
 
-## Checks (all reproducible with `python build/workers/unitmap/units.py`)
+## Checks (all reproducible with `python research/unitmap/units.py`)
 
 1. **First fit reproduces every segment.** Packing the 28 units in the order above (segment-number header 2 bytes,
    per $C class, new segment when nothing fits) puts every unit at its oracle offset and ends every segment at
