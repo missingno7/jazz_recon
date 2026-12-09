@@ -712,7 +712,7 @@ var
   SfxTally: Byte;
   SfxLevelDone: Byte;
   SfxUnused1: Byte;                 { not used, 0 in all levels }
-  SfxShieldBreak: Byte;
+  SfxBirdLost: Byte;
   SfxBonusWarp: Byte;
   SfxUnused2: Byte;                 { not used, 0 in all levels }
   SfxUnused3: Byte;

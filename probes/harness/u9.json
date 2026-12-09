@@ -491,7 +491,7 @@
   },
   {
    "unit": "Globals",
-   "name": "SfxShieldBreak",
+   "name": "SfxBirdLost",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe444",

@@ -54,7 +54,7 @@ type
     Data overlays file bytes: a pointer to the sample (MasiMode 0, 1), the card memory handle (mode 2) or -1 (none).
     Jazz builds its sound effect samples by hand (Audio.LoadSfxFile): Mode 7, Volume 40h, Reserved[2] = FFh. }
   TMasiSample = record
-    Flags: Byte;                     { bit 4 set: the data is not delta coded (Jazz effects set 10h) }
+    Flags: Byte;                     { bit 4 set: the data is not delta coded (Jazz effects set 10h); bit 7: looped }
     FileName: array[0..7] of Char;
     InsName: TChunkId;
     Name: string[31];                { Pascal string; length byte FFh marks a sample shared with another entry }
@@ -67,8 +67,8 @@ type
     Unknown42: Byte;
     Mode: Byte;
     Volume: Byte;                    { default volume }
-    PlayRate: Longint;               { sampling rate in Hz used by the digital drivers (HYPOTHESIS: Rate is the PSM copy) }
-    Rate: Longint;
+    PlayRate: Longint;               { sampling rate in Hz, set by Jazz for its effects; 0 in the PSM files }
+    Rate: Longint;                   { sampling rate in Hz of a PSM sample }
     Padding: array[0..18] of Byte;
   end;
 

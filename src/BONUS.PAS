@@ -161,7 +161,7 @@ const
   EvTime = 1;    { +60 seconds, at most 599 }
   EvGem = 2;     { one gem }
   EvExit = 7;    { ends the stage at once (result BonusExit) }
-  EvBumper = 8;  { bounces the player back; stays on the map }
+  EvBounceBack = 8;  { bounces the player back; stays on the map }
 
   { LevelResult values of the bonus stage }
   BonusWon = 0;      { gem goal reached }
@@ -195,7 +195,7 @@ type
   end;
   { Event definition of the map file (16 of them, read raw over the first 256 bytes of EventDefs): Level is the lowest
     difficulty it appears on, Anim an animation of the map (AnimDefs) whose frame is a BONUS.000 sprite, Kind the effect
-    when touched (EvTime..EvBumper; 5 is defined by the map files but has no effect), Size the number of extra sprites
+    when touched (EvTime..EvBounceBack; 5 is defined but never placed and has no effect), Size the number of extra sprites
     stacked above it, Sound the effect number played. Unused8[8] is 1 for time, gem and kind 5 and 0 for exit and bumper,
     Unused8[9] is 3 everywhere; the other unnamed bytes are 0 in all shipped maps and nothing reads any of them. }
   BonusEvent = record
@@ -1240,7 +1240,7 @@ begin
           if (R = 1) and (ProjDepth < TouchMaxDepth) and ((FloorDiv > NearGroundDiv) or (Size > 1)) and
             (ProjX > TouchMinX) and (ProjX < TouchMaxX) and (ProjY > TouchMinY) and (ProjY < TouchMaxY) then
           begin
-            if Kind <> EvBumper then Mem[EventSeg:Hits[HitIdx].Ofs] := 0;
+            if Kind <> EvBounceBack then Mem[EventSeg:Hits[HitIdx].Ofs] := 0;
             if Kind > 0 then
             begin
               if SpeakerOnly then
@@ -1261,7 +1261,7 @@ begin
                     FillBytes(FadePal, $300, 0);
                     StartFade(@FadePal, @CurPal, $3F);
                   end;
-                EvBumper:
+                EvBounceBack:
                   if ForwardSpeed >= 0 then
                   begin
                     ForwardSpeed := -5 - ForwardSpeed;

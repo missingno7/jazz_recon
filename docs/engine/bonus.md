@@ -36,11 +36,11 @@ Event table (16 x 16 bytes, identical in all three maps; `BonusEvent`):
 |----|------|--------|------|-------|---------|
 | 1 | 11 | 46 | 1 | 3 GODLIKE | +60 s (max 599) |
 | 2 | 12 | 47 | 2 | 3 GODLIKE | gem (5 frames, all sprite 47; the bob offsets in the anim are ignored; `Frame` advances once per cell of the event in the 8 x 8 window on odd frames, so faster with more gems near) |
-| 3 | 13 | 48 | 8 | 0 | bumper: reverses speed (-5 - v, limited to +-30), stays on the map |
+| 3 | 13 | 48 | 8 | 0 | bounce back: reverses speed (-5 - v, limited to +-30), stays on the map |
 | 4 | 14 | 49 | 7 | 4 OW | exit: LevelResult 2, fade to black |
 | 5 | 15 | 50 | 5 | 0 | defined, no effect other than vanishing; placed in no shipped map |
 
-Placed counts (event map): 027 time x1, gems x42; 028 gems x51, bumpers x9, exit x1; 029 time x3, gems x38, bumpers x5, exit x1.
+Placed counts (event map): 027 time x1, gems x42; 028 gems x51, bounce-backs x9, exit x1; 029 time x3, gems x38, bounce-backs x5, exit x1.
 Unnamed bytes: Unused0, UnusedC, UnusedE, Unused8[10] are 0 everywhere; Unused8[8] is 1 for events 1, 2, 5 and 0 for 3, 4; Unused8[9] is 3 for all. Nothing
 in `JAZZ.EXE` reads any of them (PROVEN, whole-unit data flow); their purpose is unknown. Sound numbers are slots 1..4 of the
 map's sound list: JUMPA11, STOP1, GODLIKE, OW; jump uses 1, braking 2, time-up 4 (speaker: +32). The event index is not range

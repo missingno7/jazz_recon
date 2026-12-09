@@ -211,6 +211,6 @@ the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $
 | 2 | first level from the menus: settled (RUN). Pass 0 starts with `FrameParity` 1, `RandSeed` 0; parity at `GameTick` 1, 2, 3 is 1, 1, 0 because the ring wraps in passes 0 and 1 | - |
 | 3 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
 | 4 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |
-| 5 | owl boss hang (actors.md), kinds $36..$3F | CD level files, which we do not hold |
+| 5 | owl boss hang (actors.md); kinds $36..$3F | a run of level 022, whose files we hold only from v1.0/v1.1 (registered); the kinds need CD level files, which we do not hold |
 | 6 | behaviour on queue overflow: `DrawQueue` (128) is not checked; a 129th sprite overwrites `SpanLast0` and following variables | count of `DrawQueueLen` in the busiest levels |
 | 7 | Hard / Turbo time-up against a pass-counted clock: `TimeLeft` depends on machine speed | choose: real 70 Hz clock (authentic) or 58.8 passes |

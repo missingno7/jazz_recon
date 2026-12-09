@@ -114,7 +114,7 @@ begin
   HurtTimer := $79;
   if BirdState <> 0 then
   begin
-    if FacingRight then PlaySfxPan(SfxShieldBreak, $14) else PlaySfxPan(SfxShieldBreak, $3C);
+    if FacingRight then PlaySfxPan(SfxBirdLost, $14) else PlaySfxPan(SfxBirdLost, $3C);
     BirdState := -1;
     TrailX := MemW[segscr[1]: BirdTrailPos shl 2 + $F000];
     TrailY := MemW[segscr[1]: BirdTrailPos shl 2 + $F002];

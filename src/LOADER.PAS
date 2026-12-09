@@ -782,7 +782,7 @@ begin
     seges lodsb
     mov SfxUnused1, al
     seges lodsb
-    mov SfxShieldBreak, al
+    mov SfxBirdLost, al
     seges lodsb
     mov SfxBonusWarp, al
     seges lodsb
