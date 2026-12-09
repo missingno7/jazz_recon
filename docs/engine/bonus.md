@@ -115,6 +115,11 @@ bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: n
   by coincidence, 48 is special-cased, 49 (exit) and 50 depend on stale FrameInfo[142]/[174] left by the main game (not measured).
 - Write-only state: W_2886, B_2888, W_288A, W_289C/E, C_0190/2, W_2F4C, W_2F50, B_2F54, W_2F5E; they only mark where an earlier
   version kept data. `Hits` has 64 entries for 64 cells; U_2EA0 behind it is unused.
+- The three floor routines are one algorithm written out 80 / 160 / 320 times per line: every pass is the same 440 lines
+  (40 repetitions of an 11-line pair of samples, store offsets 0..4Eh), and the pass text is identical across `DrawFloor` (all
+  planes via STOSW), `DrawFloorFast` and `DrawFloorFull`. BASM has no macro or repeat; textual `{$I}` includes would also be legal
+  but need one file per distinct store form, so the evidence (byte-identical repeated text, no per-pass variation except the
+  plane mask and the start shift) fits unrolling by an editor or generator as well as includes: not decidable from the bytes.
 - The unused animation fields of `AnimDef` (offsets, hot spots) are ignored for events.
 
 ## Experiments proposed (not run)

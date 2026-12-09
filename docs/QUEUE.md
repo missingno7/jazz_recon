@@ -37,8 +37,6 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 |---|---|---|
 | `w12_core` | U6_3CD7 shared declarations; fillers and placeholders; unit name proposals | Opus |
 | `w12_u5` | U5 U4C: drawing routines, main loop sections, locals | Sonnet |
-| `w12_ui` | U2 U4 U4B U7A U7_3530 U7_38A2: locals, typed file records, sections | Sonnet |
-| `w12_mid` | U9 U8 U1A U1B U3 U6_2CB1 MASI: shared constants, locals, asm operands | Sonnet |
 | `w12_review` | independent reader: correctness of comments, names, engine pages; open questions | Opus |
 | `w13_exact` | timing, arithmetic, RNG, state at level start, MACRO.n replay: docs/engine/exactness.md | Opus |
 | `w13_map` | tools/symmap.py: generated map of symbols, types and frames to original addresses | Sonnet |

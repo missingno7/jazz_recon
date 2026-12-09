@@ -50,6 +50,8 @@ const
   dmTile    = $FC;  { the level tile SprNo }
   dmMirrorA = $FA;  { mirrored copy of the screen above, recoloured to palette $20.. }
   dmMirrorB = $F9;  { the same, palette $30.. }
+  AnimNoMask = $7F; { stored animation byte: number (bit 7 is a flag in other fields) }
+  MaxBridgePt = $1F; { last plank of a bridge, last point of the whirlpool boss's Bridges entries }
   LevelMax  = $7FF; { last column and last pixel row of a level }
   WalkMax   = $FA6; { right limit of walkers (beyond the 2048 columns: no effect) }
 
@@ -132,6 +134,8 @@ begin
     end;
 end;
 
+{ Frees the Bridges entry of a bridge actor (claimed by StartBridge) so that the next bridge can reuse it. Called when
+  ClearActors removes all actors and when UpdateActors drops a bridge that is far off screen. }
 procedure ReleaseBridge(ActorNo: Integer);
 begin
   Bridges[ActorTab[ActorNo].BridgeNo].Used := 0;
@@ -520,16 +524,16 @@ begin
     end
     else
     begin
-      if DeathSparkL and $7F <> WalkL then
+      if DeathSparkL and AnimNoMask <> WalkL then
       begin
         if Facing < 0 then
           SpawnFxLoop(AnimDefs^[WalkL].NextDX + ActX, AnimDefs^[WalkL].NextDY + ActY, -1, 1, AnimDefs^[WalkL].Next)
         else
           SpawnFxLoop(AnimDefs^[WalkR].NextDX + ActX, AnimDefs^[WalkR].NextDY + ActY, 1, 1, AnimDefs^[WalkR].Next);
-        WalkL := DeathSparkL and $7F;
-        FireL := DeathSparkL and $7F;
-        WalkR := DeathSparkR and $7F;
-        FireR := DeathSparkR and $7F;
+        WalkL := DeathSparkL and AnimNoMask;
+        FireL := DeathSparkL and AnimNoMask;
+        WalkR := DeathSparkR and AnimNoMask;
+        FireR := DeathSparkR and AnimNoMask;
       end;
       if StuckTime = 0 then
       begin
@@ -1729,13 +1733,13 @@ begin
           begin
             StateTime := 1;
             Par17 := $C0;
-            for I := 0 to $1F do
+            for I := 0 to MaxBridgePt do
               with Bridges[0].Pts[I] do
               begin
                 Y0 := I shl 7 + Random($50);
                 Y1 := Random($C) + $E;
               end;
-            for I := 0 to $1F do
+            for I := 0 to MaxBridgePt do
               with Bridges[1].Pts[I] do
                 Y0 := I shl 1 + (-100);
           end;
@@ -1756,7 +1760,7 @@ begin
               else if PlayerX > OrgX then
                 Dec(PlayerX);
             Bridges[0].Y := ActorTab[ActorNo].ActY + $2E + 6 + $40;
-            for I := 0 to $1F do
+            for I := 0 to MaxBridgePt do
               with Bridges[0].Pts[I] do
               begin
                 Dec(Y0, Step);
@@ -1782,7 +1786,7 @@ begin
             QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div Step, (OrgX + $B) and 3, ActorAttr);
             Step := $E - Step;
             Bridges[0].Y := ActorTab[ActorNo].ActY + $2E + 6 + $40;
-            for I := 0 to $1F do
+            for I := 0 to MaxBridgePt do
               if Bridges[1].Pts[I].Y0 < $3F then
                 with Bridges[0].Pts[I] do
                 begin
@@ -1866,8 +1870,8 @@ begin
         end
         else if IntelType = itBridge then
           ReleaseBridge(I);
-  FillBytes(EventSpawned^, $4000, 0);
-  FillBytes(ActorUsed, $2F, 0);  { one short: slot 47 survives }
+  FillBytes(EventSpawned^, MapCells, 0);
+  FillBytes(ActorUsed, MaxActor, 0);  { one short: the last slot survives }
 end;
 
 { One frame of all actors, in slot order. Per actor: a dying boss only explodes and sinks; otherwise firing (the
@@ -2198,7 +2202,7 @@ begin
         if MoveTimer > MoveDelay then
         begin
           Inc(ActY);
-          if (Par16 > 0) and (ScrollY + $A7 < ActY) then ActY := ScrollY;
+          if (Par16 > 0) and (ScrollY + ViewRows < ActY) then ActY := ScrollY;
           MoveTimer := 0;
         end;
         goto Drawn;
@@ -2447,7 +2451,7 @@ begin
           FireShot(ActX - 8 + Random($40), ScrollY + 4, 0, FireType, 0);
         end;
         Inc(ActY, 4);
-        if ScrollY + $A7 < ActY then
+        if ScrollY + ViewRows < ActY then
         begin
           ActX := Random($40) + OrgX;
           ActY := OrgY;
@@ -2493,7 +2497,7 @@ begin
         else
           Facing := 0;
         Py := ActY;
-        if (WaterLevel > ScrollY) and (ScrollY + $A7 > WaterLevel) then
+        if (WaterLevel > ScrollY) and (ScrollY + ViewRows > WaterLevel) then
         begin
           ActY := WaterLevel - Foot;
           if ActY > Py then
@@ -2706,9 +2710,9 @@ begin
         begin
           Inc(ActY, 4);
           if Facing < 0 then
-            QueueAnim(FireL and $7F, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
+            QueueAnim(FireL and AnimNoMask, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
           else
-            QueueAnim(FireR and $7F, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
+            QueueAnim(FireR and AnimNoMask, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
           ActorDrawn := 1;
         end;
         goto Drawn;

@@ -28,6 +28,8 @@ const
   RingLast = $4590;          { FirstPage + PageBytes: offsets above it have wrapped into the next page }
   SpriteVideo = $BB08;       { FirstPage + 3 * PageBytes }
   PanelGlyphVideo = $FCBF;
+  ScreenCols = 80;           { 320 pixels in 4-pixel columns }
+  FadeFull = 256;            { Factor of a fade: 0 = the start palette, FadeFull = the target (8-bit fraction) }
 
 procedure WaitRetrace;
 procedure RetraceBlip;
@@ -259,9 +261,9 @@ asm
   mov ax, SegA000
   mov es, ax
   xor di, di
-  mov cx, 80
+  mov cx, ScreenCols
 @row:
-  mov di, 80
+  mov di, ScreenCols
   sub di, cx
   shl di, 2
   mov bx, 50               { groups of four rows }
@@ -542,7 +544,7 @@ begin
   begin
     if SoundReady and not SpeakerOnly then
       PollMusic;
-    Factor := (256 div Steps) * I;
+    Factor := (FadeFull div Steps) * I;
     asm
       push ds
       les di, CurPalPtr
@@ -599,7 +601,7 @@ begin
   begin
     if SoundReady and not SpeakerOnly then
       PollMusic;
-    Factor := (256 div Steps) * I;
+    Factor := (FadeFull div Steps) * I;
     asm
       push ds
       les di, Target
@@ -757,7 +759,7 @@ begin
       end
     else
     begin
-      Factor := (256 div FadeSteps) * FadeStep;
+      Factor := (FadeFull div FadeSteps) * FadeStep;
       asm
         push ds
         cld
@@ -830,7 +832,7 @@ var
 begin
   if FadeOn then
   begin
-    Factor := (256 div FadeSteps) * FadeStep;
+    Factor := (FadeFull div FadeSteps) * FadeStep;
     asm
       push ds
       cld

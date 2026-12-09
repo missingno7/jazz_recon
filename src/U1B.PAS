@@ -38,6 +38,15 @@ implementation
 
 uses U6_3CD7;
 
+{ Writes the current screen as the next file SCREEN-n.LBM in the current directory (ScreenName, digit 0..9 incremented
+  after the name is taken; no existence check, so a second run in a directory overwrites SCREEN-1 and so on). The file is
+  an uncompressed 320 x 200 IFF PBM: header (LbmHeader), the VGA palette read with INT 10h function 1017h (6-bit values
+  shifted left by 2), and the pixels read through the VGA read-map register (GC index 4), one pixel at a time:
+    - 167 rows of the visible page from VisPageOfs (84 bytes per row; the first pixel is ScrollX and 3, the sub-4-pixel
+      pan of the scrolled playfield),
+    - 34 rows of the status panel, which lives at video offset 0 (not panned),
+    - one black row.
+  That is 202 rows, two more than the 200 the header and the BODY size ($FA00) declare. }
 procedure SaveScreenshot;
 var
   A, I, J, K: Integer;
@@ -47,6 +56,7 @@ var
   S: string;
   Buf: array[0..767] of Byte;
 
+  { Pixel of the unchained screen: read-map select (GC register 4) = Plane, then the byte at A000:Ofs. }
   function GetPix(Ofs: Word; Plane: Byte): Byte; assembler;
   asm
       mov ax, SegA000
@@ -80,7 +90,7 @@ begin
   S := 'BODY'#0#0#$FA#0;
   WriteBlock(F, S[1], 8);
   A := VisPageOfs;
-  for I := 0 to 166 do
+  for I := 0 to ViewRows - 1 do
   begin
     Pl := ScrollX and 3;
     K := 0;

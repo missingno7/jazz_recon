@@ -366,21 +366,21 @@ procedure LoadSprites(Name: string);
 var
   DstPos: Word;
   I: Integer;
-  U106: Word;
+  Unused106: Word;
   Size: Word;
   W, H: Word;
   VidOfs: Word;
   Kind: Word;
-  U112: Word;
+  Unused112: Word;
   SrcSeg, SrcOfs: Word;
-  U118, U11A: Word;
+  Unused118, Unused11A: Word;
   SegNo, DstSeg, DstOfs: Word;
   CopySeg, CopyOfs: Word;
   Src, Dst: Pointer;
   Scale, SH, SW: Word;
   F: File;
   EndA, EndB: Longint;
-  U1BC: array[0..13] of Byte; { keeps frame size }
+  Unused1BC: array[0..13] of Byte; { keeps frame size }
 begin
   OpenFile(Name, F);
   VidOfs := $A900;
@@ -913,14 +913,14 @@ end;
   also serve as scratch for the relative X and Y. }
 function ProjectSprite(X, Y: Integer; Frame, Attr: Word): Integer;
 var
-  U4: array[0..4] of Integer;
+  Unused4: array[0..4] of Integer;
   RelY, RelX: Integer;
-  U12: Integer;
+  Unused12: Integer;
   SX, SY, Z: Integer;
   L, L2: Longint;
-  U24: array[0..3] of Integer;
+  Unused24: array[0..3] of Integer;
   CA, CB: Integer;
-  U2E: Integer;
+  Unused2E: Integer;
 begin
   asm
     db 66h; mov ax, word ptr CamX
@@ -1010,17 +1010,17 @@ end;
 procedure DrawSprites;
 var
   Y, X, H: Integer;
-  U8: Integer;
+  Unused8: Integer;
   FrameNo: Word;
   Ofs: Word;
   First: Word;
   I: Word;
-  U12: Integer;
+  Unused12: Integer;
   J: Word;
   Scale: Integer;
   N: Integer;
   P: Pointer;
-  U20: array[0..3] of Integer;
+  Unused20: array[0..3] of Integer;
 begin
   N := DrawQueueLen - 1;
   if N > 0 then
@@ -1145,13 +1145,13 @@ end;
   white fade when the gem goal is met. }
 procedure UpdateBonus;
 var
-  U2: array[0..4] of Integer;
+  Unused2: array[0..4] of Integer;
   R: Integer;
-  U0E: array[0..2] of Integer;
+  Unused0E: array[0..2] of Integer;
   MapX, MapY: Integer;
-  U18: array[0..1] of Integer;
+  Unused18: array[0..1] of Integer;
   N: Integer;
-  U1E: array[0..2] of Integer;
+  Unused1E: array[0..2] of Integer;
 begin
   DrawQueueLen := 0;
   MapX := (CamTileX - 4) and $FF;
@@ -1399,18 +1399,20 @@ end;
   sample to all four planes: 80 samples of 4 pixels. }
 procedure DrawFloor; assembler;
 var
-  U2: Word;
+  Unused2: Word;
   Rows: Word;
   RowIdx: Word;
   SinA, CosA: Integer;
   StepU, StepV: Integer;
   V, U: Word;
-  U14: Word;
-  W16: Word;
+  Unused14: Word;
+  SampleStepU: Word;
 asm
   mov dx, 3C4h
   mov ax, 0F02h
   out dx, ax
+  { SinA, CosA: sin and cos of the camera angle (512 steps = every second SinTab entry, +$80 is a quarter turn),
+    divided by FloorDiv }
   mov bx, CamAngle
   and bx, 1FFh
   shl bx, 2
@@ -1426,6 +1428,8 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
+  { StepU, StepV: the line step (SinA, -CosA) times PlayerRow, so that line 30 passes through the hero's ground
+    point; each line adds one SinA / CosA }
   mov bx, -PlayerRow
   mov ax, SinA
   imul bx
@@ -1436,9 +1440,11 @@ asm
   mov StepV, ax
   mov di, FloorBottomOfs
   add di, VisPageOfs
+  { DI = video offset of the bottom floor line; RowIdx indexes RowDistance (words) }
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, FloorRows
+  { one floor line per iteration: d = RowDistance[line]; V, U = texel at the line's centre }
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -1458,7 +1464,7 @@ asm
   imul CosA
   mov ch, dl
   mov cl, ah
-  mov W16, cx
+  mov SampleStepU, cx
   mov ax, bx
   imul SinA
   mov dh, dl
@@ -1478,10 +1484,14 @@ asm
   add ax, bx
   mov dx, U
   sub dx, ax
+  { CX = V, DX = U at the first sample: the centre minus 40 samples (x40 = x32 + x8);
+    SI = V step per sample, SampleStepU = U step }
   push ds
   mov ds, FloorTexSeg
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store (STOSW to all four planes) }
   push bp
-  mov bp, W16
+  mov bp, SampleStepU
   mov bh, ch
   mov bl, dh
   add cx, si
@@ -1921,6 +1931,7 @@ asm
   mov ah, byte ptr [bx]
   stosw
   pop bp
+  { next line: one more SinA / CosA on the line origin }
   pop ds
   mov ax, SinA
   add StepU, ax
@@ -1939,18 +1950,20 @@ end;
   by half a step: 160 samples per line. }
 procedure DrawFloorFast; assembler;
 var
-  U2: Word;
+  Unused2: Word;
   Rows: Word;
   RowIdx: Word;
   SinA, CosA: Integer;
   StepU, StepV: Integer;
   V, U: Word;
-  U14: Word;
-  W16: Word;
+  Unused14: Word;
+  SampleStepU: Word;
   Step2: Word;
   SaveU, SaveV: Word;
   SaveStep: Word;
 asm
+  { SinA, CosA: sin and cos of the camera angle (512 steps = every second SinTab entry, +$80 is a quarter turn),
+    divided by FloorDiv }
   mov bx, CamAngle
   and bx, 1FFh
   shl bx, 2
@@ -1966,6 +1979,8 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
+  { StepU, StepV: the line step (SinA, -CosA) times PlayerRow, so that line 30 passes through the hero's ground
+    point; each line adds one SinA / CosA }
   mov bx, -PlayerRow
   mov ax, SinA
   imul bx
@@ -1976,9 +1991,11 @@ asm
   mov StepV, ax
   mov di, FloorBottomOfs
   add di, VisPageOfs
+  { DI = video offset of the bottom floor line; RowIdx indexes RowDistance (words) }
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, FloorRows
+  { one floor line per iteration: d = RowDistance[line]; V, U = texel at the line's centre }
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -1998,7 +2015,7 @@ asm
   imul CosA
   mov ch, dl
   mov cl, ah
-  mov W16, cx
+  mov SampleStepU, cx
   mov ax, bx
   imul SinA
   mov dh, dl
@@ -2018,17 +2035,22 @@ asm
   add ax, bx
   mov dx, U
   sub dx, ax
+  { CX = V, DX = U at the first sample: the centre minus 40 samples (x40 = x32 + x8);
+    SI = V step per sample, SampleStepU = U step }
   mov SaveV, cx
   mov SaveU, dx
   mov SaveStep, si
+  { pass 1: planes 0+1 (map mask 3), samples at the line positions }
   mov dx, 3C4h
   mov ax, 302h
   out dx, ax
   mov dx, SaveU
   push ds
   mov ds, FloorTexSeg
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store }
   push bp
-  mov bp, W16
+  mov bp, SampleStepU
   mov bh, ch
   mov bl, dh
   add cx, si
@@ -2468,18 +2490,21 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { pass 2: planes 2+3 (map mask 0Ch), positions shifted by half a sample step }
   mov dx, 3C4h
   mov ax, 0C02h
   out dx, ax
   mov dx, SaveU
   mov cx, SaveV
-  mov si, W16
+  mov si, SampleStepU
   mov Step2, si
   mov si, SaveStep
   sar SaveStep, 1
-  sar W16, 1
+  sar SampleStepU, 1
   add cx, SaveStep
-  add dx, W16
+  add dx, SampleStepU
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store; same 440 lines as pass 1 }
   push bp
   mov bp, Step2
   mov bh, ch
@@ -2921,6 +2946,7 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { next line: one more SinA / CosA on the line origin }
   pop ds
   mov ax, SinA
   add StepU, ax
@@ -2940,18 +2966,20 @@ end;
 { DrawFloor at full resolution, one plane per pass (4 passes, each shifted by a quarter step): 320 samples per line. }
 procedure DrawFloorFull; assembler;
 var
-  U2: Word;
+  Unused2: Word;
   Rows: Word;
   RowIdx: Word;
   SinA, CosA: Integer;
   StepU, StepV: Integer;
   V, U: Word;
-  U14: Word;
-  W16: Word;
+  Unused14: Word;
+  SampleStepU: Word;
   Step2: Word;
   SaveU, SaveV: Word;
   SaveStep: Word;
 asm
+  { SinA, CosA: sin and cos of the camera angle (512 steps = every second SinTab entry, +$80 is a quarter turn),
+    divided by FloorDiv }
   mov bx, CamAngle
   and bx, 1FFh
   shl bx, 2
@@ -2967,6 +2995,8 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
+  { StepU, StepV: the line step (SinA, -CosA) times PlayerRow, so that line 30 passes through the hero's ground
+    point; each line adds one SinA / CosA }
   mov bx, -PlayerRow
   mov ax, SinA
   imul bx
@@ -2977,9 +3007,11 @@ asm
   mov StepV, ax
   mov di, FloorBottomOfs
   add di, VisPageOfs
+  { DI = video offset of the bottom floor line; RowIdx indexes RowDistance (words) }
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, FloorRows
+  { one floor line per iteration: d = RowDistance[line]; V, U = texel at the line's centre }
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -2999,7 +3031,7 @@ asm
   imul CosA
   mov ch, dl
   mov cl, ah
-  mov W16, cx
+  mov SampleStepU, cx
   mov ax, bx
   imul SinA
   mov dh, dl
@@ -3019,17 +3051,22 @@ asm
   add ax, bx
   mov dx, U
   sub dx, ax
+  { CX = V, DX = U at the first sample: the centre minus 40 samples (x40 = x32 + x8);
+    SI = V step per sample, SampleStepU = U step }
   mov SaveV, cx
   mov SaveU, dx
   mov SaveStep, si
+  { pass 1: plane 0 (map mask 1), samples at the line positions }
   mov dx, 3C4h
   mov ax, 102h
   out dx, ax
   mov dx, SaveU
   push ds
   mov ds, FloorTexSeg
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store }
   push bp
-  mov bp, W16
+  mov bp, SampleStepU
   mov bh, ch
   mov bl, dh
   add cx, si
@@ -3469,20 +3506,23 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { pass 2: plane 1 (map mask 2), shifted by a quarter of a sample step }
   mov dx, 3C4h
   mov ax, 202h
   out dx, ax
   mov dx, SaveU
   mov cx, SaveV
-  mov si, W16
+  mov si, SampleStepU
   mov Step2, si
   mov si, SaveStep
   mov ax, SaveStep
   sar ax, 2
   add cx, ax
-  mov ax, W16
+  mov ax, SampleStepU
   sar ax, 2
   add dx, ax
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store; same 440 lines as the other passes }
   push bp
   mov bp, Step2
   mov bh, ch
@@ -3924,22 +3964,25 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { pass 3: plane 2 (map mask 4), shifted by two quarters }
   mov dx, 3C4h
   mov ax, 402h
   out dx, ax
   mov dx, SaveU
   mov cx, SaveV
-  mov si, W16
+  mov si, SampleStepU
   mov Step2, si
   mov si, SaveStep
   mov ax, SaveStep
   sar ax, 2
   add cx, ax
   add cx, ax
-  mov ax, W16
+  mov ax, SampleStepU
   sar ax, 2
   add dx, ax
   add dx, ax
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store; same 440 lines as the other passes }
   push bp
   mov bp, Step2
   mov bh, ch
@@ -4381,12 +4424,13 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { pass 4: plane 3 (map mask 8), shifted by three quarters }
   mov dx, 3C4h
   mov ax, 802h
   out dx, ax
   mov dx, SaveU
   mov cx, SaveV
-  mov si, W16
+  mov si, SampleStepU
   mov Step2, si
   mov si, SaveStep
   mov ax, SaveStep
@@ -4394,11 +4438,13 @@ asm
   add cx, ax
   add cx, ax
   add cx, ax
-  mov ax, W16
+  mov ax, SampleStepU
   sar ax, 2
   add dx, ax
   add dx, ax
   add dx, ax
+  { 80 samples, unrolled 40 times: texel (CH = V row, DH = U column), CX += SI, DX += BP, two samples per
+    word store; same 440 lines as the other passes }
   push bp
   mov bp, Step2
   mov bh, ch
@@ -4840,6 +4886,7 @@ asm
   mov ah, byte ptr [bx]
   mov word ptr es:[di + 4Eh], ax
   pop bp
+  { next line: one more SinA / CosA on the line origin }
   pop ds
   mov ax, SinA
   add StepU, ax
@@ -4885,6 +4932,7 @@ asm
   mov ax, 0F02h
   mov dx, 3C4h
   out dx, ax
+  { SI = panorama source: page at $8880, the second copy ($98C0) for odd CamAngle, plus CamAngle div 2 modulo 128 }
   mov si, 8880h
   mov ax, CamAngle
   shr ax, 1
@@ -4897,6 +4945,7 @@ asm
   jle @Clip
   mov FromLine, SkyTopMax
 @Clip:
+  { DI = start of line FromLine (84 bytes per line); BX indexes SkyRows (4 bytes per line), DX counts lines }
   mov di, VisPageOfs
   mov ax, FromLine
   mov bx, 54h
@@ -4910,13 +4959,14 @@ asm
   mov es, ax
   mov ds, ax
   cld
-@Sky:
+@Sky:  { the line's colour dword, 21 times = the 84 bytes of the row }
   db 66h; mov ax, word ptr cs:[bx + offset SkyRows]
   add bx, 4
   mov cx, 15h
   db 66h; rep stosw
   dec dx
   jne @Sky
+  { write mode 1 (latch copy): the strip is copied from the panorama page without touching the planes }
   mov dx, 3CEh
   mov ax, 4105h
   out dx, ax
@@ -5001,6 +5051,7 @@ asm
   add si, bx
   mov cx, ax
   rep movsb
+  { back to write mode 0 }
   mov dx, 3CEh
   mov ax, 4005h
   out dx, ax
@@ -5016,7 +5067,7 @@ var
   CX, CY: Word;
   X, Y: Word;
   I: Word;
-  U0C, U0E: Word;
+  Unused0C, Unused0E: Word;
   T: Word;
   C: Byte;
 begin
@@ -5024,6 +5075,9 @@ begin
   CY := (CamY shr 11) and $1FFF;
   X := CX;
   Y := CY;
+  { camera moved left (X < TexX): rebuild the texture column that enters at the left, one column per repeat, until the
+    window origin TexX has caught up. T = offset of the map cell's 32 x 32 tile bitmap (the map has one byte per tile,
+    256 per row), C = the texel }
   if X < TexX then
     repeat
       for I := Y to Y + 255 do
@@ -5035,6 +5089,7 @@ begin
       Dec(TexX);
       asm and TexX, 1FFFh end;
     until X = TexX
+  { camera moved right: the column entering at the right edge (TexX + 255) }
   else if X > TexX then
     repeat
       for I := Y to Y + 255 do
@@ -5046,6 +5101,7 @@ begin
       Inc(TexX);
       asm and TexX, 1FFFh end;
     until X = TexX;
+  { the same for rows: window origin TexY, rows entering at the top }
   X := CX;
   Y := CY;
   if Y < TexY then
@@ -5059,6 +5115,7 @@ begin
       Dec(TexY);
       asm and TexY, 1FFFh end;
     until Y = TexY
+  { rows entering at the bottom edge (TexY + 255) }
   else if Y > TexY then
     repeat
       for I := X to X + 255 do
@@ -5077,9 +5134,9 @@ end;
   is only reset by the next stage start. }
 procedure ResetFloorTexture;
 var
-  U2: Word;
+  Unused2: Word;
 begin
-  U2 := 0;
+  Unused2 := 0;
   TexX := (CamX shr 11) and $1FFF;
   TexY := (CamY shr 11) and $1FFF;
   Inc(CamX, $80000);
@@ -5091,7 +5148,7 @@ end;
 procedure CyclePalette;
 var
   P: Word;
-  U4: array[0..7] of Byte;
+  Unused4: array[0..7] of Byte;
 
   procedure Rotate(Base: Word); assembler;
   asm
@@ -5212,7 +5269,7 @@ end;
 { Switches to the bonus-level video mode: mode X with 84-byte (336-pixel) rows, split screen, black border. }
 procedure SetBonusMode;
 var
-  U2: Word;
+  Unused2: Word;
 begin
   if UseAltRegs then
     ProgramModeXAlt
@@ -5227,7 +5284,7 @@ end;
 { Warp effect: shifts 8 pairs of screen rows left/right by WarpCounter..1 bytes, then advances WarpCounter. }
 procedure WarpRows; assembler;
 var
-  U2: Word;
+  Unused2: Word;
   Rows: Word;
 asm
   mov bx, WarpCounter
@@ -5236,6 +5293,8 @@ asm
   je @Done
   cmp bx, 28h
   ja @Done
+  { GC mode register = $59 (write mode 1: latch copy), all planes; DX = video offset of row 19 of the page (84 bytes
+    per row), the first row of the first pair }
   mov dx, 3CEh
   mov ax, 5905h
   out dx, ax
@@ -5249,13 +5308,14 @@ asm
   mov es, ax
   mov ds, ax
   mov Rows, 8
-@Row:
+@Row:  { first row of the pair: copied forward from BX bytes to the right, i.e. shifted left by BX }
   mov cx, 54h
   sub cx, bx
   mov si, dx
   mov di, dx
   add si, bx
   rep movsb
+  { second row of the pair: copied backwards, shifted right by BX }
   add dx, 54h
   mov cx, 54h
   sub cx, bx
@@ -5272,7 +5332,7 @@ asm
   add dx, 54h
   dec Rows
   jne @Row
-@Restore:
+@Restore:  { the shift BX falls by one per pair; the loop ends after 8 pairs or when it reaches 0 }
   mov dx, 3CEh
   mov ax, 4005h
   out dx, ax
@@ -5303,7 +5363,7 @@ var
   Cell: Byte;
   Kind: Byte;
   Hit: Byte;
-  U26: array[0..2] of Byte;
+  Unused26: array[0..2] of Byte;
 begin
   Inc(CamAngle, TurnSpeed);
   asm and CamAngle, 1FFh end;
@@ -5457,12 +5517,12 @@ end;
   GameTick is restored. }
 procedure BonusLevel;
 var
-  U2: array[0..7] of Byte;   { unused: keeps frame size }
+  Unused2: array[0..7] of Byte;   { unused: keeps frame size }
   I: Integer;
-  U0C: Word;                 { unused: keeps frame size }
+  Unused0C: Word;                 { unused: keeps frame size }
   C: Byte;                   { demo macro byte }
   T: Byte;
-  U16: array[0..7] of Byte;  { unused: keeps frame size }
+  Unused16: array[0..7] of Byte;  { unused: keeps frame size }
 begin
   SavedFrame := GameTick;
   ScratchSeg := segscr[1];

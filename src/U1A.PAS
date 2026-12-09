@@ -908,7 +908,7 @@ begin
     and ah, ah
     je @E3
     mov al, [si].EventRec.Modifier
-    cmp al, 8
+    cmp al, mdBoss
     jne @E3
     mov al, [si].EventRec.Hitpoints
     cmp ah, 1
@@ -927,14 +927,14 @@ begin
     jne @E3
     add al, 40
     mov [si].EventRec.Hitpoints, al
-  @E3: { faces left unless the file says otherwise; not sky objects (32) and types 37, 38 }
+  @E3: { Facing 0 becomes -1 (left), except for wind tiles and the two push-tube tiles }
     mov al, [si].EventRec.Modifier
-    cmp al, 32
+    cmp al, mdWind
     je @E4
     mov al, [si].EventRec.IntelType
-    cmp al, 37
+    cmp al, itTubeOpen
     je @E4
-    cmp al, 38
+    cmp al, itTubeClosed
     je @E4
     mov al, [si].EventRec.Facing
     and al, al
@@ -964,9 +964,9 @@ begin
     je @E6
     mov al, $80
     mov [si].EventRec.InFront, al
-  @E6: { type 21, block that can be destroyed: animation 128, the size of a block and not visible }
+  @E6: { itScenery, a block that can be destroyed: animation 128, the size of a block and not visible }
     mov al, [si].EventRec.IntelType
-    cmp al, 21
+    cmp al, itScenery
     jne @E7
     mov ax, $8080
     mov word ptr [si].EventRec.WalkL, ax
@@ -1037,7 +1037,7 @@ begin
         SegV := segscr[Group + 3];
         OfsV := J shl 10;
         BlockPtrs[Block] := Ptr(SegV, OfsV);
-        ReadRleChunk(F, BlockPtrs[Block]^, $400);
+        ReadRleChunk(F, BlockPtrs[Block]^, BlockBytes);
         if BlockFlags[Block] = 0 then
         begin
           asm
@@ -1179,7 +1179,7 @@ begin
   { these events can be touched in all frames: empty frames become the invisible one }
   for I := 1 to 126 do
     with EventDefs[I] do
-      if (IntelType = $1A) and (Modifier = $1D) then
+      if (IntelType = itSpring) and (Modifier = mdSpring) then
       begin
         for J := 0 to 18 do
           with AnimDefs^[EventDefs[I].WalkL] do
@@ -1412,15 +1412,15 @@ begin
   SkyPal[2] := SkyPal[0];
   { no water (9999 in the file): a line below the level; WaterShadeRow = first ScrollY that shows water }
   if WaterLevel > $7FF then WaterLevel := $8A6;
-  if WaterLevel > $A7 then WaterShadeRow := WaterLevel - $A7 else WaterShadeRow := 0;
+  if WaterLevel > ViewRows then WaterShadeRow := WaterLevel - ViewRows else WaterShadeRow := 0;
   WaterBase := WaterLevel;
   WaterBaseInit := WaterLevel;
   BasePal := LevelPal;
   FillBytes(RowShade, $7FF, SkyColor);
   if LevelTheme = ThemePlain then
-    asm { clear bit 15 of the $4000 words at TileMapRaw^ }
+    asm { clear bit 15 of the MapCells words at TileMapRaw^ }
       les di, TileMapRaw
-      mov cx, $4000
+      mov cx, MapCells
     @1:
       mov ax, es:[di]
       and ah, $7F
@@ -1512,7 +1512,7 @@ begin
     else if LevelTheme = ThemePatternSky then { never true here: clears bit 15 as for ThemePlain }
       asm
         les di, TileMapRaw
-        mov cx, $4000
+        mov cx, MapCells
       @1:
         mov ax, es:[di]
         and ah, $7F
@@ -1567,8 +1567,8 @@ begin
   FillBytes(ActorUsed, SizeOf(ActorUsed), 0);
   SpanLast0 := -1;
   SpanLast1 := -1;
-  FillBytes(DrawQueue, $400, 0);
-  FillBytes(EventSpawned^, $4000, 0);
+  FillBytes(DrawQueue, SizeOf(DrawQueue), 0);
+  FillBytes(EventSpawned^, MapCells, 0);
   FillBytes(ShotTab, SizeOf(ShotTab), 0);
   FillBytes(SparkAnim, SizeOf(SparkAnim), 0);
   FillBytes(SparkFrame, SizeOf(SparkFrame), 0);

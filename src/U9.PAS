@@ -47,8 +47,12 @@ const
   FxRise = 2;           { accelerates upwards, animation advances }
   FxLoop = 3;           { drifts, animation advances every frame }
   FxHold = 4;           { ballistic, first animation frame only }
-  ViewRows = $A7;       { height of the playfield in pixels (the status panel is below) }
-  ViewCols = $50;       { width of the playfield in columns }
+  AnimNoMask = $7F;     { SparkAnim entry: animation number }
+  AnimLate = $80;       { SparkAnim entry / QueueAnim attribute: drawn after the other sprites }
+  MaxShot = 15;         { last slot of ShotTab }
+  MaxSpark = 15;        { last entry of the SparkAnim list }
+  MaxFx = 7;            { last slot of FxSlots }
+  MaxBirdTrail = $1F;   { the bird companion's position trail has 32 entries (segscr[1]:$F000, 4 bytes each) }
 
 { True when the 4 x 4 pixel cell at column X, row Y of the level is free. The tile of TileMapRaw (8 columns x 32 rows,
   coordinates taken modulo 2048) gives a block number; BlockMask holds 8 bytes per block, one per 4 pixel rows and one
@@ -116,9 +120,9 @@ begin
     BirdState := -1;
     TrailX := MemW[segscr[1]: BirdTrailPos shl 2 + $F000];
     TrailY := MemW[segscr[1]: BirdTrailPos shl 2 + $F002];
-    for I := 0 to $1F do
+    for I := 0 to MaxBirdTrail do
     begin
-      BirdTrailPos := (BirdTrailPos + 1) and $1F;
+      BirdTrailPos := (BirdTrailPos + 1) and MaxBirdTrail;
       MemW[segscr[1]: BirdTrailPos shl 2 + $F000] := TrailX;
       MemW[segscr[1]: BirdTrailPos shl 2 + $F002] := TrailY;
       Dec(TrailX, 4);
@@ -148,9 +152,9 @@ begin
     I := -1;
     repeat
       Inc(I);
-      if I > $2F then Break;
+      if I > MaxActor then Break;
     until ActorUsed[I] = 0;
-    if I <= $2F then
+    if I <= MaxActor then
     begin
       ActorUsed[I] := 1;
       MoveBytes(EventDefs[Kind], ActorTab[I], 32);
@@ -293,7 +297,7 @@ var
 begin
   if FrameParity <> 0 then
   begin
-    for I := 0 to 7 do
+    for I := 0 to MaxFx do
       with FxSlots[I] do
         if Anim <> 0 then
           case Motion of
@@ -306,7 +310,7 @@ begin
                   Anim := 0
                 else
                 begin
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
                   Inc(Frame);
                   if AnimDefs^[Anim].Count <= Frame then Anim := 0;
                 end;
@@ -337,7 +341,7 @@ begin
                   Anim := 0
                 else
                 begin
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
                   Inc(Frame);
                 end;
               end;
@@ -350,7 +354,7 @@ begin
                   Anim := 0
                 else
                 begin
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
                   Inc(Frame);
                 end;
               end;
@@ -362,12 +366,12 @@ begin
                 if ScrollY + ViewRows < Y then
                   Anim := 0
                 else
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
               end;
           end;
   end
   else
-    for I := 0 to 7 do
+    for I := 0 to MaxFx do
       with FxSlots[I] do
         if Anim <> 0 then
           case Motion of
@@ -379,7 +383,7 @@ begin
                 if ScrollY + ViewRows < Y then
                   Anim := 0
                 else
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
               end;
             FxSprite:
               begin
@@ -395,7 +399,7 @@ begin
                     SprNo := Anim;
                     PosX := X;
                     PosY := Y;
-                    Attr := $80;
+                    Attr := AnimLate;
                   end;
                   Inc(DrawQueueLen);
                 end;
@@ -407,7 +411,7 @@ begin
                 if Y + $A < ScrollY then
                   Anim := 0
                 else
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
               end;
             FxLoop:
               begin
@@ -417,7 +421,7 @@ begin
                   Anim := 0
                 else
                 begin
-                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, AnimLate);
                   Inc(Frame);
                 end;
               end;
@@ -433,7 +437,7 @@ procedure SpawnSpark(PosX, PosY, AnimNo, Flags: Integer);
 var
   I: Integer;
 begin
-  if AnimNo and $80 = $80 then
+  if AnimNo and AnimLate = AnimLate then
     for I := 0 to 5 do
       SpawnFxOnce(PosX, PosY, 1 - I mod 3, 3 - Random(6), AnimNo)
   else
@@ -444,12 +448,12 @@ begin
       if SparkAnim[I] = 0 then
       begin
         SparkFrame[I] := 0;
-        SparkAnim[I] := (Flags and $80) + AnimNo;
+        SparkAnim[I] := (Flags and AnimLate) + AnimNo;
         SparkX[I] := PosX;
         SparkY[I] := PosY;
         Break;
       end;
-    until I > 15;
+    until I > MaxSpark;
   end;
 end;
 
@@ -461,19 +465,19 @@ var
   J, I: Integer; { J unused: keeps frame size }
 begin
   if FrameParity <> 0 then
-    for I := 0 to 15 do
+    for I := 0 to MaxSpark do
     begin
       if SparkAnim[I] > 0 then
       begin
-        QueueAnim(SparkAnim[I] and $7F, SparkX[I], SparkY[I], SparkFrame[I], 0, SparkAnim[I] and $80);
+        QueueAnim(SparkAnim[I] and AnimNoMask, SparkX[I], SparkY[I], SparkFrame[I], 0, SparkAnim[I] and AnimLate);
         Inc(SparkFrame[I]);
-        if AnimDefs^[SparkAnim[I] and $7F].Count <= SparkFrame[I] then SparkAnim[I] := 0;
+        if AnimDefs^[SparkAnim[I] and AnimNoMask].Count <= SparkFrame[I] then SparkAnim[I] := 0;
       end;
     end
   else
-    for I := 0 to 15 do
-      if (SparkAnim[I] > 0) and (SparkAnim[I] < $80) then
-        QueueAnim(SparkAnim[I] and $7F, SparkX[I], SparkY[I], SparkFrame[I], 0, SparkAnim[I] and $80);
+    for I := 0 to MaxSpark do
+      if (SparkAnim[I] > 0) and (SparkAnim[I] < AnimLate) then
+        QueueAnim(SparkAnim[I] and AnimNoMask, SparkX[I], SparkY[I], SparkFrame[I], 0, SparkAnim[I] and AnimLate);
 end;
 
 { Aiming for a walking shooter at (X, Y) with direction Facing. Returns the direction (-1..1) in which to step so that the
@@ -493,7 +497,7 @@ var
     repeat
       if ShotTab[Slot].Spr = 0 then Exit;
       Inc(Slot);
-    until Slot > 15;
+    until Slot > MaxShot;
     Slot := $FF;
   end;
 
@@ -577,7 +581,7 @@ var
     repeat
       if ShotTab[Slot].Spr = 0 then Exit;
       Inc(Slot);
-    until Slot > 15;
+    until Slot > MaxShot;
     Slot := $FF;
   end;
 
@@ -733,7 +737,7 @@ end;
   Class bit 6 adds 1 to Vy on every second frame, for both owners. }
 procedure UpdateShots;
 var
-  U1, J, I, U2, ProbeX, ProbeY: Integer; { U1, U2 unused: keep frame layout }
+  Unused1, J, I, Unused2, ProbeX, ProbeY: Integer; { Unused1, Unused2: keep frame layout }
   Hit: Boolean;
   BlastSpr: Word;
   Left, Right, Top, Bottom: Boolean;
@@ -744,7 +748,7 @@ begin
     mov di, offset ActorHitTimer
     xor ch, ch
     cld
-    mov dx, 30h
+    mov dx, MaxActor + 1
   @1:
     mov cl, [di]
     and cl, cl
@@ -756,7 +760,7 @@ begin
     dec dx
     jne @1
   end;
-  for I := 0 to 15 do
+  for I := 0 to MaxShot do
     with ShotTab[I] do
       if Spr > 0 then
       begin
@@ -825,14 +829,14 @@ begin
                   if BlastSpr = 0 then Spr := 0;
                   Dec(Hitpoints);
                   { Modifier 8 is a boss: a hit only re-arms BossDeathTimer; BossHitGuard absorbs one hit }
-                  if Modifier = 8 then
+                  if Modifier = mdBoss then
                   begin
                     if BossHitGuard <> 0 then BossHitGuard := 0 else BossDeathTimer := $7E;
                   end
                   else if Hitpoints = 0 then
                   begin
                     { actors of intel type 7 are revived with the template's Hitpoints Par17 times }
-                    if (IntelType = 7) and (Par17 > 0) then
+                    if (IntelType = itSnake) and (Par17 > 0) then
                     begin
                       if Vx > 0 then
                         SpawnFxOnce(ActX, ActY, 1, 0, Par19)
@@ -845,7 +849,7 @@ begin
                     else
                     begin
                       { enemy, destructible scenery ($15) or platform: death spark, kill count, score; slot freed }
-                      if (Modifier = 0) or (IntelType = $15) or (Modifier = 6) then
+                      if (Modifier = mdEnemy) or (IntelType = itScenery) or (Modifier = mdPlatform) then
                       begin
                         if (Facing < 0) and (DeathSparkL <> 0) then
                           SpawnSpark(ActX, ActY, DeathSparkL, 0)
@@ -853,7 +857,7 @@ begin
                           SpawnSpark(ActX, ActY, DeathSparkR, 0)
                         else
                           SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
-                        if IntelType <> $15 then Inc(EnemiesKilled);
+                        if IntelType <> itScenery then Inc(EnemiesKilled);
                         Inc(PlayerScore, Score);
                         ActorUsed[J] := 0;
                       end
@@ -865,7 +869,7 @@ begin
                       AnimTimer := 0;
                       { removes the event number of the tile the actor was started from }
                       LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
-                      if IntelType = $15 then
+                      if IntelType = itScenery then
                       begin
                         SavedBlockUsed[Par1B] := 0;
                         LevelTiles^[StartX, StartY] := Par16 + (LevelTiles^[StartX, StartY] and $FF00);
@@ -879,7 +883,7 @@ begin
                         end;
                         Inc(DrawQueueLen);
                       end
-                      else if (IntelType = $18) and (Par1B = 1) then
+                      else if (IntelType = itRoller) and (Par1B = 1) then
                       begin
                         Par1B := 0;
                         ActorUsed[J] := 1;
@@ -889,7 +893,7 @@ begin
                   end
                   else
                   begin
-                    if (IntelType = $15) and (Par17 <> 0) then
+                    if (IntelType = itScenery) and (Par17 <> 0) then
                     begin
                       BlockPtrs[Par1B + $F0] := BlockPtrs[Par17];
                       Move(BlockMask[Par17], BlockMask[Par1B + $F0], 8);

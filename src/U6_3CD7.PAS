@@ -250,6 +250,10 @@ const
   mdWind           = $20;  { wind for a hero in the tile }
   mdBounce         = $2B;  { like mdSpring, without animation }
   MaxActor         = 47;   { last slot of ActorTab }
+  ViewRows         = $A7;  { height of the playfield in pixels (the status panel is below) }
+  ViewCols         = $50;  { width of the playfield in columns }
+  MapCells         = 256 * 64; { cells of the level map (TileMap, TileFlags) }
+  BlockBytes       = 32 * 32;  { picture of one 32 x 32 pixel block }
 
 const
   SinTab: SinArr = (

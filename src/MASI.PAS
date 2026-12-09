@@ -234,21 +234,25 @@ begin
   OpenFile := IOResult;
 end;
 
+{ Closes F. }
 procedure CloseF(var F: File);
 begin
   Close(F);
 end;
 
+{ Length of the file in bytes (record size 1). }
 function FSize(var F: File): Longint;
 begin
   FSize := FileSize(F);
 end;
 
+{ Moves the file position to byte Pos. }
 procedure SeekF(var F: File; Pos: Longint);
 begin
   Seek(F, Pos);
 end;
 
+{ Reads Count bytes into Buf; the I/O result is not checked here. }
 procedure ReadF(var F: File; var Buf; Count: Word);
 begin
   BlockRead(F, Buf, Count);
