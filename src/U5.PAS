@@ -93,14 +93,12 @@ var
   HeadFree: Boolean;
   FeetFree: Boolean;
   NoFloorFar: Boolean;
-  HG_361B: Byte;
   HG_361C: array[1..2] of Byte;
   NoFloorNear: Boolean;
   HG_361F: Byte;
   LeftSideFree: Boolean;
   RightSideFree: Boolean;
   WarpTargetFound: Boolean;
-  HG_3623: Byte;
   HG_3624: array[1..2] of Byte;
   WarpTargetX: Integer;
   WarpTargetY: Integer;

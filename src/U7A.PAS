@@ -31,7 +31,6 @@ var
   ShadowOn: Boolean;
   B_39D3: Byte;
   ShadowColor: Byte;
-  B_39D5: Byte;
   TextAdd: Word;
   FontIdx: Integer;
   WinLeft: Integer;
@@ -44,7 +43,6 @@ var
   SceneOpened: Boolean;
   U_39EB: Byte; { unreferenced DS:39EB }
   YesAnswer: Boolean;
-  U_39ED: Byte; { unreferenced DS:39ED }
   U_39EE: array[$39EE..$3A6D] of Byte;
   SceneFile: File;
   PageCount: Integer;
@@ -57,7 +55,6 @@ var
   SceneDone: Boolean;
   LineSpacing: Integer;
   TextAlign: Byte;
-  U_3AFF: Byte;
   Transition: Integer;
   AnimSlots: array[0..7] of TSlot;
   LastScanTick: Longint;

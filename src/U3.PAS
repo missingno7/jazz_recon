@@ -41,7 +41,6 @@ var
   RunFrame: Integer;
   W_2886: Integer;
   B_2888: Byte;
-  U_2889: Byte;
   W_288A: Word;
   FloorDiv: Integer;
   TileSeg: Word;
@@ -50,7 +49,6 @@ var
   EventSeg: Word;
   DashTimer: Integer;
   Braking: Boolean;
-  U_2899: Byte;
   IntroSpin: Word;
   W_289C: Word;
   W_289E: Word;
@@ -60,9 +58,7 @@ var
   U_2EA0: array[$2EA0..$2F1F] of Byte;
   TextBuf: string[19];
   NumBuf: string[2];
-  U_2F37: Byte;
   TileSetName: string[8];
-  U_2F41: Byte;
   SavedFrame: Word;
   IdleTicks, IdlePhase, IdleStep, BumpAnim: Word;
   W_2F4C: Word;
@@ -70,14 +66,12 @@ var
   W_2F50: Word;
   TapTimer: Word;
   B_2F54: Byte;
-  U_2F55: Byte;
   GemGoal: Word;
   PauseVel: Integer;
   WarpCounter: Integer;
   PauseY: Integer;
   W_2F5E: Word;
   PausePage: Byte;
-  U_2F61: Byte;
   ProjX, ProjY, ProjDepth: Integer;
 
 procedure BonusLevel;

@@ -5,7 +5,7 @@ program Jazz;
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
-uses Crt, U1A, U6_3CD7, MASI, U6_2CB1, U7_38A2, U7_3530, U6_0994, U5, U4, U2;
+uses U2, U1A;
 
 begin
   InitJazz;

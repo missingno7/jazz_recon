@@ -19,7 +19,7 @@ procedure ShowApproach(N: Integer);
 
 implementation
 
-uses Crt, U6_3CD7, U6_2CB1, U7B, MASI, U4B, U7_3530, U1C, U6B, U7A;
+uses Crt, U6_3CD7, U6_2CB1, U7B, MASI, U7_3530, U1C, U6B, U7A;
 
 procedure ScalePlanet(var Src; W, H: Word);
 var

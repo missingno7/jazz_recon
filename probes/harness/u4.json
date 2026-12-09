@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U4 placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs U7A, U7_3530, U1C, U6B stand for unreconstructed owners (harness only); U6_3CD7 copy adds SongPlaying/KeysInstalled. Empty stub U4B: U4 uses U4B (link order only, no reference).",
+ "comment": "Jazz unit U4 placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs U7A, U7_3530, U1C, U6B stand for unreconstructed owners (harness only); U6_3CD7 copy adds SongPlaying/KeysInstalled.",
  "unit": "U4",
  "sources": [
   "src/U4.PAS",
@@ -67,10 +67,6 @@
    "uses": [
     "MASI"
    ]
-  },
-  {
-   "unit": "U4B",
-   "routines": []
   }
  ],
  "ds_order": [

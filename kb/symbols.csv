@@ -1045,7 +1045,7 @@ DS:164A,const,SegA000,System,Word,ORIG,S20:build/workers/skel_opus (harness anch
 1:1FA7,proc,ResetPlayer,U1A,; far,IMPL,S20:tools/prove_u1a.py,,clears player/score state
 1:2006,proc,InitJazz,U1A,; far,IMPL,S20:tools/prove_u1a.py,,"startup: banner, VGA/CPU/Windows checks, file check, command line, memory check, screen allocation, ExitProc/HeapError, timer (entry 1:2500)"
 DS:01B0,const,B_01B0,U1A,Byte = 0,PROV,S20:tools/prove_u1a.py,,cleared by InitJazz
-DS:01B2,const,DebugCode,U1A,string[8] = 'LAMEPLAY' less $40,IMPL,S20:tools/prove_u1a.py,,command-line debug switch; argument letters are mapped by Chr(Ord(c)-$60+$20) before comparing
+DS:01B2,const,DebugCode,U1A,string = 'LAMEPLAY' less $40 (256-byte slot DS 01B2-02B1),IMPL,S20:tools/prove_u1a.py,,command-line debug switch; argument letters are mapped by Chr(Ord(c)-$60+$20) before comparing
 DS:2F68,var,LevelFile,U1A,File,PROV,S20:tools/prove_u1a.py,,
 DS:2FEA,var,ExitIdx,U1A,Word,PROV,S20:tools/prove_u1a.py,,
 DS:2FEC,var,SaveExit,U1A,Pointer,IMPL,S20:tools/prove_u1a.py,,"previous ExitProc, restored by JazzExit"
@@ -1571,7 +1571,6 @@ DS:5ACC,var,segscr,U6_2CB1,array[1..20] of Word,XBIN,S05:LBM 0206:1B74 ; S20:bui
 DS:0682,const,CheatKeys,U5,array[0..15] of string[7],IMPL,S20:tools/build_full.py (w8_full: whole-program build byte-identical to the oracle except the MZ stub),,"typed constant (replaces the DS:0682 var row): 16 cheat codes as keyboard scan code strings (length byte + codes): GUNHED, BOUF, SABLE, CSTRIKE, DARCY, DOOM, KEN, HOOKER, MARK, BAD, LAMER, HOCUS, CHECK, ARJAN, GREETZ, TIM"
 DS:076A,const,C_076A,U4C,Word = 213,PROV,S20:tools/build_full.py (w8_full: whole-program build byte-identical to the oracle except the MZ stub),,unreferenced typed constant after AmmoShown (oracle D5 00); likely a twin of the lives counter
 DS:076C,const,C_076C,U4C,Word = 213,PROV,S20:tools/build_full.py (w8_full: whole-program build byte-identical to the oracle except the MZ stub),,"unreferenced typed constant after AmmoShown (oracle D5 00), before U1B.LbmHeader 076E"
-DS:01BC,const,C_01BC,U1A,array[0..245] of Byte,PROV,S20:tools/build_full.py (w8_full: whole-program build byte-identical to the oracle except the MZ stub),,"246 zero bytes DS 01BC-02B1 between U1A.DebugCode and U4.Speed, referenced by no code; owner U1A, U4A or U4 (HYPOTHESIS: U1A); type unknown"
 DS:39E2,var,TextCurX,,,IMPL,"S20:src/U7A.PAS advanced by glyph width+1 inside DrawSpriteColor/Key/Add_*, DrawText start X, line feed resets it to WinLeft",,text cursor X in pixels
 DS:39E4,var,TextCurY,,,IMPL,"S20:src/U7A.PAS set by DrawText Y argument and PlayScene G/W commands, line feed adds B_39B2+W_3AFC",,text cursor Y in pixels
 DS:39E6,var,FontLoaded,,,IMPL,"S20:src/U7A.PAS LoadFont tests/sets per slot, ClearFont/ShiftFont clear it, PlayScene command F fatal when 0",,per font slot: 1 once LoadFont has read the .0FN glyphs

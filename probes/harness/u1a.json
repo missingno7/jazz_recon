@@ -215,9 +215,9 @@
    "unit": "U1A",
    "name": "DebugCode",
    "storage": "const",
-   "type": "string[8]",
+   "type": "string",
    "offset": "0x1B2",
-   "size": 9
+   "size": 256
   },
   {
    "unit": "U7B",

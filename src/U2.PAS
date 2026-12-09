@@ -48,7 +48,6 @@ var
   MainMenu: TMenu;
   OptMenu: TMenu;
   Dlg: TMenu;
-  HG_1D4D: Byte;
   HG_1D4E: array[1..2] of Byte;
   MenuPicReload: Boolean;
   MenuDrawn: Boolean;
@@ -97,7 +96,7 @@ procedure MainMenuLoop;
 implementation
 
 
-uses Dos, U7B, U1C, U6_2CB1, U7A, MASI, U4E, U6B, Crt, U6_3CD7, U7_3530, U7_38A2, U1A, U3, U5, U6A, U4B;
+uses Crt, Dos, U7B, U6_3CD7, MASI, U4E, U6B, U6_2CB1, U6A, U7_38A2, U1C, U7_3530, U4B, U1A, U3, U5, U7A;
 
 procedure BonusStats; forward;
 

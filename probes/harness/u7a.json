@@ -144,14 +144,6 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39D5",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x39d5",
-   "size": 1
-  },
-  {
-   "unit": "U7A",
    "name": "TextAdd",
    "storage": "var",
    "type": "Word",
