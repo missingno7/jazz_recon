@@ -16,6 +16,13 @@ Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git hi
 Naming deliveries are `renames.csv` files applied with `python tools/rename.py FILE --write` (one at a time,
 then `python tools/verify.py`); collisions between workers are settled at landing.
 
+## Full build (w8_full, landing in preparation)
+The whole program built byte-identical to JAZZ.EXE (all 12 NE segments, header, tables, length 239872) from HEAD
+b2b8a18 plus fixes (uses clauses, `{$C}` on U6_2CB1, DS fixes, `{$D}` in JAZZ.PAS). Only difference: the MZ stub
+names rtm.exe/dpmi16bi.ovl where the oracle has rtm.000/dpmi.000 (11 bytes; HYPOTHESIS: a post-link step, decision
+pending). Landing: src/ self-contained (U2/U5 declarations out of the skeleton specs), tools/build_full.py, then
+verify.py --full classifies every ledger range from the full build (expected: all 446 ranges STRICT EXACT).
+
 ## Next
 1. **PARTIAL -> RELOCATION EQUIVALENT (77 KB, 82 entries).** Every PARTIAL has identical bytes; the gap is far
    calls bound to harness stubs or rejected binds (top targets: DrawText 7:1659 65 sites, Fatal 6:3A7C 50,
