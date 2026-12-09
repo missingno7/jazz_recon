@@ -73,7 +73,8 @@ compiler probes and harness specs · `kb/` semantic knowledge base · `research/
   cannot do; Sonnet 5.5 at effort medium for ordinary unit matching and evidence; Opus 5.5 (not effort low for
   proofs) for what Sonnet leaves DIFF, routines over ~1.5 KB, linker/layout puzzles and proof-mechanism review
   (escalate with the handoff packets and trials.jsonl, never from scratch); Fable 5.2 only for a blocker with a
-  recorded Opus attempt. Haiku is not used. GPT-6.1/6.2 Sol: not yet evaluated.
+  recorded Opus attempt. Haiku is not used. GPT-6.1/6.2 Sol: not yet evaluated. Compare models by list-price cost per
+  proven byte (`tools/costs.py` on the worker's transcript), never by token counts.
   Always set the model explicitly when launching a worker. Give a finished worker's slot the next unit at once.
 - Briefs are short: scope, the capsule files (`capsule.py --out`), the relevant docs/COMPILER.md rows and known
   blockers — not a retelling of the docs. Worker facts land in docs/COMPILER.md, dead ends in its "Do not try".

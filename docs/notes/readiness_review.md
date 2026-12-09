@@ -26,9 +26,14 @@ subagents). Classes are re-proved by the integrator with the comparator as of co
   the System it bound differed from the oracle in 36 bytes, and sibling calls had no established identity. The
   comparator in use when it ran accepted numerically equal targets; the hardened one (item 2.3) does not. Fixing
   it is two spec/script edits, i.e. integrator effort, not model capability.
-- Useful proven application bytes per 100k tokens (STRICT/RELOC, as delivered): Sonnet 552, Haiku 265, Opus 201.
-  Relative cost per proven KiB at list prices, assuming the same input/output mix for all (unknown): Sonnet 1.0,
-  Opus ~5.5x, Haiku ~0.1-0.5x (Haiku's price rises fivefold above 100K prompt tokens; its long run likely crossed it).
+- **Cost is the primary metric, not tokens** (models differ ~40x in price per token). Billed usage from each
+  worker's own transcript (`python tools/costs.py claude|codex ...`; the harness token totals above are not billed
+  usage: Sonnet's run re-sent 2.56M cached tokens), list prices: Sonnet 27 requests, 2.56M cache reads, 125k cache
+  writes, 30k output = **$1.13** (**$1.65 per proven KiB**); Opus 19 req, 1.53M / 106k / 19k = **$1.51** ($7.18 per
+  KiB as delivered, $2.22 had its harness been right); Haiku 55 req, 9.16M / 259k / 147k = **$0.88** ($1.28 per KiB,
+  long-prompt tier applied). The void Luna run cost $0.04 for 7 minutes (2.13M cached, 19k output at
+  $0.10/$0.50/$0.01 per M, aggregator prices). Luna's per-token price is ~20x below Sonnet's, so it wins on price
+  per match unless it proves far less; the U4E re-pilot measures exactly that.
 - Quality: all three readable, same structure, correct frames/asm forms. Names: Sonnet neutral, Opus semantic guesses
   for foreign words (GameMode/Level/..., unproven), Haiku the best typing (`JoyBtn: array[0..3] of Boolean`).
   Haiku and Opus named the stub after the owner unit (U6_3CD7); Sonnet used an ad-hoc unit (fixed on landing).
