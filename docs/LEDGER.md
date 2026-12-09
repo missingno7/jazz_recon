@@ -31,7 +31,10 @@ and fails on any regression or overlapping range.
     built range is byte- and relocation-shape-identical to its oracle range, or a content binding (whole
     routine to the next entry evidence, byte-identical except near-call displacements to identical routines,
     unique in the oracle segment). Numeric equality alone never counts; contradictory bindings fail the
-    range. Movable-entry targets are never resolved (Jazz has none). Fixtures: tools/selftest_compare.py
+    range. Movable-entry targets are never resolved (Jazz has none). Near transfers (E8 call / E9 jmp rel16)
+    that leave the claimed range follow the same rule (since 2026-12-09, skeleton design): their raw bytes are
+    equal, but the target is established only inside a verified binding/peer; a harness stub at the oracle
+    entry never is (the caller's bytes depend on the stub's declaration). Fixtures: tools/selftest_compare.py
     (run by every default `verify.py`).
   - *Assumptions*: DS operand offsets inside a range are raw bytes, equal because the harness anchors data at
     the oracle offsets; which variable lives there is a placement claim checked finally by the full build

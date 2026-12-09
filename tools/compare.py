@@ -251,6 +251,20 @@ def _sites(ne: NE, seg: int, off: int, length: int):
     return out
 
 
+def _near_exits(ne: NE, seg: int, off: int, n: int, ooff: int):
+    """(relative site, built target, oracle target) of every E8/E9 rel16 in [off, off+n) leaving the range."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
+    out = []
+    for ins in md.disasm(bytes(ne.segments[seg - 1].data[off:off + n]), off):
+        if ins.bytes[0] in (0xE8, 0xE9) and ins.size == 3:
+            t = (ins.address + 3 + int.from_bytes(ins.bytes[1:3], "little")) & 0xFFFF
+            # a target beyond the segment end is data decoded as code by the linear sweep, not a transfer
+            if not off <= t < off + n and t < len(ne.segments[seg - 1].data):
+                out.append((ins.address - off, t, (t - off + ooff) & 0xFFFF))
+    return out
+
+
 def compare(built: NE, bseg: int, boff: int, oseg: int, ooff: int, length: int,
             bindings: list[Binding] = (), oracle: NE | None = None, _shape_only: bool = False, _allow_diff: bool = False) -> dict:
     o = oracle or orc.load()
@@ -311,6 +325,18 @@ def compare(built: NE, bseg: int, boff: int, oseg: int, ooff: int, length: int,
             continue
         why = "identity unproven" if btg == otg else "unbound"
         unbound.append(f"+{rel:04X} {RELOC_ADDR[bt]} built {tbs}:{tbo:04X} oracle {tos}:{too:04X} ({why})")
+    # near control transfers leaving the range (E8 call / E9 jmp rel16): raw bytes are equal, so the
+    # target sits at the same distance in both; its identity must be established like a relocation
+    # target (inside a verified binding / peer that maps it onto the oracle target). A harness stub at the
+    # oracle entry is no identity: the caller's bytes depend on the stub's declaration (skeleton rule).
+    for rel, bt_, ot_ in _near_exits(built, bseg, boff, length, ooff):
+        mapped = next((m for m in (b.map(bseg, bt_) for b in vb) if m), None)
+        if mapped == (oseg, ot_):
+            if (bseg, bt_) != (oseg, ot_):
+                cls = "RELOCATION EQUIVALENT" if cls == "STRICT EXACT" else cls
+            continue
+        unbound.append(f"+{rel:04X} near built {bseg}:{bt_:04X} oracle {oseg}:{ot_:04X} "
+                       f"({'identity unproven' if bt_ - boff == ot_ - ooff else 'unbound'})")
     if unbound:
         cls = "PARTIAL"
         res["unbound"] = unbound
