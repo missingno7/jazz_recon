@@ -89,27 +89,13 @@ def owner(idx, seg, off):
     return '?'
 
 
-PASCAL_NEVER = {'cli', 'sti', 'loop', 'in', 'pushad', 'popad', 'lodsb', 'stosb', 'movsb', 'outsb', 'insb', 'pushf'}
-
-
 def source_form(ne, seg, off, n):
-    """Evidence for the original source form (docs/notes/source_forms.md, COMPILER.md BP-FORM)."""
-    import capstone
-    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
-    d = bytes(ne.segments[seg - 1].data[off:off + n])
-    ins = list(md.disasm(d, off))
-    never = sorted({i.mnemonic for i in ins} & PASCAL_NEVER)
-    bpdata = any(i.op_str.startswith('bp,') and 'sp' not in i.op_str and i.mnemonic in ('mov', 'xor', 'add', 'shr', 'inc')
-                 for i in ins)
-    framed = d[:3] in (bytes.fromhex('5589e5'), bytes.fromhex('558bec')) or (d[:1] == bytes.fromhex('c8') and d[3:4] == bytes.fromhex('00'))
-    tells = (', '.join(never) + (' +BP as data register' if bpdata else '')) or 'none'
-    if not framed:
-        return (f'source form: FRAMELESS - not a Pascal routine (every Pascal procedure gets push bp/mov bp,sp, '
-                f'BP-FORM): BASM `assembler` procedure, or {{$L}} object code if it lies after the unit init '
-                f'(BP-INITEND). Pascal-never instructions: {tells}')
-    return (f'source form: framed - Pascal by default; an `assembler` routine only with evidence (Pascal-never '
-            f'instructions: {tells}; assembler functions return without a result slot, BP-ASMFN; a Pascal routine '
-            f'with an `asm` statement keeps the Pascal frame)')
+    """Hard evidence for the source form (tools/formcensus.py, COMPILER.md BP-FORM); decided by matching."""
+    import formcensus as fc
+    fc.load_model()
+    c = fc.classify(fc.code_only(list(fc.md().disasm(bytes(ne.segments[seg - 1].data[off:off + n]), off))))
+    return (f"source form: {c['form']} [{c['label']}]" + (f" - {c['tells']}" if c['tells'] else '') +
+            ' (docs/workers/COMMON.md "Source form")')
 
 
 def main(argv=None):

@@ -1,0 +1,493 @@
+loc,len,unit,kind,framed,tells,form,label
+1:0002,81,MAIN,app,False,,no hard evidence: match in Pascal first,-
+1:0053,102,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:00B9,102,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:011F,109,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:01BA,4557,U1A,app,True,"rep stosw,xlatb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:1370,1522,U1A,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:1955,101,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:19C4,632,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:1C28,60,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:1C7C,250,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:1D5F,30,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:1D82,555,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:1FA7,95,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:2500,3789,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:2ED3,3355,U1A,app,True,,no hard evidence: match in Pascal first,-
+1:3BEE,27,U1B,app,True,,no hard evidence: match in Pascal first,-
+1:3C1B,494,U1B,app,True,int,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:3DF7,139,U1C,app,True,pushf,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:3E82,128,U1C,app,True,"cli,sti","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:3F02,46,U1C,app,True,"cli,sti","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+1:3F30,27,WinAPI,winapi,True,,no hard evidence: match in Pascal first,-
+1:3F4B,27,WinAPI,winapi,True,,no hard evidence: match in Pascal first,-
+2:0002,62,U2,app,True,,no hard evidence: match in Pascal first,-
+2:0040,34,U2,app,True,,no hard evidence: match in Pascal first,-
+2:0062,61,U2,app,True,,no hard evidence: match in Pascal first,-
+2:009F,321,U2,app,True,,no hard evidence: match in Pascal first,-
+2:01E0,78,U2,app,True,,no hard evidence: match in Pascal first,-
+2:022E,749,U2,app,True,,no hard evidence: match in Pascal first,-
+2:051B,46,U2,app,True,js,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:0549,235,U2,app,True,,no hard evidence: match in Pascal first,-
+2:0634,630,U2,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:08AA,99,U2,app,True,,no hard evidence: match in Pascal first,-
+2:090D,95,U2,app,True,,no hard evidence: match in Pascal first,-
+2:096C,127,U2,app,True,,no hard evidence: match in Pascal first,-
+2:09EB,139,U2,app,False,"int,js,loop","ASM: frameless, never Pascal",PROVEN
+2:0A90,624,U2,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:0CE6,91,U2,app,True,,no hard evidence: match in Pascal first,-
+2:0DF8,1670,U2,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:13D3,125,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1444,51,U2,app,True,,no hard evidence: match in Pascal first,-
+2:14C7,966,U2,app,True,,no hard evidence: match in Pascal first,-
+2:183D,51,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1870,38,U2,app,True,rep stosb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:18CC,160,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1957,192,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1A34,168,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1ACF,206,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1B6C,32,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1B8C,24,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1BA4,26,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1BBE,26,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1BD8,23,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1BEF,121,U2,app,True,"js,rep stosb,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:1C68,92,U2,app,True,"rep stosb,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:1CCD,297,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1DF5,214,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1EC3,179,U2,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:1F76,153,U2,app,True,,no hard evidence: match in Pascal first,-
+2:200F,269,U2,app,True,,no hard evidence: match in Pascal first,-
+2:211C,535,U2,app,True,,no hard evidence: match in Pascal first,-
+2:2333,516,U2,app,True,,no hard evidence: match in Pascal first,-
+2:259B,948,U2,app,True,,no hard evidence: match in Pascal first,-
+2:28EB,175,U2,app,True,,no hard evidence: match in Pascal first,-
+2:29A1,689,U2,app,True,,no hard evidence: match in Pascal first,-
+2:2C4B,781,U2,app,True,,no hard evidence: match in Pascal first,-
+2:2F58,363,U2,app,True,,no hard evidence: match in Pascal first,-
+2:31D3,1825,U2,app,True,,no hard evidence: match in Pascal first,-
+2:37E4,76,U2,app,True,,no hard evidence: match in Pascal first,-
+2:383A,112,U2,app,True,,no hard evidence: match in Pascal first,-
+2:38D9,191,U2,app,True,,no hard evidence: match in Pascal first,-
+2:398C,735,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3C3E,21,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3C53,90,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3CAD,68,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3CF1,126,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3D6F,590,U2,app,True,,no hard evidence: match in Pascal first,-
+2:3FBD,132,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4041,60,U2,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:407D,396,U2,app,True,,no hard evidence: match in Pascal first,-
+2:428D,538,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4423,61,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4473,867,U2,app,True,,no hard evidence: match in Pascal first,-
+2:481D,732,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4A9F,504,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4C97,114,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4D41,213,U2,app,True,,no hard evidence: match in Pascal first,-
+2:4E2B,548,U2,app,True,,no hard evidence: match in Pascal first,-
+2:5035,739,U2,app,True,,no hard evidence: match in Pascal first,-
+2:52E5,282,U2,app,True,,no hard evidence: match in Pascal first,-
+2:53FF,690,U2,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:56B1,48,U2,app,True,,no hard evidence: match in Pascal first,-
+2:56E1,172,U2,app,True,,no hard evidence: match in Pascal first,-
+2:578D,181,U2,app,True,,no hard evidence: match in Pascal first,-
+2:5842,125,U2,app,True,,no hard evidence: match in Pascal first,-
+2:58BF,691,U2,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:5B72,64,U2,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:5BDB,1693,U2,app,True,,no hard evidence: match in Pascal first,-
+2:624F,489,U2,app,True,,no hard evidence: match in Pascal first,-
+2:6438,62,U2,app,True,,no hard evidence: match in Pascal first,-
+2:64AA,92,U2,app,True,,no hard evidence: match in Pascal first,-
+2:64E4,227,U2,app,True,,no hard evidence: match in Pascal first,-
+2:65B5,38,U2,app,True,,no hard evidence: match in Pascal first,-
+2:65DB,222,U2,app,True,"loop,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:66B9,36,U2,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:66DD,493,U2,app,True,,no hard evidence: match in Pascal first,-
+2:68E0,456,U2,app,True,,no hard evidence: match in Pascal first,-
+2:6A92,151,U2,app,True,,no hard evidence: match in Pascal first,-
+2:6B29,37,U2,app,True,,no hard evidence: match in Pascal first,-
+2:6B4E,80,U2,app,True,,no hard evidence: match in Pascal first,-
+2:6C21,2794,U2,app,True,,no hard evidence: match in Pascal first,-
+2:76C4,1067,U2,app,True,,no hard evidence: match in Pascal first,-
+2:7AB3,8,U2,app,True,,no hard evidence: match in Pascal first,-
+3:0002,100,U3,app,True,stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:0078,830,U3,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:03A4,2076,U3,app,True,rep stosb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:0BC0,105,U3,app,True,,no hard evidence: match in Pascal first,-
+3:0C29,330,U3,app,True,,no hard evidence: match in Pascal first,-
+3:0D73,66,U3,app,True,,no hard evidence: match in Pascal first,-
+3:0DB5,471,U3,app,False,,"ASM: frameless, never Pascal",PROVEN
+3:0F8C,426,U3,app,True,,no hard evidence: match in Pascal first,-
+3:1136,622,U3,app,True,,no hard evidence: match in Pascal first,-
+3:13A4,1641,U3,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:1A0D,1082,U3,app,True,"stosw,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:1E47,2213,U3,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:26EC,4650,U3,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:3916,277,U3,app,True,,no hard evidence: match in Pascal first,-
+3:3A2B,801,U3,app,True,,no hard evidence: match in Pascal first,-
+3:3D4C,78,U3,app,True,,no hard evidence: match in Pascal first,-
+3:3D9A,57,U3,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:3DD3,127,U3,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:3E52,64,U3,app,False,"cli,sti","ASM: frameless, never Pascal",PROVEN
+3:3E92,61,U3,app,True,,no hard evidence: match in Pascal first,-
+3:3ECF,116,U3,app,True,"js,std","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:3F43,1414,U3,app,True,,no hard evidence: match in Pascal first,-
+3:44F7,4163,U3,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:0002,167,U4A,app,True,"loop,movsb,rep stosb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:00A9,474,U4A,app,True,"loop,stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:0284,333,U4A,app,True,stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:03D0,323,U4A,app,True,,no hard evidence: match in Pascal first,-
+4:0513,201,U4,app,True,"stosw,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:05DC,253,U4,app,True,"rep stosw,stosw,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:06D9,429,U4,app,True,,no hard evidence: match in Pascal first,-
+4:0886,43,U4,app,True,,no hard evidence: match in Pascal first,-
+4:08B1,390,U4,app,True,,no hard evidence: match in Pascal first,-
+4:0A37,390,U4,app,True,,no hard evidence: match in Pascal first,-
+4:0BBD,500,U4,app,True,,no hard evidence: match in Pascal first,-
+4:0DB1,56,U4,app,True,,no hard evidence: match in Pascal first,-
+4:0E0E,1203,U4,app,True,"loop,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:129C,50,U4,app,True,,no hard evidence: match in Pascal first,-
+4:12D6,889,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1663,982,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1A1D,139,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1AA8,358,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1C0E,78,U4B,app,True,rep stosb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:1C5C,261,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1D61,247,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1E58,312,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:1F90,145,U4B,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:20A7,287,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:21EE,1345,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:2681,181,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:2769,1225,U4B,app,True,,no hard evidence: match in Pascal first,-
+4:2BFF,66,U4C,app,True,movsb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:2C41,106,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:2CAB,105,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:2D14,60,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:2D50,283,U4C,app,True,"js,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:2E6B,270,U4C,app,True,"js,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:2F79,257,U4C,app,True,"js,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:307A,185,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:3133,156,U4C,app,True,movsb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:31CF,206,U4C,app,True,movsb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:329D,861,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:35FA,348,U4C,app,True,,no hard evidence: match in Pascal first,-
+4:3756,316,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3892,17,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:38A3,290,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:39C5,60,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3A01,284,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3B1D,60,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3B59,146,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3BEB,265,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3CF4,48,U4D,app,True,,no hard evidence: match in Pascal first,-
+4:3D31,481,U4E,app,True,,no hard evidence: match in Pascal first,-
+4:3F12,94,U4E,app,True,,no hard evidence: match in Pascal first,-
+4:3F63,31,U4E,app,True,,no hard evidence: match in Pascal first,-
+5:0002,75,U5,app,True,,no hard evidence: match in Pascal first,-
+5:004D,75,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0098,285,U5,app,True,movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:01B5,221,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0292,242,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0384,312,U5,app,True,movsb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:04BC,471,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0693,204,U5,app,True,,no hard evidence: match in Pascal first,-
+5:075F,178,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0811,452,U5,app,True,,no hard evidence: match in Pascal first,-
+5:09D5,326,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0B1B,460,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0CE7,426,U5,app,True,,no hard evidence: match in Pascal first,-
+5:0E91,423,U5,app,True,,no hard evidence: match in Pascal first,-
+5:1038,538,U5,app,True,,no hard evidence: match in Pascal first,-
+5:1252,101,U5,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:12B7,151,U5,app,True,,no hard evidence: match in Pascal first,-
+5:134E,181,U5,app,True,,no hard evidence: match in Pascal first,-
+5:1403,150,U5,app,True,,no hard evidence: match in Pascal first,-
+5:1499,1066,U5,app,True,,no hard evidence: match in Pascal first,-
+5:18C3,3185,U5,app,True,"js,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:2534,465,U5,app,True,,no hard evidence: match in Pascal first,-
+5:2705,326,U5,app,True,,no hard evidence: match in Pascal first,-
+5:284B,184,U5,app,True,,no hard evidence: match in Pascal first,-
+5:2903,295,U5,app,True,,no hard evidence: match in Pascal first,-
+5:2A2A,298,U5,app,True,,no hard evidence: match in Pascal first,-
+5:2B54,75,U5,app,False,loop,"ASM: frameless, never Pascal",PROVEN
+5:2BAC,293,U5,app,True,,no hard evidence: match in Pascal first,-
+5:2CC4,53,U5,app,True,stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:2CF9,1215,U5,app,True,,no hard evidence: match in Pascal first,-
+5:31B8,1253,U5,app,True,"stc,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:369D,1791,U5,app,True,,no hard evidence: match in Pascal first,-
+5:3DA6,2278,U5,app,True,,no hard evidence: match in Pascal first,-
+5:4682,1024,U5,app,True,,no hard evidence: match in Pascal first,-
+5:4A82,116,U5,app,True,,no hard evidence: match in Pascal first,-
+5:4AF6,481,U5,app,True,,no hard evidence: match in Pascal first,-
+5:4CD7,1397,U5,app,True,,no hard evidence: match in Pascal first,-
+5:524C,554,U5,app,True,,no hard evidence: match in Pascal first,-
+5:547A,613,U5,app,True,,no hard evidence: match in Pascal first,-
+5:56E6,182,U5,app,True,,no hard evidence: match in Pascal first,-
+5:5791,167,U5,app,True,,no hard evidence: match in Pascal first,-
+5:585E,336,U5,app,True,,no hard evidence: match in Pascal first,-
+5:5988,936,U5,app,True,,no hard evidence: match in Pascal first,-
+5:5D30,937,U5,app,True,,no hard evidence: match in Pascal first,-
+5:60D9,373,U5,app,True,,no hard evidence: match in Pascal first,-
+5:6271,1488,U5,app,True,,no hard evidence: match in Pascal first,-
+5:6828,10075,U5,app,True,sti,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+5:8F79,102,U5,app,True,,no hard evidence: match in Pascal first,-
+6:0002,1499,U6_0994,app,True,"jcxz,loop","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:05DD,471,U6_0994,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:07B4,448,U6_0994,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:0974,32,U6_0994,app,True,,no hard evidence: match in Pascal first,-
+6:0994,32,U6_0994,app,True,,no hard evidence: match in Pascal first,-
+6:09B4,677,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0C59,72,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0CA1,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0CD9,655,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0F68,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0FA0,73,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:0FE9,383,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1168,72,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:11B0,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:11E8,373,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:135D,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1395,73,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:13DE,827,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1719,72,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1761,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1799,696,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1A51,64,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1A91,85,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1AE6,842,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1E30,82,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1E82,66,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:1EC4,704,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:2184,69,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:21C9,89,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+6:2222,57,U6A,app,True,,no hard evidence: match in Pascal first,-
+6:225B,89,U6A,app,True,"jcxz,movsb,rep stosb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:22B4,206,U6A,app,True,,no hard evidence: match in Pascal first,-
+6:2382,89,U6A,app,True,,no hard evidence: match in Pascal first,-
+6:23DB,14,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
+6:23E9,36,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:240D,78,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:245B,63,U6_2CB1,app,True,js,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:249A,262,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:25A0,86,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:25F6,117,U6_2CB1,app,False,loop,"ASM: frameless, never Pascal",PROVEN
+6:266B,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
+6:2673,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
+6:267B,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
+6:2683,28,U6_2CB1,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:269F,26,U6_2CB1,app,True,"rep stosb,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:26B9,21,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:26CE,16,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:26DE,22,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:26F4,114,U6_2CB1,app,True,"loop,movsb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2766,46,U6_2CB1,app,True,"loop,rep movsw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2794,29,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:27B1,23,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:27C8,39,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:27EF,180,U6_2CB1,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:28A3,207,U6_2CB1,app,True,"loop,rep movsw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2972,118,U6_2CB1,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:29E8,75,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:2A33,222,U6_2CB1,app,True,"js,loop,rep movsw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2B11,162,U6_2CB1,app,True,"js,loop,rep movsw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2BB3,36,U6_2CB1,app,True,"int,rep movsw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2BD7,149,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:2C6C,69,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:2CB1,44,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
+6:2CDD,32,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:2CFD,49,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:2D2E,49,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:2D5F,435,U6B,app,True,"jcxz,loop","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2F30,692,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:31C6,209,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3297,131,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:331A,74,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3364,107,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:33CF,193,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3490,159,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:352F,39,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3562,320,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3696,192,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:376B,183,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:380D,107,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3878,37,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:38AC,106,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3907,106,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:3971,127,U6B,app,True,,no hard evidence: match in Pascal first,-
+6:39F0,32,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3A10,36,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3A7C,262,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3B3B,61,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3B77,92,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3BD3,77,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3C20,100,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3C84,83,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+6:3CD7,88,U6_3CD7,app,True,,no hard evidence: match in Pascal first,-
+7:0002,124,U7A,app,True,"jcxz,lodsw,rep stosb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:007E,100,U7A,app,True,"jcxz,lodsw,rep stosb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:00E2,53,U7A,app,True,"jcxz,movsb,rep stosb","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:0117,134,U7A,app,True,"jcxz,js,loop,rep stosb,rep stosw,stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:019D,69,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:01E2,32,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:0202,899,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:0585,871,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:08EC,196,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:09B0,170,U7A,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:0A5A,74,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:0AA4,71,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:0AEB,76,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:0B6F,1362,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1089,850,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:13DB,184,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1496,454,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1659,570,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1893,217,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:196D,933,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1D11,73,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1D5A,51,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1D8D,273,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:1EA5,596,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:20F2,45,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:211F,285,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:223D,3547,U7A,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:301E,569,U7A,app,True,,no hard evidence: match in Pascal first,-
+7:3250,78,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:329E,87,U7_3530,app,True,"cli,pushf,sti","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:32F5,57,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:332E,20,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:3342,34,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:3364,58,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:339E,32,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:33BE,325,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:3503,45,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:3530,15,U7_3530,app,True,,no hard evidence: match in Pascal first,-
+7:3546,247,U7_38A2,app,True,,no hard evidence: match in Pascal first,-
+7:363D,204,U7_38A2,app,True,,no hard evidence: match in Pascal first,-
+7:3702,153,U7_38A2,app,False,"cli,js,sti,BP as data","ASM: frameless, never Pascal",PROVEN
+7:379B,27,U7_38A2,app,True,"cli,sti","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:37B6,185,U7_38A2,app,True,,no hard evidence: match in Pascal first,-
+7:386F,51,U7_38A2,app,True,,no hard evidence: match in Pascal first,-
+7:38A2,36,U7_38A2,app,True,,no hard evidence: match in Pascal first,-
+7:38C6,83,U7B,app,False,"int,loop,rep stosw","ASM: frameless, never Pascal",PROVEN
+7:3919,58,U7B,app,False,"int,loop","ASM: frameless, never Pascal",PROVEN
+7:3953,37,U7B,app,False,,"ASM: frameless, never Pascal",PROVEN
+7:3978,95,U7B,app,False,,"ASM: frameless, never Pascal",PROVEN
+7:39D7,84,U7B,app,False,,"ASM: frameless, never Pascal",PROVEN
+7:3A2B,77,U7B,app,False,rep stosw,"ASM: frameless, never Pascal",PROVEN
+7:3A78,114,Dos,rtl,True,"int,stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3AEA,62,Dos,rtl,True,int,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3B28,26,Dos,rtl,True,int,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3B42,36,Dos,rtl,False,"repne scasb,std","ASM: frameless, never Pascal",PROVEN
+7:3B66,24,Dos,rtl,True,"int,stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3B7E,19,Dos,rtl,True,int,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3B91,82,Dos,rtl,True,,no hard evidence: match in Pascal first,-
+7:3BE3,18,Dos,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+7:3BF5,9,Dos,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+7:3BFE,36,Dos,rtl,True,repne scasb,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:3C22,41,Dos,rtl,False,repne scasb,"ASM: frameless, never Pascal",PROVEN
+7:3C4B,112,Dos,rtl,False,"int,lodsw,pushf,stosw,BP as data","ASM: frameless, never Pascal",PROVEN
+8:0002,306,U8,app,True,,no hard evidence: match in Pascal first,-
+8:0134,337,U8,app,True,,no hard evidence: match in Pascal first,-
+8:0285,26,U8,app,True,,no hard evidence: match in Pascal first,-
+8:029F,764,U8,app,True,,no hard evidence: match in Pascal first,-
+8:059B,574,U8,app,True,,no hard evidence: match in Pascal first,-
+8:07D9,430,U8,app,True,,no hard evidence: match in Pascal first,-
+8:0987,729,U8,app,True,,no hard evidence: match in Pascal first,-
+8:0C60,709,U8,app,True,,no hard evidence: match in Pascal first,-
+8:0F25,614,U8,app,True,,no hard evidence: match in Pascal first,-
+8:118B,969,U8,app,True,,no hard evidence: match in Pascal first,-
+8:1554,647,U8,app,True,,no hard evidence: match in Pascal first,-
+8:17DB,999,U8,app,True,,no hard evidence: match in Pascal first,-
+8:1BC2,877,U8,app,True,,no hard evidence: match in Pascal first,-
+8:1F2F,1077,U8,app,True,,no hard evidence: match in Pascal first,-
+8:2364,285,U8,app,True,,no hard evidence: match in Pascal first,-
+8:2481,797,U8,app,True,,no hard evidence: match in Pascal first,-
+8:279E,1455,U8,app,True,,no hard evidence: match in Pascal first,-
+8:2D4D,83,U8,app,True,,no hard evidence: match in Pascal first,-
+8:2DA0,238,U8,app,True,,no hard evidence: match in Pascal first,-
+8:2E8E,866,U8,app,True,,no hard evidence: match in Pascal first,-
+8:31F0,657,U8,app,True,,no hard evidence: match in Pascal first,-
+8:3481,1467,U8,app,True,,no hard evidence: match in Pascal first,-
+8:3A3C,501,U8,app,True,,no hard evidence: match in Pascal first,-
+8:3C31,250,U8,app,True,,no hard evidence: match in Pascal first,-
+8:3D2B,12193,U8,app,True,,no hard evidence: match in Pascal first,-
+9:0002,84,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0056,364,U9,app,True,,no hard evidence: match in Pascal first,-
+9:01C2,226,U9,app,True,,no hard evidence: match in Pascal first,-
+9:02A4,79,U9,app,True,,no hard evidence: match in Pascal first,-
+9:02F3,88,U9,app,True,,no hard evidence: match in Pascal first,-
+9:034B,91,U9,app,True,,no hard evidence: match in Pascal first,-
+9:03A6,91,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0401,91,U9,app,True,,no hard evidence: match in Pascal first,-
+9:045C,1063,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0883,158,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0921,242,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0A13,53,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0A48,757,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0D3D,53,U9,app,True,,no hard evidence: match in Pascal first,-
+9:0D72,1744,U9,app,True,,no hard evidence: match in Pascal first,-
+9:1442,3481,U9,app,True,,no hard evidence: match in Pascal first,-
+9:21DB,45,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2208,45,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2235,38,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:225B,70,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:22A1,17,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:22B2,30,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:22D0,23,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:22E7,29,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2304,168,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:23AC,227,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:248F,406,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2625,97,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2686,16,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2696,241,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2787,23,MASI,masi,True,stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:279E,20,MASI,masi,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:27B2,92,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:280E,2019,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:2FF1,384,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:3171,102,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:31D7,158,MASI,masi,True,,no hard evidence: match in Pascal first,-
+9:3275,19,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3288,53,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:32BD,179,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3370,16,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:3380,19,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:3393,53,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:33C8,52,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:33FC,263,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3503,58,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:353D,31,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:355C,65,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:359D,55,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:35D4,118,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:364A,20,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:365E,29,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:367B,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3695,40,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:36BD,34,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:36DF,55,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3716,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3730,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:374A,34,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:376C,48,Crt,rtl,True,,no hard evidence: match in Pascal first,-
+9:379C,116,Crt,rtl,False,int,"ASM: frameless, never Pascal",PROVEN
+9:3810,77,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:385D,108,Crt,rtl,False,lodsw,"ASM: frameless, never Pascal",PROVEN
+9:38C9,209,Crt,rtl,False,"int,js","ASM: frameless, never Pascal",PROVEN
+9:399A,56,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:39D2,111,Crt,rtl,False,"jcxz,loop","ASM: frameless, never Pascal",PROVEN
+9:3A41,14,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3A4F,45,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3A7C,7,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3A83,18,Crt,rtl,False,int,"ASM: frameless, never Pascal",PROVEN
+9:3A95,34,Crt,rtl,False,int,"ASM: frameless, never Pascal",PROVEN
+9:3AB7,326,Crt,rtl,False,"jcxz,loop","ASM: frameless, never Pascal",PROVEN
+9:3BFD,7,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3C04,89,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3C5D,33,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3C7E,7,Crt,rtl,False,,"ASM: frameless, never Pascal",PROVEN
+9:3C85,266,Crt,rtl,False,"cli,loop,sti,stosw","ASM: frameless, never Pascal",PROVEN
+9:3D8F,11,Crt,rtl,False,int,"ASM: frameless, never Pascal",PROVEN

@@ -41,6 +41,39 @@ def run(argv, timeout=3600):
     return p.returncode, (p.stdout + p.stderr)
 
 
+def check_forms(d, plan, wd):
+    """Pascal where the original was compiled: every delivered routine with an `assembler` body or an `asm`
+    statement needs a deliver.json "forms" row {routine, loc, form, evidence}. Evidence is "hard" (frameless entry,
+    BP as data, or an instruction compiled Pascal never produces - re-checked here on the oracle by
+    tools/formcensus.py) or "trial:N" (a trials.jsonl entry where the Pascal form was tried and failed)."""
+    import formcensus as fc
+    rows = {r['routine'].lower(): r for r in d.get('forms', [])}
+    trials = wd / 'trials.jsonl'
+    ntrials = len(trials.read_text(encoding='utf-8').splitlines()) if trials.is_file() else 0
+    model = fc.load_model()
+    for src, dest in plan:
+        if not dest.suffix.upper() == '.PAS' or 'src' not in dest.parts:
+            continue
+        for name in fc.asm_routines(src.read_text('latin-1')):
+            r = rows.get(name.lower())
+            if not r:
+                fail(f'{dest.name}: {name} uses asm but deliver.json "forms" has no row for it (docs/workers/COMMON.md '
+                     f'"Source form": Pascal first; asm needs hard evidence or a failed Pascal trial)')
+            ev = r.get('evidence', '')
+            if ev.startswith('trial:'):
+                if not ev[6:].isdigit() or not 1 <= int(ev[6:]) <= ntrials:
+                    fail(f'{name}: evidence {ev} names no trials.jsonl line')
+            elif ev == 'hard':
+                seg, off = (int(x, 16) for x in r['loc'].split(':'))
+                ins = fc.routine_code(seg, off, int(r['length']) if r.get('length') else None)
+                framed, tells = fc.hard_evidence(ins)
+                if framed and not tells and not r.get('statement_only'):
+                    fail(f'{name} at {r["loc"]}: claimed hard evidence, but the oracle code is framed and has no '
+                         f'Pascal-never instruction; give a trial:N with the failed Pascal attempt')
+            else:
+                fail(f'{name}: evidence must be "hard" or "trial:N", got {ev!r}')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('workdir')
@@ -74,6 +107,7 @@ def main():
             for k in ('name', 'oracle', 'length', 'class', 'category', 'source'):
                 if k not in e:
                     fail(f'ledger entry lacks {k}: {e}')
+    check_forms(d, plan, wd)
     kbrows = {t: wd / f for t, f in d.get('kb', {}).items()}
     for t, p in kbrows.items():
         if t not in KB_TABLES or not p.is_file():

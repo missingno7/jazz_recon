@@ -1,0 +1,37 @@
+{
+ "corpus": {
+  "ASM": 3738,
+  "PAS": 39211
+ },
+ "never": [
+  "cli",
+  "int",
+  "jcxz",
+  "jo",
+  "js",
+  "ljmp",
+  "lodsw",
+  "loop",
+  "loopne",
+  "movsb",
+  "movsw",
+  "popf",
+  "pushf",
+  "rcl",
+  "rcr",
+  "rep movsw",
+  "rep stosb",
+  "rep stosw",
+  "repe cmpsb",
+  "repe cmpsw",
+  "repne scasb",
+  "repne scasw",
+  "scasw",
+  "stc",
+  "std",
+  "sti",
+  "stosw",
+  "xlatb"
+ ],
+ "pascal_bp_writes": 0
+}

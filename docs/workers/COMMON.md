@@ -52,12 +52,20 @@ over long reading, and never print more than you need.
 - Near/far, parameter sizes and calling form are byte evidence at every call site: record them as the signature.
 
 ## Source form (Pascal where it was Pascal, asm where it was asm)
-- Write Pascal unless the bytes prove otherwise; matching with asm is not evidence for asm. The capsule's
-  `source form` line applies COMPILER.md BP-FORM: frameless = never Pascal; Pascal-never instructions (cli/sti/in/
-  loop, BP as data) = asm; an `{$L}` object only if the code lies after the unit init (BP-INITEND) or uses 386
-  instructions (BASM is 286-only); otherwise BASM `assembler` routine, or a one-line `asm` statement inside a
-  Pascal routine where the Pascal frame stays (VGA29.PAS precedent). Report each non-Pascal routine's form and
-  evidence label (PROVEN/STRONG/HYPOTHESIS) as rows for research/data/source_forms.csv.
+Matching with asm proves nothing: anything can be matched with asm. Code the compiler produced is matched with
+the Pascal that produces it; the source form is decided during matching.
+- The capsule's `source form` line gives the hard evidence (`python tools/formcensus.py SEG:OFF` marks it per
+  instruction): frameless entry, BP used as data, or an instruction compiled Pascal never produces (COMPILER.md
+  BP-FORM). With hard evidence asm is right; choose between an `assembler` routine and an `asm` statement inside
+  Pascal by matching (BP-ASMFN; the frame and result slot tell). A `{$L}` TASM object only after the unit init
+  (BP-INITEND) or for 386 code (BASM is 286-only; `db 66h` prefixes are the BASM idiom).
+- Without hard evidence write Pascal first, using the idioms in COMPILER.md (Port[]/PortW[] compile to in/out,
+  Mem[], `mod` to xchg). Use asm only after a Pascal attempt that fails for a stated reason; log it in
+  trials.jsonl.
+- deliver.json lists every routine whose body holds asm in `"forms"`: `{"routine": NAME, "loc": "SEG:OFF",
+  "length": N, "form": "assembler" | "asm statement", "evidence": "hard" | "trial:LINE"}` (LINE = 1-based line of
+  trials.jsonl with the failed Pascal attempt). tools/integrate.py refuses a delivery without the rows and
+  re-checks "hard" on the oracle.
 
 ## Delivery (in build/workers/NAME/)
 - `deliver.json`:
