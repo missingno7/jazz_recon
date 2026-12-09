@@ -1,0 +1,137 @@
+{
+  "area": "u9",
+  "proof": [
+    "python",
+    "tools/prove_u9.py"
+  ],
+  "entries": [
+    {
+      "name": "U9.CellFree",
+      "oracle": "9:0002",
+      "length": 84,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.Proc9_0056",
+      "oracle": "9:0056",
+      "length": 364,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.SpawnActor",
+      "oracle": "9:01C2",
+      "length": 226,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.NewFx2",
+      "oracle": "9:02A4",
+      "length": 79,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.NewFx1",
+      "oracle": "9:02F3",
+      "length": 88,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.NewFx4",
+      "oracle": "9:034B",
+      "length": 91,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.NewFx0",
+      "oracle": "9:03A6",
+      "length": 91,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.NewFx3",
+      "oracle": "9:0401",
+      "length": 91,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.UpdateFx",
+      "oracle": "9:045C",
+      "length": 1063,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.SpawnSpark",
+      "oracle": "9:0883",
+      "length": 158,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.UpdateSparks",
+      "oracle": "9:0921",
+      "length": 242,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.ShotAim.FindFreeShot",
+      "oracle": "9:0A13",
+      "length": 53,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.ShotAim",
+      "oracle": "9:0A48",
+      "length": 757,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.FireShot.FindFreeShot",
+      "oracle": "9:0D3D",
+      "length": 53,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.FireShot",
+      "oracle": "9:0D72",
+      "length": 1744,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U9.PAS"
+    },
+    {
+      "name": "U9.UpdateShots",
+      "oracle": "9:1442",
+      "length": 3481,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U9.PAS"
+    }
+  ]
+}

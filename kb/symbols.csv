@@ -659,7 +659,7 @@ DS:14C8,tconst,C_14C8,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py,,initial 1
 DS:14CA,tconst,C_14CA,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py,,initial 8; set to 7/8 by 5:6B0C
 DS:14CC,tconst,ErrorMsgs,U6_3CD7,array[0..12] of string[25],IMPL,S20:tools/prove_u6_3cd7.py,,"Fatal error texts indexed by code: 0 sprite mem, 1 File not found:, 2 script, 3 font, 4 sprite, 5 file format, 6 heap, 7 video mem, 8 read error, 9 writing error, 10 gamelogic, 11 PSM load error, 12 empty"
 DS:78D4,var,W_78D4,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,loaded into ES/DS by several units (a selector or segment)
-DS:78D6,var,W_78D6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,global loop counter (U2/U5/U8/U9)
+DS:78D6,var,W_78D6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,global loop counter (U2/U5/U8/U9) | PROV: I_78D6 (S20:tools/prove_u9.py)
 DS:78D8,var,P_78D8,U6_3CD7,^Buf32K,PROV,S20:tools/prove_u6_3cd7.py,,32 KB buffer allocated by the unit init
 DS:78E0,var,P_78E0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,far pointer (les) used by U1/U4/U5/U8
 DS:80E6,var,B_80E6,U6_3CD7,array[$80E6..$8DEF] of Byte,PROV,S20:tools/prove_u6_3cd7.py,,indexed table; W_8DFC := Ofs(B_80E6) in the init; extent to the next known variable is a placeholder
@@ -747,7 +747,7 @@ DS:3DD6,var,KeyCfg,U7_3530,array[0..7] of Byte,PROV,S20:tools/prove_u7_3530.py,,
 DS:3DDE,var,Keys,U7_3530,array[0..95] of Byte,PROV,S20:tools/prove_u7_3530.py,,key down state by scan code | PROV: Keys (S20:tools/prove_u4.py)
 DS:3E3E,var,OldInt9,U7_3530,Pointer,PROV,S20:tools/prove_u7_3530.py,,saved INT 9 vector
 DS:E218,var,B_E218,U6_3CD7,Byte,PROV,S20:tools/prove_u7_3530.py,,keyboard handler installed | PROV: B_E218 (S20:tools/prove_u4.py)
-DS:E666,var,B_E666,U6_3CD7,Byte,PROV,S20:tools/prove_u7_3530.py,,
+DS:E666,var,B_E666,U6_3CD7,Byte,PROV,S20:tools/prove_u7_3530.py,,PROV: B_E666 (S20:tools/prove_u9.py)
 4:0513,proc,ScalePlanet,U4,"(var Src; W, H: Word); near",PROV,S20:tools/prove_u4.py,,"nearest-neighbour stretch of a 64x51 picture to W x H pixels (16.16 steps, two pixels per stosw), centred at 160,100 in A000"
 4:05DC,proc,ScaleBanner,U4,"(var Src; CenterY, SrcW, SrcH, W, H: Word); near",PROV,S20:tools/prove_u4.py,,"same stretch from a 320-wide buffer centred on CenterY, with a white ($FF) row above and below"
 4:06D9,proc,InitStar,U4,(I: Integer); near,PROV,S20:tools/prove_u4.py,,"random star I: X,Y outside +-32 in one of four quadrants, Z 150..399; copied to slot I+512"
@@ -800,10 +800,10 @@ DS:E18A,var,W_E18A,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,low nibble sets the
 DS:E18C,var,L_E18C,U6_3CD7,Longint,PROV,S20:tools/prove_u4c.py,,score
 DS:E1C4,var,I_E1C4,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,displayed energy bar length
 DS:E1C6,var,I_E1C6,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,counter shown at 06ABh
-DS:E1C8,var,I_E1C8,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,energy level
+DS:E1C8,var,I_E1C8,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,energy level | PROV: I_E1C8 (S20:tools/prove_u9.py)
 DS:E1DA,var,W_E1DA,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,counter shown at 06BAh
-DS:E1DC,var,W_E1DC,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw
-DS:E200,var,B_E200,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,nonzero enables score count-up and bar updates
+DS:E1DC,var,W_E1DC,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw | PROV: I_E1DC (S20:tools/prove_u9.py)
+DS:E200,var,B_E200,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,nonzero enables score count-up and bar updates | PROV: B_E200 (S20:tools/prove_u9.py)
 DS:E212,var,W_E212,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw
 DS:E234,var,A_E234,U6_3CD7,array[0..3] of Word,PROV,S20:tools/prove_u4c.py,,per-character counter indexed by B_E42C (extent guessed)
 DS:E42C,var,B_E42C,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,selected character (portrait face index)
@@ -884,11 +884,11 @@ DS:3004,var,TextEnd,U4B,Integer,PROV,S20:tools/prove_u4b.py,,X after the last Dr
 DS:8E50,var,W_8E50,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,start of the strip copied by RestoreStrip | PROV: W_8E50 (S20:tools/prove_u6_0994.py)
 DS:E178,var,W_E178,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
 DS:E1C2,var,B_E1C2,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,copied to DS:E1C8 by ReadSaveFile
-DS:E1F1,var,B_E1F1,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,set to 1 by ReadSaveFile
-DS:E204,var,W_E204,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
-DS:E208,var,W_E208,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E1F1,var,B_E1F1,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,set to 1 by ReadSaveFile | PROV: B_E1F1 (S20:tools/prove_u9.py)
+DS:E204,var,W_E204,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile | PROV: W_E204 (S20:tools/prove_u9.py)
+DS:E208,var,W_E208,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile | PROV: I_E208 (S20:tools/prove_u9.py)
 DS:E20A,var,W_E20A,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
-DS:E20C,var,W_E20C,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E20C,var,W_E20C,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile | PROV: W_E20C (S20:tools/prove_u9.py)
 DS:E210,var,B_E210,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,slow motion on/off (GameMenu)
 DS:E216,var,B_E216,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,save file header byte (stored as word)
 DS:E22A,var,W_E22A,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,save file header word
@@ -896,7 +896,7 @@ DS:E22C,var,W_E22C,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,save file header wo
 DS:E418,var,W_E418,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
 DS:E448,var,B_E448,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
 DS:E454,var,B_E454,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
-DS:E456,var,W_E456,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E456,var,W_E456,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile | PROV: I_E456 (S20:tools/prove_u9.py)
 DS:9C10,var,P_9C10,U6_3CD7,array[0..63] of Pointer,PROV,S20:tools/prove_u4b.py,,"glyph draw routine per character index (A-Z, a-z, 0-9); entry 0 = no glyph"
 DS:9E10,var,B_9E10,U6_3CD7,array[0..63] of Byte,PROV,S20:tools/prove_u4b.py,,glyph advance width per character index
 6:0002,proc,P6_0002,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,level palette animation by theme byte B_E428 (loads colour ranges of PalA into the DAC unless FadeOn); called by the strip routines and from U1/U5
@@ -946,7 +946,7 @@ DS:89E6,var,P_89E6,U6_3CD7,array[0..255] of Pointer,PROV,S20:tools/prove_u6_0994
 DS:8DFE,var,W_8DFE,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,read into a local by the strip routines (unused there)
 DS:C538,var,B_C538,U6_3CD7,Byte,PROV,S20:tools/prove_u6_0994.py,,set to 1 by the strip routines; non-zero enables the E428 = 2 palette branch
 DS:C546,var,W_C546,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,horizontal scroll position (pixels)
-DS:C548,var,W_C548,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,vertical scroll position (rows)
+DS:C548,var,W_C548,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,vertical scroll position (rows) | PROV: I_C548 (S20:tools/prove_u9.py)
 DS:C54A,var,W_C54A,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,plane loop counter of the strip routines
 DS:E17C,var,W_E17C,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,row limit selecting the strip variant (P6_0974)
 DS:E180,var,W_E180,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,"row limit of the lower scene part (strip row flag, palette fade-in)"
@@ -955,3 +955,43 @@ DS:43FC,var,Pal43FC,U6_2CB1,array[0..111] of array[0..2] of Byte,PROV,S20:tools/
 DS:487C,var,Pal487C,U6_2CB1,array[0..767] of array[0..2] of Byte,PROV,S20:tools/prove_u6_0994.py,,RGB table (2304 bytes) indexed by (W_C548-10) div 3 for theme 2
 DS:517C,var,Pal517C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,base palette (768 bytes) copied into PalA ranges by P6_0002
 DS:547C,var,Pal547C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,cycling colour table; 2Dh bytes at B_369C*3 (and +80h) copied to PalA[112] / PalA[240]
+9:0002,proc,CellFree,U9,"(A, B: Integer): Boolean; far",PROV,S20:tools/prove_u9.py,,"tile mask test: A is a row in 1/4-tile units (bit = A and 7), B a pixel column; True when the mask bit is clear; mask table DS:W_8DFC + tile*8, tile map P_8DF0; asm (hard form)"
+9:0056,proc,Proc9_0056,U9,; far,PROV,S20:tools/prove_u9.py,,"hero action step (flags DS:E1EC..E20C): starts the action when none is active, then runs a 32-entry position trail in the segment segscr[1]:F000 and plays sound 6:33CF; neutral name"
+9:01C2,proc,SpawnActor,U9,"(Kind: Integer; PX, PY: Word; Dir: Integer); far",PROV,S20:tools/prove_u9.py,,"copies actor template Kind (1..121, DS:C54C, 32 bytes) into the first free of 48 actor slots (DS:D55C, 42-byte records, in-use flags DS:D52C)"
+9:02A4,proc,NewFx2,U9,"(PX, PY: Integer; Life: Byte); far",PROV,S20:tools/prove_u9.py,,"claims a free effect slot (DS:E0CC, 8 records of 9 bytes, free when B6 = 0), kind 2"
+9:02F3,proc,NewFx1,U9,"(PX, PY: Integer; P4, P5, P6: Byte); far",PROV,S20:tools/prove_u9.py,,"effect slot, kind 1"
+9:034B,proc,NewFx4,U9,"(PX, PY: Integer; P4, P5: Byte; P6: Integer); far",PROV,S20:tools/prove_u9.py,,"effect slot, kind 4 (B6 := P6 and $7F)"
+9:03A6,proc,NewFx0,U9,"(PX, PY: Integer; P4, P5: Byte; P6: Integer); far",PROV,S20:tools/prove_u9.py,,"effect slot, kind 0 (B6 := P6 and $7F)"
+9:0401,proc,NewFx3,U9,"(PX, PY: Integer; P4, P5: Byte; P6: Integer); far",PROV,S20:tools/prove_u9.py,,"effect slot, kind 3 (B6 := P6 and $7F)"
+9:045C,proc,UpdateFx,U9,; far,PROV,S20:tools/prove_u9.py,,"moves the 8 effect slots by their velocity (B4, B5), queues their animation (QueueAnim) or a draw record, retires them at the bottom of the screen (DS:C548 + $A7)"
+9:0883,proc,SpawnSpark,U9,"(P1, P2, P3, P4: Integer); far",PROV,S20:tools/prove_u9.py,,bit $80 of P3: burst of 6 NewFx0 effects with random velocity; else claims a slot of the 16-entry animation list DS:E114/E134/E154/E164
+9:0921,proc,UpdateSparks,U9,; far,PROV,S20:tools/prove_u9.py,,"plays the 16-entry animation list (QueueAnim), advances the frame and frees finished entries"
+9:0A48,proc,ShotAim,U9,"(A, B, C: Integer; D: Byte; E: Boolean): Integer; far",PROV,S20:tools/prove_u9.py,,"enemy fire decision: spawns up to two shots of shot type D (table DS:DE4C, 32 x 20 bytes) into the 16-entry shot list DS:DDAC and returns the direction -1..1 towards the hero (DS:E186/E188)"
+9:0D72,proc,FireShot,U9,"(A, B, C: Integer; D, E: Byte); far",PROV,S20:tools/prove_u9.py,,spawns the shots of shot type D (four sets in the DS:DE4C record; set type 4 spawns an actor) into the shot list DS:DDAC and plays sound 6:33CF
+9:0A13,proc,FindFreeShot,U9,(nested; static link); nested in ShotAim (static link),IMPL,S20:tools/prove_u9.py,,"first free slot of the 16-entry shot list DS:DDAC (B8 = 0), $FF when full; result in the parent local Slot"
+9:0D3D,proc,FindFreeShot,U9,(nested; static link); nested in FireShot (static link),IMPL,S20:tools/prove_u9.py,,"first free slot of the 16-entry shot list DS:DDAC (B8 = 0), $FF when full; result in the parent local Slot"
+DS:E0CC,var,A_E0CC,U6_3CD7,array[0..7] of FxRec,PROV,S20:tools/prove_u9.py,,"effect slots (9 bytes: X, Y, velocity B4/B5 (signed), B6 life/animation (0 = free), B7 frame, B8 kind 0..4)"
+DS:C54C,var,A_C54C,U6_3CD7,array[0..126] of array[0..31] of Byte,PROV,S20:tools/prove_u9.py,,"actor templates (32 bytes each), copied by SpawnActor"
+DS:D52C,var,B_D52C,U6_3CD7,array[0..47] of Byte,PROV,S20:tools/prove_u9.py,,actor in-use flags
+DS:D55C,var,A_D55C,U6_3CD7,array[0..47] of ActRec,PROV,S20:tools/prove_u9.py,,actor records (42 bytes)
+DS:DDAC,var,A_DDAC,U6_3CD7,array[0..15] of ShotRec,PROV,S20:tools/prove_u9.py,,"shot list (10 bytes: X, Y, velocity B4 (signed)/B5, B6, B7, B8 type = 0 free, B9)"
+DS:DE4C,var,A_DE4C,U6_3CD7,array[0..31] of ShotType,PROV,S20:tools/prove_u9.py,,"shot types (20 bytes: four sets of shot kinds B0..B3, speeds S4..S7, S8..SB, flags BC..BF; B12 mode; B13 sound)"
+DS:E114,var,A_E114,U6_3CD7,array[0..15] of Integer,PROV,S20:tools/prove_u9.py,,animation list x (SpawnSpark/UpdateSparks)
+DS:E134,var,A_E134,U6_3CD7,array[0..15] of Integer,PROV,S20:tools/prove_u9.py,,animation list y
+DS:E154,var,B_E154,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,"animation list animation number (+ $80 flag), 0 = free"
+DS:E164,var,B_E164,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,animation list frame
+DS:E1EA,var,B_E1EA,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,gravity step added to the vertical velocity of effects
+DS:E1E2,var,W_E1E2,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,index of the last spawned actor
+DS:E1EC,var,W_E1EC,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
+DS:E1EE,var,W_E1EE,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
+DS:E1F0,var,B_E1F0,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E1F2,var,B_E1F2,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E1F3,var,B_E1F3,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E1F4,var,W_E1F4,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
+DS:E1F6,var,W_E1F6,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,trail ring index (0..31)
+DS:E1FC,var,I_E1FC,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,,
+DS:E202,var,B_E202,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E426,var,B_E426,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E43D,var,B_E43D,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E444,var,B_E444,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
+DS:E46C,var,I_E46C,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,,

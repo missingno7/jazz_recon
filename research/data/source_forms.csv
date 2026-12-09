@@ -98,3 +98,5 @@ loc,routine,form,label,evidence
 6:1EC4,U6_0994.P6_1EC4,assembler,PROVEN,frameless; hard
 6:2184,U6_0994.P6_2184,assembler,PROVEN,frameless; hard
 6:21C9,U6_0994.P6_21C9,assembler,PROVEN,frameless; hard
+9:0002,U9.CellFree,assembler,STRONG,failed Pascal trial (w4_u9 trials.jsonl line 1): CellFree v1 natural
+9:1442,U9.UpdateShots,asm statement (countdown loop over DD3C table),STRONG,failed Pascal trial (w4_u9 trials.jsonl line 35): UpdateShots countdown as Pascal for loop (vs asm)

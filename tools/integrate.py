@@ -96,6 +96,37 @@ def record_debt(d, wd):
     DEBT.write_text(text, encoding='utf-8')
 
 
+def normalise_kb(table, path):
+    """Mechanical fixes of worker KB rows (written to a copy under build/merge): a nested routine named
+    `Parent.Child` becomes `Child` with "nested in Parent (static link)" in its signature (kb.py refuses dots);
+    hexadecimal type-member offsets (0x10) become decimal."""
+    rows = list(csv.DictReader(open(path, newline='', encoding='utf-8')))
+    if not rows:
+        return path
+    changed = False
+    for r in rows:
+        if table == 'symbols' and '.' in r.get('name', '') and r.get('kind') == 'proc':
+            parent, child = r['name'].rsplit('.', 1)
+            sig = r.get('signature', '')
+            sig = sig.replace('nested (static link)', '').replace('near nested', 'near').strip().rstrip(';').strip()
+            r['name'] = child
+            r['signature'] = (sig + '; ' if sig else '') + f'nested in {parent} (static link)'
+            changed = True
+        if table == 'types' and r.get('offset', '').lower().startswith('0x'):
+            r['offset'] = str(int(r['offset'], 16))
+            changed = True
+    if not changed:
+        return path
+    out = ROOT / 'build' / 'merge' / f'{path.parent.name}_{path.name}'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    print(f'kb {table}: normalised nested names / hex offsets -> {out.relative_to(ROOT)}')
+    return out
+
+
 def check_forms(d, plan, wd):
     """Pascal where the original was compiled: every delivered routine with an `assembler` body or an `asm`
     statement needs a deliver.json "forms" row {routine, loc, form, evidence}. Evidence is "hard" (frameless entry,
@@ -172,6 +203,7 @@ def main():
     for t, p in kbrows.items():
         if t not in KB_TABLES or not p.is_file():
             fail(f'bad kb delivery {t}: {p}')
+    kbrows = {t: normalise_kb(t, p) for t, p in kbrows.items()}
     touched = [dst for _, dst in plan] + ([ledpath] if ledpath else []) + [ROOT / 'kb' / f'{t}.csv' for t in kbrows]
     print('will change:', *[str(p.relative_to(ROOT)) for p in touched], sep='\n  ')
     if a.dry_run:
