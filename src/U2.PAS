@@ -833,7 +833,7 @@ begin
   if B_E44C <> 0 then
   begin
     ShowLevelTitle(2);
-    P3_44F7;
+    BonusLevel;
     if B_E41A = 0 then
     begin
       Inc(I_E1C6);
@@ -915,7 +915,7 @@ begin
           if B_39EA <> 0 then
             SetUpVideoMode;
           ShowLevelTitle(2);
-          P3_44F7;
+          BonusLevel;
           if B_E41A = 0 then
           begin
             Inc(I_E1C6);
@@ -962,7 +962,7 @@ begin
     FreeSong;
   end
   else
-    P3_44F7;
+    BonusLevel;
 end;
 
 procedure FillBar(Ofs, Width, Color: Word); assembler;
@@ -1455,7 +1455,7 @@ begin
     I_3E4A := $78;
     I_3E4C := I_3E4A;
     ShowLevelTitle(2);
-    P3_44F7;
+    BonusLevel;
     if B_E41A = 0 then
     begin
       Inc(W_E44A);

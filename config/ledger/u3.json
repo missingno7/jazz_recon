@@ -196,6 +196,14 @@
       "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.BonusLevel",
+      "oracle": "3:44C9",
+      "length": 4163,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U3.PAS"
     }
   ]
 }

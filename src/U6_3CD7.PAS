@@ -369,7 +369,10 @@ var
   W_E22A: Word;
   W_E22C: Word;
   W_E22E: Word;
-  U_E230: array[$E230..$E233] of Byte;
+  B_E230: Boolean;
+  B_E231: Boolean;
+  B_E232: Boolean;
+  U_E233: Byte;
   A_E234: array[0..7] of Word;
   B_E244: Byte;
   B_E245: Byte;

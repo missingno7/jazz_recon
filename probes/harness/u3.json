@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U3 (bonus level) placed at 3:0002, link-order prefix. The real units own the foreign data and far routines; Crt/System are stock. 'keeper' is a harness-only public procedure that tools/prove_u3.py appends to a copy of the unit so that smart linking keeps the private prefix routines.",
+ "comment": "Jazz unit U3 (bonus level) placed at 3:0002. The real units own the foreign data and far routines; Crt/System are stock.",
  "unit": "U3",
  "sources": [
   "src/U3.PAS",
@@ -71,6 +71,14 @@
    "type": "array[0..7] of Byte",
    "offset": "0x198",
    "size": 8
+  },
+  {
+   "unit": "U7_3530",
+   "name": "KeyPressed",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x796",
+   "size": 1
   },
   {
    "unit": "U7_3530",
@@ -369,12 +377,8 @@
    "size": 256
   }
  ],
- "keeper": {
-  "declaration": "procedure HarnessKeep",
-  "body": "InitTables;\nLoadBonusMap;\nPlaneMasks;\nLoadSprites('');\nDrawText(0, 0, '');\nQueueDraw(0, 0, 0, 0, 0);\nP3_0DB5;\nProjectSprite(0, 0, 0, 0);\nDrawSprites;\nUpdateBonus;\nDrawFloor;\nDrawFloorFast;\nDrawFloorFull;\nSkyRows;\nDrawSky(0);\nUpdateFloorTexture;\nResetFloorTexture;\nCyclePalette;\nSetSplitLine;\nSetBonusMode;\nWarpRows;\nMovePlayer;"
- },
  "retain": [
-  "U3.HarnessKeep",
+  "U3.BonusLevel",
   "U6B.UnloadDriver",
   "U6B.SetVoicesGame",
   "U6B.SetVoicesMenu",

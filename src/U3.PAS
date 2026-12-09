@@ -12,26 +12,25 @@ type
 
 const
   QuitMsg: string[8] = 'QUIT Y/N';
-  C_018E: Word = 1;
+  GemsShown: Word = 1;
   C_0190: Word = 1;
   C_0192: Word = 1;
-  C_0194: Word = 0;
-  C_0196: Word = $80;
+  C_0194: Longint = $800000;
   C_0198: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
 
 var
   FrameCount: Word;
-  U_2852: array[$2852..$2853] of Byte;
+  DrawMode: Word;
   I_2854: Integer;
   W_2856: Integer;
   W_2858: Integer;
   W_285A: Integer;
-  W_285C: Word;
-  W_285E: Word;
+  W_285C: Integer;
+  W_285E: Integer;
   W_2860: array[0..1] of Integer;
   L_2864, L_2868: Longint;
   CamX, CamY: Longint;
-  W_2874: Word;
+  W_2874: Integer;
   W_2876: Integer;
   W_2878: Integer;
   W_287A: Word;
@@ -41,7 +40,9 @@ var
   CamAngle: Integer;
   W_2884: Integer;
   W_2886: Integer;
-  U_2888: array[$2888..$288B] of Byte;
+  B_2888: Byte;
+  U_2889: Byte;
+  W_288A: Word;
   W_288C: Integer;
   TileSeg: Word;
   MapSeg: Word;
@@ -51,31 +52,46 @@ var
   B_2898: Boolean;
   U_2899: Byte;
   W_289A: Word;
-  U_289C: array[$289C..$289F] of Byte;
+  W_289C: Word;
+  W_289E: Word;
   FrameW: array[0..511] of Byte;
   FrameH: array[0..511] of Byte;
   Hits: array[0..63] of BonusHit;
-  U_2EA0: array[$2EA0..$2F37] of Byte;
+  U_2EA0: array[$2EA0..$2F1F] of Byte;
+  TextBuf: string[19];
+  NumBuf: string[2];
+  U_2F37: Byte;
   TileSetName: string[8];
   U_2F41: Byte;
-  U_2F42: array[$2F42..$2F43] of Byte;
+  SavedFrame: Word;
   W_2F44, W_2F46, W_2F48, W_2F4A: Word;
   W_2F4C: Word;
   W_2F4E: Word;
-  U_2F50: array[$2F50..$2F55] of Byte;
+  W_2F50: Word;
+  TapTimer: Word;
+  B_2F54: Byte;
+  U_2F55: Byte;
   W_2F56: Word;
-  U_2F58: array[$2F58..$2F59] of Byte;
+  PauseVel: Integer;
   W_2F5A: Integer;
-  U_2F5C: array[$2F5C..$2F61] of Byte;
+  PauseY: Integer;
+  W_2F5E: Word;
+  PausePage: Byte;
+  U_2F61: Byte;
   W_2F62, W_2F64, W_2F66: Integer;
+
+procedure BonusLevel;
 
 implementation
 
-uses U1C, U4A, U6A, U6B, U6_2CB1, U6_3CD7, U7B, U7_3530;
+uses Crt, MASI, U1C, U4A, U6A, U6B, U6_2CB1, U6_3CD7, U7B, U7_3530, U7_38A2;
 
 const
   { Collision class of each group of 16 floor tiles (indexed by tile number shr 4). }
   CellKind: array[0..15] of Byte = (0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 8);
+
+const
+  Page2 = $4440;  { start offset of the second screen page (W_8E52 page flipping) }
 
 type
   BonusTables = record
@@ -5277,6 +5293,647 @@ begin
   CamY := (CamY + MoveY) and $FFFFFF;
   W_285C := CamX shr 16;
   W_285E := CamY shr 16;
+end;
+
+{ The bonus stage: sets up the bonus video mode, sprites, map, music and palette, then runs the frame loop
+  (input or demo macro, steering, jumping, pause and quit keys, timer and gem counter, floor/sky/sprite
+  rendering with page flipping) until the stage has ended, fades out and restores the game state. }
+procedure BonusLevel;
+var
+  U2: array[0..7] of Byte;   { unused: keeps frame size }
+  I: Integer;
+  U0C: Word;                 { unused: keeps frame size }
+  C: Byte;                   { demo macro byte }
+  T: Byte;
+  U16: array[0..7] of Byte;  { unused: keeps frame size }
+begin
+  SavedFrame := W_E18A;
+  W_78D4 := segscr[1];
+  W_2892 := segscr[3];
+  TileSeg := segscr[5];
+  MapSeg := segscr[2];
+  EventSeg := segscr[4];
+  if B_0A54 then
+  begin
+    FreeSfx;
+    FreeSong;
+    DrvFn28;
+  end;
+  SetBonusMode;
+  FillBytes(Sfx[1], 32 * SizeOf(TMasiSample), 0);
+  asm
+    mov es, SegA000
+    xor di, di
+    mov cx, 0AD4h
+    mov dx, 3C4h
+    mov ax, 0F02h
+    out dx, ax
+    cld
+    xor ax, ax
+    rep stosw
+    mov di, 4440h
+    mov cx, 0AD4h
+    rep stosw
+  end;
+  LoadSprites('BONUS.000');
+  LoadBonusMap;
+  if B_0A54 then
+  begin
+    LoadSong(S_E5D2);
+    LoadSfx;
+    B_E21B := B_0A4C;
+    B_E21A := B_0A4E;
+    StartSong;
+  end
+  else
+    B_0A56 := False;
+  InitTables;
+  CamAngle := 0;
+  B_E210 := 0;
+  W_2858 := 0;
+  W_2856 := 0;
+  B_2888 := 0;
+  W_288C := $258;
+  W_289C := $2F06;
+  W_289E := W_289C;
+  W_285C := W_287A + $40 - 11;
+  W_285E := W_287E + $40 - 3;
+  CamX := Longint(W_285C) shl 16 - $8000;
+  CamY := Longint(W_285E) shl 16 - $8000;
+  ResetFloorTexture;
+  W_2878 := 20;
+  W_E18A := 0;
+  W_285A := 0;
+  W_2876 := 5;
+  W_2896 := 0;
+  W_2F4A := 0;
+  I_3E48 := $45;
+  I_3E4C := $C9;
+  B_E41A := 0;
+  B_E666 := 0;
+  W_78E4 := 0;
+  GemsShown := 1;
+  C_0190 := 1;
+  C_0192 := 1;
+  FillBytes(A_E66A, SizeOf(A_E66A), 0);
+  W_288A := 0;
+  W_2F44 := 0;
+  CamAngle := $180;
+  W_289A := $40;
+  asm
+    cld
+    mov es, SegA000
+    xor di, di
+    xor ax, ax
+    mov cx, 2220h
+    rep stosw
+    les di, PalPtr
+    mov cx, 180h
+    xor ax, ax
+    rep stosw
+  end;
+  Move(Pal427C, Buf6308, SizeOf(PaletteType));
+  StartFade(@Buf6308, @PalA, $1F);
+  W_2860[0] := $2B;
+  W_2860[1] := $2B;
+  W_E18A := 1;
+  B_E200 := 1;
+  TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
+  W_8E52 := Page2;
+  DrawText($E6, 0, TextBuf);
+  DrawSky($2B);
+  W_8E52 := 0;
+  DrawText($E6, 0, TextBuf);
+  DrawSky($2B);
+  if MacroNo > 0 then DrawText($82, $B4, 'demo');
+  L_2864 := CamX * 32 + C_0194;
+  L_2868 := CamY * 32 + C_0194;
+  DrawFloorFast;
+  UpdateBonus;
+  Inc(W_E18A);
+  B_E200 := W_E18A and 1;
+  Str(W_2F56, TextBuf);
+  TextBuf := 'GET ' + TextBuf + ' GEMS';
+  W_8E52 := Page2;
+  DrawText($50, $14, TextBuf);
+  W_8E52 := 0;
+  DrawText($50, $14, TextBuf);
+  W_2F5A := -180;
+  if B_0A54 then
+    for I := 0 to W_7794 - 1 do
+      DrvFn15(Handles[I]);
+  W_2886 := CamAngle;
+  FillBytes(Keys, SizeOf(Keys), 0);
+  W_2F50 := 0;
+  TapTimer := 0;
+  if Test8086 = 2 then
+    DrawMode := 0
+  else
+    DrawMode := 1;
+  repeat
+    if W_289A > 0 then
+    begin
+      Dec(W_289A);
+      Dec(CamAngle, 4);
+    end
+    else
+    begin
+      if W_E18A and 3 = 0 then
+      begin
+        if MacroNo > 0 then  { demo playback }
+        begin
+          C := MacroBuf[MacroState];
+          Inc(MacroState);
+          JoyDirX := C and 3 - 1;
+          JoyDirY := C shr 2 and 3 - 1;
+          B_E230 := C and $10 = $10;
+          B_E231 := C and $40 = $40;
+          if C and $80 = $80 then
+          begin
+            B_E41A := 1;
+            B_E666 := 1;
+            MacroNo := 0;
+            FillBytes(Buf6308, SizeOf(PaletteType), 0);
+            StartFade(@Buf6308, @PalA, $3F);
+            I_E1C6 := 0;
+          end;
+        end
+        else if JoyOn = True then
+        begin
+          PollJoystick;
+          if ButtonDown($10) then
+          begin
+            if not Button1 then B_E230 := True;
+            Button1 := True;
+          end
+          else
+          begin
+            B_E230 := False;
+            Button1 := False;
+          end;
+          if ButtonDown($20) then
+          begin
+            if not Button2 then B_E231 := True;
+            Button2 := True;
+          end
+          else
+          begin
+            Button2 := False;
+            B_E231 := False;
+          end;
+          if ButtonDown($80) then
+          begin
+            if not Button4 then
+            begin
+              B_E230 := True;
+              TapTimer := 2;
+            end;
+            Button4 := True;
+          end
+          else
+            Button4 := False;
+          if MacroNo < 0 then  { demo recording }
+          begin
+            T := JoyDirX + 1;
+            C := T;
+            T := JoyDirY + 1;
+            C := C + T shl 2;
+            if B_E230 then C := C + $10;
+            if B_E231 then C := C + $40;
+            if (B_E666 > 0) or (MacroState >= $3FF) then
+            begin
+              C := C + $80;
+              MacroBuf[MacroState] := C;
+              Inc(MacroState);
+              SaveMacro(-MacroNo);
+              MacroNo := 0;
+            end
+            else
+            begin
+              MacroBuf[MacroState] := C;
+              Inc(MacroState);
+            end;
+          end;
+        end
+        else
+          asm
+            xor ax, ax
+            mov JoyDirX, ax
+            mov JoyDirY, ax
+            mov B_E230, al
+            mov B_E231, al
+            mov B_E232, al
+          end;
+      end;
+      if B_E666 > 0 then
+        asm
+          xor ax, ax
+          mov JoyDirX, ax
+          mov W_2896, ax
+          mov JoyDirY, ax
+          mov B_E230, al
+          mov B_E231, al
+          mov B_E232, al
+        end
+      else
+      begin
+        B_2F54 := W_E18A shr 1 and 1;
+        if (JoyOn = True) and (JoyDirX = 0) then W_2F50 := 0;
+        B_2898 := False;
+        if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (W_2F4A = 0) then
+        begin
+          W_2F44 := 0;
+          if JoyDirX = -1 then
+          begin
+            if (W_2856 > -4) and (W_E18A and 3 = 0) then Dec(W_2856);
+          end
+          else if W_2856 > -5 then
+            Dec(W_2856, B_E200);
+        end
+        else if (Keys[KeyCfg[3]] = 0) and (JoyDirX <> 1) and (W_2856 < 0) then
+          Inc(W_2856);
+        if ((Keys[KeyCfg[3]] <> 0) or (JoyDirX = 1)) and (W_2F4A = 0) then
+        begin
+          W_2F44 := 0;
+          if JoyDirX = 1 then
+          begin
+            if (W_2856 < 4) and (W_E18A and 3 = 0) then Inc(W_2856);
+          end
+          else if W_2856 < 5 then
+            Inc(W_2856, B_E200);
+        end
+        else if (Keys[KeyCfg[2]] = 0) and (JoyDirX <> -1) and (W_2856 > 0) then
+          Dec(W_2856, B_E200);
+        if (Keys[KeyCfg[4]] <> 0) and (W_2F4A = 0) then
+        begin
+          W_2F44 := 0;
+          W_2896 := 60;
+          Keys[KeyCfg[4]] := 0;
+        end;
+        Inc(TapTimer);
+        if TapTimer > 10000 then TapTimer := 1000;
+        if ((Keys[KeyCfg[0]] <> 0) or B_E230) and (W_2F4A = 0) then
+        begin
+          case Lo(TapTimer) of
+            2..5:
+              begin
+                W_2896 := 60;
+                B_E230 := False;
+                Keys[KeyCfg[0]] := 0;
+              end;
+          end;
+          TapTimer := 0;
+          W_2F44 := 0;
+          if W_2858 < 10 then Inc(W_2858, B_E200);
+        end
+        else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (W_2896 = 0) and (W_2858 > 0) and
+          (W_E18A and 3 = 1) then
+          Dec(W_2858);
+        if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
+        begin
+          W_2F44 := 0;
+          if W_2858 > -8 then
+          begin
+            if W_288C = $258 then
+            begin
+              if (W_2858 > 7) and not B_2898 then
+              begin
+                if B_0A52 then
+                  PlaySfx($22)
+                else
+                  PlaySfx(2);
+                W_2858 := 7;
+              end;
+              if W_2858 > -2 then B_2898 := True;
+              if B_E230 then B_2898 := False;
+            end;
+            Dec(W_2858, B_E200);
+          end;
+        end
+        else if (Keys[KeyCfg[0]] = 0) and (W_2858 < 0) then
+          Inc(W_2858, B_E200);
+        if (Keys[KeyCfg[6]] <> 0) or B_E231 then
+        begin
+          W_2F44 := 0;
+          if (W_2F4A = 0) and (W_2878 >= 8) then
+          begin
+            W_288C := $258;
+            W_285A := 0;
+            W_2878 := -8;
+            W_2876 := -4;
+            W_2874 := W_E18A and 7;
+            if B_0A52 then
+              PlaySfx($21)
+            else
+              PlaySfx(1);
+          end;
+        end;
+        if (Keys[$19] <> 0) and (W_2F5A > $26) then  { P: pause }
+        begin
+          I_3E4C := I_3E4A;
+          I_3E4E := I_3E48;
+          W_2F5E := W_E18A;
+          PausePage := B_E200;
+          PauseVel := -13;
+          PauseY := $BB;
+          if B_0A54 then
+          begin
+            if B_0A56 then StopSound;
+            DrvFn28;
+          end;
+          repeat
+            if PausePage <> 0 then
+              W_8E52 := Page2
+            else
+              W_8E52 := 0;
+            if DrawMode = 0 then
+              DrawFloor
+            else if DrawMode = 1 then
+              DrawFloorFast
+            else
+              DrawFloorFull;
+            DrawSky(W_2860[PausePage]);
+            UpdateBonus;
+            DrawText($7C, PauseY, 'PAUSE');
+            if PausePage <> 0 then
+              W_2860[0] := $21
+            else
+              W_2860[1] := $21;
+            Inc(PauseY, PauseVel);
+            if PausePage = B_E200 then Inc(PauseVel);
+            Inc(W_2F5E);
+            asm xor PausePage, 1 end;
+            WaitRetrace;
+          until PauseVel = 0;
+          WaitKey;
+          if B_0A54 and B_0A56 then StartSong;
+          W_2F5A := -1;
+          W_2860[0] := $21;
+          W_2860[1] := $21;
+          I_3E4A := I_3E4C;
+          I_3E48 := I_3E4E;
+        end;
+        if Keys[$58] <> 0 then FillBytes(Keys, SizeOf(Keys), 0);  { F12 }
+        VolumeKeys;
+        if Keys[$3B] <> 0 then  { F1: next floor renderer }
+        begin
+          Inc(DrawMode);
+          if DrawMode > 2 then DrawMode := 0;
+          Keys[$3B] := 0;
+        end;
+        if Keys[$14] <> 0 then  { T: slow motion }
+        begin
+          Keys[$14] := 0;
+          B_E210 := Ord(B_E210 = 0);
+        end;
+        if (Keys[1] <> 0) and (B_E666 = 0) and (W_2F5A > $26) then  { Esc: QUIT Y/N }
+        begin
+          Keys[1] := 0;
+          I_3E4C := I_3E4A;
+          I_3E4E := I_3E48;
+          W_2F5E := W_E18A;
+          PausePage := B_E200;
+          if B_E200 = 0 then
+          begin
+            W_8E52 := 0;
+            DrawText($68, $14, QuitMsg);
+            W_8E52 := Page2;
+            DrawText($68, $14, QuitMsg);
+          end
+          else
+          begin
+            W_8E52 := Page2;
+            DrawText($68, $14, QuitMsg);
+            W_8E52 := 0;
+            DrawText($68, $14, QuitMsg);
+          end;
+          FillBytes(Keys, SizeOf(Keys), 0);
+          KeyPressed := False;
+          NoSound;
+          repeat
+            if B_0A54 then DrvFn04;
+          until KeyPressed;
+          if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
+          begin
+            B_E41A := 8;
+            B_E666 := 1;
+            FillBytes(Buf6308, SizeOf(PaletteType), 0);
+            StartFade(@Buf6308, @PalA, $3F);
+          end;
+          if B_E200 <> 0 then
+            W_8E52 := Page2
+          else
+            W_8E52 := 0;
+          W_2F5A := -1;
+          W_2860[0] := $21;
+          W_2860[1] := $21;
+          I_3E4A := I_3E4C;
+          I_3E48 := I_3E4E;
+        end;
+      end;
+    end;
+    if W_2896 > 0 then
+    begin
+      Dec(W_2896);
+      if (W_2896 > 20) and (W_2858 < 20) then Inc(W_2858);
+    end;
+    if W_2878 < 8 then
+    begin
+      if W_E18A and 7 = W_2874 then Inc(W_2876);
+      Inc(W_285A, W_2876);
+      if W_285A > 0 then W_285A := 0;
+      if W_E18A and 3 = W_2874 and 3 then Inc(W_2878);
+      Inc(W_288C, W_2878);
+      if W_288C > $258 then
+        W_288C := $258
+      else if W_288C < $190 then
+        W_288C := $190;
+    end
+    else
+    begin
+      W_288C := $258;
+      W_285A := 0;
+    end;
+    if B_E666 > 0 then
+    begin
+      Inc(B_E666);
+      W_2858 := 0;
+      if W_2856 < 30 then Inc(W_2856);
+    end;
+    Inc(W_2F44);
+    MovePlayer;
+    if (I_3E4A <> I_3E4C) and (B_E666 = 0) then
+    begin
+      TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
+      W_8E52 := Page2;
+      DrawText($E6, 0, TextBuf);
+      W_8E52 := 0;
+      DrawText($E6, 0, TextBuf);
+      if (I_3E4A <= 0) and (B_E666 = 0) then
+      begin
+        B_E666 := 1;
+        B_E41A := 3;
+      end;
+      I_3E4C := I_3E4A;
+    end
+    else if I_3E4A <= 0 then
+    begin
+      if B_E666 = 30 then
+      begin
+        FillBytes(Buf6308, SizeOf(PaletteType), 0);
+        StartFade(@Buf6308, @PalA, $1F);
+        if B_0A52 then
+          PlaySfx($24)
+        else
+          PlaySfx(4);
+      end;
+      DrawText($78, $28, 'TIME UP');
+    end;
+    if GemsShown <> W_78E4 then
+    begin
+      if W_78E4 > 999 then W_78E4 := 999;
+      if W_78E4 > GemsShown then
+        Inc(GemsShown)
+      else if W_78E4 < GemsShown then
+        Dec(GemsShown);
+      Str(GemsShown:2, TextBuf);
+      Str(W_2F56:2, NumBuf);
+      if TextBuf[1] = ' ' then TextBuf[1] := '0';
+      if NumBuf[1] = ' ' then NumBuf[1] := '0';
+      TextBuf := '!' + TextBuf + '/' + NumBuf;
+      W_8E52 := Page2;
+      DrawText(0, 0, TextBuf);
+      W_8E52 := 0;
+      DrawText(0, 0, TextBuf);
+    end;
+    if B_E200 <> 0 then
+      W_8E52 := Page2
+    else
+      W_8E52 := 0;
+    UpdateFloorTexture;
+    L_2864 := CamX * 32 + C_0194;
+    L_2868 := CamY * 32 + C_0194;
+    if DrawMode = 0 then
+      DrawFloor
+    else if DrawMode = 1 then
+      DrawFloorFast
+    else
+      DrawFloorFull;
+    DrawSky(W_2860[B_E200]);
+    if W_2F5A < 40 then WarpRows;
+    UpdateBonus;
+    if MacroNo > 0 then DrawText($82, $B4, 'demo');
+    if B_0A52 and (W_78A4 > 0) then
+      Sound(W_78A6)
+    else
+      NoSound;
+    if B_0A54 and (B_E666 > 0) then
+    begin
+      if B_E21B > 3 then
+        Dec(B_E21B, 4)
+      else
+        B_E21B := 0;
+      DrvFn26(B_E21B);
+    end;
+    if B_0A54 and not B_0A52 then DrvFn04;
+    asm
+      mov dx, 3DAh
+    @InRetrace:
+      in al, dx
+      test al, 8
+      jne @InRetrace
+      mov dx, 3D4h
+      mov bx, W_8E52
+      mov ah, bh
+      mov al, 0Ch
+      out dx, ax
+      mov ah, bl
+      mov al, 0Dh
+      out dx, ax
+      mov dx, 3DAh
+    @WaitRetrace:
+      in al, dx
+      test al, 8
+      je @WaitRetrace
+    end;
+    CyclePalette;
+    StepFade;
+    if B_E210 <> 0 then
+    begin
+      asm
+        mov dx, 3DAh
+      @InRetrace:
+        in al, dx
+        test al, 8
+        jne @InRetrace
+      @WaitRetrace:
+        in al, dx
+        test al, 8
+        je @WaitRetrace
+      end;
+      StepFade;
+      if B_0A54 then DrvFn04;
+    end;
+    StepSpeakerSfx;
+    Inc(W_E18A);
+    B_E200 := W_E18A and 1;
+  until B_E666 > 60;
+  NoSound;
+  I_3E4C := I_3E4A;
+  while FadeOn do
+  begin
+    asm
+      mov dx, 3DAh
+    @InRetrace:
+      in al, dx
+      test al, 8
+      jne @InRetrace
+    @WaitRetrace:
+      in al, dx
+      test al, 8
+      je @WaitRetrace
+    end;
+    StepFadeSync;
+    if B_0A54 then
+    begin
+      if B_E21B > 3 then
+        Dec(B_E21B, 4)
+      else
+        B_E21B := 0;
+      DrvFn26(B_E21B);
+      DrvFn04;
+    end;
+  end;
+  if B_0A54 and (B_E21B > 1) then
+    repeat
+      asm
+        mov dx, 3DAh
+      @InRetrace:
+        in al, dx
+        test al, 8
+        jne @InRetrace
+      @WaitRetrace:
+        in al, dx
+        test al, 8
+        je @WaitRetrace
+      end;
+      if B_E21B > 8 then
+        Dec(B_E21B, 8)
+      else
+        B_E21B := 1;
+      DrvFn26(B_E21B);
+      DrvFn04;
+    until B_E21B = 1;
+  if B_0A54 then
+  begin
+    if B_0A56 then StopSound;
+    if B_0A56 then DrvFn08;
+    FreeSong;
+    FreeSfx;
+  end;
+  W_E18A := SavedFrame;
+  W_78D4 := segscr[1];
+  if UseUnchain then UnchainMode13;
 end;
 
 end.

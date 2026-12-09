@@ -588,7 +588,7 @@ DS:3E73,var,Button4,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
 DS:3E74,var,MacroBuf,U7_38A2,array[0..1023] of Byte,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4274,var,MacroNo,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4276,var,MacroMark,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
-DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,PROV: MacroState (S20:tools/prove_u3.py)
 DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus),3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
@@ -1213,14 +1213,14 @@ DS:2854,var,I_2854,U3,Integer,PROV,S20:tools/prove_u3.py,,
 DS:2856,var,W_2856,U3,Integer,PROV,S20:tools/prove_u3.py,,turn speed (added to CamAngle each frame)
 DS:2858,var,W_2858,U3,Integer,PROV,S20:tools/prove_u3.py,,forward speed
 DS:285A,var,W_285A,U3,Integer,PROV,S20:tools/prove_u3.py,,
-DS:285C,var,W_285C,U3,Word,PROV,S20:tools/prove_u3.py,,
-DS:285E,var,W_285E,U3,Word,PROV,S20:tools/prove_u3.py,,
+DS:285C,var,W_285C,U3,Word,PROV,S20:tools/prove_u3.py,,PROV: W_285C (S20:tools/prove_u3.py)
+DS:285E,var,W_285E,U3,Word,PROV,S20:tools/prove_u3.py,,PROV: W_285E (S20:tools/prove_u3.py)
 DS:2860,var,W_2860,U3,array[0..1] of Integer,PROV,S20:tools/prove_u3.py,,
 DS:2864,var,L_2864,U3,Longint,PROV,S20:tools/prove_u3.py,,floor view origin X (16.16)
 DS:2868,var,L_2868,U3,Longint,PROV,S20:tools/prove_u3.py,,floor view origin Y (16.16)
 DS:286C,var,CamX,U3,Longint,PROV,S20:tools/prove_u3.py,,16.16 camera X in map units (24-bit wrap)
 DS:2870,var,CamY,U3,Longint,PROV,S20:tools/prove_u3.py,,16.16 camera Y
-DS:2874,var,W_2874,U3,Word,PROV,S20:tools/prove_u3.py,,
+DS:2874,var,W_2874,U3,Word,PROV,S20:tools/prove_u3.py,,PROV: W_2874 (S20:tools/prove_u3.py)
 DS:2876,var,W_2876,U3,Integer,PROV,S20:tools/prove_u3.py,,
 DS:2878,var,W_2878,U3,Integer,PROV,S20:tools/prove_u3.py,,
 DS:287A,var,W_287A,U3,Word,PROV,S20:tools/prove_u3.py,,
@@ -1321,3 +1321,28 @@ DS:E194,var,W_E194,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,index into B_DD3C (P
 DS:E1BC,var,I_E1BC,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,
 DS:E1BE,var,I_E1BE,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,right clip limit of the span/sprite routines
 DS:E1C0,var,I_E1C0,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,HYPOTHESIS (reading of the code): right clip limit + 1 minus 1 (used as I_E1C0 + 1)
+3:44F7,proc,BonusLevel,U3,; far,PROV,S20:tools/prove_u3.py,P3_44F7(PROV S20:tools/prove_u3.py),"bonus stage: sets mode/sprites/map/music/palette, frame loop (input or demo macro, steering, jump, pause, quit, timer, gem counter, floor/sky/sprites, page flip) until B_E666 > 60, fades out, restores W_E18A; literal pool 3:44C9; called from U2 LevelEndFlow, EnterGraphics, BonusStats"
+DS:018E,tconst,GemsShown,U3,Word = 1,IMPL,S20:tools/prove_u3.py,,gem count shown in the bonus HUD ('!nn/mm'); steps by one per frame toward W_78E4 (capped at 999)
+DS:0190,tconst,C_0190,U3,Word = 1,PROV,S20:tools/prove_u3.py,,set to 1 at bonus start; not read in U3
+DS:0192,tconst,C_0192,U3,Word = 1,PROV,S20:tools/prove_u3.py,,set to 1 at bonus start; not read in U3
+DS:0194,tconst,C_0194,U3,Longint = $800000,PROV,S20:tools/prove_u3.py,,added to CamX*32 / CamY*32 to form L_2864 / L_2868 (was C_0194/C_0196 Word halves)
+DS:2852,var,DrawMode,U3,Word,IMPL,S20:tools/prove_u3.py,,"floor renderer: 0 DrawFloor, 1 DrawFloorFast, else DrawFloorFull; F1 cycles; starts 0 when Test8086 = 2, else 1"
+DS:2888,var,B_2888,U3,Byte,PROV,S20:tools/prove_u3.py,,cleared at bonus start; not read in U3
+DS:288A,var,W_288A,U3,Word,PROV,S20:tools/prove_u3.py,,cleared at bonus start; not read in U3
+DS:289C,var,W_289C,U3,Word,PROV,S20:tools/prove_u3.py,,set to $2F06 at bonus start; not read otherwise
+DS:289E,var,W_289E,U3,Word,PROV,S20:tools/prove_u3.py,,copy of W_289C at bonus start
+DS:2F20,var,TextBuf,U3,string[19],IMPL,S20:tools/prove_u3.py,,"HUD text buffer: time 'm:ss', 'GET n GEMS', gem counter '!nn/mm'"
+DS:2F34,var,NumBuf,U3,string[2],IMPL,S20:tools/prove_u3.py,,two-digit gems-needed text (Str(W_2F56:2))
+DS:2F42,var,SavedFrame,U3,Word,IMPL,S20:tools/prove_u3.py,,W_E18A saved at bonus start and restored at the end
+DS:2F50,var,W_2F50,U3,Word,PROV,S20:tools/prove_u3.py,,cleared at start and when the joystick is centred; not read in U3
+DS:2F52,var,TapTimer,U3,Word,IMPL,S20:tools/prove_u3.py,,frames since the accelerate key (capped 10000 -> 1000); a press while Lo(TapTimer) in 2..5 starts the boost (W_2896 := 60)
+DS:2F54,var,B_2F54,U3,Byte,PROV,S20:tools/prove_u3.py,,bit 1 of W_E18A each frame; not read in U3
+DS:2F58,var,PauseVel,U3,Integer,IMPL,S20:tools/prove_u3.py,,vertical speed of the falling PAUSE text (-13 up to 0)
+DS:2F5C,var,PauseY,U3,Integer,IMPL,S20:tools/prove_u3.py,,Y of the PAUSE text during the pause animation
+DS:2F5E,var,W_2F5E,U3,Word,PROV,S20:tools/prove_u3.py,,frame count during pause (copy of W_E18A); not read in U3
+DS:2F60,var,PausePage,U3,Byte,IMPL,S20:tools/prove_u3.py,,screen page drawn in the pause animation (0/1; toggled with xor 1)
+DS:E21A,var,B_E21A,U6_3CD7,Byte,PROV,S20:tools/prove_u3.py,,second driver volume (from B_0A4E; DrvFn27 in VolumeKeys)
+DS:E21B,var,B_E21B,U6_3CD7,Byte,PROV,S20:tools/prove_u3.py,,music volume (from B_0A4C; DrvFn26); faded to 0/1 at bonus end
+DS:E230,var,B_E230,U6_3CD7,Boolean,PROV,S20:tools/prove_u3.py,,bonus input: fire 1 / accelerate (joystick button $10 or demo bit $10)
+DS:E231,var,B_E231,U6_3CD7,Boolean,PROV,S20:tools/prove_u3.py,,bonus input: fire 2 / jump (joystick button $20 or demo bit $40)
+DS:E232,var,B_E232,U6_3CD7,Boolean,PROV,S20:tools/prove_u3.py,,cleared with B_E230/B_E231; not read in U3

@@ -22,7 +22,7 @@ var
   MacroBuf: array[0..1023] of Byte;
   MacroNo: Integer;
   MacroMark: Integer;
-  MacroState: Integer;
+  MacroState: Word;
 
 implementation
 
