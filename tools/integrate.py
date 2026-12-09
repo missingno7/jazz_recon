@@ -89,6 +89,7 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     bdir = ROOT / 'build' / 'landing_backup' / f'{wd.name}-{stamp}'
     bdir.mkdir(parents=True)
+    touched = list(touched) + [ROOT / 'docs' / 'STATUS.md']   # regenerated below, restored on rollback
     existed = {}
     for p in touched:
         existed[p] = p.exists()
@@ -127,6 +128,7 @@ def main():
         if not a.no_verify:
             # the complete gate (every ledger proof rebuilt) inside the rollback boundary: a delivery that
             # changes a shared source, probe or harness and breaks another area's proof is rolled back
+            run([sys.executable, 'tools/status.py'])
             rc, out = run([sys.executable, 'tools/verify.py'])
             print(out.strip()[-1500:])
             if rc:

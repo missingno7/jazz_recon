@@ -152,6 +152,10 @@ def main(argv=None):
             failures.append("comparator self-test failed: " + st.stdout.decode("latin-1")[-1500:])
         else:
             print("[verify] comparator self-test OK", file=sys.stderr)
+    st = subprocess.run([sys.executable, "tools/status.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT)
+    if st.returncode:
+        failures.append(st.stdout.decode("latin-1").strip())
     if a.full:
         failures += verify_full()
     cov = coverage(load_ledgers())
