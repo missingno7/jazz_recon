@@ -126,7 +126,7 @@ simulation of this arithmetic gives a field of radial cyan streaks; the real loo
   `AnimDef.OffX/OffY` at level load (`LoadWorld`).
 - **FONTS.000, .0FN**: glyph = width, height, pixels (0 transparent); .0FN header 19 + advance + height, glyphs in code order. Pixel values:
   FONTMN2 $F1..$F7, FONTMN1 $E0..$E7, FONT2 $10..$1F, FONTBIG $10..$41 (+ a few), FONTINY 8 and $10..$16.
-- **PANEL.000**: one picture of `$B4C0` bytes, 320 per row; rows 0..$1F status panel, $28..$36 digits and letters, from byte `$44C0` the portraits and weapon pictures.
+- **PANEL.000**: one picture of `$B4C0` bytes, 320 per row; rows 0..$1F status panel, $28..$36 digits and letters, from byte `$44C0` the weapon pictures.
 - **PLANET.nnn**: word, name string, 768 byte palette, 64 x 55 bitmap (3520 bytes, rows 0..49 non-empty; 51 are drawn).
 
 ## 7. Level palette animation (Backgrnd `AnimateLevelPalette`; per frame, only with `ColorAnimOn`)

@@ -991,7 +991,7 @@ var
 begin
   OpenFile('PANEL.000', F);
   ReadRleChunk(F, Mem[segscr[2]:0], $B4C0);
-  PortraitBank := Ptr(segscr[2], $44C0);
+  WeaponIconBank := Ptr(segscr[2], $44C0);
   Close(F);
   if IOResult <> 0 then Fatal(8, 'PANEL.000');
 end;

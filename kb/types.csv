@@ -708,5 +708,4 @@ TCardHeader,Pad,0,48,array[0..47] of Byte,Pad,PROV,S20:src/DRVLOAD.PAS,,
 TCardHeader,ParamOfs,48,4,Longint,ParamOfs,PROV,S20:src/DRVLOAD.PAS,,
 AnimArr,,,8256,array[0..128] of AnimDef,AnimArr,PROV,S20:src/GLOBALS.PAS,,declared in Globals
 SinArr,,,2048,array[0..1023] of Integer,SinArr,PROV,S20:src/GLOBALS.PAS,,declared in Globals
-Buf32K,,,32768,array[0..$7FFF] of Byte,Buf32K,PROV,S20:src/GLOBALS.PAS,,declared in Globals
 TileMap,,,32768,array[0..255] of array[0..63] of Word,TileMap,PROV,S20:src/GLOBALS.PAS,,declared in Globals

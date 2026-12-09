@@ -62,7 +62,7 @@
       "source": "src/GAME.PAS"
     },
     {
-      "name": "Game.BuildFixedElementSpan",
+      "name": "Game.BuildBossBarSpan",
       "oracle": "5:0693",
       "length": 204,
       "class": "STRICT EXACT",
@@ -70,7 +70,7 @@
       "source": "src/GAME.PAS"
     },
     {
-      "name": "Game.FillFixedElement",
+      "name": "Game.DrawBossBar",
       "oracle": "5:075F",
       "length": 178,
       "class": "STRICT EXACT",

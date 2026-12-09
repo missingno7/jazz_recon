@@ -143,7 +143,7 @@
   },
   {
    "unit": "Globals",
-   "name": "PortraitBank",
+   "name": "WeaponIconBank",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x8df8",
@@ -336,8 +336,8 @@
  ],
  "retain": [
   "Panel.DrawWord",
-  "Panel.LoadPortrait",
-  "Panel.LoadPortraitRows",
+  "Panel.LoadWeaponIcon",
+  "Panel.LoadWeaponIconRows",
   "Panel.UpdateStatus",
   "Panel.InitStatus"
  ],

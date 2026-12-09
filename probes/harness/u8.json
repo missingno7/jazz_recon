@@ -833,7 +833,7 @@
   },
   {
    "unit": "Actors",
-   "name": "A_3DC0",
+   "name": "Unread3DC0",
    "storage": "var",
    "type": "array[0..4] of Integer",
    "offset": "0x3DC0",

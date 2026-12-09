@@ -89,8 +89,6 @@ type
     DeathSparkL, DeathSparkR: Byte;
     FireL, FireR: Byte;
   end;
-  { Raw view of a memory block. }
-  Buf32K = array[0..$7FFF] of Byte;
   { Short-lived effect (spark, debris, bubble) in one of 8 slots: position (X column, Y pixel), velocity, animation
     (Anim 0 = slot free; for Motion 1 the sprite number itself), current frame and the motion rule used by UpdateFx:
     0 plays its animation once, 1 single sprite, 2 rises, 3 drifts and loops, 4 first frame only (SpawnFxOnce..SpawnFxHold). }
@@ -456,7 +454,7 @@ var
   CpuName: string[9];           { '386', '486SX' or '486DX', for the start-up messages }
   TileMapRaw: Pointer;          { the same address as LevelTiles, for assembler code }
   Unused1: Longint;             { not referenced }
-  PortraitBank: Pointer;        { weapon pictures of the status panel, 64 x 26 pixels each }
+  WeaponIconBank: Pointer;        { weapon pictures of the status panel, 64 x 26 pixels each }
   BlockMaskOfs: Word;           { offset of BlockMask, for assembler code }
   FirstBlockSeg: Word;          { selector of segscr[3], the first block pictures }
 
@@ -559,7 +557,7 @@ var
   TimeBonus: Integer;           { still to be paid into PlayerScore for the time left }
 
   { Memory statistics; only MemAllocated is shown, at start-up }
-  CodeBytes: Longint;           { bytes of compiled sprites }
+  CodeBytes: Longint;           { bytes of compiled sprites and glyphs }
   SpriteBytes: Longint;         { bytes of sprite data }
   MemAllocated: Longint;        { bytes allocated for the screen buffers }
 
@@ -689,7 +687,7 @@ var
 var
   { Look of the level (level file) }
   LevelTheme: Byte;             { background and water, ThemeXxx constants of Backgrnd }
-  LevelKind: Byte;              { 0 ordinary, 1 sky orb, 3 (and more, unused) boss: camera, bosses stay off screen }
+  LevelKind: Byte;              { 0 and 2 ordinary, 1 sky orb, 3 (and more, unused) boss: camera, bosses stay off screen }
   SkyOrbBlock: Byte;            { sprite number of the sky orb }
 var
   Weapon: Byte;                 { current weapon 0..5 (WeaponXxx constants of Game) }

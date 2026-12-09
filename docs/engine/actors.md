@@ -230,7 +230,7 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
 ## Quirks a reimplementation must keep (all PROVEN)
 
 - A warp ($0D) is not used up: no sound, not freed, tile event kept. Every pass of contact adds `Score` again and re-arms
-  `CheatFadeTimer` (15), so the jump comes 15 passes after the hero last touched it (a hero standing in it never goes: RUN).
+  `FlashTimer` (15), so the jump comes 15 passes after the hero last touched it (a hero standing in it never goes: RUN).
   The new scroll position `ScrollX` = target x - $92, `ScrollY` = target y - $4E is not limited to the level.
   `CollectPickup`'s warp arm is unreachable. Secret exit ($29): no tally. Bonus gem ($25): only flags `BonusWarp`.
 

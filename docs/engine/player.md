@@ -40,7 +40,7 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
   identically are in exactness.md.
 
 ## Pass order of PlayLevel (PROVEN)
-1 respawn / warp timers (`RespawnTimer` 31 passes after death; `CheatFadeTimer` = pending warp after a fade)
+1 respawn / warp timers (`RespawnTimer` 31 passes after death; `FlashTimer` = pending warp after a fade)
 2 `WaterBase` eases to `WaterTarget` by 2 px
 3 `CheckPlayerTiles` (flags below, wind) 4 input and speed changes (skipped while `KnockedBack` or dying)
 5 idle timer 6 wind 7 x move 8 y speed and y move 9 `UpdateActors` (Actors; platforms set `PlatformDX/DY`)
@@ -160,11 +160,11 @@ energy bar, weapon picture. Spaces print as glyph 0 (leading zeros).
   $11/50, $50/37, $20/20, then blinking $20..$2F/10; Normal (full $18): 63, 47, 31, blinking 15; Hard (full $10): 63, 42, blinking 21.
   `EnergyShown` follows the length by 1 pixel per call, every 2nd pass; below 0 the bar is empty. PROVEN. Quirk: the first
   byte of the bar always shows 4 pixels (plane mask starts as $1F).
-- Weapon picture (64 x 26, from `PortraitBank`, 2 KB per weapon slot): a changed weapon slides the new picture in from the top,
-  one row per pass (`WeaponIconRows` 0..26, `LoadPortraitRows`). When the weapon key finds no other weapon with ammo
+- Weapon picture (64 x 26, from `WeaponIconBank`, 2 KB per weapon slot): a changed weapon slides the new picture in from the top,
+  one row per pass (`WeaponIconRows` 0..26, `LoadWeaponIconRows`). When the weapon key finds no other weapon with ammo
   (`WeaponIconRows` = -1) the picture dissolves into XOR noise for 14 passes (`SparkleFill`) and is redrawn. PROVEN.
 - `Random` users: bubbles of the water planet ($21), random start frame of each spawned event, jump spin choice
-  (`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
+  (`Random(10) < 3` spin, else tuck at speed >= 4), shake, weapon picture sparkle, cheat HOCUS.
 
 ## Messages and results (Game)
 - Messages (`QueueOverlayMessages`): 'DEMO' while a demo plays; else `MsgText` at `MsgRow` = y position in pixels: GET READY at the

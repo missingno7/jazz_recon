@@ -32,12 +32,12 @@
    "decl": "procedure BuildSpan(N: Integer)"
   },
   "5:0693": {
-   "name": "BuildFixedElementSpan",
-   "decl": "procedure BuildFixedElementSpan(N: Integer)"
+   "name": "BuildBossBarSpan",
+   "decl": "procedure BuildBossBarSpan(N: Integer)"
   },
   "5:075F": {
-   "name": "FillFixedElement",
-   "decl": "procedure FillFixedElement"
+   "name": "DrawBossBar",
+   "decl": "procedure DrawBossBar"
   },
   "5:0811": {
    "name": "DrawMirrorStrip",
@@ -471,7 +471,7 @@
     "unit": "Game"
    },
    {
-    "name": "CheatFadeTimer",
+    "name": "FlashTimer",
     "storage": "var",
     "type": "Integer",
     "offset": "0x363a",
@@ -1828,7 +1828,7 @@
    "length": 158
   },
   {
-   "public": "LoadPortrait",
+   "public": "LoadWeaponIcon",
    "oracle": "4:3133",
    "length": 156
   },

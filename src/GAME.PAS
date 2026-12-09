@@ -213,7 +213,7 @@ var
 var
   LedgeLeft: Boolean;
   LedgeRight: Boolean;
-  { Warp pickup or cheat: tile target (pixels) used when the fade-out ends (CheatFadeTimer). }
+  { A warp (event or cheat) is pending: its target in pixels, applied when FlashTimer reaches 0. }
   WarpTargetFound: Boolean;
   Unused3624: array[1..2] of Byte;
   WarpTargetX: Integer;
@@ -229,7 +229,7 @@ var
   WinPrevRow: Word;
   WinCol: Word;
   WinRow: Word;
-  CheatFadeTimer: Integer;
+  FlashTimer: Integer;
   WaterTarget: Integer;
   IdleAnimNo: Word;
   HeroQueueIdx: Byte;
@@ -760,7 +760,7 @@ end;
 
 { The span of the boss energy bar, entry N of this page: a fixed rectangle at window column $46, ending at row $8C,
   BossEnergy rows high; 3 byte columns wide, 4 when the screen is panned by 1..3 pixels. }
-procedure BuildFixedElementSpan(N: Integer);
+procedure BuildBossBarSpan(N: Integer);
 var
   Unused1, Unused2, Unused3, Unused4: Integer;
   K, X, Y: Integer;
@@ -782,12 +782,12 @@ begin
   end;
 end;
 
-{ Draws the boss energy bar (the rectangle of BuildFixedElementSpan, on the display page, by CPU writes): a bar of 12
+{ Draws the boss energy bar (the rectangle of BuildBossBarSpan, on the display page, by CPU writes): a bar of 12
   pixels and BossEnergy rows, filled with colour $20, or with colour 0 for a few frames after the boss was hit
   (ActorHitTimer > 1). The first and last byte column are written only on the planes of the pixels that belong to the
   bar for the current pan (ScrollX and 3: EdgeMaskL/EdgeMaskR), so the bar stays 12 pixels wide at any pan. Its outline
   is a sprite (BossBarAnim). }
-procedure FillFixedElement;
+procedure DrawBossBar;
 var
   Fill: Word;
   K: Integer;
@@ -3100,7 +3100,7 @@ begin
     mov cx,0C0h
   end;
   StartFade(@FadePal, @CurPal, $F);
-  CheatFadeTimer := $E;
+  FlashTimer := $E;
 end;
 
 { Applies the pickup effect of actor A (event Modifier 1..$29) after adding its Score and playing its sample panned by
@@ -3232,7 +3232,7 @@ begin
         goto Done;
       GetWarp:  { not reached: HeroVsActors handles Modifier $0D itself before CollectPickup is called }
         begin
-          CheatFadeTimer := $F;
+          FlashTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
           WarpTargetFound := True;
           WarpTargetX := Par16 shl 5;
@@ -3311,7 +3311,7 @@ begin
           begin
             if SongLoaded then SetTempo(SongSpeed[2]);
             FadeToColor($F, 0, $3F, $3F);
-            CheatFadeTimer := $A;
+            FlashTimer := $A;
           end;
           if SpeedBoostTime <> $FA00 then SpeedBoostTime := Par16 * 60;
         end;
@@ -3359,7 +3359,7 @@ begin
           PlaySfx(SfxBonusWarp);
           BonusWarp := True;
           FadeToColor($F, $3F, $3F, 0);
-          CheatFadeTimer := $A;
+          FlashTimer := $A;
         end;
         goto Done;
       DropAirboard:
@@ -3386,7 +3386,7 @@ begin
           LevelEndTimer := $3C;
           FillBytes(FadePal, $300, 0);
           StartFade(@FadePal, @CurPal, 7);
-          CheatFadeTimer := 6;
+          FlashTimer := 6;
         end;
         goto Done;
       Dflt:
@@ -3500,11 +3500,11 @@ begin
             else if Hitpoints <= 0 then
               case Modifier of
                 mdWarp:  { the actor is not freed, plays no sound and keeps its tile event, so it acts again on every pass
-                  of contact (Score is added each time) and each pass re-arms CheatFadeTimer: the jump to tile (Par16, Par17)
+                  of contact (Score is added each time) and each pass re-arms FlashTimer: the jump to tile (Par16, Par17)
                   comes 15 passes after the last pass of contact. CollectPickup's GetWarp is not reached from here. }
                   begin
                     Inc(PlayerScore, Score);
-                    CheatFadeTimer := $0F;
+                    FlashTimer := $0F;
                     FadeToColor($0F, 0, $3F, $3F);
                     WarpTargetFound := True;
                     WarpTargetX := Par16 shl 5;
@@ -3817,7 +3817,7 @@ begin
         IdleTimer := 0;
         FillChar(WeaponAmmo, $10, 0);
         Weapon := WeaponBlaster;
-        LoadPortrait(0);
+        LoadWeaponIcon(0);
         if DeathFadeKind = 1 then
           FadeToColor($1F, $3F, 0, 0)
         else
@@ -4418,7 +4418,7 @@ begin
   if DrawQueueLen <> $FFFF then
   begin
     for I := 0 to DrawQueueLen do BuildSpan(I);
-    if BossEnergy > 0 then BuildFixedElementSpan(DrawQueueLen + 1);
+    if BossEnergy > 0 then BuildBossBarSpan(DrawQueueLen + 1);
     N := 0;
     for I := 0 to SpritePassLast do
       if DrawQueue[I].Attr and $80 = 0 then
@@ -4443,7 +4443,7 @@ begin
     if BossEnergy > 0 then
     begin
       Inc(DrawQueueLen);
-      FillFixedElement;
+      DrawBossBar;
       if FrameParity = 0 then Inc(SpanLast0) else Inc(SpanLast1);
     end;
   end
@@ -4685,7 +4685,7 @@ begin
         MsgTimer := $1E;
         MsgText := 'BIG GUN';
         FadeToColor($F, 0, $3F, 0);
-        CheatFadeTimer := $F;
+        FlashTimer := $F;
       end;
     4: { DARCY }
       case ShieldOneHit of
@@ -4705,7 +4705,7 @@ begin
     5: { DOOM }
       begin
         FadeToColor($1F, $3F, 0, 0);
-        CheatFadeTimer := $1F;
+        FlashTimer := $1F;
         asm
           mov si, offset EventDefs
           add si, 20h
@@ -4730,7 +4730,7 @@ begin
         PlaySfx(SfxBonusWarp);
         BonusWarp := True;
         FadeToColor($F, $3F, $3F, 0);
-        CheatFadeTimer := $A;
+        FlashTimer := $A;
       end;
     8: { MARK }
       begin
@@ -4772,7 +4772,7 @@ begin
           MsgRow := $53;
           MsgTimer := $1E;
           MsgText := 'ABRACADABRA';
-          CheatFadeTimer := $F;
+          FlashTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
           WarpTargetFound := True;
           WarpTargetX := WarpTargetX shl 5;
@@ -4791,7 +4791,7 @@ begin
       else
       begin
         FadeToColor($F, 0, $3F, 0);
-        CheatFadeTimer := $F;
+        FlashTimer := $F;
         if FlyMode = 0 then FlyMode := FlyAirboard;
       end;
     1: { BOUF }
@@ -4802,7 +4802,7 @@ begin
         begin
           InvincibleTime := $1770;
           FadeToColor($F, 0, $3F, 0);
-          CheatFadeTimer := $F;
+          FlashTimer := $F;
         end
         else
           InvincibleTime := 0;
@@ -4811,7 +4811,7 @@ begin
       if SpeedBoostTime = 0 then
       begin
         FadeToColor($F, 0, $3F, $3F);
-        CheatFadeTimer := $F;
+        FlashTimer := $F;
         SpeedBoostTime := $FA00;
         if SongLoaded then SetTempo(SongSpeed[2]);
       end
@@ -4931,7 +4931,7 @@ begin
   Button2 := False;
   Button3 := False;
   Button4 := False;
-  LoadPortrait(Weapon);
+  LoadWeaponIcon(Weapon);
   InitTileWindow;
   FillChar(Keys, $60, 0);
   LookCounter := 0;
@@ -4945,7 +4945,7 @@ begin
   TimeBonus := 0;
   GameTick := 0;
   RespawnTimer := 0;
-  CheatFadeTimer := 0;
+  FlashTimer := 0;
   EnemiesKilled := 0;
   ShakeX := 0;
   ShakeY := 0;
@@ -5023,10 +5023,10 @@ begin
         SongPlaying := False;
       end;
     end
-    else if CheatFadeTimer > 0 then
+    else if FlashTimer > 0 then
     begin
-      Dec(CheatFadeTimer);
-      if CheatFadeTimer = 0 then
+      Dec(FlashTimer);
+      if FlashTimer = 0 then
       begin
         if WarpTargetFound then
         begin

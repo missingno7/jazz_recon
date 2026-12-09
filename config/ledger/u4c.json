@@ -70,7 +70,7 @@
       "source": "src/PANEL.PAS"
     },
     {
-      "name": "Panel.LoadPortrait",
+      "name": "Panel.LoadWeaponIcon",
       "oracle": "4:3133",
       "length": 156,
       "class": "STRICT EXACT",
@@ -78,7 +78,7 @@
       "source": "src/PANEL.PAS"
     },
     {
-      "name": "Panel.LoadPortraitRows",
+      "name": "Panel.LoadWeaponIconRows",
       "oracle": "4:31CF",
       "length": 206,
       "class": "STRICT EXACT",

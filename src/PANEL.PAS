@@ -1,14 +1,14 @@
 unit Panel;
 { In-game status panel (mode X): time, ammo, score and lives counters drawn from latched digit glyphs, the energy
-  bar with its three difficulty variants, the character portrait and its sparkle effect (provisional name). }
+  bar with its three difficulty variants, the weapon picture and its sparkle effect (the unit name is ours). }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
 interface
 
 procedure DrawWord(Pos, Width: Integer; Value: Word);
-procedure LoadPortrait(Face: Word);
-procedure LoadPortraitRows(Rows: Integer; Face: Word);
+procedure LoadWeaponIcon(Slot: Word);
+procedure LoadWeaponIconRows(Rows: Integer; Slot: Word);
 procedure UpdateStatus;
 procedure InitStatus;
 
@@ -41,12 +41,12 @@ const
   PanelLevel = $6BF;
   PanelLives = $6AB;       { 2 digits }
   PanelAmmo = $6C8;        { 3 digits, the third at $6CC }
-  PanelPortrait = $13A;    { the weapon picture: PortraitCols bytes by PortraitRows rows in every plane }
+  PanelWeaponIcon = $13A;    { the weapon picture: IconCols bytes by IconRows rows in every plane }
   PanelBar = $695;         { the energy bar: one row of 16 bytes is built here, then copied to the next six rows }
   PanelBlank = $51;        { a byte in the unseen margin column of the panel row 0, latched to blank a digit }
-  PortraitCols = 16;
-  PortraitRows = 26;
-  PortraitFaceSize = $800; { bytes of one picture in PortraitBank: four planes of PortraitCols * PortraitRows, padded }
+  IconCols = 16;
+  IconRows = 26;
+  IconSize = $800; { bytes of one picture in WeaponIconBank: four planes of IconCols * IconRows, padded }
 
 { Copies one 2x7 byte digit glyph from video memory to Dst (write mode 1, latches). }
 procedure DrawGlyph(Dst, Digit: Word); assembler;
@@ -528,7 +528,7 @@ asm
 @done:
 end;
 
-{ The sparkle of the weapon icon: with the graphics controller function XOR, the portrait area (PanelPortrait, 26 rows
+{ The sparkle of the weapon icon: with the graphics controller function XOR, the icon (PanelWeaponIcon, 26 rows
   of 16 bytes) is overwritten with words of an arithmetic sequence (first word and step SeedA + $100, the step doubling
   by rotation every row): planes 0 and 1 with SeedA, then planes 2 and 3 with SeedB. UpdateStatus calls it with random
   seeds, so the picture dissolves into noise. }
@@ -547,8 +547,8 @@ asm
   out dx, ax
   mov ax, GcBitMaskLow
   out dx, ax
-  mov di, PanelPortrait
-  mov cx, PortraitRows
+  mov di, PanelWeaponIcon
+  mov cx, IconRows
   mov dx, VgaSeqData
   mov al, ds:[50h]
   mov al, 3
@@ -578,8 +578,8 @@ asm
   jne @a
   mov al, 0Ch
   out dx, al
-  mov di, PanelPortrait
-  mov cx, PortraitRows
+  mov di, PanelWeaponIcon
+  mov cx, IconRows
   mov ax, SeedB
   add ax, 100h
   mov si, ax
@@ -616,9 +616,9 @@ asm
   pop ds
 end;
 
-{ Copies the 64 x 26 picture of Face (the weapon slot, one picture of PortraitFaceSize bytes in PortraitBank) to
-  PanelPortrait, four planes of 16 bytes per row, and records Face as the picture shown (WeaponIconId). }
-procedure LoadPortrait(Face: Word); assembler;
+{ Copies the 64 x 26 picture of Slot (the weapon slot, one picture of IconSize bytes in WeaponIconBank) to
+  PanelWeaponIcon, four planes of 16 bytes per row, and records Slot as the picture shown (WeaponIconId). }
+procedure LoadWeaponIcon(Slot: Word); assembler;
 var
   RowSrc: Word;
 asm
@@ -631,13 +631,13 @@ asm
   mov dx, VgaGcIndex
   mov ax, GcModeCpuWrite
   out dx, ax
-  mov ax, Face
+  mov ax, Slot
   shl ax, 0Bh
-  lds si, PortraitBank
+  lds si, WeaponIconBank
   add si, ax
   mov RowSrc, si
-  mov bx, PanelPortrait
-  mov cx, PortraitRows
+  mov bx, PanelWeaponIcon
+  mov cx, IconRows
   mov dx, VgaSeqData
 @row:
   mov si, RowSrc
@@ -718,19 +718,19 @@ asm
   movsb
   movsb
   add bx, RowBytes
-  add RowSrc, PortraitCols * 4
+  add RowSrc, IconCols * 4
   dec cx
   jne @row
   pop ds
-  mov ax, Face
+  mov ax, Slot
   mov WeaponIconId, al
 end;
 
 { One step of the weapon picture sliding in from the top (UpdateStatus calls it once per frame with Rows = 0, 1, ..
-  25): the Rows rows shown so far move down by one row (latch copies, last row first), and image row 25 - Rows of Face
+  25): the Rows rows shown so far move down by one row (latch copies, last row first), and image row 25 - Rows of Slot
   is written into the top row, so the picture's bottom row comes first and ends on the last row after 26 steps. Rows = 0
   only writes the top row. }
-procedure LoadPortraitRows(Rows: Integer; Face: Word); assembler;
+procedure LoadWeaponIconRows(Rows: Integer; Slot: Word); assembler;
 var
   Unused: Word; { keeps frame size }
 asm
@@ -746,7 +746,7 @@ asm
   mov dx, VgaGcIndex
   mov ax, GcModeLatchCopyAlt
   out dx, ax
-  mov di, PanelPortrait
+  mov di, PanelWeaponIcon
   mov ax, Rows
   mov cx, RowBytes
   mul cx
@@ -771,8 +771,8 @@ asm
   movsb
   movsb
   movsb
-  sub di, RowBytes + PortraitCols
-  sub si, RowBytes + PortraitCols
+  sub di, RowBytes + IconCols
+  sub si, RowBytes + IconCols
   dec cx
   jne @mv
   pop ds
@@ -781,18 +781,18 @@ asm
   mov dx, VgaGcIndex
   mov ax, GcModeCpuWrite
   out dx, ax
-  mov ax, Face
+  mov ax, Slot
   shl ax, 0Bh
-  mov cx, PortraitRows - 1
+  mov cx, IconRows - 1
   sub cx, Rows
   shl cx, 6
   add ax, cx
-  lds si, PortraitBank
+  lds si, WeaponIconBank
   add si, ax
   mov dx, VgaSeqData
   mov al, 1
   out dx, al
-  mov di, PanelPortrait
+  mov di, PanelWeaponIcon
   movsb
   movsb
   movsb
@@ -811,7 +811,7 @@ asm
   movsb
   inc al
   out dx, al
-  mov di, PanelPortrait
+  mov di, PanelWeaponIcon
   movsb
   movsb
   movsb
@@ -830,7 +830,7 @@ asm
   movsb
   shl al, 1
   out dx, al
-  mov di, PanelPortrait
+  mov di, PanelWeaponIcon
   movsb
   movsb
   movsb
@@ -849,7 +849,7 @@ asm
   movsb
   shl al, 1
   out dx, al
-  mov di, PanelPortrait
+  mov di, PanelWeaponIcon
   movsb
   movsb
   movsb
@@ -875,10 +875,10 @@ end;
   shows the infinity sign and a blank); the energy bar every second frame. Only digits that changed are redrawn.
   The weapon picture is driven by WeaponIconId (the weapon whose picture is shown, or $F2..$FF during the sparkle) and
   WeaponIconRows (rows of the picture already slid in, 26 = complete):
-    Weapon <> WeaponIconId     the new picture slides in from the top, one row per frame (Rows := 0, LoadPortraitRows)
+    Weapon <> WeaponIconId     the new picture slides in from the top, one row per frame (Rows := 0, LoadWeaponIconRows)
     WeaponIconRows = -1        set by PlayLevel when the weapon key finds no other weapon with ammo: the picture sparkles
                                (SparkleFill with random seeds) for 14 frames (WeaponIconId counts down from $FF to $F1),
-                               then it is redrawn whole (LoadPortrait)
+                               then it is redrawn whole (LoadWeaponIcon)
   Weapon 0 shows no ammo count but the infinity sign. }
 procedure UpdateStatus;
 var
@@ -967,7 +967,7 @@ begin
     Dec(WeaponIconId);
     if (WeaponIconRows < 26) or (WeaponIconId <= $F1) then
     begin
-      LoadPortrait(Weapon);
+      LoadWeaponIcon(Weapon);
       WeaponIconId := Weapon;
       WeaponIconRows := 26;
     end
@@ -982,7 +982,7 @@ begin
   end
   else if (WeaponIconId = Weapon) and (WeaponIconRows < 26) then
   begin
-    LoadPortraitRows(WeaponIconRows, Weapon);
+    LoadWeaponIconRows(WeaponIconRows, Weapon);
     Inc(WeaponIconRows);
     WeaponIconId := Weapon;
   end
@@ -1044,7 +1044,7 @@ begin
   end;
   DrawWord(PanelWorld, 2, WorldCount);
   DrawWord(PanelLevel, 1, LevelNo + 1);
-  LoadPortraitRows(WeaponIconRows, Weapon);
+  LoadWeaponIconRows(WeaponIconRows, Weapon);
   Inc(WeaponIconRows);
   EnergyShown := 0;
   case DifficultyLevel of

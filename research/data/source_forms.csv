@@ -58,8 +58,8 @@ loc,routine,form,label,evidence
 4:2E6B,Panel.BarNormal,assembler,PROVEN,"hard: js, rep stosw"
 4:2F79,Panel.BarHard,assembler,PROVEN,"hard: js, rep stosw"
 4:307A,Panel.SparkleFill,assembler,PROVEN,"BPC cannot emit: cx,dx,si,di carried across the loop head 4:30AD; segment register loaded by mov ds, word ptr [0x164a] (4:307F); port access without reloading DX, or DX loaded before the constant value (4:3089; Port[]/PortW[] do value, then DX, per access); rol si, 1 (4:30D5). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
-4:3133,Panel.LoadPortrait,assembler,PROVEN,hard: movsb
-4:31CF,Panel.LoadPortraitRows,assembler,PROVEN,hard: movsb
+4:3133,Panel.LoadWeaponIcon,assembler,PROVEN,hard: movsb
+4:31CF,Panel.LoadWeaponIconRows,assembler,PROVEN,hard: movsb
 1:3BEE,Snapshot.GetPix,assembler,PROVEN,"BPC cannot emit: segment register loaded by mov es, ax (1:3BF4); mov ah, byte ptr [bp + 6] (1:3BF9). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
 1:3C1B,Snapshot.SaveScreenshot,asm statement,PROVEN,hard: int
 6:2D5F,Audio.FindEntry,asm statement,PROVEN,"hard: jcxz, loop"
@@ -142,7 +142,7 @@ loc,routine,form,label,evidence
 5:004D,Game.SetWaterRow,assembler,PROVEN,"BPC cannot emit: cx,di carried across the loop head 5:0064; segment register loaded by mov es, ax (5:005A); port access without reloading DX, or DX loaded before the constant value (5:0056; Port[]/PortW[] do value, then DX, per access); mov dl, byte ptr es:[di + 0x3abc] (5:006A). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 5:0098,Game.OrLatchRect,assembler,PROVEN,hard: movsw
 5:0384,Game.RestoreSpan,asm statement,PROVEN,hard: movsb
-5:075F,Game.FillFixedElement,asm statement,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 5:07BE; memory addressed through BX (5:07B4 mov ah, byte ptr es:[bx + 0x658]); segment register loaded by mov ds, word ptr [0x164a] (5:0796); and bx, 3 (5:07AB)"
+5:075F,Game.DrawBossBar,asm statement,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 5:07BE; memory addressed through BX (5:07B4 mov ah, byte ptr es:[bx + 0x658]); segment register loaded by mov ds, word ptr [0x164a] (5:0796); and bx, 3 (5:07AB)"
 5:0811,Game.DrawMirrorStrip,asm statement,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 5:0993; memory addressed through BX (5:0962 mov ah, byte ptr cs:[bx + 0x807]); segment register loaded by mov es, word ptr [0x164a] (5:0972); port access without reloading DX, or DX loaded before the constant value (5:0949; Port[]/PortW[] do value, then DX, per access)"
 5:09D5,Game.DrawSkyOrb,asm statement,PROVEN,"BPC cannot emit: bx,cl,di carried across the loop head 5:0A75; memory addressed through BX (5:0A4D mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:0A3F); port access without reloading DX, or DX loaded before the constant value (5:0A38; Port[]/PortW[] do value, then DX, per access)"
 5:0B1B,Game.DrawSkyBlock,asm statement,PROVEN,"BPC cannot emit: bx,ch,si,di carried across the loop head 5:0CAF; memory addressed through BX (5:0CA5 mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:0C86); port access without reloading DX, or DX loaded before the constant value (5:0C64; Port[]/PortW[] do value, then DX, per access)"

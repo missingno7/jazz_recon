@@ -38,7 +38,7 @@ var
   Bridges: array[0..3] of BridgeRec;
   { Owl boss: eggs still to lay, position and direction (its hatchlings follow them) }
   EggsLeft, OwlX, OwlY, OwlDir: Integer;
-  A_3DC0: array[0..4] of Integer;  { only cleared, by MoveDevanBoss }
+  Unread3DC0: array[0..4] of Integer;  { only cleared, by MoveDevanBoss }
   OwlTargetX: Integer;  { x the owl boss flies to, over the hero }
 
 implementation
@@ -1520,7 +1520,7 @@ begin
     begin
       Par19 := Hitpoints;
       EggsLeft := 0;
-      for I := 0 to 2 do A_3DC0[I] := 0;
+      for I := 0 to 2 do Unread3DC0[I] := 0;
     end;
     if Hitpoints > Par19 * 2 div 3 then
     begin
