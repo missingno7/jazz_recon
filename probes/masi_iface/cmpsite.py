@@ -51,7 +51,7 @@ mp=(pe/'MIPROBE.MAP').read_text('latin-1')
 pub={}
 for m in re.finditer(r'^\s+([0-9A-F]{4}):([0-9A-F]{4})\s+(\S+)\s*$',mp,re.M):
     pub.setdefault((int(m.group(1),16),int(m.group(2),16)),m.group(3))
-names={'StartPsm':'33FC','StopSong':'3503','PlaySample':'355C','StopVoice':'359D','SetVoicePan':'35D4','PollMusic':'364A','DRVFN05':'365E','SetTempo':'367B','SetMusicVolume':'3716','SetSfxVolume':'3730','DRVFN28':'374A'}
+names={'StartPsm':'33FC','StopSong':'3503','PlaySample':'355C','StopVoice':'359D','SetVoicePan':'35D4','PollMusic':'364A','SETMIXER':'365E','SetTempo':'367B','SetMusicVolume':'3716','SetSfxVolume':'3730','STOPALLVOICES':'374A'}
 def tf(r):
     nm=pub.get((r.a,r.b))
     return names.get(nm.upper()) if nm else None

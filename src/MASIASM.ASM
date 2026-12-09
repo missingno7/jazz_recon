@@ -30,9 +30,9 @@ endm
 
 	public	SetCodeAlias, DeltaDecode, DriverSetup, ShutdownDriver
 	public	GetDriverMode, GetDriverResult2, GetVersion, GetDriverInfo, GetDriverEntry, GetVoiceRec, StartPsm
-	public	StopSong, DrvFn09, DrvFn10, UploadSample, PlaySample, DrvFn13, StopVoice, DrvFn16
-	public	SetVoicePan, DrvFn19, DrvFn20, DrvFn02, DrvFn03, PollMusic, DrvFn05, SetTempo
-	public	DrvFn21, DrvFn22, AllocCardMem, FreeCardMem, DrvFn25, SetMusicVolume, SetSfxVolume, DrvFn28
+	public	StopSong, PauseSong, ResumeSong, UploadSample, PlaySample, StartVoice, StopVoice, SetVoiceVolume
+	public	SetVoicePan, VoiceActive, SetVoiceRate, OutputOn, OutputOff, PollMusic, SetMixer, SetTempo
+	public	InitCardHeap, LargestCardBlock, AllocCardMem, FreeCardMem, FreeCardTotal, SetMusicVolume, SetSfxVolume, StopAllVoices
 	public	GetDriverStatus
 
 MasiBanner	db	"Generic MASI Interface Routines v1.14a",0
@@ -43,10 +43,10 @@ MasiBanner	db	"Generic MASI Interface Routines v1.14a",0
 PlayerState	dd	0	; far pointer to the MLPR player state record (TMasiInfo, 5Ch bytes at MLPR+160h)
 CardEntry	dd	0	; far entry of the card module (alias selector : offset from card header +28h)
 MlprEntry	dd	0	; far entry of the MLPR module (offset from MLPR header +28h)
-MlprHook	dd	0	; far pointer to MLPR header +2Ch (a second MLPR routine; passed to the card in EAX at init)
+MlprHook	dd	0	; far pointer to MLPR header +2Ch (the song tick: the card driver calls it; passed in EAX at init)
 CardMode	dw	0	; card class returned in SI by card function 0: 0 PC speaker, 1 DMA digital, 2 Gravis Ultrasound
 CardResult2	dd	0	; EDI returned by card function 0
-CardStatus	dw	0	; AX returned by card function 0
+CardStatus	dw	0	; AX returned by card function 0 (Sound Blaster: DSP version)
 VoiceTable	dd	0	; far pointer to the 32 voice records of the MLPR module (MLPR header +58h)
 VoiceSize	dw	0	; size of one voice record (MLPR header +54h, 24h bytes)
 CodeAlias	dw	0	; code-alias selector of this segment (SetCodeAlias)
@@ -304,7 +304,7 @@ proc	StopSong
 endp	StopSong
 
 ; Card function 9 (unused by Jazz): AX := A.
-proc	DrvFn09
+proc	PauseSong
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -312,16 +312,16 @@ proc	DrvFn09
 	mov	bx,9
 	call	[CardEntry]
 	ret
-endp	DrvFn09
+endp	PauseSong
 
 ; Card function 10 (unused by Jazz).
-proc	DrvFn10
+proc	ResumeSong
 	uses	ds
 	CodeDS
 	mov	bx,10
 	call	[CardEntry]
 	ret
-endp	DrvFn10
+endp	ResumeSong
 
 ; Card function 18 (A = sample record, B = sample data): hands a loaded sample to the card (EAX = B, ECX = A).
 proc	UploadSample
@@ -350,7 +350,7 @@ proc	PlaySample
 endp	PlaySample
 
 ; Card function 13 (unused by Jazz).
-proc	DrvFn13
+proc	StartVoice
 	arg	A:word, B:dword
 	uses	ds
 	CodeDS
@@ -359,7 +359,7 @@ proc	DrvFn13
 	mov	bx,13
 	call	[CardEntry]
 	ret
-endp	DrvFn13
+endp	StartVoice
 
 ; Card function 15: stops the voice with handle A (AX).
 proc	StopVoice
@@ -373,7 +373,7 @@ proc	StopVoice
 endp	StopVoice
 
 ; Card function 16 (unused by Jazz).
-proc	DrvFn16
+proc	SetVoiceVolume
 	arg	A:word, B:word
 	uses	ds
 	CodeDS
@@ -382,9 +382,9 @@ proc	DrvFn16
 	mov	bx,16
 	call	[CardEntry]
 	ret
-endp	DrvFn16
+endp	SetVoiceVolume
 
-; Card function 17: sets voice A (AX) stereo position B (CX, -127 .. +127, presumably left to right).
+; Card function 17: sets voice A (AX) stereo position B (CX, -127 .. +127, negative = left).
 proc	SetVoicePan
 	arg	A:word, B:word
 	uses	ds
@@ -397,7 +397,7 @@ proc	SetVoicePan
 endp	SetVoicePan
 
 ; Card function 19 (unused by Jazz), returns AL.
-proc	DrvFn19
+proc	VoiceActive
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -406,10 +406,10 @@ proc	DrvFn19
 	call	[CardEntry]
 	xor	ah,ah
 	ret
-endp	DrvFn19
+endp	VoiceActive
 
 ; Card function 20 (unused by Jazz).
-proc	DrvFn20
+proc	SetVoiceRate
 	arg	A:word, B:word
 	uses	ds
 	CodeDS
@@ -418,27 +418,28 @@ proc	DrvFn20
 	mov	bx,20
 	call	[CardEntry]
 	ret
-endp	DrvFn20
+endp	SetVoiceRate
 
 ; Card function 2 (unused by Jazz).
-proc	DrvFn02
+proc	OutputOn
 	uses	ds
 	CodeDS
 	mov	bx,2
 	call	[CardEntry]
 	ret
-endp	DrvFn02
+endp	OutputOn
 
 ; Card function 3 (unused by Jazz).
-proc	DrvFn03
+proc	OutputOff
 	uses	ds
 	CodeDS
 	mov	bx,3
 	call	[CardEntry]
 	ret
-endp	DrvFn03
+endp	OutputOff
 
-; Card function 4 (timer tick): advances the song; called from the INT 8 handler and from long waits. All registers are kept.
+; Card function 4: refills the sound buffer, in which the song advances by the card's own clock;
+; called by the main loop, the INT 8 handler and the fades.
 proc	PollMusic
 	uses	ds
 	CodeDS
@@ -450,7 +451,7 @@ proc	PollMusic
 endp	PollMusic
 
 ; Card function 5(A: AX, B: CX): voice setup, see SetVoicesGame/SetVoicesMenu (A = voice count, B = C0h).
-proc	DrvFn05
+proc	SetMixer
 	arg	A:word, B:word
 	uses	ds
 	CodeDS
@@ -459,7 +460,7 @@ proc	DrvFn05
 	mov	bx,5
 	call	[CardEntry]
 	ret
-endp	DrvFn05
+endp	SetMixer
 
 ; Card function 6: sets the song tempo to A (AX; 7Dh = 125 normal, A0h = 160 fast).
 proc	SetTempo
@@ -473,16 +474,16 @@ proc	SetTempo
 endp	SetTempo
 
 ; Card function 21: called once at the end of InitDriver.
-proc	DrvFn21
+proc	InitCardHeap
 	uses	ds
 	CodeDS
 	mov	bx,21
 	call	[CardEntry]
 	ret
-endp	DrvFn21
+endp	InitCardHeap
 
 ; Card function 22 (unused by Jazz): returns a Longint (CX).
-proc	DrvFn22
+proc	LargestCardBlock
 	uses	ds
 	CodeDS
 	mov	bx,22
@@ -491,7 +492,7 @@ proc	DrvFn22
 	shr	ecx,16
 	mov	dx,cx
 	ret
-endp	DrvFn22
+endp	LargestCardBlock
 
 ; Card function 23(Len: Longint): allocates Len bytes of card memory; returns the handle, -1 when out of memory.
 proc	AllocCardMem
@@ -519,7 +520,7 @@ proc	FreeCardMem
 endp	FreeCardMem
 
 ; Card function 25 (unused by Jazz): returns a Longint (CX).
-proc	DrvFn25
+proc	FreeCardTotal
 	uses	ds
 	CodeDS
 	mov	bx,25
@@ -528,7 +529,7 @@ proc	DrvFn25
 	shr	ecx,16
 	mov	dx,cx
 	ret
-endp	DrvFn25
+endp	FreeCardTotal
 
 ; Card function 26: music volume A (AX, 1..F0h).
 proc	SetMusicVolume
@@ -552,14 +553,14 @@ proc	SetSfxVolume
 	ret
 endp	SetSfxVolume
 
-; Card function 28: called after the song and the voices were stopped (HYPOTHESIS: resets the card to silence).
-proc	DrvFn28
+; Card function 28: stops the song and all voices.
+proc	StopAllVoices
 	uses	ds
 	CodeDS
 	mov	bx,28
 	call	[CardEntry]
 	ret
-endp	DrvFn28
+endp	StopAllVoices
 
 ; GetDriverStatus: Word - AX returned by card initialisation.
 proc	GetDriverStatus

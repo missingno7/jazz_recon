@@ -414,7 +414,7 @@ begin
         FreeSfx;
       for I := 1 to 32 do
       begin
-        Sfx[I].Mode := 7;
+        Sfx[I].Pan := 7;
         Sfx[I].Instrument := $FFFF;
         Sfx[I].Data := -1;
         Sfx[I].Name[0] := #$FF;
@@ -434,7 +434,7 @@ begin
     begin
       ReadBlock(SceneFile, B1, 1);
       ReadBlock(SceneFile, W, 2);
-      Longint(Sfx[B1].PlayRate) := W;
+      Sfx[B1].PlayRate := W;
       if not SpeakerOnly then
         PlaySfx(B1);
     end
@@ -504,7 +504,7 @@ begin
     begin
       ReadBlock(SceneFile, B1, 1);
       ReadBlock(SceneFile, W, 2);
-      Longint(Sfx[B1].PlayRate) := W;
+      Sfx[B1].PlayRate := W;
       if not SpeakerOnly then
         PlaySfx(B1);
     end

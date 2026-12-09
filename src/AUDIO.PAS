@@ -116,7 +116,7 @@ var
 procedure UnloadDriver;
 procedure SetVoicesGame;
 procedure SetVoicesMenu;
-function LoadSfxFile(Name: string; var Smp: TMasiSample; Flags, Mode, Volume: Byte; Rate: Word): Integer;
+function LoadSfxFile(Name: string; var Smp: TMasiSample; Flags, Pan, Volume: Byte; Rate: Word): Integer;
 procedure StepSpeakerSfx;
 procedure PlaySfx(N: Word);
 procedure PlaySfxPan(N: Word; Pan: Integer);
@@ -140,41 +140,41 @@ procedure UnloadDriver;
 begin
   if DriverLoaded then
   begin
-    DrvFn28;
+    StopAllVoices;
     DoneDriver;
     FreeSoundImages;
     DriverLoaded := False;
   end;
 end;
 
-{ Mixer setup for the in-game song: DrvFn05(16, C0h) on an Ultrasound, else DrvFn05(8, C0h); the first argument is
-  presumably the number of channels. Sets VoiceCount (8 or 4). }
+{ Mixer setup for the in-game song: SetMixer(16, C0h) on an Ultrasound, else SetMixer(8, C0h); 8 and 16 are
+  the mixer voices (the song and the effects share them), C0h a gain of 0.75. Sets VoiceCount (8 or 4). }
 procedure SetVoicesGame;
 begin
   if GetDriverMode = 2 then
   begin
     VoiceCount := 8;
-    DrvFn05($10, $C0);
+    SetMixer($10, $C0);
   end
   else
   begin
     VoiceCount := 4;
-    DrvFn05(8, $C0);
+    SetMixer(8, $C0);
   end;
 end;
 
-{ As SetVoicesGame for the menu song, which uses DrvFn05(12, C0h) instead of 8 on the other cards. }
+{ As SetVoicesGame for the menu song, which uses SetMixer(12, C0h) instead of 8 on the other cards. }
 procedure SetVoicesMenu;
 begin
   if GetDriverMode = 2 then
   begin
     VoiceCount := 8;
-    DrvFn05($10, $C0);
+    SetMixer($10, $C0);
   end
   else
   begin
     VoiceCount := 4;
-    DrvFn05($C, $C0);
+    SetMixer($C, $C0);
   end;
 end;
 
@@ -191,7 +191,7 @@ end;
 
   Result: -1 nothing loaded (empty name, entry or file missing); otherwise the LoadSample result (0 ok). Smp.PlayRate
   is Rate (Hz); on any failure Smp.Instrument = FFFFh and Smp.Data = -1. }
-function LoadSfxFile(Name: string; var Smp: TMasiSample; Flags, Mode, Volume: Byte; Rate: Word): Integer;
+function LoadSfxFile(Name: string; var Smp: TMasiSample; Flags, Pan, Volume: Byte; Rate: Word): Integer;
 var
   Spare: Longint; { unused local, keeps frame layout }
   Res: Integer;
@@ -382,13 +382,13 @@ begin
       if IOResult <> 0 then Exit;
       Size := FileSize(F);
     end;
-    Smp.Reserved[2] := $FF;
+    Smp.Voice := $FF;
     Smp.Flags := Flags;
     Smp.Length := Size;
     Smp.LoopStart := 0;
     Smp.LoopEnd := Smp.Length;
     Res := LoadSample(F, Smp);
-    Smp.Mode := Mode;
+    Smp.Pan := Pan;
     Smp.Volume := Volume;
     Smp.PlayRate := Rate;
     Move(Name, Smp.Name, 13);
@@ -587,7 +587,7 @@ begin
 end;
 
 { Loads the level's 32 effects (SfxName/SfxRate from the level file) as digitized samples (Flags 10h: not delta coded;
-  Mode 7; Volume 40h), after freeing the previous ones; resets the voice rotation. A failed effect is left empty
+  pan 7, volume 40h), after freeing the previous ones; resets the voice rotation. A failed effect is left empty
   (Data = -1, Instrument = FFFFh). }
 procedure LoadSfx;
 var
@@ -598,7 +598,7 @@ begin
     if SfxLoaded then FreeSfx;
     for I := 1 to $20 do
     begin
-      Sfx[I].Mode := 7;
+      Sfx[I].Pan := 7;
       Sfx[I].Instrument := $FFFF;
       Sfx[I].Data := -1;
       if not SameSample(I, SfxRate[I], SfxName[I]) then
@@ -642,7 +642,7 @@ begin
   end;
 end;
 
-{ Silences everything: the PC speaker, or the song, the effect voices and the driver (DrvFn28). }
+{ Silences everything: the PC speaker, or the song, the effect voices and the driver (StopAllVoices). }
 procedure StopSound;
 var
   I: Integer;
@@ -655,7 +655,7 @@ begin
     if SfxLoaded then
       for I := 0 to VoiceCount - 1 do
         if Handles[I] <> $FFFF then StopVoice(Handles[I]);
-    DrvFn28;
+    StopAllVoices;
   end;
 end;
 
@@ -694,7 +694,7 @@ begin
   begin
     for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then StopVoice(Handles[I]);
-    DrvFn28;
+    StopAllVoices;
     FreeSample(MenuSelectSmp);
     FreeSample(MenuMoveSmp);
     MenuSfxLoaded := False;

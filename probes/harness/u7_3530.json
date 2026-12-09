@@ -44,7 +44,7 @@
    ],
    "types": [
     "type",
-    "TMasiInfo = record Unknown00: array[$00..$4F] of Byte; DosBuf1, DosBuf2: Pointer; end;"
+    "TMasiInfo = record State: Byte; Rest: array[$01..$57] of Byte; end;"
    ]
   },
   {

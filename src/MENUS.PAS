@@ -732,7 +732,7 @@ begin
       PollMusic;
     until MusicVolume = 1;
   if SoundReady and not SpeakerOnly then
-    DrvFn28;
+    StopAllVoices;
   FreeMenuSfx;
   SetTextMode;
   OpenFile('ENDING.000', F);
@@ -1003,7 +1003,7 @@ begin
     FreeSong;
   end;
   if SoundReady then
-    DrvFn28;
+    StopAllVoices;
 end;
 
 { The game session driver, called by the main menu after difficulty and episode were chosen or a save was loaded.

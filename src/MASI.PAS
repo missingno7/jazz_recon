@@ -52,48 +52,72 @@ type
   { Sample header, 60h bytes: the body of a DSMP chunk as stored in PSM files (STRONG, ProTracker Studio Module notes),
     followed by the 8-bit delta-coded sample data in the file. After loading, Data and PlayRate are runtime fields.
     Data overlays file bytes: a pointer to the sample (MasiMode 0, 1), the card memory handle (mode 2) or -1 (none).
-    Jazz builds its sound effect samples by hand (Audio.LoadSfxFile): Mode 7, Volume 40h, Reserved[2] = FFh. }
+    Jazz builds its sound effect samples by hand (Audio.LoadSfxFile): Pan 7, Volume 40h, Voice FFh. }
   TMasiSample = record
-    Flags: Byte;                     { bit 4 set: the data is not delta coded (Jazz effects set 10h); bit 7: looped }
+    Flags: Byte;                     { bit 3 converted for the card, 4 not delta coded (Jazz effects), 7 looped }
     FileName: array[0..7] of Char;
     InsName: TChunkId;
     Name: string[31];                { Pascal string; length byte FFh marks a sample shared with another entry }
     Data: Longint;
-    Reserved: array[0..2] of Byte;
+    Reserved: array[0..1] of Byte;
+    Voice: Byte;                     { mixer voice it last played on, FFh = none }
     Instrument: Word;                { instrument number, FFFFh = none (not entered into the song's sample table) }
     Length: Longint;
     LoopStart: Longint;
-    LoopEnd: Longint;
-    Unknown42: Byte;
-    Mode: Byte;
-    Volume: Byte;                    { default volume }
-    PlayRate: Longint;               { sampling rate in Hz, set by Jazz for its effects; 0 in the PSM files }
-    Rate: Longint;                   { sampling rate in Hz of a PSM sample }
+    LoopEnd: Longint;                { exclusive }
+    PanKind: Byte;                   { bit 0 surround, bit 1 centre, 0 = use Pan }
+    Pan: ShortInt;                   { start position, -127 left .. 127 right }
+    Volume: Byte;                    { start volume 0..7Fh }
+    PlayRate: Longint;               { rate in Hz PlaySample uses, set by Jazz for its effects; 0 in the PSM files }
+    Rate: Longint;                   { rate in Hz of note C-4 when a song plays the sample }
     Padding: array[0..18] of Byte;
   end;
 
   PMasiConfig = ^TMasiConfig;
   { Driver configuration, 44h bytes: the parameter block that SETUP.EXE stores in the card driver file (LoadSoundCard
-    copies it from the file, DrvLoad) plus the buffer fields InitDriver adds. Card specific; for the Sound Blaster driver
-    (MDRV004D) STRONG: +18h port (220h), +1Ch IRQ, +28h DMA channel, +30h mixing rate in Hz (SETUP.INT quality rates
-    44100, 32100, 20100, 12100), +3Ch DosSize 7000h. The other drivers keep their settings elsewhere (all zero). }
+    copies it from the file, DrvLoad) plus the buffer fields InitDriver adds. The fields are those of the Sound Blaster
+    driver (MDRV004D, DosSize 7000h); the block of the other drivers is all zero in their files. }
   TMasiConfig = record
     Size: Longint;                   { set to 44h by InitDriver }
-    Unknown04: array[$04..$33] of Byte;
+    Version, DriverVersion: Longint; { filled in by the driver: interface 114Ah, driver 290Ah = 2.90 }
+    Unknown0C: array[$0C..$0F] of Byte;
+    Flags: Longint;                  { bit 1 stereo allowed, bit 5 no card detection, bit 6 read the DMA counter }
+    Unknown14: Longint;
+    Port, Irq, Irq2: Longint;        { 220h, 7; Irq2 on the Ultrasound only }
+    Unknown24: Longint;
+    DmaIn, DmaOut: Longint;          { the Sound Blaster uses DmaOut }
+    MixRate: Longint;                { bytes per second, both channels together (20100) }
     DosBlock: Pointer;               { real-mode address of the driver's DOS buffer (InitDriver) }
     Unknown38: Longint;
     DosSize: Longint;                { size of that buffer in bytes, 0 = none }
-    Unknown40: Longint;
+    PollRate: Longint;               { interrupts per second when Flags bit 6 is clear; 0 = 70 }
   end;
 
   PMasiInfo = ^TMasiInfo;
-  { The player state record of the MLPR module (5Ch bytes at MLPR+160h; GetDriverInfo returns it). StartPsm fills +04h
-    channel count, +08h song data, +0Ch pattern list, +10h sample table, +14h work block, +18h OPL data; the driver
-    owns the rest. Unknown00[0] is a status byte the song player updates (Keyboard reads it for the music key). }
+  { The player state record of the MLPR module (5Ch bytes at MLPR+160h; GetDriverInfo returns it). StartPsm fills
+    in the song; the rest is kept by the song player. }
   TMasiInfo = record
-    Unknown00: array[$00..$4F] of Byte;
-    DosBuf1: Pointer;                { 400h-byte DOS buffer allocated by InitDriver }
-    DosBuf2: Pointer;                { 1000h-byte DOS buffer allocated by InitDriver }
+    State: Byte;                     { 0 playing, 1 stopped or ended, 2 paused }
+    MusicVolume, SfxVolume: Byte;
+    Unused03: Byte;
+    Channels, Voices: Word;          { channels of the song, voices of the mixer }
+    SongData, Patterns, Samples: Pointer;
+    InstrumentMap: Pointer;          { the song's Work block: sample number of each instrument }
+    Opl: Pointer;
+    Unused1C: Longint;
+    Line, LastLine: Longint;         { pattern line; -1 at the start }
+    Unknown28: Byte;
+    Tick, Speed, Tempo: Byte;        { a line lasts Speed ticks; Tempo * 2 div 5 ticks per second }
+    LinePtr, PatternPtr: Pointer;
+    DelayLeft, DelayAsked: Byte;     { pattern delay }
+    Jump: Byte;                      { 1 pattern loop, 2 break, at the end of the line }
+    LoopCount, OrderLoop: Byte;
+    Unused39: array[$39..$3B] of Byte;
+    BreakLine, LoopLine, LineCount: Longint;
+    OrderPos: Longint;
+    Unused4C: Longint;
+    LineTable: Pointer;              { 400h bytes of DOS memory allocated by InitDriver }
+    OrderTable: Pointer;             { 1000h bytes of DOS memory allocated by InitDriver }
   end;
 
 function AllocMem(Size: Longint): Pointer;
@@ -115,7 +139,7 @@ procedure ShutdownDriver;
 function GetDriverMode: Word;
 function GetDriverInfo: PMasiInfo;
 procedure UploadSample(var Smp; P: Pointer);
-procedure DrvFn21;
+procedure InitCardHeap;
 function AllocCardMem(Len: Longint): Longint;
 procedure FreeCardMem(Handle, Len: Longint);
 function StartPsm(var Rec, Key): Integer;
@@ -124,11 +148,11 @@ function PlaySample(var Smp): Word;
 procedure StopVoice(A: Word);
 procedure SetVoicePan(A: Word; B: Integer);
 procedure PollMusic;
-procedure DrvFn05(A, B: Word);
+procedure SetMixer(Voices, Gain: Word);
 procedure SetTempo(A: Word);
 procedure SetMusicVolume(A: Word);
 procedure SetSfxVolume(A: Word);
-procedure DrvFn28;
+procedure StopAllVoices;
 
 const
   { Which PSM chunks LoadPsm keeps: [0] CMNT, [1] DSMP, [2] PBOD, [3] SONG, [4] song TITL, [5] TITL in SONG,
@@ -177,7 +201,7 @@ procedure ShutdownDriver; external;
 function GetDriverMode; external;
 function GetDriverInfo; external;
 procedure UploadSample; external;
-procedure DrvFn21; external;
+procedure InitCardHeap; external;
 function AllocCardMem; external;
 procedure FreeCardMem; external;
 function StartPsm; external;
@@ -186,11 +210,11 @@ function PlaySample; external;
 procedure StopVoice; external;
 procedure SetVoicePan; external;
 procedure PollMusic; external;
-procedure DrvFn05; external;
+procedure SetMixer; external;
 procedure SetTempo; external;
 procedure SetMusicVolume; external;
 procedure SetSfxVolume; external;
-procedure DrvFn28; external;
+procedure StopAllVoices; external;
 {$L MASIASM.OBJ}
 
 { Allocates Size bytes of (moveable) global memory; nil when out of memory. }
@@ -307,7 +331,7 @@ end;
 { Starts the driver pair loaded by DrvLoad (Mlpr = MDRV000D image, Card = card module image): creates a writable alias
   of the object's code segment (CodeAlias) and executable aliases of both images, allocates Cfg.DosSize bytes of DOS
   memory, runs DriverSetup (which returns the card class, stored in MasiMode), then allocates the two DOS buffers of
-  the player state record and calls DrvFn21. Returns -2 when DOS memory is exhausted; otherwise the result of
+  the player state record and calls InitCardHeap. Returns -2 when DOS memory is exhausted; otherwise the result of
   DriverSetup (-1 is treated as failure by the caller). }
 function InitDriver(var Mlpr; var Card; var Cfg: TMasiConfig): Integer;
 var
@@ -343,19 +367,19 @@ begin
   InitDriver := DriverSetup(Cfg, CardAlias, CardSeg, MlprAlias, MlprSeg);
   MasiMode := GetDriverMode;
   Info := GetDriverInfo;
-  Info^.DosBuf1 := Pointer(GlobalDosAlloc($400) shl 16);
-  if Info^.DosBuf1 = nil then
+  Info^.LineTable := Pointer(GlobalDosAlloc($400) shl 16);
+  if Info^.LineTable = nil then
   begin
     InitDriver := -2;
     Exit;
   end;
-  Info^.DosBuf2 := Pointer(GlobalDosAlloc($1000) shl 16);
-  if Info^.DosBuf2 = nil then
+  Info^.OrderTable := Pointer(GlobalDosAlloc($1000) shl 16);
+  if Info^.OrderTable = nil then
   begin
     InitDriver := -2;
     Exit;
   end;
-  DrvFn21;
+  InitCardHeap;
 end;
 
 { Shuts the driver down (ShutdownDriver) and frees the DOS blocks and selectors made by InitDriver. }
@@ -366,8 +390,8 @@ begin
   ShutdownDriver;
   GlobalDosFree(Seg(DosBlock^));
   Info := GetDriverInfo;
-  GlobalDosFree(Seg(GetDriverInfo^.DosBuf1^));
-  GlobalDosFree(Seg(GetDriverInfo^.DosBuf2^));
+  GlobalDosFree(Seg(GetDriverInfo^.LineTable^));
+  GlobalDosFree(Seg(GetDriverInfo^.OrderTable^));
   FreeSelector(CodeAlias);
   FreeSelector(MlprAlias);
   FreeSelector(CardAlias);

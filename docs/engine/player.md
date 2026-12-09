@@ -29,8 +29,9 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
   one refresh. The refresh is **59.7 Hz**, not the timer's 70: `SetModeX` programs 527 lines (exactness.md). Difficulty
   Turbo sets `UseUnchain`, hence 70.1 Hz whenever `SetUpVideoMode` sets the mode; on HH94's normal route the planet approaches
   set it last, so Turbo measured 59.7 Hz too.
-  During the level the music driver is stepped once per pass (`PollMusic`); `SongPlaying` is only True in menus,
-  pause and loads, when the interrupt steps it instead.
+  During the level the sound buffer is refilled once per pass (`PollMusic`); `SongPlaying` is True in menus, scenes, after a
+  death until the respawn and from the level end on, when the interrupt refills it (too). The music's speed does not depend
+  on it (sound.md).
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
   pass (and once more when the page ring wraps, which affects play: exactness.md) and selects the display page (`VisPageOfs += $3ABC`). Things on a divider:
   every 4th pass `GameTick and 3 = 1`: demo macro byte or joystick sample; every 2nd: animation choice, status bar

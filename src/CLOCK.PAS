@@ -27,8 +27,8 @@ uses Dos, Audio, Globals, MASI;
 type
   Proc = procedure;
 
-{ Timer interrupt (IRQ 0, 70 Hz after StartTimer($46)): counts Ticks, runs the music driver step while a song plays under
-  the interrupt (SongPlaying; during a level the main loop steps it once per frame instead), counts SubSecond down
+{ Timer interrupt (IRQ 0, 70 Hz after StartTimer($46)): counts Ticks, refills the sound buffer while a song plays under
+  the interrupt (SongPlaying; during a level the main loop does it once per frame instead), counts SubSecond down
   from 69 and decrements TimeLeft each time it reaches 0 (so a "second" is 69 ticks), and chains the BIOS handler at
   its original rate: Accum gains 1000 per tick and the BIOS handler runs (and sends the EOI) when it reaches Period,
   that is 3.84 ticks at 70 Hz = 18.2 Hz. Otherwise it acknowledges the interrupt itself. }

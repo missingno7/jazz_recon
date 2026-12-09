@@ -5569,7 +5569,7 @@ begin
   begin
     FreeSfx;
     FreeSong;
-    DrvFn28;
+    StopAllVoices;
   end;
   SetBonusMode;
   FillBytes(Sfx[1], 32 * SizeOf(TMasiSample), 0);
@@ -5894,7 +5894,7 @@ begin
           if SoundReady then
           begin
             if SongLoaded then StopSound;
-            DrvFn28;
+            StopAllVoices;
           end;
           repeat
             if PausePage <> 0 then

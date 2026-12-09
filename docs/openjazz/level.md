@@ -125,11 +125,11 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 |---|---|---|
 | 2 | No stereo position (sound.cpp:165-203). | Effects of actors and shots are panned: driver pan = (column - ScrollCol - 41) * 3, -127..127, columns of 4 px, 41 = screen centre. Some hero sounds use fixed pan $14/$3C by facing; PlaySfx without pan is central (AUDIO.PlaySfxPan). |
 | 2 | One voice per effect number; a repeat restarts it; any number of different effects together (sound.cpp:682). | Four voices in strict rotation, no priorities: the 5th effect stops the oldest, even a longer one, and the same effect can overlap itself (AUDIO.PlaySfx). |
-| 2 | Fast feet: tempo factor 0.66 = 1.5 x faster; back to normal 6.25 s before the end (sound.cpp:466, jj1levelplayerframe.cpp:618). | Tempo byte 125 to 160 = 1.28 x, until the effect really ends (AUDIO.StartSong SongSpeed, GAME.UpdateHero). |
+| 2 | Fast feet: tempo factor 0.66 = 1.5 x faster; back to normal 6.25 s before the end (sound.cpp:466, jj1levelplayerframe.cpp:618). | Tempo 125 to 160, 50 to 64 ticks per second = 1.28 x, until the effect really ends (AUDIO.StartSong SongSpeed, GAME.UpdateHero). |
 | 2 | Invincibility end: effect 1 (INVULN) repeated over the last 2.2 s (jj1levelplayerframe.cpp:583). | The pickup's own Sample, twice: 120 and 60 passes before the end, not while hurt (GAME.UpdateSparkles). |
 | 2 | Tally sound only when the last has finished (jj1level.cpp:885). | SfxTally on every counting step, i.e. every 3rd pass (20/s), in the rotating voices (GAME.UpdateResultTally). |
 | 2 | Default volume music 50 %, effects 25 % (sound.cpp:86-87). | Music $A0 of $F0 (67 %), effects $F0 (100 %) (AUDIO.MusicVolume, SfxVolume). |
-| 3 | Sounds by exact name from SOUNDS.000 (sound.cpp:278, 568). | Name upper-cased, first 8 characters, first in SOUNDS.00n (n = first digit of the episode number), then SOUNDS.000 (AUDIO.LoadSfxFile). The HH94 level names are all upper case already. |
+| 3 | Sounds by exact name from SOUNDS.000 (sound.cpp:278, 568). | Name upper-cased, first 8 characters, first in SOUNDS.00n (n = first digit of the episode number), whose entries point into SOUNDS.000 (AUDIO.LoadSfxFile); in every episode but the first they are wrong for 8 sounds, e.g. BIRDY1 and SPRING1 start 346 bytes late and BLOCK1 is a piece of BIRDY1 (docs/engine/sound.md section 6). The HH94 level names are all upper case already. |
 
 ## 12 Level file: fields OpenJazz skips, misnames or does not know
 
@@ -166,7 +166,6 @@ Offsets follow LOADER.LoadLevel (its header comment is the full layout).
 
 ## Unsure
 
-- Music speed: how the MASI driver turns tempo into time (poll rate) is open on our side too (docs/engine/exactness.md); only the ratio 160/125 is certain.
 - Boss bar head: the vertical offset in OJ depends on its animation's FootOfs, not worked out; use the rule in section 9.
 - Spikes: the probe points are in different hero coordinates on the two sides; only the mask test and the number of points were compared.
 

@@ -192,12 +192,12 @@ begin
       else
       begin
         MusicVolume := 0;
-        if Info^.Unknown00[0] = 0 then StopSound;
+        if Info^.State = 0 then StopSound;
       end;
     end
     else if (Keys[ScanEquals] <> 0) and (MusicVolume < $F0) then
     begin
-      if Info^.Unknown00[0] <> 0 then StartSong;
+      if Info^.State <> 0 then StartSong;
       Inc(MusicVolume, 4);
       SavedMusicVolume := MusicVolume;
       if MusicVolume <= 1 then SetMusicVolume(1) else SetMusicVolume(SavedMusicVolume);
@@ -217,7 +217,7 @@ begin
   end;
   if SoundReady and SongLoaded and (Keys[ScanM] <> 0) then
   begin
-    if Info^.Unknown00[0] = 0 then StopSound else StartSong;
+    if Info^.State = 0 then StopSound else StartSong;
     Keys[ScanM] := 0;
   end;
 end;

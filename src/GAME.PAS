@@ -6216,7 +6216,7 @@ begin
       SetSfxVolume(SavedSfxVolume);
       PollMusic;
     until SavedMusicVolume = 1;
-  if SoundReady then DrvFn28;
+  if SoundReady then StopAllVoices;
 end;
 
 begin

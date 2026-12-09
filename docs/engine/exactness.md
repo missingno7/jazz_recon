@@ -9,7 +9,7 @@ BPC), RUN (also seen in the running original: traces, and a model that follows t
 | Clock | Rate | Counted by | Drives |
 |---|---|---|---|
 | display refresh | **59.7 Hz**, not 70 (RUN: 59.64 passes per 70 timer ticks) | nothing | one pass = the next whole refresh after the work is done |
-| pass | one per refresh | `GameTick` (from 0), `FrameParity`, all `...Timer` variables | everything in play, animations, fades, music polling (`PollMusic`) |
+| pass | one per refresh | `GameTick` (from 0), `FrameParity`, all `...Timer` variables | everything in play, animations, fades, refilling of the sound buffer (`PollMusic`; it does not set the music's speed) |
 | PIT interrupt | 1193180 / 17045 = 70.0 Hz | `Ticks`, `SubSecond` | `TimeLeft`: one "second" = **69 ticks** (0.986 s, about 58.8 passes); menus, planet approach |
 | BIOS 18.2 Hz | every 3.844 ticks | `ChainCount` | scene page time-outs |
 
@@ -18,7 +18,7 @@ Why 59.7: `SetModeX` (VMode) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keep
 by `SetUpVideoMode`; the planet approach always ends in `SetModeX`. So Turbo starts a planet at 59.7 Hz and goes to 70 Hz after the
 next scene screen (RUN: 59.7 in 50/0 and 51/0, which have no scene between; 70.1 in a level without approach). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
 
-- A pass that misses a refresh costs a whole refresh: nothing is skipped or caught up. Play and music slow down; `TimeLeft` does not.
+- A pass that misses a refresh costs a whole refresh: nothing is skipped or caught up. Play slows down; `TimeLeft` and the music do not (the music only if the gap exceeds the sound buffer, 23 to 100 ms).
   If drawing ends inside the retrace the rest of that retrace plus a full refresh is waited. SlowMotion (T) adds one refresh.
 - Real time enters play only through `TimeLeft` (Hard and Turbo end at 0; time bonus) and `itRoller` (`Ticks and $7F = 0` slows it down; no
   level file we hold contains one). Pause, menus and cheat entry put `TimeLeft` / `SubSecond` back.
@@ -207,7 +207,7 @@ the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $
 
 | # | Open point | What settles it |
 |---|---|---|
-| 1 | whether music tempo follows the poll rate (59.7 per s in levels, 70 in menus and loads) | listen / log driver request 4 in both; needs the driver's timing code |
+| 1 | music speed: settled (PROVEN, driver code). It does not follow the poll rate: 2 * tempo div 5 ticks per second everywhere, 50 normally and 64 in the speed boost (sound.md section 6) | - |
 | 2 | first level from the menus: settled (RUN). Pass 0 starts with `FrameParity` 1, `RandSeed` 0; parity at `GameTick` 1, 2, 3 is 1, 1, 0 because the ring wraps in passes 0 and 1 | - |
 | 3 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
 | 4 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |

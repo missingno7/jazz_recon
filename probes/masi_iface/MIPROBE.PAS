@@ -46,7 +46,7 @@ end;
 
 procedure S365E;  { 6:2D10..2D15 }
 begin
-  DrvFn05($10, $C0);
+  SetMixer($10, $C0);
 end;
 
 procedure S367B;  { 5:348B..3498 }
@@ -66,7 +66,7 @@ end;
 
 procedure S374A;
 begin
-  DrvFn28;
+  StopAllVoices;
 end;
 
 begin
