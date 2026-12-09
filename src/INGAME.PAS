@@ -1,5 +1,5 @@
 unit InGame;
-{ In-game menu, save/load slots, level-select helpers and the greetings box (provisional name). }
+{ In-game menu, save/load slots, level-select helpers and the greetings box. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

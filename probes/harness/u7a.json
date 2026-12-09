@@ -520,7 +520,7 @@
   },
   {
    "unit": "Audio",
-   "name": "CurSong",
+   "name": "SongKey",
    "storage": "var",
    "type": "string[8]",
    "offset": "0x6986",

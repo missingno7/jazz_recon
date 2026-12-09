@@ -1,6 +1,6 @@
 unit Panel;
 { In-game status panel (mode X): time, ammo, score and lives counters drawn from latched digit glyphs, the energy
-  bar with its three difficulty variants, the weapon picture and its sparkle effect (the unit name is ours). }
+  bar with its three difficulty variants, the weapon picture and its sparkle effect. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

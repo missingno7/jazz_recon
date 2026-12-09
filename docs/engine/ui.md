@@ -4,9 +4,9 @@ Labels: PROVEN = parsed against every shipped file or decided by complete data f
 no second witness; HYPOTHESIS = open. The source (`src/`) is the authority for flow; this page keeps formats and quirks.
 
 ## Screen flow
-`MainMenuLoop` (Menus): `StartupSetup` (config, sound card) -> optional command-line demo (`MacroMark`) -> `STARTUP.0SC` ->
-main menu. Items: 0 NEW GAME (`SelectDifficulty`, `EpisodeMenu`, `LevelEndFlow`, `EnterHiScore` unless `LevelResult = 1`
-or bonus-only), 1 LOAD GAME (`SelectSavedGame`, `ReadSaveFile`, `LevelEndFlow`), 2 `INSTRUCT.0SC`, 3 options
+`MainMenuLoop` (Menus): `StartupSetup` (config, sound card) -> optional command-line demo (`MacroRecordNo`) -> `STARTUP.0SC` ->
+main menu. Items: 0 NEW GAME (`SelectDifficulty`, `EpisodeMenu`, `RunGameSession`, `EnterHiScore` unless `LevelResult = 1`
+or bonus-only), 1 LOAD GAME (`SelectSavedGame`, `ReadSaveFile`, `RunGameSession`), 2 `INSTRUCT.0SC`, 3 options
 (`OptionsMenu`, `SaveConfig`), 4 `ORDER.0SC`, 5 quit (`END.0SC`, `ExitScreen`). Esc in the main menu also quits.
 Menus return events as integers. RunMenu (Menus) moves `Cur` itself and returns -11/11 left/right, 1111 ($457) select,
 -111 Esc, 3006 ($BBE) idle time-out; MenuInput (InGame, in-game menus) returns 1/-1 down/up, 11/-11, 1111 select,
@@ -17,7 +17,7 @@ demo steps show nothing there; v0.9, v1.0 and v1.1 ship MACRO.1..4. Bug: the fai
 idle time-out games skip the planet approaches and, with the joystick on, record a MACRO.1 (exactness.md, section 5).
 PROVEN (MainMenuLoop, asset listing).
 
-`LevelEndFlow` per level: scene `LevelScreenName`, loading banner (`ShowLevelTitle`), `StartLevel`, `PlayLevel`; then by
+`RunGameSession` per level: scene `LevelScreenName`, loading banner (`ShowLevelTitle`), `StartLevel`, `PlayLevel`; then by
 `LevelResult`: 1 ESC-menu quit (back to the menu, no hi-score), 2 finished (end scene `EndScreenName`), 5 secret exit,
 6 level skipped (event LAMER), 9 finished by a bonus warp (end scene, bonus level, `BONUS.0SC`, +1 life), 0 lost.
 `LevelResult = 4` is tested but no code sets it (dead branch). After a level's bonus warp only the
@@ -63,11 +63,11 @@ start position has no effect: `LoadLevel` overwrites `PlayerStartX/Y` from the l
 level's start. `UseUnchain` (the 70 Hz mode of Turbo) is not restored either. Everything else is a new game (3 lives, full energy, score 0, no ammunition or shields,
 `EventSpawned` cleared). The slot menu checks that LEVEL0.<world> and SPRITES.<world> exist. PROVEN.
 **MACRO.n** (demo recording; 1032 bytes): four words `BonusMapNo` ($FFFF in a level demo, which makes
-`EnterGraphics` play a level instead of a bonus map), `LevelNo`, `WorldNo`, difficulty, then 1024 input bytes, one per
+`PlayDemo` play a level instead of a bonus map), `LevelNo`, `WorldNo`, difficulty, then 1024 input bytes, one per
 4th game tick (level: `GameTick and 3 = 1`, bonus stage: `= 0`): bits 0-1 `JoyDirX + 1`, bits 2-3
 `JoyDirY + 1`, $10 fire, $20 next weapon, $40 jump, $80 last sample (level ends, demo stops). Recording (`MacroNo < 0`, started by
-the third command-line number after world and level, `MacroMark`) appends one byte per sample and writes
-MACRO.<-MacroNo> when the level ends or `MacroState` reaches $3FF; playback (`MacroNo > 0`) feeds the bytes into the joystick variables, so keys are not
+the third command-line number after world and level, `MacroRecordNo`) appends one byte per sample and writes
+MACRO.<-MacroNo> when the level ends or `MacroPos` reaches $3FF; playback (`MacroNo > 0`) feeds the bytes into the joystick variables, so keys are not
 recorded. `MacroKeyInt` replaces INT 9 during a demo: any key aborts it. PROVEN (Bonus, Game reader and writer).
 
 ## Scene files (.0SC), used by PlayScene (Scenes)

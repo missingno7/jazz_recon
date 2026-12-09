@@ -339,128 +339,128 @@ PsmPatternEntry_file,ins,,1,byte,ins,COMM,S18:ProTracker_Studio_Module.txt:88,,i
 PsmPatternEntry_file,vol,,1,byte,vol,COMM,S18:ProTracker_Studio_Module.txt:89,,if flag $20; 0-127
 PsmPatternEntry_file,effect,,1,byte,effect,COMM,S18:ProTracker_Studio_Module.txt:90,,if flag $10; comm_terms psm-effect
 PsmPatternEntry_file,param,,,byte,param,COMM,S18:ProTracker_Studio_Module.txt:91,,if flag $10; length depends on effect
-PaletteType,,,768,array[0..255] of RGBColor,PaletteType,PROV,S05:LBM 0206:065A (type PaletteType) ; S20:docs/notes/vga_names.md,,"Parameter of Palette 6:2766: 768 bytes (256 RGB triples, 6-bit DAC values) written to port 3C9h; Jazz type name not attested, LBM.PaletteType has the same role; layout of LBM.PaletteType itself not decoded | PROV: PaletteType (S20:tools/prove_u1a.py)"
-TChunkId,,,4,array[1..4] of Char,TChunkId,PROV,S20:tools/prove_masi.py,MASI,PSM chunk id
-TMasiSong,,,44,record,TMasiSong,PROV,S20:tools/prove_masi.py,MASI,LoadPsm result; SDFT chunk read over its start
-TMasiSong,Defaults,0,8,array[0..7] of Byte,Defaults,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,SampleCount,8,4,Longint,SampleCount,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,PatternCount,12,4,Longint,PatternCount,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,SongCount,16,4,Longint,SongCount,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Title,20,4,Pointer,Title,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Songs,24,4,Pointer,Songs,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Patterns,28,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Samples,32,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Work,36,4,Pointer,Work,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSong,Comment,40,4,Pointer,Comment,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,,,34,record,TMasiSongData,PROV,S20:tools/prove_masi.py,MASI,SONG node body (after a 4-byte next link) | IMPL: TMasiSongData (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
-TMasiSongData,Kind,0,8,array[0..7] of Char,Kind,PROV,S20:tools/prove_masi.py,MASI,IMPL: Kind (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
-TMasiSongData,Date,8,6,array[0..5] of Char,Date,PROV,S20:tools/prove_masi.py,MASI,
+PaletteType,,,768,array[0..255] of RGBColor,PaletteType,IMPL,"S05:LBM 0206:065A (type PaletteType) ; S20:docs/notes/vga_names.md ; S20:src data flow, Vga.Palette and MapPalette take it and Menus and Loader and Bonus fill it from file chunks and Vga.Palette writes its 768 bytes to the DAC",,"Parameter of Palette 6:2766: 768 bytes (256 RGB triples, 6-bit DAC values) written to port 3C9h; Jazz type name not attested, LBM.PaletteType has the same role; layout of LBM.PaletteType itself not decoded | PROV: PaletteType (S20:tools/prove_u1a.py)"
+TChunkId,,,4,array[1..4] of Char,TChunkId,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm compares four character chunk ids against PsmIds and TMasiSample.InsName and TPsmHeader and TPsmChunk use it",MASI,PSM chunk id
+TMasiSong,,,44,record,TMasiSong,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm fills it and Audio.LoadSong passes it and StartPsm and FreePsm read it",MASI,LoadPsm result; SDFT chunk read over its start
+TMasiSong,Defaults,0,8,array[0..7] of Byte,Defaults,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the SDFT chunk over the start of the record and nothing reads it afterwards",MASI,
+TMasiSong,SampleCount,8,4,Longint,SampleCount,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm increments it per DSMP chunk and nothing reads it",MASI,
+TMasiSong,PatternCount,12,4,Longint,PatternCount,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm increments it per PBOD chunk and nothing reads it",MASI,
+TMasiSong,SongCount,16,4,Longint,SongCount,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm increments it per SONG chunk and nothing reads it",MASI,
+TMasiSong,Title,20,4,Pointer,Title,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the top level TITL chunk into it and FreePsm frees it",MASI,
+TMasiSong,Songs,24,4,Pointer,Songs,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm links the SONG blocks from it and MASIASM.StartPsm searches the list through offset 18h",MASI,
+TMasiSong,Patterns,28,4,Pointer,Patterns,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm links the PBOD blocks from it and MASIASM.StartPsm hands offset 1Ch to the player",MASI,
+TMasiSong,Samples,32,4,Pointer,Samples,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm stores the 256 entry sample pointer table here and StartPsm hands it to the player",MASI,
+TMasiSong,Work,36,4,Pointer,Work,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm allocates 200h bytes and MASIASM.StartPsm copies it to the player state work area and FreePsm frees it",MASI,
+TMasiSong,Comment,40,4,Pointer,Comment,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the CMNT chunk into it and FreePsm frees it",MASI,
+TMasiSongData,,,34,record,TMasiSongData,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads each SONG chunk header into it behind the 4 byte link and MASIASM.StartPsm reads Channels and Opl from it",MASI,SONG node body (after a 4-byte next link) | IMPL: TMasiSongData (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
+TMasiSongData,Kind,0,8,array[0..7] of Char,Kind,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASIASM.FindSongNode compares these 8 characters with the key given to StartPsm ('MAINSONG')",MASI,IMPL: Kind (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
+TMasiSongData,Date,8,6,array[0..5] of Char,Date,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the 6 byte DATE sub-chunk into it and nothing reads it",MASI,
 TMasiSongData,Options,14,2,Word,Options,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Channels,16,1,Byte,Channels,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Unused,17,1,Byte,Unused,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Title,18,4,Pointer,Title,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Opl,22,4,Pointer,Opl,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Patterns,26,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,Samples,30,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,,,96,record,TMasiSample,PROV,S20:tools/prove_masi.py,MASI,"DSMP chunk body (PsmSampleChunk_file minus 8); Data overlays file bytes 2D-30 (pointer or driver handle, -1 = none); Flags bit 4 skips DeltaDecode | IMPL: TMasiSample (S20:src/AUDIO.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
-TMasiSample,Flags,0,1,Byte,Flags,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Channels,16,1,Byte,Channels,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads one byte into it and MASIASM.StartPsm copies it to the player channel count",MASI,
+TMasiSongData,Unused,17,1,Byte,Unused,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, the byte follows Channels and no code accesses it",MASI,
+TMasiSongData,Title,18,4,Pointer,Title,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the TITL sub-chunk into it and FreePsm frees it",MASI,
+TMasiSongData,Opl,22,4,Pointer,Opl,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the OPLH sub-chunk into it and MASIASM.StartPsm passes it to the player and FreePsm frees it",MASI,
+TMasiSongData,Patterns,26,4,Pointer,Patterns,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the PATT sub-chunk (order list) into it and FreePsm frees it",MASI,
+TMasiSongData,Samples,30,4,Pointer,Samples,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads the DSAM sub-chunk (sample list) into it and FreePsm frees it",MASI,
+TMasiSample,,,96,record,TMasiSample,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm reads each DSMP header into it and Audio.LoadSfxFile and Scenes build effect samples in it and LoadSample and FreeSample read it",MASI,"DSMP chunk body (PsmSampleChunk_file minus 8); Data overlays file bytes 2D-30 (pointer or driver handle, -1 = none); Flags bit 4 skips DeltaDecode | IMPL: TMasiSample (S20:src/AUDIO.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
+TMasiSample,Flags,0,1,Byte,Flags,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadSample skips delta decoding when bit 4 is set and Audio.LoadSfxFile stores the Flags argument",MASI,
 TMasiSample,FileName,1,8,array[0..7] of Char,FileName,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,InsName,9,4,TChunkId,InsName,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Name,13,32,string[31],Name,PROV,S20:tools/prove_masi.py,MASI,"IMPL: Name (S20:src/AUDIO.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
-TMasiSample,Data,45,4,Longint,Data,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Name,13,32,string[31],Name,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, Audio.LoadSfxFile moves a length prefixed name into it and FreeSfx tests the length byte FFh as shared marker",MASI,"IMPL: Name (S20:src/AUDIO.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
+TMasiSample,Data,45,4,Longint,Data,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadSample stores the buffer pointer or card handle or -1 and FreeSample and the driver read it",MASI,
 TMasiSample,Reserved,49,3,array[0..2] of Byte,Reserved,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Instrument,52,2,Word,Instrument,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Length,54,4,Longint,Length,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,LoopStart,58,4,Longint,LoopStart,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,LoopEnd,62,4,Longint,LoopEnd,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Unknown42,66,1,Byte,Unknown42,PROV,S20:tools/prove_masi.py,MASI,PROV: Unknown42 (S20:tools/prove_u6b.py)
+TMasiSample,Instrument,52,2,Word,Instrument,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadPsm indexes the sample table with it and FFFFh from Audio and Scenes marks no table entry",MASI,
+TMasiSample,Length,54,4,Longint,Length,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.LoadSample reads that many bytes of sample data and FreeSample passes it to FreeCardMem and Audio.LoadSfxFile stores the byte count",MASI,
+TMasiSample,LoopStart,58,4,Longint,LoopStart,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, Audio.LoadSfxFile sets it to 0 for the whole sample",MASI,
+TMasiSample,LoopEnd,62,4,Longint,LoopEnd,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, Audio.LoadSfxFile sets it to Length for the whole sample",MASI,
+TMasiSample,Unknown42,66,1,Byte,Unknown42,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, no src routine accesses the byte at offset 42h",MASI,PROV: Unknown42 (S20:tools/prove_u6b.py)
 TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Padding,77,19,array[0..18] of Byte,Padding,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,,,68,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,"InitDriver Cfg; Size := $44 before DriverSetup; size $44 also from DrvLoad LoadSoundCard Move count (pilot u4e_opus) | IMPL: TMasiConfig (S20:MDRV004D.MUS parameter block at ParamOfs+1 (SB: +18h port 0220h, +1Ch IRQ 7, +28h DMA 1, +30h rate 20100, +3Ch DosSize 7000h), SETUP.INT QualityRate list 44100/32100/20100/12100)"
-TMasiConfig,Size,0,4,Longint,Size,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,Unknown40,64,4,Longint,Unknown40,PROV,S20:tools/prove_masi.py,MASI,last 4 bytes of the $44-byte record; role unknown
-TMasiConfig,DosBlock,52,4,Pointer,DosBlock,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,DosSize,60,4,Longint,DosSize,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,Unknown04,4,48,array[$04..$33] of Byte,Unknown04,PROV,S20:src/MASI.PAS,,
-TMasiConfig,Unknown38,56,4,Longint,Unknown38,PROV,S20:src/MASI.PAS,,
-TMasiInfo,,,88,record,TMasiInfo,PROV,S20:tools/prove_masi.py,MASI,record returned by GetDriverInfo; buffers $400 and $1000 from GlobalDosAlloc
-TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,PROV,S20:tools/prove_masi.py,MASI,
-TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,PROV,S20:tools/prove_masi.py,MASI,
-TMasiInfo,Unknown00,0,80,array[$00..$4F] of Byte,Unknown00,PROV,S20:src/MASI.PAS,,
-AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table AnimDefs^ (Globals) | IMPL: AnimDef (S20:src/GLOBALS.PAS (w10_recs))
-AnimDef,Next,2,1,Byte,Next,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Next (S20:src/GLOBALS.PAS (w10_recs))
-AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Count (S20:src/GLOBALS.PAS (w10_recs))
-AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Frames (S20:src/GLOBALS.PAS (w10_recs))
-AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffX (S20:src/GLOBALS.PAS (w10_recs))
-AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffY (S20:src/GLOBALS.PAS (w10_recs))
-DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (Globals) | IMPL: DrawRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: DrawRec (S20:w11_shots engine_shots.md RenderFrame/DrawEntry PROVEN)
-DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosX (S20:src/GLOBALS.PAS (w10_recs))
-DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosY (S20:src/GLOBALS.PAS (w10_recs))
-DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: SprNo (S20:src/GLOBALS.PAS (w10_recs))
-TSpkSfx,,,8,record,TSpkSfx,PROV,S20:tools/prove_u6b.py,Audio,PC speaker effect record (packed) | IMPL: TSpkSfx (S20:src/AUDIO.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
-TSpkSfx,Base,0,2,Word,Base,PROV,S20:tools/prove_u6b.py,Audio,IMPL: Base (S20:src/AUDIO.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
-TSpkSfx,Step,2,2,Word,Step,PROV,S20:tools/prove_u6b.py,Audio,IMPL: Step (S20:src/AUDIO.PAS StepSpeakerSfx)
-TSpkSfx,Shift,4,1,Byte,Shift,PROV,S20:tools/prove_u6b.py,Audio,IMPL: Shift (S20:src/AUDIO.PAS StepSpeakerSfx)
-TSpkSfx,Phase,5,2,Word,Phase,PROV,S20:tools/prove_u6b.py,Audio,IMPL: Phase (S20:src/AUDIO.PAS SpeakerSfx)
-TSpkSfx,Dur,7,1,Byte,Dur,PROV,S20:tools/prove_u6b.py,Audio,IMPL: Dur (S20:src/AUDIO.PAS SpeakerSfx: entries with Dur = 0 are never started)
+TMasiConfig,,,68,record,TMasiConfig,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, Menus.InitSoundCard passes Cfg to LoadSoundCard and MASI.InitDriver and DriverSetup",MASI,"InitDriver Cfg; Size := $44 before DriverSetup; size $44 also from DrvLoad LoadSoundCard Move count (pilot u4e_opus) | IMPL: TMasiConfig (S20:MDRV004D.MUS parameter block at ParamOfs+1 (SB: +18h port 0220h, +1Ch IRQ 7, +28h DMA 1, +30h rate 20100, +3Ch DosSize 7000h), SETUP.INT QualityRate list 44100/32100/20100/12100)"
+TMasiConfig,Size,0,4,Longint,Size,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.InitDriver stores 44h before calling DriverSetup",MASI,
+TMasiConfig,Unknown40,64,4,Longint,Unknown40,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, no src routine accesses the dword at offset 40h",MASI,last 4 bytes of the $44-byte record; role unknown
+TMasiConfig,DosBlock,52,4,Pointer,DosBlock,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.InitDriver stores the DOS buffer address in it for the card driver",MASI,
+TMasiConfig,DosSize,60,4,Longint,DosSize,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.InitDriver reads it as the size of the DOS buffer to allocate",MASI,
+TMasiConfig,Unknown04,4,48,array[$04..$33] of Byte,Unknown04,IMPL,"S20:src/MASI.PAS ; S20:src data flow, no src routine accesses bytes 04h to 33h",,
+TMasiConfig,Unknown38,56,4,Longint,Unknown38,IMPL,"S20:src/MASI.PAS ; S20:src data flow, no src routine accesses the dword at offset 38h",,
+TMasiInfo,,,88,record,TMasiInfo,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASIASM.GetDriverInfo returns it and MASI.InitDriver and DoneDriver and Keyboard.VolumeKeys use it",MASI,record returned by GetDriverInfo; buffers $400 and $1000 from GlobalDosAlloc
+TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.InitDriver allocates 400h bytes into it and DoneDriver frees them",MASI,
+TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,IMPL,"S20:tools/prove_masi.py ; S20:src data flow, MASI.InitDriver allocates 1000h bytes into it and DoneDriver frees them",MASI,
+TMasiInfo,Unknown00,0,80,array[$00..$4F] of Byte,Unknown00,IMPL,"S20:src/MASI.PAS ; S20:src data flow, only Keyboard.VolumeKeys reads element 0 and the remaining bytes are never accessed",,
+AnimDef,,,64,record,AnimDef,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Loader.LoadLevel reads AnimDefs from the level file and Anims.QueueAnim and Game follow its frames and chain",,animation chain record of the table AnimDefs^ (Globals) | IMPL: AnimDef (S20:src/GLOBALS.PAS (w10_recs))
+AnimDef,Next,2,1,Byte,Next,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim follows Next as the chained animation for at most 9 links",,IMPL: Next (S20:src/GLOBALS.PAS (w10_recs))
+AnimDef,Count,6,1,Byte,Count,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Game.UpdateHero and Anims use it as the frame count with modulo and Actors compare frames against it",,IMPL: Count (S20:src/GLOBALS.PAS (w10_recs))
+AnimDef,Frames,7,19,array[0..18] of Byte,Frames,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim and SetAnimBox index it by frame to get the sprite number",,IMPL: Frames (S20:src/GLOBALS.PAS (w10_recs))
+AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim and SetAnimBox add it per frame to the sprite column",,IMPL: OffX (S20:src/GLOBALS.PAS (w10_recs))
+AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim and SetAnimBox add it per frame to the sprite row",,IMPL: OffY (S20:src/GLOBALS.PAS (w10_recs))
+DrawRec,,,8,record,DrawRec,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Game.RenderFrame and Anims.QueueAnim append entries to DrawQueue and Game.DrawEntry consumes them",,draw list entry of DrawQueue (Globals) | IMPL: DrawRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: DrawRec (S20:w11_shots engine_shots.md RenderFrame/DrawEntry PROVEN)
+DrawRec,PosX,0,2,Integer,PosX,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim writes the column and Game.BuildSpan and DrawEntry read it",,IMPL: PosX (S20:src/GLOBALS.PAS (w10_recs))
+DrawRec,PosY,2,2,Integer,PosY,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim writes the pixel row and Game.BuildSpan and DrawEntry read it",,IMPL: PosY (S20:src/GLOBALS.PAS (w10_recs))
+DrawRec,SprNo,4,2,Integer,SprNo,IMPL,"S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py ; S20:src data flow, Anims.QueueAnim writes the sprite number and Game.DrawEntry indexes FrameCode and FrameInfo with it",,IMPL: SprNo (S20:src/GLOBALS.PAS (w10_recs))
+TSpkSfx,,,8,record,TSpkSfx,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx loads entry N into the Spk state and StepSpeakerSfx sweeps the tone",Audio,PC speaker effect record (packed) | IMPL: TSpkSfx (S20:src/AUDIO.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
+TSpkSfx,Base,0,2,Word,Base,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx copies it to SpkBase and the frequency is Base plus the sine term",Audio,IMPL: Base (S20:src/AUDIO.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
+TSpkSfx,Step,2,2,Word,Step,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx copies it to SpkStep and each frame adds it to SpkPhase",Audio,IMPL: Step (S20:src/AUDIO.PAS StepSpeakerSfx)
+TSpkSfx,Shift,4,1,Byte,Shift,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx copies it to SpkShift and the sine is shifted right by it",Audio,IMPL: Shift (S20:src/AUDIO.PAS StepSpeakerSfx)
+TSpkSfx,Phase,5,2,Word,Phase,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx copies it to SpkPhase as the starting phase",Audio,IMPL: Phase (S20:src/AUDIO.PAS SpeakerSfx)
+TSpkSfx,Dur,7,1,Byte,Dur,IMPL,"S20:tools/prove_u6b.py ; S20:src data flow, Audio.SpeakerSfx copies it to SpkTicks and entries with 0 are not started",Audio,IMPL: Dur (S20:src/AUDIO.PAS SpeakerSfx: entries with Dur = 0 are never started)
 TMasiSample,Mode,67,1,Byte,Mode,PROV,S20:tools/prove_u6b.py,MASI,written by LoadSfxFile (7 for the effects)
-FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: FxRec (S20:w11_shots engine_shots.md UpdateFx PROVEN)
-FxRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,IMPL: X (S20:src/GLOBALS.PAS (w10_recs))
-FxRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,IMPL: Y (S20:src/GLOBALS.PAS (w10_recs))
-ActRec,,,42,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: ActRec (S20:src/GLOBALS.PAS (w11_actors))
-ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: ShotRec (S20:w11_shots engine_shots.md FireShot/UpdateShots PROVEN)
-EventRec,,,32,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: EventRec (S20:src/LOADER.PAS LoadLevel stores the event number in every template (w11_actors))
-THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,Menus,"one high score entry (table DS:1D6E, file HISCORES.)"
-THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
-THiScore,Score,8,4,Longint,Score,PROV,S20:tools/prove_u2.py,HiScores,
-TMenu,,,581,record,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),Menus,"menu record: rectangle, selection, title, 16 item strings (value parameter of DrawMenu/RedrawMenu, var of MoveCursor/RunMenu) | IMPL: TMenu (S20:src/MENUS.PAS (w10_recs))"
-BonusHit,,,8,record,BonusHit,PROV,S20:tools/prove_u3.py,,Bonus.Hits element
-BonusHit,Ev,0,2,Word,Ev,PROV,S20:tools/prove_u3.py,,event index
-BonusHit,X,2,2,Word,X,PROV,S20:tools/prove_u3.py,,
-BonusHit,Y,4,2,Word,Y,PROV,S20:tools/prove_u3.py,,
-BonusHit,Ofs,6,2,Word,Ofs,PROV,S20:tools/prove_u3.py,,map cell offset
-BonusTables,,,2304,record,BonusTables,PROV,S20:tools/prove_u3.py,,Bonus overlay of DS:80E6 (Tabs)
-BonusTables,RowOfs,10,1200,array[0..599] of Word,RowOfs,PROV,S20:tools/prove_u3.py,,
-BonusTables,FirstFrame,2048,256,array[0..127] of Word,FirstFrame,PROV,S20:tools/prove_u3.py,,first compiled frame per sprite
-BonusTables,Unused0,0,10,array[0..9] of Byte,Unused0,PROV,S20:src/BONUS.PAS,,
-BonusTables,Unused4BA,1210,838,array[$4BA..$7FF] of Byte,Unused4BA,PROV,S20:src/BONUS.PAS,,
-BonusEvent,,,16,record,BonusEvent,PROV,S20:tools/prove_u3.py,,"Bonus overlay of DS:C54C (Events, 16 records) | IMPL: BonusEvent (S20:BONUSMAP.027..029 data (all 0) ; S20:src/BONUS.PAS never accessed)"
-BonusEvent,Level,4,1,Byte,Level,PROV,S20:tools/prove_u3.py,,IMPL: Level (S20:src/BONUS.PAS UpdateBonus Level <= DifficultyLevel)
-BonusEvent,Anim,5,1,Byte,Anim,PROV,S20:tools/prove_u3.py,,IMPL: Anim (S20:src/BONUS.PAS AnimDefs^[Anim].Frames[Frame] ; S20:BONUSMAP.027 anims 11..15 name sprites 46..50)
-BonusEvent,Frame,6,1,Byte,Frame,PROV,S20:tools/prove_u3.py,,IMPL: Frame (S20:src/BONUS.PAS UpdateBonus advances it by FrameParity)
-BonusEvent,Kind,7,1,Byte,Kind,PROV,S20:tools/prove_u3.py,,IMPL: Kind (S20:src/BONUS.PAS UpdateBonus case Kind ; S20:BONUSMAP data)
-BonusEvent,Size,11,1,Byte,Size,PROV,S20:tools/prove_u3.py,,IMPL: Size (S20:src/BONUS.PAS passed as the Attr of ProjectSprite (copies stacked upward minus one) and tested > 1)
-BonusEvent,Sound,13,1,Byte,Sound,PROV,S20:tools/prove_u3.py,,IMPL: Sound (S20:src/BONUS.PAS PlaySfx(Sound) ; S20:BONUSMAP data (3 GODLIKE and 4 OW))
-BonusDrawRec,,,8,record,BonusDrawRec,PROV,S20:tools/prove_u3.py,,Bonus overlay of DS:E66A (DrawList)
-BonusDrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u3.py,,
-BonusDrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u3.py,,
-BonusDrawRec,Sprite,4,1,Byte,Sprite,PROV,S20:tools/prove_u3.py,,
-BonusDrawRec,Attr,5,1,Byte,Attr,PROV,S20:tools/prove_u3.py,,
-BonusDrawRec,Depth,6,2,Integer,Depth,PROV,S20:tools/prove_u3.py,,sort key
-BridgePt,,,4,record,BridgePt,PROV,S20:tools/prove_u8.py,,bridge plank point (two row values)
-BridgePt,Y0,0,2,Integer,Y0,PROV,S20:tools/prove_u8.py,,
-BridgePt,Y1,2,2,Integer,Y1,PROV,S20:tools/prove_u8.py,,
-BridgeRec,,,138,record,BridgeRec,PROV,S20:tools/prove_u8.py,,bridge slot (DS:3B90 x4)
-BridgeRec,Used,0,1,Byte,Used,PROV,S20:tools/prove_u8.py,,
-BridgeRec,X,1,2,Integer,X,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Y,3,2,Word,Y,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Cur,5,1,Byte,Cur,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Last,6,1,Byte,Last,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Spr,7,1,Byte,Spr,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Step,8,1,Byte,Step,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Hgt,9,1,Byte,Hgt,PROV,S20:tools/prove_u8.py,,
-BridgeRec,Pts,10,128,array[0..31] of BridgePt,Pts,PROV,S20:tools/prove_u8.py,,
-SpanRec,,,10,record,SpanRec,PROV,S20:tools/prove_u5.py,,"screen span record of SpanPages (Globals); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen | IMPL: SpanRec (S20:src/GLOBALS.PAS (w10_recs))"
-TrailRec,,,4,record,TrailRec,PROV,S20:tools/prove_u5.py,,hero position sample of HeroTrail (Game)
-TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,PlayerX (x in quarter pixels)
-TrailRec,TY,2,2,Integer,TY,PROV,S20:tools/prove_u5.py,,y
-RGBColor,,,3,record,RGBColor,PROV,S20:tools/prove_u1a.py,,"palette entry; record (not array) because StartLevel 1:2ED3 uses with LevelPal[I + $80] (4-byte with-temp) and copies entries with structured assignments (System BlockMove 10:0D2E, size 3)"
-RGBColor,R,0,1,Byte,R,PROV,S20:tools/prove_u1a.py,,6-bit DAC red
-RGBColor,G,1,1,Byte,G,PROV,S20:tools/prove_u1a.py,,6-bit DAC green
-RGBColor,B,2,1,Byte,B,PROV,S20:tools/prove_u1a.py,,6-bit DAC blue
-TileFlags,,,16384,array,TileFlags,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (EventSpawned^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
-SparkRec,,,6,record,SparkRec,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,sparkle/after-image record of SparkTab (Game) | IMPL: SparkRec (S20:src/GLOBALS.PAS (w10_recs))
+FxRec,,,9,record,FxRec,IMPL,"S20:tools/prove_u9.py ; S20:src data flow, Globals.SpawnFx routines fill 8 slots and ShotFx.UpdateFx moves and draws them",,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: FxRec (S20:w11_shots engine_shots.md UpdateFx PROVEN)
+FxRec,X,0,2,Integer,X,IMPL,"S20:tools/prove_u9.py ; S20:src data flow, ShotFx.SpawnFx routines write the column and UpdateFx adds Vx and passes it to QueueAnim",,IMPL: X (S20:src/GLOBALS.PAS (w10_recs))
+FxRec,Y,2,2,Integer,Y,IMPL,"S20:tools/prove_u9.py ; S20:src data flow, ShotFx.SpawnFx routines write the pixel row and UpdateFx adds Vy and passes it to QueueAnim",,IMPL: Y (S20:src/GLOBALS.PAS (w10_recs))
+ActRec,,,42,record,ActRec,IMPL,"S20:tools/prove_u9.py ; S20:src data flow, Actors.ActivateTileEvent copies an EventRec into it and Actors.UpdateActors and Game read and write its fields per frame",,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: ActRec (S20:src/GLOBALS.PAS (w11_actors))
+ShotRec,,,10,record,ShotRec,IMPL,"S20:tools/prove_u9.py ; S20:src data flow, ShotFx.FireShot fills 16 slots and ShotFx.UpdateShots moves and tests them",,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: ShotRec (S20:w11_shots engine_shots.md FireShot/UpdateShots PROVEN)
+EventRec,,,32,record,EventRec,IMPL,"S20:tools/prove_u1a.py ; S20:src data flow, Loader.LoadLevel reads 126 of them from the level file and Game.ActivateTileEvent copies one into ActorTab",,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/GLOBALS.PAS (w10_recs)) | IMPL: EventRec (S20:src/LOADER.PAS LoadLevel stores the event number in every template (w11_actors))
+THiScore,,,12,record,THiScore,IMPL,"S20:tools/prove_u2.py ; S20:src data flow, Menus.LoadHiScores and SaveHiScores read and write the table of it and EnterHiScore fills an entry",Menus,"one high score entry (table DS:1D6E, file HISCORES.)"
+THiScore,Name,0,8,string[7],Name,IMPL,"S20:tools/prove_u2.py ; S20:src data flow, Menus.EnterHiScore stores PlayerName in it and DrawHiScores draws it",HiScores,
+THiScore,Score,8,4,Longint,Score,IMPL,"S20:tools/prove_u2.py ; S20:src data flow, Menus.EnterHiScore compares PlayerScore with it and DrawHiScores prints it",HiScores,
+TMenu,,,581,record,TMenu,IMPL,"S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src data flow, Menus MainMenu and OptMenu and Dlg are of it and DrawMenu and RunMenu take it",Menus,"menu record: rectangle, selection, title, 16 item strings (value parameter of DrawMenu/RedrawMenu, var of MoveCursor/RunMenu) | IMPL: TMenu (S20:src/MENUS.PAS (w10_recs))"
+BonusHit,,,8,record,BonusHit,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus asm fills Hits with it for the event cells around the player and then walks it",,Bonus.Hits element
+BonusHit,Ev,0,2,Word,Ev,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus asm stores the event byte of the map cell and indexes Events with it",,event index
+BonusHit,X,2,2,Word,X,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus asm stores the map column times 32 and passes it to ProjectSprite",,
+BonusHit,Y,4,2,Word,Y,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus asm stores the map row times 32 and passes it to ProjectSprite",,
+BonusHit,Ofs,6,2,Word,Ofs,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus asm stores the map cell offset and a pickup clears Mem[EventSeg:Ofs]",,map cell offset
+BonusTables,,,2304,record,BonusTables,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus declares Tabs of it absolute BlockMask and InitTables and LoadSprites fill RowOfs and FirstFrame",,Bonus overlay of DS:80E6 (Tabs)
+BonusTables,RowOfs,10,1200,array[0..599] of Word,RowOfs,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.InitTables writes line offsets into it and nothing reads them",,
+BonusTables,FirstFrame,2048,256,array[0..127] of Word,FirstFrame,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.LoadSprites stores the first compiled frame per sprite and Bonus.DrawText and DrawSprites index it",,first compiled frame per sprite
+BonusTables,Unused0,0,10,array[0..9] of Byte,Unused0,IMPL,"S20:src/BONUS.PAS ; S20:src data flow, no code accesses the first 10 bytes",,
+BonusTables,Unused4BA,1210,838,array[$4BA..$7FF] of Byte,Unused4BA,IMPL,"S20:src/BONUS.PAS ; S20:src data flow, no code accesses bytes 4BAh to 7FFh",,
+BonusEvent,,,16,record,BonusEvent,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.LoadBonusMap reads 16 of them over EventDefs and UpdateBonus reads them through Hits",,"Bonus overlay of DS:C54C (Events, 16 records) | IMPL: BonusEvent (S20:BONUSMAP.027..029 data (all 0) ; S20:src/BONUS.PAS never accessed)"
+BonusEvent,Level,4,1,Byte,Level,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus processes the event only when Level is at most DifficultyLevel",,IMPL: Level (S20:src/BONUS.PAS UpdateBonus Level <= DifficultyLevel)
+BonusEvent,Anim,5,1,Byte,Anim,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus indexes AnimDefs with it",,IMPL: Anim (S20:src/BONUS.PAS AnimDefs^[Anim].Frames[Frame] ; S20:BONUSMAP.027 anims 11..15 name sprites 46..50)
+BonusEvent,Frame,6,1,Byte,Frame,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus advances it by FrameParity and wraps at the animation Count",,IMPL: Frame (S20:src/BONUS.PAS UpdateBonus advances it by FrameParity)
+BonusEvent,Kind,7,1,Byte,Kind,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus selects the effect (time gem exit bumper) with a case on it",,IMPL: Kind (S20:src/BONUS.PAS UpdateBonus case Kind ; S20:BONUSMAP data)
+BonusEvent,Size,11,1,Byte,Size,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus passes it as Attr to ProjectSprite and tests it greater than 1",,IMPL: Size (S20:src/BONUS.PAS passed as the Attr of ProjectSprite (copies stacked upward minus one) and tested > 1)
+BonusEvent,Sound,13,1,Byte,Sound,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.UpdateBonus passes it to PlaySfx",,IMPL: Sound (S20:src/BONUS.PAS PlaySfx(Sound) ; S20:BONUSMAP data (3 GODLIKE and 4 OW))
+BonusDrawRec,,,8,record,BonusDrawRec,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw appends it to DrawList and DrawSprites sorts and draws it",,Bonus overlay of DS:E66A (DrawList)
+BonusDrawRec,PosX,0,2,Integer,PosX,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw stores the screen X and DrawSprites draws at it",,
+BonusDrawRec,PosY,2,2,Integer,PosY,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw stores the screen Y and DrawSprites draws at it",,
+BonusDrawRec,Sprite,4,1,Byte,Sprite,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw stores the sprite number and DrawSprites selects the frame with it",,
+BonusDrawRec,Attr,5,1,Byte,Attr,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw stores the copy count and DrawSprites treats FFh as the hero",,
+BonusDrawRec,Depth,6,2,Integer,Depth,IMPL,"S20:tools/prove_u3.py ; S20:src data flow, Bonus.QueueDraw stores the depth and DrawSprites bubble sorts by it",,sort key
+BridgePt,,,4,record,BridgePt,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, Actors.StartBridge fills the 32 points of a bridge and UpdateBridge animates them",,bridge plank point (two row values)
+BridgePt,Y0,0,2,Integer,Y0,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, Actors.StartBridge sets it to the rest row and UpdateBridge moves it and draws the plank at it",,
+BridgePt,Y1,2,2,Integer,Y1,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, Actors.StartBridge sets the lowest sag row and UpdateBridge limits Y0 to it",,
+BridgeRec,,,138,record,BridgeRec,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, Actors.StartBridge claims one of four slots and UpdateBridge and ReleaseBridge use it",,bridge slot (DS:3B90 x4)
+BridgeRec,Used,0,1,Byte,Used,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge sets 1 and ReleaseBridge clears it and the slot search tests it",,
+BridgeRec,X,1,2,Integer,X,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores the actor column and UpdateBridge starts the plank walk from it",,
+BridgeRec,Y,3,2,Word,Y,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores the rest row and UpdateBridge uses it as the plank rest line",,
+BridgeRec,Cur,5,1,Byte,Cur,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, UpdateBridge writes the plank under the hero and 0 means none and reads it for the sag",,
+BridgeRec,Last,6,1,Byte,Last,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores PlankCount minus one and UpdateBridge loops to it",,
+BridgeRec,Spr,7,1,Byte,Spr,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores the plank sprite and UpdateBridge queues it per plank",,
+BridgeRec,Step,8,1,Byte,Step,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores PlankStep and UpdateBridge adds it to the column per plank",,
+BridgeRec,Hgt,9,1,Byte,Hgt,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge stores FrameHeight of the plank sprite and UpdateBridge uses it in the foot test",,
+BridgeRec,Pts,10,128,array[0..31] of BridgePt,Pts,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, StartBridge fills it and UpdateBridge reads and writes the plank rows",,
+SpanRec,,,10,record,SpanRec,IMPL,"S20:tools/prove_u5.py ; S20:src data flow, Game.BuildSpan and BuildBossBarSpan fill SpanPages and RestoreSpan and MarkSpanUnderwater consume them",,"screen span record of SpanPages (Globals); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen | IMPL: SpanRec (S20:src/GLOBALS.PAS (w10_recs))"
+TrailRec,,,4,record,TrailRec,IMPL,"S20:tools/prove_u5.py ; S20:src data flow, Game.UpdateHero stores positions in HeroTrail and reads two back to draw after-images",,hero position sample of HeroTrail (Game)
+TrailRec,TX,0,2,Integer,TX,IMPL,"S20:tools/prove_u5.py ; S20:src data flow, Game.UpdateHero stores PlayerX in it and adds it to the later PlayerX for the after-image column",,PlayerX (x in quarter pixels)
+TrailRec,TY,2,2,Integer,TY,IMPL,"S20:tools/prove_u5.py ; S20:src data flow, Game.UpdateHero stores PY in it and adds it to the later PY for the after-image row",,y
+RGBColor,,,3,record,RGBColor,IMPL,"S20:tools/prove_u1a.py ; S20:src data flow, Vga.Palette writes the three bytes of each entry to the DAC and Menus.GrayPalette reads and writes R G B by name",,"palette entry; record (not array) because StartLevel 1:2ED3 uses with LevelPal[I + $80] (4-byte with-temp) and copies entries with structured assignments (System BlockMove 10:0D2E, size 3)"
+RGBColor,R,0,1,Byte,R,IMPL,"S20:tools/prove_u1a.py ; S20:src data flow, Menus.GrayPalette weights it 30 percent into the grey value and Vga.Palette sends the first byte of each entry to the DAC",,6-bit DAC red
+RGBColor,G,1,1,Byte,G,IMPL,"S20:tools/prove_u1a.py ; S20:src data flow, Menus.GrayPalette weights it 59 percent into the grey value and Vga.Palette sends the second byte of each entry to the DAC",,6-bit DAC green
+RGBColor,B,2,1,Byte,B,IMPL,"S20:tools/prove_u1a.py ; S20:src data flow, Menus.GrayPalette weights it 11 percent into the grey value and Vga.Palette sends the third byte of each entry to the DAC",,6-bit DAC blue
+TileFlags,,,16384,array,TileFlags,IMPL,"S20:tools/prove_u8.py ; S20:src data flow, Globals.EventSpawned points to it and Game.ActivateTileEvent and Actors set and clear its entries per map cell",,array[0..255] of array[0..63] of Byte (EventSpawned^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
+SparkRec,,,6,record,SparkRec,IMPL,"S20:tools/prove_u5.py (build/workers/w8_u5d) ; S20:src data flow, Game.UpdateSparkles fills SparkTab entries with phase life and position and draws live ones",,sparkle/after-image record of SparkTab (Game) | IMPL: SparkRec (S20:src/GLOBALS.PAS (w10_recs))
 AnimDef,HotX,0,1,ShortInt,HotX,IMPL,S20:src/GLOBALS.PAS (w10_recs),,"x of the point where shots/spawned objects leave the sprite (FireShot(AnimDefs^[A].HotX + X, ...))"
 AnimDef,HotY,1,1,ShortInt,HotY,IMPL,S20:src/GLOBALS.PAS (w10_recs),,y of that point
 AnimDef,NextDX,3,1,ShortInt,NextDX,IMPL,S20:src/GLOBALS.PAS (w10_recs),,
@@ -510,18 +510,18 @@ TSlot,Active,12,1,Byte,Active,IMPL,S20:src/SCENES.PAS (w10_recs),,1 after CmdAni
 TSlot,Stamp,13,2,Word,Stamp,IMPL,S20:src/SCENES.PAS (w10_recs),,Ticks of the last frame shown
 TSlot,Pad,15,1,Byte,Pad,IMPL,S20:src/SCENES.PAS (w10_recs),,unreferenced
 TMenu,Style,12,1,Byte,Style,IMPL,S20:src/MENUS.PAS (w10_recs),,"$FF main menu (idle time-out), 1 options menu (value column), 0 dialog (was Flag)"
-TMenu,Unk35,53,11,array[0..10] of Byte,Unk35,PROV,S20:src/MENUS.PAS (w10_recs),,unreferenced (was Unk)
-TMenu,Unk240,576,5,array[0..4] of Byte,Unk240,PROV,S20:src/MENUS.PAS (w10_recs),,unreferenced (was Tail)
-TMenu,Left,0,2,Integer,Left,PROV,S20:src/MENUS.PAS,,
-TMenu,Top,2,2,Integer,Top,PROV,S20:src/MENUS.PAS,,
-TMenu,Right,4,2,Integer,Right,PROV,S20:src/MENUS.PAS,,
-TMenu,Bottom,6,2,Integer,Bottom,PROV,S20:src/MENUS.PAS,,
-TMenu,Cur,8,1,ShortInt,Cur,PROV,S20:src/MENUS.PAS,,
-TMenu,Prev,9,1,ShortInt,Prev,PROV,S20:src/MENUS.PAS,,
-TMenu,Last,10,1,Byte,Last,PROV,S20:src/MENUS.PAS,,
-TMenu,ItemH,11,1,Byte,ItemH,PROV,S20:src/MENUS.PAS,,
-TMenu,Title,13,40,string[39],Title,PROV,S20:src/MENUS.PAS,,
-TMenu,Items,64,512,array[0..15] of string[31],Items,PROV,S20:src/MENUS.PAS,,
+TMenu,Unk35,53,11,array[0..10] of Byte,Unk35,IMPL,"S20:src/MENUS.PAS (w10_recs) ; S20:src data flow, no src routine accesses bytes 35h to 3Fh",,unreferenced (was Unk)
+TMenu,Unk240,576,5,array[0..4] of Byte,Unk240,IMPL,"S20:src/MENUS.PAS (w10_recs) ; S20:src data flow, no src routine accesses bytes 240h to 244h",,unreferenced (was Tail)
+TMenu,Left,0,2,Integer,Left,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and DrawPanel use it as the left edge of the frame",,
+TMenu,Top,2,2,Integer,Top,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and DrawPanel use it as the top edge of the frame",,
+TMenu,Right,4,2,Integer,Right,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and DrawPanel use it as the right edge of the frame",,
+TMenu,Bottom,6,2,Integer,Bottom,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and DrawPanel use it as the bottom edge of the frame",,
+TMenu,Cur,8,1,ShortInt,Cur,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.RunMenu changes it on keys and joystick and MoveCursor and DrawMenu highlight that item",,
+TMenu,Prev,9,1,ShortInt,Prev,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.MoveCursor redraws the item Prev and sets it to Cur",,
+TMenu,Last,10,1,Byte,Last,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.RunMenu clamps Cur to it and DrawMenu loops items 0 to Last",,
+TMenu,ItemH,11,1,Byte,ItemH,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and MoveCursor advance the item rows by it",,
+TMenu,Title,13,40,string[39],Title,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu draws it as the menu title",,
+TMenu,Items,64,512,array[0..15] of string[31],Items,IMPL,"S20:src/MENUS.PAS ; S20:src data flow, Menus.DrawMenu and MoveCursor draw Items[I] and UpdateSoundLabels and others rewrite the texts",,
 EventRec,Difficulty,0,1,Byte,Difficulty,IMPL,S20:src/GLOBALS.PAS (w10_recs),,"difficulty gate: 3 easy only, 4 normal only, 5 easy+normal, else minimum difficulty level (ActivateTileEvent)"
 EventRec,Shots,1,1,Byte,Shots,IMPL,S20:src/GLOBALS.PAS (w10_recs),,shots before the actor stops firing (0 = unlimited); the actor copy counts down
 EventRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/GLOBALS.PAS (w10_recs),,effect animation of SpawnFxRise on activation (water trigger actor)
@@ -540,7 +540,7 @@ EventRec,MoveDelay,15,1,Byte,MoveDelay,IMPL,S20:src/GLOBALS.PAS (w10_recs),,Move
 EventRec,MoveTimer,16,1,Byte,MoveTimer,IMPL,S20:src/GLOBALS.PAS (w10_recs),,incremented every update
 EventRec,AnimSpeed,17,1,Byte,AnimSpeed,IMPL,S20:src/GLOBALS.PAS (w10_recs),,AnimTimer limit [label of the same role: G_EDIT 'Animation spd'; not proven]
 EventRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/GLOBALS.PAS (w10_recs),,counts up; at > AnimSpeed AnimFrame advances
-EventRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/GLOBALS.PAS (w10_recs),,unreferenced
+EventRec,Unk13,19,1,Byte,Unk13,IMPL,"S20:src/GLOBALS.PAS (w10_recs) ; S20:src data flow, no routine in src reads or writes the field and the Unk name marks an unattested meaning at offset $13",,unreferenced
 EventRec,Sample,21,1,Byte,Sample,IMPL,S20:src/GLOBALS.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
 EventRec,Par16,22,1,Byte,Par16,IMPL,S20:src/GLOBALS.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
 EventRec,Par17,23,1,Byte,Par17,IMPL,S20:src/GLOBALS.PAS (w10_recs),,kind-dependent (SpawnMinion P17: parent actor)
@@ -570,7 +570,7 @@ ActRec,MoveDelay,15,1,Byte,MoveDelay,IMPL,S20:src/GLOBALS.PAS (w10_recs),,MoveTi
 ActRec,MoveTimer,16,1,Byte,MoveTimer,IMPL,S20:src/GLOBALS.PAS (w10_recs),,incremented every update
 ActRec,AnimSpeed,17,1,Byte,AnimSpeed,IMPL,S20:src/GLOBALS.PAS (w10_recs),,AnimTimer limit [label of the same role: G_EDIT 'Animation spd'; not proven]
 ActRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/GLOBALS.PAS (w10_recs),,counts up; at > AnimSpeed AnimFrame advances
-ActRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/GLOBALS.PAS (w10_recs),,unreferenced
+ActRec,Unk13,19,1,Byte,Unk13,IMPL,"S20:src/GLOBALS.PAS (w10_recs) ; S20:src data flow, no routine in src reads or writes the field and the Unk name marks an unattested meaning at offset $13",,unreferenced
 ActRec,Sample,21,1,Byte,Sample,IMPL,S20:src/GLOBALS.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
 ActRec,Par16,22,1,Byte,Par16,IMPL,S20:src/GLOBALS.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
 ActRec,Par17,23,1,Byte,Par17,IMPL,S20:src/GLOBALS.PAS (w10_recs),,kind-dependent (SpawnMinion P17: parent actor)
@@ -666,19 +666,19 @@ BonusEvent,Unused0,0,4,array[0..3] of Byte,Unused0,IMPL,S20:BONUSMAP.027..029 da
 BonusEvent,Unused8,8,3,array[8..10] of Byte,Unused8,IMPL,"S20:BONUSMAP.027..029 data (byte 8: 1 for events 1 2 5 and 0 for 3 4, byte 9: 3 for all, byte 10: 0) ; S20:src/BONUS.PAS never accessed",,not read by JAZZ.EXE; purpose unknown
 BonusEvent,UnusedC,12,1,Byte,UnusedC,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/BONUS.PAS never accessed,,unused
 BonusEvent,UnusedE,14,2,array[14..15] of Byte,UnusedE,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/BONUS.PAS never accessed,,unused
-TLongRec,,,4,record,TLongRec,PROV,S20:src/MASI.PAS,,declared in MASI
-TLongRec,Lo,0,2,Word,Lo,PROV,S20:src/MASI.PAS,,
-TLongRec,Hi,2,2,Word,Hi,PROV,S20:src/MASI.PAS,,
-TPtrRec,,,4,record,TPtrRec,PROV,S20:src/MASI.PAS,,declared in MASI
-TPtrRec,Ofs,0,2,Word,Ofs,PROV,S20:src/MASI.PAS,,
-TPtrRec,Seg,2,2,Word,Seg,PROV,S20:src/MASI.PAS,,
-TPsmHeader,,,12,record,TPsmHeader,PROV,S20:src/MASI.PAS,,declared in MASI
-TPsmHeader,Id,0,4,TChunkId,Id,PROV,S20:src/MASI.PAS,,
-TPsmHeader,Size,4,4,Longint,Size,PROV,S20:src/MASI.PAS,,
-TPsmHeader,Kind,8,4,TChunkId,Kind,PROV,S20:src/MASI.PAS,,
-TPsmChunk,,,8,record,TPsmChunk,PROV,S20:src/MASI.PAS,,declared in MASI
-TPsmChunk,Id,0,4,TChunkId,Id,PROV,S20:src/MASI.PAS,,
-TPsmChunk,Size,4,4,Longint,Size,PROV,S20:src/MASI.PAS,,
+TLongRec,,,4,record,TLongRec,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr casts the Longint Delta to it to split the low and high words",,declared in MASI
+TLongRec,Lo,0,2,Word,Lo,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr adds the low word of Delta to the pointer offset",,
+TLongRec,Hi,2,2,Word,Hi,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr multiplies the high word of Delta by SelectorInc and adds it to the segment",,
+TPtrRec,,,4,record,TPtrRec,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr casts the Pointer P to it to read segment and offset",,declared in MASI
+TPtrRec,Ofs,0,2,Word,Ofs,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr adds the low word of Delta to the offset of the pointer",,
+TPtrRec,Seg,2,2,Word,Seg,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.AddPtr adds the high word of Delta times SelectorInc to the segment of the pointer",,
+TPsmHeader,,,12,record,TPsmHeader,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm reads the 12 byte PSM file header into it",,declared in MASI
+TPsmHeader,Id,0,4,TChunkId,Id,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm compares it with PsmIds[0] ('PSM ')",,
+TPsmHeader,Size,4,4,Longint,Size,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm uses it as the end position of the chunk loop",,
+TPsmHeader,Kind,8,4,TChunkId,Kind,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm compares it with PsmIds[1] ('FILE')",,
+TPsmChunk,,,8,record,TPsmChunk,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm reads the 8 byte chunk header into it for every chunk and sub-chunk",,declared in MASI
+TPsmChunk,Id,0,4,TChunkId,Id,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm compares it with the PsmIds entries to select the chunk handler",,
+TPsmChunk,Size,4,4,Longint,Size,IMPL,"S20:src/MASI.PAS ; S20:src data flow, MASI.LoadPsm uses it as the byte count to read or skip",,
 Be16,,,2,array[0..1] of Byte,Be16,PROV,S20:src/SNAPSHOT.PAS,,declared in Snapshot
 Be32,,,4,array[0..3] of Byte,Be32,PROV,S20:src/SNAPSHOT.PAS,,declared in Snapshot
 IffPbmHeader,,,40,record,IffPbmHeader,PROV,S20:src/SNAPSHOT.PAS,,declared in Snapshot
@@ -700,12 +700,12 @@ IffPbmHeader,XAspect,34,1,Byte,XAspect,PROV,S20:src/SNAPSHOT.PAS,,
 IffPbmHeader,YAspect,35,1,Byte,YAspect,PROV,S20:src/SNAPSHOT.PAS,,
 IffPbmHeader,PageWidth,36,2,Be16,PageWidth,PROV,S20:src/SNAPSHOT.PAS,,
 IffPbmHeader,PageHeight,38,2,Be16,PageHeight,PROV,S20:src/SNAPSHOT.PAS,,
-Proc,,,4,procedure,Proc,PROV,S20:src/CLOCK.PAS,,declared in Clock
-StarArr,,,2048,array[0..1023] of Integer,StarArr,PROV,S20:src/APPROACH.PAS,,declared in Approach
-TSoundParams,,,68,array[0..67] of Byte,TSoundParams,PROV,S20:src/DRVLOAD.PAS,,declared in DrvLoad
-TCardHeader,,,52,record,TCardHeader,PROV,S20:src/DRVLOAD.PAS,,declared in DrvLoad
-TCardHeader,Pad,0,48,array[0..47] of Byte,Pad,PROV,S20:src/DRVLOAD.PAS,,
-TCardHeader,ParamOfs,48,4,Longint,ParamOfs,PROV,S20:src/DRVLOAD.PAS,,
-AnimArr,,,8256,array[0..128] of AnimDef,AnimArr,PROV,S20:src/GLOBALS.PAS,,declared in Globals
-SinArr,,,2048,array[0..1023] of Integer,SinArr,PROV,S20:src/GLOBALS.PAS,,declared in Globals
-TileMap,,,32768,array[0..255] of array[0..63] of Word,TileMap,PROV,S20:src/GLOBALS.PAS,,declared in Globals
+Proc,,,4,procedure,Proc,IMPL,"S20:src/CLOCK.PAS ; S20:src data flow, Clock.TimerInt calls the saved INT 8 vector through the cast Proc(OldInt8) and nothing else uses it",,declared in Clock
+StarArr,,,2048,array[0..1023] of Integer,StarArr,IMPL,"S20:src/APPROACH.PAS ; S20:src data flow, Approach allocates StarX StarY and StarZ as 2048 byte arrays of 1024 slots (512 stars plus their erase copies)",,declared in Approach
+TSoundParams,,,68,array[0..67] of Byte,TSoundParams,IMPL,"S20:src/DRVLOAD.PAS ; S20:src data flow, DrvLoad.LoadSoundCard fills it from the card image and Menus.InitSoundCard passes the Cfg variable through it",,declared in DrvLoad
+TCardHeader,,,52,record,TCardHeader,IMPL,"S20:src/DRVLOAD.PAS ; S20:src data flow, DrvLoad.LoadSoundCard casts the loaded card image to it and reads ParamOfs from offset 30h",,declared in DrvLoad
+TCardHeader,Pad,0,48,array[0..47] of Byte,Pad,IMPL,"S20:src/DRVLOAD.PAS ; S20:src data flow, DrvLoad declares the first 48 bytes of the card header as filler and no code accesses them",,
+TCardHeader,ParamOfs,48,4,Longint,ParamOfs,IMPL,"S20:src/DRVLOAD.PAS ; S20:src data flow, DrvLoad.LoadSoundCard adds it to the image address to find the parameter block copied into the sound parameters",,
+AnimArr,,,8256,array[0..128] of AnimDef,AnimArr,IMPL,"S20:src/GLOBALS.PAS ; S20:src data flow, Globals.AnimDefs points to it and Loader reads 129 animations into it",,declared in Globals
+SinArr,,,2048,array[0..1023] of Integer,SinArr,IMPL,"S20:src/GLOBALS.PAS ; S20:src data flow, Globals.SinTab and SinPtr have this type and SinMul and CosMul read it",,declared in Globals
+TileMap,,,32768,array[0..255] of array[0..63] of Word,TileMap,IMPL,"S20:src/GLOBALS.PAS ; S20:src data flow, LevelTiles points to it and Loader fills it and Game.CellFree and ActivateTileEvent read it",,declared in Globals

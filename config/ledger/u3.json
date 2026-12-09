@@ -102,7 +102,7 @@
       "source": "src/BONUS.PAS"
     },
     {
-      "name": "Bonus.DrawFloorFast",
+      "name": "Bonus.DrawFloorHalf",
       "oracle": "3:1E47",
       "length": 2213,
       "class": "STRICT EXACT",

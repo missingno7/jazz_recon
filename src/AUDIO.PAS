@@ -1,6 +1,5 @@
 unit Audio;
-{ Sound and music: PC speaker effects, digitized effects from SAMPLES\ or the SOUNDS.00x archive, PSM songs
-  (provisional unit name).
+{ Sound and music: PC speaker effects, digitized effects from SAMPLES\ or the SOUNDS.00x archive, PSM songs.
 
   Effects are numbered 1..32 (0 = none). The level file names them (SfxName[1..32], 8-character archive entry names)
   and gives each a sampling rate (SfxRate); LoadSfx loads all 32 into Sfx. Events and actors only carry the number.
@@ -95,7 +94,7 @@ var
   Song: TMasiSong;
   Cfg: TMasiConfig;
   Info: PMasiInfo;               { player state record of the driver (GetDriverInfo) }
-  CurSong: string[8];            { name of the song block StartPsm looks up ('MAINSONG') }
+  SongKey: string[8];            { name of the song block StartPsm looks up ('MAINSONG') }
   MenuMoveSmp: TMasiSample;      { JUMPA11, PlayMenuSfx(1): cursor movement }
   MenuSelectSmp: TMasiSample;    { ORB10S, PlayMenuSfx(2): selection }
   Sfx: array[1..32] of TMasiSample;
@@ -624,10 +623,10 @@ begin
       SetVoicesMenu
     else
       SetVoicesGame;
-    CurSong := 'MAINSONG';
+    SongKey := 'MAINSONG';
     if SongLoaded then
     begin
-      StartPsm(Song, CurSong[1]);
+      StartPsm(Song, SongKey[1]);
       SongSpeed[0] := $7D;
       SongSpeed[2] := $A0;
       if MusicVolume <= 0 then

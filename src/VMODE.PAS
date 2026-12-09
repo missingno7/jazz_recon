@@ -1,6 +1,5 @@
 unit VMode;
-{ Video mode switching: BIOS text mode 3, VGA mode 13h and the planar (unchained, "mode X") variants of it
-  (provisional unit name).
+{ Video mode switching: BIOS text mode 3, VGA mode 13h and the planar (unchained, "mode X") variants of it.
 
   Registers programmed here (all by port, the BIOS is only used for modes 3 and 13h):
     3C4h/3C5h  sequencer: index 2 = map mask (0Fh = write all four planes), index 4 = memory mode

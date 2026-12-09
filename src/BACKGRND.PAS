@@ -1,6 +1,6 @@
 unit Backgrnd;
 { Level background: palette animation, full redraw and (BACKGRND.OBJ) the strips drawn at the edges of the window when
-  it scrolls (provisional unit name).
+  it scrolls.
 
   Window and ring.  The playfield is a window of 81 byte columns by 167 rows.  Its top left corner, level pixel
   (ScrollX, ScrollY), is at PageBaseOfs, which runs from FirstPage to RingLast; scrolling moves PageBaseOfs, so only

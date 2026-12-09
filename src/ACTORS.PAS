@@ -1,6 +1,5 @@
 unit Actors;
-{ Actors: the per-frame update of enemies, pickups, platforms and bosses, bridges, and the end of a level
-  (provisional unit name).
+{ Actors: the per-frame update of enemies, pickups, platforms and bosses, bridges, and the end of a level.
 
   UpdateActors runs once per frame over the 48 slots of ActorTab: firing, animation, one movement routine chosen by
   IntelType (jump table), removal far from the screen, and queueing the sprite. X is in columns of 4 pixels, y in

@@ -1,6 +1,6 @@
 unit Clock;
 { Timer: replaces the INT 8 handler to run the PIT at a game-chosen rate, counts ticks and chains the original
-  handler at its original 18.2 Hz rate (provisional name). }
+  handler at its original 18.2 Hz rate. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

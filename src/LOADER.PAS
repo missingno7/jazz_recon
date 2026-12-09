@@ -1,6 +1,6 @@
 unit Loader;
 { Program start-up and level start: banner, command line, memory, exit and heap-error handlers; loading of the level,
-  block, sprite, font and panel files; split-screen set-up; palettes of the level themes (provisional name).
+  block, sprite, font and panel files; split-screen set-up; palettes of the level themes.
 
   Memory is taken in 17 segments, segscr[1..17]:
       1       scratch: file input, sprite compiler output
@@ -1216,7 +1216,7 @@ end;
 
 { Program start: hardware checks, command line, memory, keyboard and timer. Command line (a leading - / : \ is ignored,
   case does not matter): PATH=dir (where the configuration files are), VGA, CONFIG / SETUP / C (SetupRequested), the
-  debug word LAMEPLAY followed by "w l [m]" (world w, level l; m = MacroMark: missing = ordinary menu, 0 = start the
+  debug word LAMEPLAY followed by "w l [m]" (world w, level l; m = MacroRecordNo: missing = ordinary menu, 0 = start the
   level at once on difficulty 1, m > 0 = ask the difficulty, play and record the macro m; see MainMenuLoop) or "B n"
   (bonus stage n, as BonusStart); anything else prints the usage and halts. }
 procedure InitJazz;
@@ -1332,8 +1332,8 @@ begin
             Val(ParamStr(I + 2), LevelNo, J);
             BonusMapNo := 0;
           end;
-          MacroMark := -1;
-          if I + 3 <= ParamCount then Val(ParamStr(I + 3), MacroMark, J);
+          MacroRecordNo := -1;
+          if I + 3 <= ParamCount then Val(ParamStr(I + 3), MacroRecordNo, J);
           I := ParamCount + 1;
         end
         else

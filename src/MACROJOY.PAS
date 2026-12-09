@@ -1,5 +1,5 @@
 unit MacroJoy;
-{ Macro record/playback and joystick polling (provisional name). }
+{ Macro record/playback and joystick polling. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
@@ -28,15 +28,15 @@ var
   Button1, Button2, Button3, Button4: Boolean;
   MacroBuf: array[0..1023] of Byte;
   MacroNo: Integer;
-  MacroMark: Integer;
-  MacroState: Word;
+  MacroRecordNo: Integer;
+  MacroPos: Word;
 
 implementation
 
 uses Crt, Globals;
 
 { Loads MACRO.<N> (demo recording): the words BonusMapNo, LevelNo, WorldNo and difficulty, then 1024 input bytes.
-  On an I/O error N becomes -1; otherwise playback starts at byte 0 (MacroState). }
+  On an I/O error N becomes -1; otherwise playback starts at byte 0 (MacroPos). }
 procedure LoadMacro(var N: Integer);
 var
   F: file;
@@ -55,7 +55,7 @@ begin
     N := -1
   else
   begin
-    MacroState := 0;
+    MacroPos := 0;
     MacroNo := N;
   end;
 end;
@@ -231,5 +231,5 @@ begin
   Button3 := False;
   Button4 := False;
   MacroNo := 0;
-  MacroMark := -1;
+  MacroRecordNo := -1;
 end.

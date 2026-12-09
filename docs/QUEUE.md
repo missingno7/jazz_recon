@@ -36,8 +36,9 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 Independent review and corrections; KB and symbol-map checkers in the gate; runtime observation (tools/observe.py); exactness and
 visual pages; comprehension test (a model of the hero against 23 000 recorded passes); unit names.
 
-### Done (wave 15)
-Two cold readers went through the source as newcomers; their gaps are fixed. No worker is running.
+### Done (waves 15-16)
+Two cold readers went through the source as newcomers; their gaps are fixed. Every provisional name in `src/` was audited
+against its data flow (about 640 rows: confirmed, 17 renamed, 11 left provisional). No worker is running.
 
 ### Next
 Nothing required. Open points: docs/engine/exactness.md section 6 and docs/DEBT.md. Optional, owner's choice: retire matching-phase

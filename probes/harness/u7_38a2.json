@@ -158,7 +158,7 @@
   },
   {
    "unit": "MacroJoy",
-   "name": "MacroMark",
+   "name": "MacroRecordNo",
    "storage": "var",
    "type": "Integer",
    "offset": "0x4276",
@@ -166,7 +166,7 @@
   },
   {
    "unit": "MacroJoy",
-   "name": "MacroState",
+   "name": "MacroPos",
    "storage": "var",
    "type": "Word",
    "offset": "0x4278",

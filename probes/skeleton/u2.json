@@ -185,8 +185,8 @@
    "decl": "procedure StepDrops"
   },
   "2:051B": {
-   "name": "ISqrt",
-   "decl": "function ISqrt(N: Longint): Integer",
+   "name": "HalfSqrt",
+   "decl": "function HalfSqrt(N: Longint): Integer",
    "kind": "func",
    "result": 2
   },
@@ -215,8 +215,8 @@
    "decl": "procedure StopMenuSong"
   },
   "2:183D": {
-   "name": "EnterGraphics",
-   "decl": "procedure EnterGraphics(Dummy: Word)"
+   "name": "PlayDemo",
+   "decl": "procedure PlayDemo(Dummy: Word)"
   },
   "2:0634": {
    "name": "DrawTitleFx",
@@ -235,8 +235,8 @@
    "decl": "procedure ShowLevelTitle(Kind: Integer)"
   },
   "2:14C7": {
-   "name": "LevelEndFlow",
-   "decl": "procedure LevelEndFlow"
+   "name": "RunGameSession",
+   "decl": "procedure RunGameSession"
   },
   "2:18CC": {
    "name": "UpdateSoundLabels",
@@ -1451,7 +1451,7 @@
    },
    {
     "unit": "MacroJoy",
-    "name": "MacroMark",
+    "name": "MacroRecordNo",
     "type": "Integer",
     "storage": "var",
     "offset": "0x4276",
@@ -1459,7 +1459,7 @@
    },
    {
     "unit": "MacroJoy",
-    "name": "MacroState",
+    "name": "MacroPos",
     "type": "Word",
     "storage": "var",
     "offset": "0x4278",

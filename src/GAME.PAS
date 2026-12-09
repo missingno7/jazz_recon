@@ -1,7 +1,7 @@
 unit Game;
-{ The level: main loop PlayLevel, hero update, pickups and tile events, frame drawing, results screen and cheats
-  (provisional unit name).  Frame drawing (RenderFrame): everything drawn is a DrawQueue entry. The screen is a ring of
-  three pages in video memory (see Vga): while one display page is shown the other is drawn. A page is first cleaned
+{ The level: main loop PlayLevel, hero update, pickups and tile events, frame drawing, results screen and cheats.
+  Frame drawing (RenderFrame): everything drawn is a DrawQueue entry. The screen is a ring
+  of three pages in video memory (see Vga): while one display page is shown the other is drawn. A page is first cleaned
   by restoring the rectangle of every sprite drawn on it two frames ago from the clean background copy (RestoreSpan,
   rectangles in SpanPages), then the rectangles of the new entries are recorded (BuildSpan), the entries are drawn
   (DrawEntry; sprites with Attr bit 7 last), foreground tiles are blitted back over the sprites (DrawForegroundTiles), and
@@ -5081,8 +5081,8 @@ begin
       begin
         if MacroNo > 0 then
         begin
-          Code := MacroBuf[MacroState];
-          Inc(MacroState);
+          Code := MacroBuf[MacroPos];
+          Inc(MacroPos);
           JoyDirX := (Code and 3) - 1;
           JoyDirY := ((Code shr 2) and 3) - 1;
           FirePressed := (Code and MacroFire) = MacroFire;
@@ -5153,11 +5153,11 @@ begin
             if FirePressed then Code := Code + MacroFire;
             if NextWeaponPressed then Code := Code + MacroNextWeapon;
             if JumpPressed then Code := Code + MacroJump;
-            if (LevelEndTimer > 0) or (MacroState >= $3FF) then
+            if (LevelEndTimer > 0) or (MacroPos >= $3FF) then
             begin
               Code := Code + MacroEnd;
-              MacroBuf[MacroState] := Code;
-              Inc(MacroState);
+              MacroBuf[MacroPos] := Code;
+              Inc(MacroPos);
               BonusMapNo := $FFFF;
               SaveMacro(-MacroNo);
               Write(#7);
@@ -5166,8 +5166,8 @@ begin
             end
             else
             begin
-              MacroBuf[MacroState] := Code;
-              Inc(MacroState);
+              MacroBuf[MacroPos] := Code;
+              Inc(MacroPos);
             end;
           end;
         end

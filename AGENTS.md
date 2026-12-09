@@ -8,7 +8,7 @@ itself - meaningful names, accurate types, natural structure, original algorithm
 Data formats and non-obvious mechanics are documented only as by-products where the source does not already say it;
 other executables/tools are evidence, reconstructed only if that substantially helps JAZZ.EXE; OpenJazz work is out
 of scope. Pace: full speed, 7-10 matching workers in parallel.
-Read docs/README.md (index), docs/10_next_steps.md, docs/13_semantic_recovery.md and docs/LEDGER.md first;
+Read docs/README.md (index), docs/QUEUE.md, docs/13_semantic_recovery.md and docs/LEDGER.md first;
 docs/COMPILER.md (proven compiler facts, mismatch triage order) before any matching work.
 
 ## Hard rules

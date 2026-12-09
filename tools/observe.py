@@ -129,7 +129,7 @@ def prepare(world, level, macro, diff, bonus=0xFFFF):
         out = out[:1023] + bytes([0x85]) * (1024 - len(out[:1023]))
         (g / 'MACRO.1').write_bytes(struct.pack('<4H', bonus, level, world, diff) + out)
 
-WORDS = ['GameTick', 'PlayerX', 'PlayerY', 'HeroSpeedX', 'HeroSpeedY', 'PlayerVy', 'ScrollX', 'ScrollY', 'MacroState', 'JumpPower',
+WORDS = ['GameTick', 'PlayerX', 'PlayerY', 'HeroSpeedX', 'HeroSpeedY', 'PlayerVy', 'ScrollX', 'ScrollY', 'MacroPos', 'JumpPower',
          'WaterLevel', 'FlyMode', 'IdleTimer', 'DeathTimer', 'RespawnTimer']
 BYTES = ['FrameParity', 'FacingRight', 'SlideMode', 'LevelEndTimer', 'FeetFree', 'HeadFree', 'JumpPressed', 'SubSecond']
 LO, HI = 0, 0xF710

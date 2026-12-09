@@ -1,6 +1,6 @@
 unit SprComp;
 { Bitmap scaler and the three compilers that turn a sprite or glyph bitmap into a 286 routine drawing it into planar
-  video memory (provisional names). The routines end in RETF; callers set the sequencer map-mask register
+  video memory. The routines end in RETF; callers set the sequencer map-mask register
   (DX = 3C5h) and DI/SI, see DrawEntry. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}

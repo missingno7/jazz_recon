@@ -1,6 +1,5 @@
 unit Vga;
 { VGA helpers: retrace waits, wipes, plane selection and write modes, page start, palette loading and fades.
-  (Provisional unit name.)
 
   The game runs in unchained 320x200 (four planes, start address in bytes of one plane); menus and scenes use
   mode 13h.  Video memory during play, per plane:
@@ -66,7 +65,7 @@ var
   SkyPal: array[0..2] of PaletteType;   { one table of 768 sky colours, one for every three level rows }
   BasePal: PaletteType;                   { the level palette as loaded }
   CyclePal: PaletteType;                   { colour cycling: 8 steps of 16 colours for 70h.., 8 for F0h.. }
-  Pal577C: PaletteType;
+  Unused577C: PaletteType;
   Screens: array[1..20] of Pointer;
   segscr: array[1..20] of Word;
   sseg: Word;

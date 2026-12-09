@@ -1,5 +1,5 @@
 unit DrvLoad;
-{ Sound driver loader (provisional unit name): reads SOUNDCRD.INF, loads the card driver module it names and the
+{ Sound driver loader: reads SOUNDCRD.INF, loads the card driver module it names and the
   common MDRV000D.MUS module into DOS memory for MASI.InitDriver.
 
   SOUNDCRD.INF (written by SETUP.EXE, 38 bytes): a 24-byte signature identical to the first 24 bytes of the card

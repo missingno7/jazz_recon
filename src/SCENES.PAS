@@ -1,5 +1,5 @@
 unit Scenes;
-{ Text/page renderer unit (provisional name): RLE picture decoders, sprite blits, font text drawing, page/chunk
+{ Text/page renderer unit: RLE picture decoders, sprite blits, font text drawing, page/chunk
   reader, font loader and the .0SC scene player. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V-,X+}
@@ -88,10 +88,10 @@ const
   Tag_RC: string[2] = 'RC';
   Tag_RL: string[2] = 'RL';
   Tag_RR: string[2] = 'RR';
-  Tag_BA: string[2] = '][';
+  Tag_Brackets: string[2] = '][';
   Tag_PL: string[2] = 'PL';
   Tag_AN: string[2] = 'AN';
-  Tag_UE: string[2] = '_E';
+  Tag_End: string[2] = '_E';
   Tag_MX: string[2] = 'MX';
   Tag_ST: string[2] = 'ST';
   Tag_SL: string[2] = 'SL';
@@ -344,7 +344,7 @@ asm
 end;
 
 { Loads and starts the song of a scene unless a menu song already plays. }
-procedure StartDriver(Name: string);
+procedure StartSceneSong(Name: string);
 begin
   if not MenuSongOn then
   begin
@@ -357,7 +357,7 @@ begin
 end;
 
 { Stops and frees the scene song. }
-procedure StopDriver;
+procedure StopSceneSong;
 begin
   if MenuSongOn then
   begin
@@ -406,7 +406,7 @@ begin
     begin
       NameBuf[0] := Chr(Size);
       ReadBlock(SceneFile, NameBuf[1], Size);
-      StartDriver(NameBuf);
+      StartSceneSong(NameBuf);
     end
     else if (Tag = Tag_SL) and SoundReady and not SpeakerOnly then
     begin
@@ -508,7 +508,7 @@ begin
       if not SpeakerOnly then
         PlaySfx(B1);
     end
-    else if Tag = Tag_UE then
+    else if Tag = Tag_End then
     begin
       Done := True;
       AnimSlots[Slot].Active := 0;
@@ -542,7 +542,7 @@ begin
       UnpackRle(Pos, Seg, SegA000);
       Played := True;
     end
-    else if (Tag = Tag_1L) or (Tag = Tag_BA) then
+    else if (Tag = Tag_1L) or (Tag = Tag_Brackets) then
     begin
       ReadBlock(SceneFile, Mem[Seg: 0], Size);
       UnpackRleAbove(Seg, DrawSeg);
@@ -1727,8 +1727,8 @@ var
         if SoundReady then
         begin
           if StopMusic then
-            StopDriver;
-          StartDriver(Text);
+            StopSceneSong;
+          StartSceneSong(Text);
         end;
       end
       else if Cmd = CmdMusicName then
@@ -1738,8 +1738,8 @@ var
         if SoundReady then
         begin
           if StopMusic then
-            StopDriver;
-          StartDriver(Text);
+            StopSceneSong;
+          StartSceneSong(Text);
         end;
       end
       else if Cmd = CmdStopMusic then
@@ -1882,10 +1882,10 @@ var
       FreeSfx;
     LeavePage;
     if StopMusic then
-      StopDriver;
+      StopSceneSong;
     if ResumeMusic then
     begin
-      StartDriver(MusicName);
+      StartSceneSong(MusicName);
       ResumeMusic := False;
     end;
   end;
@@ -1939,9 +1939,9 @@ begin
       RunPage(CurPage);
     until Quit or SceneDone;
     if StopMusic then
-      StopDriver;
+      StopSceneSong;
     if ResumeMusic then
-      StartDriver(MusicName);
+      StartSceneSong(MusicName);
     if FadeNeeded then
       FadeOut(15);
     Close(SceneFile);

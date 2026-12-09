@@ -1,6 +1,5 @@
 unit U6A;
-{ Reader of the RLE chunks of the game's data files, and the chunky-to-planar rectangle copy to video memory
-  (provisional unit name). }
+{ Reader of the RLE chunks of the game's data files, and the chunky-to-planar rectangle copy to video memory. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 {$C MOVEABLE PRELOAD PERMANENT}

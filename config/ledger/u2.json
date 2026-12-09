@@ -278,7 +278,7 @@
       "source": "src/MENUS.PAS"
     },
     {
-      "name": "Menus.ISqrt",
+      "name": "Menus.HalfSqrt",
       "oracle": "2:051B",
       "length": 46,
       "class": "STRICT EXACT",
@@ -374,7 +374,7 @@
       "source": "src/MENUS.PAS"
     },
     {
-      "name": "Menus.LevelEndFlow",
+      "name": "Menus.RunGameSession",
       "oracle": "2:1477",
       "length": 966,
       "class": "STRICT EXACT",
@@ -382,7 +382,7 @@
       "source": "src/MENUS.PAS"
     },
     {
-      "name": "Menus.EnterGraphics",
+      "name": "Menus.PlayDemo",
       "oracle": "2:183D",
       "length": 51,
       "class": "STRICT EXACT",

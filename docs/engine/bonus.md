@@ -4,7 +4,7 @@ Source: `src/BONUS.PAS`. Labels: PROVEN (data flow in the source or the shipped 
 Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000` tile set, `BONUS.000`).
 
 ## Entry, frame order, results
-`BonusLevel` is entered from `LevelEndFlow` (hidden warp, LevelResult 9; debug start `B n`), from the bonus statistics
+`BonusLevel` is entered from `RunGameSession` (hidden warp, LevelResult 9; debug start `B n`), from the bonus statistics
 loop and from the attract mode (a demo macro, MacroNo > 0, replays it). It first discards the sound state and loads
 everything itself, so the caller needs no preparation. Frame (59.7 Hz, one page flip per frame, `GameTick` counts frames):
 
@@ -75,7 +75,7 @@ Screen: 84-byte rows (336 px), 200 lines (the mode shows 199): sky gradient to l
 (84 lines, drawn from line 199 upward). Floor line r (0 = bottom) has `d = RowDistance[r] = 66736 div (446 - 5r)` (149..2152).
 Per line: start = org + d * SinA * (r-30) in U and d * CosA * (30-r) in V; step per sample = d * (CosA, SinA); the line is
 centred 40 steps in; only the integer byte indexes the 256 x 256 texture, so the texture is a torus. Line 30 has zero forward
-offset. Sampling width: `DrawFloor` 80 samples of 4 pixels, `DrawFloorFast` 160 of 2 (planes 0+1, then 2+3 half a step
+offset. Sampling width: `DrawFloor` 80 samples of 4 pixels, `DrawFloorHalf` 160 of 2 (planes 0+1, then 2+3 half a step
 later), `DrawFloorFull` 320 (one plane per pass, quarter steps). Start-up choice: 386 (Test8086 = 2) mode 0, else mode 1; F1 cycles.
 `UpdateFloorTexture` keeps the texture current by rebuilding the columns/rows that scrolled in (at most a few per frame);
 `ResetFloorTexture` forces a full rebuild by jumping the camera 256 texels. The sky redraw starts at the highest line a sprite
@@ -126,7 +126,7 @@ bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: n
   version kept data. `Hits` has 64 entries for 64 cells; U_2EA0 behind it is unused.
 - The three floor routines are one algorithm written out 80 / 160 / 320 times per line: every pass is the same 440 lines
   (40 repetitions of an 11-line pair of samples, store offsets 0..4Eh), and the pass text is identical across `DrawFloor` (all
-  planes via STOSW), `DrawFloorFast` and `DrawFloorFull`. BASM has no macro or repeat; textual `{$I}` includes would also be legal
+  planes via STOSW), `DrawFloorHalf` and `DrawFloorFull`. BASM has no macro or repeat; textual `{$I}` includes would also be legal
   but need one file per distinct store form, so the evidence (byte-identical repeated text, no per-pass variation except the
   plane mask and the start shift) fits unrolling by an editor or generator as well as includes: not decidable from the bytes.
 - The unused animation fields of `AnimDef` (offsets, hot spots) are ignored for events.

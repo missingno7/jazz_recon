@@ -1,6 +1,6 @@
 unit ShotFx;
 { Hero damage, actor spawning, the short-lived effect slots (FxSlots), the animation list (SparkAnim) and the shot
-  list (ShotTab) with the player and enemy projectile rules (provisional name). X coordinates of sprites, shots and
+  list (ShotTab) with the player and enemy projectile rules. X coordinates of sprites, shots and
   effects are in 4-pixel columns, Y coordinates in pixels. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}

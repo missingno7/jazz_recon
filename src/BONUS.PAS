@@ -35,7 +35,7 @@ const
 
 var
   FrameCount: Word;          { compiled frames in FramePtr (plain sprites count ScaleSteps each) }
-  DrawMode: Word;            { floor renderer: 0 DrawFloor (80 samples/line), 1 DrawFloorFast (160), 2 DrawFloorFull (320);
+  DrawMode: Word;            { floor renderer: 0 DrawFloor (80 samples/line), 1 DrawFloorHalf (160), 2 DrawFloorFull (320);
                                F1 cycles it }
   HitIdx: Integer;           { loop counter over Hits }
   TurnSpeed: Integer;        { CamAngle change per frame (1/512 turn); keys change it, turntables and the finish spin set it }
@@ -1971,7 +1971,7 @@ end;
 { DrawFloor at half horizontal resolution (the start-up choice on a 486 or better; a 386, Test8086 = 2, starts with
   DrawFloor): planes 0+1 take one sample per 2 pixels, then planes 2+3 are written with the sample positions shifted
   by half a step: 160 samples per line. }
-procedure DrawFloorFast; assembler;
+procedure DrawFloorHalf; assembler;
 var
   Unused2: Word;
   Rows: Word;
@@ -5537,7 +5537,7 @@ begin
   CamTileY := CamY shr 16;
 end;
 
-{ The bonus stage, run from LevelEndFlow (after a bonus warp or from the debug start), from the stats screen and as an
+{ The bonus stage, run from RunGameSession (after a bonus warp or from the debug start), from the stats screen and as an
   attract demo. Sets up the video mode, drops the main game's sound, loads sprites, map and music, builds the tables
   and the first two pages, shows "GET n GEMS", then loops once per video frame (59.7 Hz, page flip on the vertical
   retrace) until LevelEndTimer passes 60:
@@ -5663,7 +5663,7 @@ begin
   if MacroNo > 0 then DrawText($82, $B4, 'demo');
   FloorOrgX := CamX * 32 + FloorOrgBias;
   FloorOrgY := CamY * 32 + FloorOrgBias;
-  DrawFloorFast;
+  DrawFloorHalf;
   UpdateBonus;
   Inc(GameTick);
   FrameParity := GameTick and 1;
@@ -5697,8 +5697,8 @@ begin
       begin
         if MacroNo > 0 then  { demo playback }
         begin
-          C := MacroBuf[MacroState];
-          Inc(MacroState);
+          C := MacroBuf[MacroPos];
+          Inc(MacroPos);
           JoyDirX := C and 3 - 1;
           JoyDirY := C shr 2 and 3 - 1;
           FirePressed := C and $10 = $10;
@@ -5755,18 +5755,18 @@ begin
             C := C + T shl 2;
             if FirePressed then C := C + $10;
             if JumpPressed then C := C + $40;
-            if (LevelEndTimer > 0) or (MacroState >= $3FF) then
+            if (LevelEndTimer > 0) or (MacroPos >= $3FF) then
             begin
               C := C + $80;
-              MacroBuf[MacroState] := C;
-              Inc(MacroState);
+              MacroBuf[MacroPos] := C;
+              Inc(MacroPos);
               SaveMacro(-MacroNo);
               MacroNo := 0;
             end
             else
             begin
-              MacroBuf[MacroState] := C;
-              Inc(MacroState);
+              MacroBuf[MacroPos] := C;
+              Inc(MacroPos);
             end;
           end;
         end
@@ -5904,7 +5904,7 @@ begin
             if DrawMode = 0 then
               DrawFloor
             else if DrawMode = 1 then
-              DrawFloorFast
+              DrawFloorHalf
             else
               DrawFloorFull;
             DrawSky(SpriteTop[PausePage]);
@@ -6071,7 +6071,7 @@ begin
     if DrawMode = 0 then
       DrawFloor
     else if DrawMode = 1 then
-      DrawFloorFast
+      DrawFloorHalf
     else
       DrawFloorFull;
     DrawSky(SpriteTop[FrameParity]);

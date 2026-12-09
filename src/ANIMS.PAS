@@ -1,6 +1,6 @@
 unit Anims;
 { Animation chains: queueing the sprites of an animation for drawing, and overlap tests of an animation against a
-  sprite-sized rectangle or against the hero's box (provisional name). X is in 4-pixel columns, Y in pixels. }
+  sprite-sized rectangle or against the hero's box. X is in 4-pixel columns, Y in pixels. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

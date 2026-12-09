@@ -1,36 +1,28 @@
-# Jazz Jackrabbit (DOS) — pre-reconstruction research
+# Jazz Jackrabbit (DOS) reconstruction: documentation index
 
-Goal of the project: a readable source reconstruction of DOS Jazz Jackrabbit
-that rebuilds the original executable byte-for-byte with its original
-toolchain. This folder records the research phase only; no large-scale
-reconstruction has started.
+`src/` is a readable Borland Pascal 7 / TASM source of the DOS game (v1.3, Holiday Hare 1994) that the original
+toolchain rebuilds into the shipped `JAZZ.EXE`, byte for byte (SHA-256
+`928d2623282f7ddecb61946600dcdcc9e128beecb734233e8d38940992298078`). The compiler output differs from the shipped
+file in 11 bytes, the DPMI loader names that the publisher patched after linking; `tools/package.py` does the same.
+`python tools/verify.py` proves all of it.
 
-Labels used throughout: **PROVEN** (reproducible from a command or byte
-comparison), **STRONG**, **HYPOTHESIS**, **UNKNOWN**.
+## Where to start
 
-## Summary
+| To | Read |
+|---|---|
+| understand the game | [engine/README.md](engine/README.md), then `src/GAME.PAS` (`PlayLevel` is the main loop) |
+| implement it natively | [engine/exactness.md](engine/exactness.md): clocks, arithmetic, random numbers, replay, open points |
+| find a variable or routine in the original or a running game | [engine/symmap.md](engine/symmap.md), `tools/symmap.py`, `tools/observe.py`, [notes/runtime_experiments.md](notes/runtime_experiments.md) |
+| know how far a name can be trusted | [13_semantic_recovery.md](13_semantic_recovery.md) (tiers: ORIG, XBIN, IMPL, COMM, PROV), `python -P tools/kb.py find NAME` |
+| see what is still unexplained | [DEBT.md](DEBT.md), exactness.md section 6 |
+| build it | [06_toolchain.md](06_toolchain.md), `python tools/build_full.py --out build/full --strict` |
 
-* **Toolchain:** Borland Pascal 7 `BPC -CP` (16-bit protected mode, NE under
-  RTM/DPMI16), `{$G+}`, per-unit `{$C}` attributes, Crt, plus a TASM-built
-  MASI 1.14a sound library and some other assembly. Stub = BP 7.0's 16STUB with the
-  loader filenames patched to `rtm.000`/`dpmi.000`. (doc 06)
-* **Builds found:** v1.0 (local; shareware copy identical), v1.1, v1.3 Holiday
-  Hare 1994 (= CD 1.3 = GOG exe) and v1.3 Holiday Hare 1995 — one continuous code
-  base with the same 12-segment layout. Known but not acquired: 0.9 reviewer
-  copy, CD 1.2. (docs 01, 02)
-* **Key finding:** the 1994 builds link **Borland Pascal 7.01's** runtime
-  library (PROVEN against the acquired 7.01 RTL source and `TPP.TPL`); the
-  runtime files shipped with Jazz are 7.01's, byte for byte. The Oct 1995
-  relink (HH95) used BP 7.0's library with otherwise identical game code. (doc 02 §2.3, doc 06 §6.5)
-* **Canonical target:** `JAZZ.EXE` v1.3, Holiday Hare 1994 (= CD 1.3 = GOG exe),
-  239,872 B, SHA-256 `928d2623282f7ddecb61946600dcdcc9e128beecb734233e8d38940992298078`. (doc 08, revision 2)
-* **Symbols/source:** no symbol table, MAP or source for JAZZ.EXE found
-  (search was unsuccessful; absence is not confirmed). The 1993 Universal Game
-  Editor gives terminology and enum names matching Jazz's event and movement IDs; LBM.EXE carries
-  TDInfo names. (doc 03)
-* **Toolchain for the build harness:** local BPC 7.0 + BP 7.01 `TPP.TPL`. BPC
-  7.0 and 7.01 produced byte-identical output on a broad code-generation probe.
-  Main remaining risks: MASI/TASM objects and unit boundaries. (docs 06 §6.5, 09, 10)
+Evidence labels: **PROVEN** (reproducible from a command, the code or the running game), **STRONG**, **HYPOTHESIS**,
+**NEGATIVE**. Byte identity proves the code, not our names. Unit file names are ours; the working names that the numbered
+docs and proof scripts use (U5, u6_3cd7) are listed in [notes/unitmap.md](notes/unitmap.md).
+
+Documents 01-12 are the research that preceded the reconstruction, kept as written then; where they disagree with `src/`,
+`src/` is right.
 
 ## Documents
 

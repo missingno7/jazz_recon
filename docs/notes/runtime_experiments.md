@@ -43,7 +43,7 @@ python tools/observe.py --cmd "JAZZ LAMEPLAY B 28 0" --wait none --ticks 400 --d
 | Bonus jump | key: peak JumpY -48, FloorDiv 488 (as predicted). Pad tile: **-76 and 464, 64 passes** | PROVEN: a pad launches in MovePlayer, after the integration step, so speeds start at -4/-8 for a whole period; a key launch is incremented in its own pass (effectively -3/-7) |
 | Bonus opening spin | heading falls 4 per pass to $80, done at GameTick 66; macro samples are not consumed meanwhile | PROVEN |
 | Death | controls stop 80 passes; `DeathTimer` shows 119 all that time, then 0; reload, then 31 passes to the respawn | PROVEN: `UpdateHero` re-arms `DeathTimer` to $78 each pass until the die animation ends (`Count` frames x 8 passes), then sets 1. The 120 and 60 are never counted down; only leaving the map (y > $7FF) is quicker |
-| Macro during hits | `MacroState` stands still while `KnockedBack` or dying | PROVEN: a demo pauses, its samples are not skipped |
+| Macro during hits | `MacroPos` stands still while `KnockedBack` or dying | PROVEN: a demo pauses, its samples are not skipped |
 | Demo without joystick | hero walks 8 px left and faces left at the start | PROVEN: the attract code sets `JoyOn`, `PollJoystick` times out (JoyX = 8000h = -32768 < JoyMinX, JoyDirX -1) and the stale -1 acts in the first pass, before sample 0. A replay tool must reproduce it (start one pass with "left"), or recordings shift by 8 px |
 | Attract delay | level starts <= 10.5 s after DGROUP appears, loading included | 700 idle loops = about 10 s, one per timer tick (STRONG) |
 | Slope speed limit 5 | uphill 5; downhill stays 6 | PROVEN: the limit is for uphill only |

@@ -38,7 +38,7 @@
       "source": "src/SCENES.PAS"
     },
     {
-      "name": "Scenes.StartDriver",
+      "name": "Scenes.StartSceneSong",
       "oracle": "7:019D",
       "length": 69,
       "class": "STRICT EXACT",
@@ -46,7 +46,7 @@
       "source": "src/SCENES.PAS"
     },
     {
-      "name": "Scenes.StopDriver",
+      "name": "Scenes.StopSceneSong",
       "oracle": "7:01E2",
       "length": 32,
       "class": "STRICT EXACT",

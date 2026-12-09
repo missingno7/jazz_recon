@@ -1,6 +1,6 @@
 unit Keyboard;
 { Keyboard: INT 9 handlers keeping a table of key states (by scan code), the key assignment table, volume keys
-  and the wait-for-key routine (provisional name). }
+  and the wait-for-key routine. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

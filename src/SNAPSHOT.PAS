@@ -1,6 +1,5 @@
 unit Snapshot;
-{ Screenshot: writes the VGA screen (unchained mode) as an IFF PBM file SCREEN-n.LBM, numbered upwards
-  (provisional name). }
+{ Screenshot: writes the VGA screen (unchained mode) as an IFF PBM file SCREEN-n.LBM, numbered upwards. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

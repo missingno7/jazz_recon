@@ -1,5 +1,5 @@
 unit Approach;
-{ Planet approach screen: scaled planet picture, zooming title banner and a star field (provisional name). }
+{ Planet approach screen: scaled planet picture, zooming title banner and a star field. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 

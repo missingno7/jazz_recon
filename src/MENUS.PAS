@@ -1,5 +1,5 @@
 unit Menus;
-{ Menus, options, episode selection and endings (provisional unit name). }
+{ Menus, options, episode selection and endings. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V-,X+}
 
@@ -358,7 +358,7 @@ end;
   term is a radial moire, the others a cosine over 64 columns and a sine over 64 rows. Only the low 4 bits matter later. }
 procedure DrawPlasma(Page: Word);
 
-  function ISqrt(N: Longint): Integer; assembler;
+  function HalfSqrt(N: Longint): Integer; assembler;
   asm
     db 66h; xor ax,ax
     db 66h; mov bx,1; dw 0
@@ -384,7 +384,7 @@ var
   Tab: array[0..255] of Integer;
 begin
   for X := 0 to 255 do
-    Tab[X] := ISqrt((X - 128) * (X - 128));
+    Tab[X] := HalfSqrt((X - 128) * (X - 128));
   Ofs := Random(128);
   for Y := -128 to 127 do
   begin
@@ -791,7 +791,7 @@ begin
       S[I] := Chr(Ord(S[I]) + 32);
 end;
 
-{ ======== Level flow: loading banner, menu music, LevelEndFlow ======== }
+{ ======== Level flow: loading banner, menu music, RunGameSession ======== }
 
 { Draws the loading banner on a cleared screen (all four planes 0; colour 1 is set to black) and sets the palette it needs:
   colours $F0..$F7 become a grey ramp (4, $C, $15, $1D, $26, $2E, $37, $3F in all three components), which are the pixel
@@ -1017,7 +1017,7 @@ end;
   from the level file (a world differing from LastWorld makes StartLevel show the planet approach). A result 2 or 4
   keeps LastWorld at the finished world; 5 and 6 (secret exit, skip) set LastWorld to the new one, so no approach is
   shown. EpisodeNo 999 (bonus-only mode) goes to BonusStats; BonusStart plays one bonus level and halts. }
-procedure LevelEndFlow;
+procedure RunGameSession;
 var
   Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer; { unused, keeps the frame layout }
 begin
@@ -1149,7 +1149,7 @@ begin
 end;
 
 { Enters the game graphics mode and plays a demo level (BonusMapNo = $FFFF) or a bonus level. }
-procedure EnterGraphics(Dummy: Word);
+procedure PlayDemo(Dummy: Word);
 begin
   SetUpVideoMode;
   if BonusMapNo = $FFFF then
@@ -4578,8 +4578,8 @@ end;
 
 { ======== Main menu loop and attract cycle ======== }
 
-{ Main program after InitJazz: setup, optional demo given on the command line (MacroMark), STARTUP.0SC, then the menu:
-  NEW GAME (difficulty, episode, LevelEndFlow, hi-score entry), LOAD GAME, INSTRUCTIONS (INSTRUCT.0SC), OPTIONS, ORDER
+{ Main program after InitJazz: setup, optional demo given on the command line (MacroRecordNo), STARTUP.0SC, then the menu:
+  NEW GAME (difficulty, episode, RunGameSession, hi-score entry), LOAD GAME, INSTRUCTIONS (INSTRUCT.0SC), OPTIONS, ORDER
   (ORDER.0SC), QUIT. After 700 idle loops the attract cycle runs, step by step (AttractStep): demo 1; hi-score table
   and demo 2; demo 3; hi-score table and demo 4; STARTUP.0SC; repeat. Quit plays END.0SC and ExitScreen. }
 procedure MainMenuLoop;
@@ -4591,9 +4591,9 @@ begin
   SongPlaying := False;
   MenuSongOn := False;
   StartupSetup;
-  if MacroMark >= 0 then
+  if MacroRecordNo >= 0 then
   begin
-    if MacroMark > 0 then
+    if MacroRecordNo > 0 then
     begin
       MenuDrawn := False;
       MenuPicReload := True;
@@ -4607,9 +4607,9 @@ begin
     end;
     if DifficultyLevel <> $FF then
     begin
-      MacroNo := -MacroMark;
-      MacroState := 0;
-      LevelEndFlow;
+      MacroNo := -MacroRecordNo;
+      MacroPos := 0;
+      RunGameSession;
       MenuPicReload := True;
       MenuDrawn := False;
     end;
@@ -4661,7 +4661,7 @@ begin
           ResetPlayer;
           DifficultyLevel := 1;
           UseUnchain := False;
-          EnterGraphics(1);
+          PlayDemo(1);
           HookKeys;
           JoyOn := Boolean(Joy);
           MenuPicReload := True;
@@ -4717,11 +4717,11 @@ begin
               if SongPlaying and SoundReady then
               begin
                 StopMenuSong;
-                LevelEndFlow;
+                RunGameSession;
                 StartMenuSong;
               end
               else
-                LevelEndFlow;
+                RunGameSession;
               MenuPicReload := True;
               if (LevelResult <> 1) and (EpisodeNo <> BonusEpisodeNo) then
               begin
@@ -4747,11 +4747,11 @@ begin
                 if SongPlaying and SoundReady then
                 begin
                   StopMenuSong;
-                  LevelEndFlow;
+                  RunGameSession;
                   StartMenuSong;
                 end
                 else
-                  LevelEndFlow;
+                  RunGameSession;
                 MenuPicReload := True;
               end;
             end;

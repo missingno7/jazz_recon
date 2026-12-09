@@ -1,6 +1,6 @@
 unit Globals;
 { Declarations shared by the whole game: the level, sprite and actor record types, the global game state, the sine
-  table, checked file helpers and the fatal error exit (provisional unit name).
+  table, checked file helpers and the fatal error exit.
 
   Units used throughout: a column is 4 pixels (one byte of mode X video memory), a tile is 8 columns x 32 pixel rows.
   Horizontal positions are in columns or in pixels (named so below), vertical ones in pixels, from the top left of the

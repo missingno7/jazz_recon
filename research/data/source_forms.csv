@@ -128,7 +128,7 @@ loc,routine,form,label,evidence
 3:1136,Bonus.DrawSprites,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 3:13A4,Bonus.UpdateBonus,asm statement,PROVEN,hard: rep stosw
 3:1A0D,Bonus.DrawFloor,assembler,PROVEN,"hard: stosw, BP as data"
-3:1E47,Bonus.DrawFloorFast,assembler,PROVEN,hard: BP as data
+3:1E47,Bonus.DrawFloorHalf,assembler,PROVEN,hard: BP as data
 3:26EC,Bonus.DrawFloorFull,assembler,PROVEN,hard: BP as data
 3:376D,Bonus.SkyRows,assembler,PROVEN,frameless; hard
 3:3916,Bonus.DrawSky,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
@@ -159,7 +159,7 @@ loc,routine,form,label,evidence
 5:6271,Game.CheatInput,asm statement,PROVEN,"two asm statements in compiled Pascal: the jumped-over text at the start of the body (a Pascal literal is never in the instruction stream), the DOOM loop 5:6466 (cx,si carried across the loop head, memory addressed through SI) - BPC keeps no variable in a register"
 5:6828,Game.PlayLevel,asm statement,PROVEN,hard: sti
 5:18C3,Game.DrawEntry,asm statement,PROVEN,"hard: js, BP as data"
-2:051B,Menus.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
+2:051B,Menus.HalfSqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
 2:0634,Menus.DrawTitleFx,asm statement,PROVEN,hard: BP as data
 2:09EB,Menus.SweepTextHighlight,assembler,PROVEN,"frameless; hard: int, js, loop"
 2:0A90,Menus.ExitScreen,asm statement,PROVEN,hard: loop

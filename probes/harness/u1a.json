@@ -229,7 +229,7 @@
   },
   {
    "unit": "MacroJoy",
-   "name": "MacroMark",
+   "name": "MacroRecordNo",
    "storage": "var",
    "type": "Integer",
    "offset": "0x4276",
