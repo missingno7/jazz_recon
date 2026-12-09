@@ -10,7 +10,7 @@ procedure P5_6828;
 
 implementation
 
-uses U6_2CB1, U6B, U6_3CD7, U4B, U4C, U9, U4D, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U1B, U6_0994, U7B;
+uses U6_2CB1, U6B, U6_3CD7, U4B, U4C, U9, U4D, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U1B, U6_0994, U7B, U6A;
 
 procedure P5_0002(Ofs: Word); assembler;
 asm
@@ -1405,6 +1405,125 @@ begin
   end;
 end;
 
+procedure P5_1499(N: Integer);
+var
+  Tile: Word;
+  Idx, Spare: Integer;
+  TileIdx, Attr: Word;
+  X0, Y0: Integer;
+  Xr, Yr: Word;
+  Wm1, Hm1: Integer;
+  Tx, Ty, PX1, PX2, PY1, PY2: Word;
+begin
+  with A_E66A[N] do
+    if (Tag1 >= $FD) or (W_9E54[SprNo] = 3) then Exit;
+  Idx := B_E200 shl 7 + N;
+  with A_EA6E[Idx] do
+  begin
+    if W6 = 0 then Exit;
+    X0 := W2;
+    Wm1 := B0 - 1;
+    Hm1 := B1 - 1;
+    Xr := (X0 + Wm1 + 7) shr 3;
+    if Xr > $FF then Xr := $FF;
+    Y0 := W4;
+    Yr := (Y0 + Hm1 + $1F) shr 5;
+    if Yr > $3F then Yr := $3F;
+  end;
+  for Tx := X0 shr 3 to Xr do
+    for Ty := Y0 shr 5 to Yr do
+    begin
+      Tile := P_78D8^[Tx][Ty];
+      TileIdx := Hi(Tile) and $7F;
+      Attr := A_C54C[TileIdx][4];
+      if (Byte(TileIdx) in [$7B..$7D]) or (Byte(Attr) in [$25..$26, $28, $2D]) then
+      begin
+      asm
+        mov ax,Tx
+        shl ax,3
+        cmp ax,W_C546
+        jge @1
+        mov ax,W_C546
+      @1:
+        cmp ax,X0
+        jge @2
+        mov ax,X0
+      @2:
+        mov PX1,ax
+        mov ax,Tx
+        shl ax,3
+        add ax,7
+        mov bx,W_C546
+        add bx,I_E1C0
+        cmp ax,bx
+        jle @3
+        mov ax,W_C546
+        add ax,I_E1BE
+      @3:
+        mov bx,X0
+        add bx,Wm1
+        cmp ax,bx
+        jle @4
+        mov ax,bx
+      @4:
+        mov PX2,ax
+        mov ax,Ty
+        shl ax,5
+        cmp ax,I_C548
+        jge @5
+        mov ax,I_C548
+      @5:
+        cmp ax,Y0
+        jge @6
+        mov ax,Y0
+      @6:
+        mov PY1,ax
+        mov ax,Ty
+        shl ax,5
+        add ax,1Fh
+        mov bx,I_C548
+        add bx,0A7h
+        cmp ax,bx
+        jle @7
+        mov ax,bx
+        dec ax
+      @7:
+        mov bx,Y0
+        add bx,Hm1
+        cmp ax,bx
+        jle @8
+        mov ax,bx
+      @8:
+        mov PY2,ax
+      end;
+      if (TileIdx = $7D) or (Attr = $25) then
+        P5_1403(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+          (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
+      else if (TileIdx = $7C) or (Attr = $26) then
+        P5_12B7(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+          (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
+      else if C_148A >= 1 then
+      begin
+        if TileIdx = $7B then
+        begin
+          if B_E200 <> 0 then
+            P5_1403(A_C54C[$7B][22], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+              (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
+          else
+            P5_1403(A_C54C[$7B][23], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+              (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
+        end
+        else if Attr = $28 then
+          P5_1252(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+            (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
+        else if Attr = $2D then
+          P5_134E(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+            (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
+      end;
+      end;
+    end;
+end;
+
 procedure P5_18C3(N: Integer);
 label
   Done;
@@ -2211,6 +2330,656 @@ Done:
     end;
 end;
 
+procedure P5_2534(Y: Integer; S: string);
+var
+  Idx, I, Spare: Integer;
+  X: Word;
+  Row: Integer;
+begin
+  X := 0;
+  Row := I_C548 + Y;
+  for I := 1 to Length(S) do
+  begin
+    if S[I] in ['0'..'9'] then
+      Idx := Ord(S[I]) + $1A - Ord('0')
+    else if S[I] in ['A'..'Z'] then
+      Idx := Ord(S[I]) - Ord('A')
+    else if S[I] in ['a'..'z'] then
+      Idx := Ord(S[I]) - Ord('a')
+    else if S[I] = '%' then
+      Idx := $24
+    else
+    begin
+      S[I] := #$64;
+      Inc(X, 4);
+      Continue;
+    end;
+    S[I] := Chr(Idx);
+    Inc(X, B_A09E[W_E176 + Idx]);
+  end;
+  X := (W_C544 shr 2) + ($28 - X shr 1);
+  for I := 1 to Length(S) do
+  begin
+    if S[I] = #$64 then
+      Inc(X, 4)
+    else
+      with A_E66A[W_E21C] do
+      begin
+        Idx := Ord(S[I]) + W_E176;
+        SprNo := Idx;
+        PosX := X;
+        Inc(X, B_A09E[Idx]);
+        PosY := Row;
+        Tag1 := W_C544 and 3;
+        Inc(W_E21C);
+      end;
+  end;
+end;
+
+procedure P5_2705(X, Y: Integer; S: string);
+var
+  Idx, I, Col, Row: Integer;
+begin
+  Col := (W_C544 + X) shr 2;
+  Row := I_C548 + Y;
+  for I := Length(S) downto 1 do
+  begin
+    if S[I] in ['0'..'9'] then
+      Idx := Ord(S[I]) + $1A - Ord('0')
+    else if S[I] in ['A'..'Z'] then
+      Idx := Ord(S[I]) - Ord('A')
+    else if S[I] in ['a'..'z'] then
+      Idx := Ord(S[I]) - Ord('a')
+    else if S[I] = '%' then
+      Idx := $24
+    else
+    begin
+      Dec(Col, 4);
+      Continue;
+    end;
+    Idx := W_E176 + Idx;
+    Dec(Col, B_A09E[Idx]);
+    with A_E66A[W_E21C] do
+    begin
+      SprNo := Idx;
+      PosX := Col;
+      PosY := Row;
+      Tag1 := W_C544 and 3;
+    end;
+    Inc(W_E21C);
+  end;
+end;
+
+procedure P5_284B(X, Y: Integer; Idx: Integer; Plane: Word);
+var
+  Ofs: Word;
+  Draw: Pointer;
+begin
+  if (Idx > $124) or (Idx < W_E176) then Exit;
+  Draw := P_977C[Idx];
+  if Draw = nil then Exit;
+  X := X - W_C546;
+  Y := Y - I_C548;
+  Ofs := W_8E52 + X + Mul84[Y];
+  asm
+    mov dx,3CEh
+    mov ax,4005h
+    out dx,ax
+    push ds
+    mov es,SegA000
+    mov ds,SegA000
+    mov di,Ofs
+    add di,80h
+    mov si,di
+    mov dx,3C5h
+    mov cl,byte ptr Plane
+    and cl,3
+    mov ax,11h
+    rol ax,cl
+    out dx,al
+    call dword ptr Draw
+    pop ds
+  end;
+end;
+
+procedure P5_2903(X, Y: Integer; S: string);
+var
+  Idx, I, Col, Row: Integer;
+begin
+  Col := (W_C544 + X) shr 2;
+  Row := I_C548 + Y;
+  for I := 1 to Length(S) do
+  begin
+    if S[I] in ['0'..'9'] then
+      Idx := $23
+    else if S[I] in ['A'..'Z'] then
+      Idx := Ord(S[I]) - Ord('A')
+    else if S[I] in ['a'..'z'] then
+      Idx := Ord(S[I]) - Ord('a')
+    else if S[I] = '%' then
+      Idx := $24
+    else
+    begin
+      Inc(Col, 4);
+      Continue;
+    end;
+    Idx := W_E176 + Idx;
+    P5_284B(Col, Row, Idx, W_C544 and 3);
+    Inc(Col, B_A09E[Idx]);
+  end;
+end;
+
+procedure P5_2A2A(X, Y: Integer; S: string);
+var
+  Idx, I, Col, Row: Integer;
+begin
+  Col := (W_C544 + X) shr 2;
+  Row := I_C548 + Y;
+  for I := Length(S) downto 1 do
+  begin
+    if S[I] in ['0'..'9'] then
+      Idx := Ord(S[I]) + $1A - Ord('0')
+    else if S[I] in ['A'..'Z'] then
+      Idx := Ord(S[I]) - Ord('A')
+    else if S[I] in ['a'..'z'] then
+      Idx := Ord(S[I]) - Ord('a')
+    else if S[I] = '%' then
+      Idx := $24
+    else
+    begin
+      Dec(Col, 4);
+      Continue;
+    end;
+    Idx := W_E176 + Idx;
+    Dec(Col, B_A09E[Idx]);
+    P5_284B(Col, Row, Idx, W_C544 and 3);
+  end;
+end;
+
+procedure P5_2B54; assembler;
+asm
+  mov al,2
+  mov dx,3C4h
+  out dx,al
+  mov es,SegA000
+  xor cx,cx
+  mov bl,1Fh
+  cld
+@1:
+  add ax,2B0Fh
+  mov dx,35C5h
+  mul dx
+  push ax
+  push cx
+  mov si,ax
+  shr si,2
+  cmp si,3ABCh
+  jl @2
+  mov si,3ABCh
+@2:
+  mov cx,ax
+  and cl,3
+  mov al,1
+  shl al,cl
+  mov dx,3C5h
+  out dx,al
+  mov es:[si],bl
+  mov es:[si+0AD4h],bl
+  mov es:[si+4590h],bl
+  mov es:[si-7FB4h],bl
+  pop cx
+  pop ax
+  loop @1
+end;
+
+{$I-}
+
+procedure P5_2BAC(Ext, Num: Integer);
+var
+  Spare: Longint;
+  Name, S1, S2: string;
+  F: File;
+begin
+  Str(Ext, S1);
+  if Length(S1) = 1 then
+    S1 := '00' + S1
+  else if Length(S1) = 2 then
+    S1 := '0' + S1;
+  Str(Num, S2);
+  S2[0] := #1;
+  Name := 'LEVEL' + S2 + '.' + S1;
+  OpenFile(Name, F);
+  SeekPos(F, $27);
+  ReadRleChunk(F, P_78D8^, $8000);
+  Close(F);
+end;
+
+procedure P5_2CC4(Steps, R, G, B: Byte); assembler;
+asm
+  les di,Ptr6304
+  mov cx,100h
+  cld
+  mov al,R
+  mov ah,G
+  mov bl,B
+@1:
+  stosw
+  mov es:[di],bl
+  inc di
+  dec cx
+  jne @1
+  mov di,offset Buf6308
+  push ds
+  push di
+  mov di,offset PalA
+  push ds
+  push di
+  mov al,Steps
+  xor ah,ah
+  push ax
+  call StartFade
+end;
+
+procedure P5_2CF9;
+var
+  I: Integer;
+begin
+  SpawnSpark(I_E186, I_E188 - $1E, C_1484, $80);
+  SpawnSpark(I_E186 - 6, I_E188 - $A, C_1484, $80);
+  SpawnSpark(I_E186 + 6, I_E188 - $A, C_1484, $80);
+  SpawnSpark(I_E186 - 6, I_E188 + $A, C_1484, $80);
+  SpawnSpark(I_E186 + 6, I_E188 + $A, C_1484, $80);
+  SpawnSpark(I_E186, I_E188 + $1E, C_1484, $80);
+  I_E466 := $A;
+  I := 0;
+  repeat
+    if (B_D52C[I] <> 0) and (A_D55C[I].B9 > 0) then
+      with A_D55C[I] do
+      begin
+        B_DD3C[I] := 4;
+        Dec(B9);
+        if B9 > 0 then Dec(B9);
+        if B9 = 0 then
+        begin
+          if (B4 = 7) and (B17 > 0) then
+          begin
+            NewFx0(W26, W28, 1, 0, B19);
+            Dec(B17);
+            B_D52C[I] := 1;
+            B9 := A_C54C[Idx][9];
+          end
+          else
+          begin
+            if (BA = 0) or (B4 = $15) or (BA = 6) then
+            begin
+              if (B8 < 0) and (B1C <> 0) then
+                SpawnSpark(W26, W28, B1C, 0)
+              else if (B8 >= 0) and (B1D <> 0) then
+                SpawnSpark(W26, W28, B1D, 0)
+              else
+                SpawnSpark(W26, W28, C_1484, 0);
+              if B4 <> $15 then Inc(W_E178);
+              Inc(L_E18C, BB);
+              B_D52C[I] := 0;
+            end
+            else
+              SpawnSpark(W26, W28, C_1484, 0);
+            PlaySfxPan(B15, W26 - W_C546);
+            B9 := -99;
+            B7 := 0;
+            B12 := 0;
+            P_78D8^[B20][B21] := P_78D8^[B20][B21] and $80FF;
+            if B4 = $15 then
+            begin
+              B_8E00[B1B] := 0;
+              P_78D8^[B20][B21] := B16 + (P_78D8^[B20][B21] and $FF00);
+              A_89E6[B1A] := A_8E10[B1B];
+              with A_E66A[W_E21C] do
+              begin
+                SprNo := B16;
+                PosX := W22;
+                PosY := W24;
+                Tag1 := $FC;
+              end;
+              Inc(W_E21C);
+            end
+            else if (B4 = $18) and (B1B = 1) then
+            begin
+              B1B := 0;
+              B_D52C[I] := 1;
+              B9 := 1;
+            end;
+          end;
+        end
+        else if (B4 = $15) and (B17 <> 0) then
+        begin
+          A_89E6[B1B + $F0] := A_89E6[B17];
+          Move(A_80E6[B17], A_80E6[B1B + $F0], 8);
+          with A_E66A[W_E21C] do
+          begin
+            SprNo := B17;
+            PosX := W22;
+            PosY := W24;
+            Tag1 := $FC;
+          end;
+          Inc(W_E21C);
+        end
+        else
+          SpawnSpark(W26, W28, C_1484, 0);
+      end;
+    Inc(I);
+  until I > $2F;
+  MoveBytes(PalA, Buf6308, $300);
+  asm
+    les di,Ptr6304
+    mov cx,100h
+    cld
+  @1:
+    mov al,es:[di]
+    add al,0Fh
+    shl al,1
+    cmp al,3Fh
+    jbe @2
+    mov al,3Fh
+  @2:
+    stosb
+    shr byte ptr es:[di],1
+    inc di
+    shr byte ptr es:[di],1
+    inc di
+    dec cx
+    jne @1
+    mov ax,3F3Fh
+    mov cx,0C0h
+  end;
+  StartFade(@Buf6308, @PalA, $F);
+  I_363A := $E;
+end;
+
+procedure P5_31B8(var A: ActRec);
+label
+  L1, L2, L3, L4, L5, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26,
+  L27, L30, L33, L34, L35, L36, L37, L38, L39, L40, L41, Dflt, Done;
+var
+  AccX, AccY, StepX, StepY, Spare: Integer;
+  I, Cmd: Integer;
+  Flag: Boolean;
+begin
+  with A do
+  begin
+    Inc(L_E18C, BB);
+    PlaySfxPan(B15, W26 - W_C546);
+    if BA <= $29 then
+    begin
+      Flag := False;
+      if (B_E42C = 0) and (A_E234[1] = 0) and (A_E234[2] = 0) and (A_E234[3] = 0) and (A_E234[4] = 0) then
+        Flag := True;
+      Cmd := BA;
+      asm
+        mov bx,Cmd
+        add bx,bx
+        jmp word ptr cs:[bx+offset @Tab]
+      @Tab:
+        dw offset Dflt
+        dw offset L1
+        dw offset L2
+        dw offset L3
+        dw offset L4
+        dw offset L5
+        dw offset Dflt
+        dw offset Dflt
+        dw offset Dflt
+        dw offset L9
+        dw offset L10
+        dw offset L11
+        dw offset L12
+        dw offset L13
+        dw offset L14
+        dw offset L15
+        dw offset L16
+        dw offset L17
+        dw offset L18
+        dw offset L19
+        dw offset L20
+        dw offset L21
+        dw offset L22
+        dw offset L23
+        dw offset L24
+        dw offset L25
+        dw offset L26
+        dw offset L27
+        dw offset Dflt
+        dw offset Dflt
+        dw offset L30
+        dw offset Dflt
+        dw offset Dflt
+        dw offset L33
+        dw offset L34
+        dw offset L35
+        dw offset L36
+        dw offset L37
+        dw offset L38
+        dw offset L39
+        dw offset L40
+        dw offset L41
+      end;
+      L1:
+        begin
+          W_E204 := B16 * 60;
+          W_E206 := B15;
+        end;
+        goto Done;
+      L2:
+        begin
+          Inc(I_E1C8, 8);
+          if B_E1C2 < I_E1C8 then I_E1C8 := B_E1C2;
+        end;
+        goto Done;
+      L3:
+        I_E1C8 := B_E1C2;
+        goto Done;
+      L4:
+        Inc(I_E1C6);
+        goto Done;
+      L5:
+        Dec(W_E22E);
+        goto Done;
+      L9:
+        begin
+          if I_3E4A < $21B then
+            Inc(I_3E4A, $3C)
+          else
+            I_3E4A := $257;
+          W_362C := $FFEC;
+        end;
+        goto Done;
+      L10:
+        begin
+          W_E226 := W_C544;
+          I_E228 := I_C548;
+          I_E222 := W26 shl 2;
+          I_E224 := W28 - $28;
+        end;
+        goto Done;
+      L11:
+        Inc(I_E1CA);
+        goto Done;
+      L12:
+        if B_E414 <> 0 then
+        begin
+          if I_E416 > 6 then Dec(I_E416);
+        end
+        else
+        begin
+          I_E416 := $F;
+          B_E414 := 1;
+        end;
+        goto Done;
+      L13:
+        begin
+          I_363A := $F;
+          P5_2CC4($F, 0, $3F, $3F);
+          B_3622 := True;
+          I_3626 := B16 shl 5;
+          I_3628 := B17 shl 5;
+        end;
+        goto Done;
+      L14:
+        Inc(A_E234[6], $A);
+        goto Done;
+      L15:
+        begin
+          if Flag then B_E42C := 1;
+          Inc(A_E234[1], $F);
+        end;
+        goto Done;
+      L16:
+        begin
+          if Flag then B_E42C := 2;
+          Inc(A_E234[2], $F);
+        end;
+        goto Done;
+      L17:
+        begin
+          if Flag then B_E42C := 3;
+          Inc(A_E234[3], $F);
+        end;
+        goto Done;
+      L18:
+        begin
+          if Flag then B_E42C := 1;
+          Inc(A_E234[1], 2);
+        end;
+        goto Done;
+      L19:
+        begin
+          if Flag then B_E42C := 2;
+          Inc(A_E234[2], 2);
+        end;
+        goto Done;
+      L20:
+        begin
+          if Flag then B_E42C := 3;
+          Inc(A_E234[3], 2);
+        end;
+        goto Done;
+      L21:
+        Inc(A_E234[6]);
+        goto Done;
+      L22:
+        begin
+          MoveBytes(B_E2AC[0], B_E254, $58);
+          if W_E20A = $457 then W_E20A := 0;
+        end;
+        goto Done;
+      L23:
+        begin
+          MoveBytes(B_E2AC[1], B_E254, $58);
+          W_E20A := $8AE;
+        end;
+        goto Done;
+      L24:
+        begin
+          MoveBytes(B_E2AC[2], B_E254, $58);
+          if W_E20A = $457 then W_E20A := 0;
+        end;
+        goto Done;
+      L25:
+        begin
+          MoveBytes(B_E2AC[3], B_E254, $58);
+          if W_E20A = $457 then W_E20A := 0;
+        end;
+        goto Done;
+      L26:
+        begin
+          if W_E418 = 0 then
+          begin
+            if B_0A56 then DrvFn06(Rgb_E47A[2]);
+            P5_2CC4($F, 0, $3F, $3F);
+            I_363A := $A;
+          end;
+          if W_E418 <> $FA00 then W_E418 := B16 * 60;
+        end;
+        goto Done;
+      L27:
+        CalcLevelStats(W28 - $64, W26 shl 2 - $94);
+        goto Done;
+      L30:
+        begin
+          Inc(A_E234[5]);
+          C_1484 := B16;
+        end;
+        goto Done;
+      L33:
+        W_E20C := $457;
+        goto Done;
+      L34:
+        if I_E208 = 0 then
+        begin
+          I_E208 := $457;
+          W_E1F6 := $1F;
+          W26 := W26 shl 2;
+          StepX := I_E184 - W26;
+          AccX := 0;
+          StepY := I_E188 - W28;
+          AccY := 0;
+          for I := 0 to $1F do
+          begin
+            MemW[segscr[1]:$F000 + I * 4] := AccX div 64 + W26;
+            MemW[segscr[1]:$F002 + I * 4] := AccY div 64 + W28;
+            Inc(AccX, StepX);
+            Inc(AccY, StepY);
+          end;
+        end;
+        goto Done;
+      L35:
+        if W_E20A <> $8AE then W_E20A := $457;
+        goto Done;
+      L36:
+        I_E456 := 4;
+        goto Done;
+      L37:
+        begin
+          PlaySfx(B_E445);
+          B_E448 := 1;
+          P5_2CC4($F, $3F, $3F, 0);
+          I_363A := $A;
+        end;
+        goto Done;
+      L38:
+        if (W_E20A <> 0) and (W_E20A <> $8AE) then
+        begin
+          W_E20A := 0;
+          if B_E1F1 <> 0 then
+            NewFx3(I_E186, I_E188 + $1D, 1, 1, B_E471)
+          else
+            NewFx3(I_E186, I_E188 + $1D, -1, 1, B_E470);
+        end;
+        goto Done;
+      L39:
+        Inc(A_E234[4], $F);
+        goto Done;
+      L40:
+        Inc(A_E234[4], 2);
+        goto Done;
+      L41:
+        begin
+          B_E244 := B16;
+          B_E245 := B17;
+          B_E41A := 5;
+          B_E666 := $3C;
+          FillBytes(Buf6308, $300, 0);
+          StartFade(@Buf6308, @PalA, 7);
+          I_363A := 6;
+        end;
+        goto Done;
+      Dflt:
+        goto Done;
+    end;
+  end;
+Done:
+end;
+
 procedure P5_369D;
 var
   U1, U2: Integer;  { keep frame size }
@@ -2609,6 +3378,484 @@ begin
       end;
     end;
   end;
+end;
+
+procedure P5_4682(X, Y: Integer);
+label
+  Spawn;
+var
+  Ev: Byte;
+  I: Integer;
+  U1, U2, U3, U4: Integer;
+begin
+  if (X < 0) or (X > $FF) or (Y < 0) or (Y > $3F) then Exit;
+  Ev := Hi(P_78D8^[X][Y]) and $7F;
+  if (Ev = 0) or (Ev >= $7A) then Exit;
+  with EventRec(A_C54C[Ev]) do
+  begin
+    if (A_C54C[Ev][0] = 3) and (Byte(W_E41C) = 0) then
+      goto Spawn
+    else if (A_C54C[Ev][0] = 4) and (Byte(W_E41C) = 1) then
+      goto Spawn
+    else if (Byte(W_E41C) < 2) and (A_C54C[Ev][0] = 5) then
+      goto Spawn
+    else if A_C54C[Ev][0] > Byte(W_E41C) then Exit;
+  Spawn:
+    if A_C54C[Ev][4] in [$19, $25..$26, $28, $2D] then Exit;
+  end;
+  if P_78E0^[X][Y] <> 0 then Exit;
+  I := -1;
+  repeat
+    Inc(I);
+    if I > $2F then Break;
+  until B_D52C[I] = 0;
+  if I > $2F then Exit;
+  P_78E0^[X][Y] := 1;
+  B_D52C[I] := 1;
+  MoveBytes(A_C54C[Ev], A_D55C[I], 32);
+  with A_D55C[I] do
+    if B4 = $15 then
+    begin
+      I := -1;
+      repeat
+        Inc(I);
+      until (B_8E00[I] = 0) or (I > $F);
+      if I > $F then
+      begin
+        P_78E0^[X][Y] := 0;
+        B_D52C[I] := 0;
+        Exit;
+      end;
+      B_8E00[I] := 1;
+      B1A := P_78D8^[X][Y] and $FF;
+      A_8E10[I] := A_89E6[B1A];
+      A_89E6[I + $F0] := A_89E6[B1A];
+      P_78D8^[X][Y] := (I + $F0) + (P_78D8^[X][Y] and $FF00);
+      MoveBytes(A_80E6[B1A], A_80E6[I + $F0], 8);
+      W22 := X shl 3;
+      W24 := Y shl 5;
+      W26 := W22;
+      W28 := W24;
+      B20 := X;
+      B21 := Y;
+      B1B := I;
+    end
+    else if B4 = $1C then
+    begin
+      W26 := X shl 3;
+      W28 := Y shl 5 + $20 - P_78DC^[B5].Unk5;
+      B20 := X;
+      B21 := Y;
+      W22 := X shl 3;
+      W24 := Y shl 5;
+      StartBridge(I);
+    end
+    else
+    begin
+      I_E1E2 := I;
+      B7 := Random(31);
+      I := P_78DC^[B5].Frames[B7 mod P_78DC^[B5].Count];
+      W22 := X shl 3;
+      W24 := Y shl 5;
+      W26 := W22;
+      W28 := W24 + $20 - P_78DC^[B5].Unk5;
+      B20 := X;
+      B21 := Y;
+    end;
+end;
+
+procedure P5_4A82;
+var
+  X, Y: Integer;
+begin
+  W_3636 := W_C546 shr 3;
+  W_3638 := I_C548 shr 5;
+  for X := W_3636 - 4 to W_3636 + $C do
+    for Y := W_3638 - 2 to W_3638 + 8 do
+      P5_4682(X, Y);
+  W_3632 := W_3636;
+  W_3634 := W_3638;
+end;
+
+procedure P5_4AF6;
+var
+  V, Col, Row, U: Integer;
+begin
+  if (W_E204 = 0) and (I_E188 > 0) then
+    if (Hi(P_78D8^[(I_E184 + $A) shr 5][I_E188 shr 5]) and $7F = $7E) or
+       (Hi(P_78D8^[(I_E184 + $14) shr 5][I_E188 shr 5]) and $7F = $7E) or
+       (Hi(P_78D8^[(I_E184 + $14) shr 5][(I_E188 + $1B) shr 5]) and $7F = $7E) or
+       (Hi(P_78D8^[(I_E184 + $A) shr 5][(I_E188 + $1B) shr 5]) and $7F = $7E) then
+      Proc9_0056;
+  if W_3632 <> W_3636 then
+  begin
+    if I_E1BA < 0 then
+    begin
+      V := W_3636 - 4;
+      for Row := W_3638 - 2 to W_3638 + 8 do
+        P5_4682(V, Row);
+    end
+    else if I_E1BA > 0 then
+    begin
+      V := W_3636 + $C;
+      for Row := W_3638 - 2 to W_3638 + 8 do
+        P5_4682(V, Row);
+    end;
+    W_3632 := W_3636;
+  end;
+  if W_3634 <> W_3638 then
+  begin
+    if I_E1BC < 0 then
+    begin
+      V := W_3638 - 2;
+      for Col := W_3636 - 4 to W_3636 + $C do
+        P5_4682(Col, V);
+    end
+    else if I_E1BC > 0 then
+    begin
+      V := W_3638 + 8;
+      for Col := W_3636 - 4 to W_3636 + $C do
+        P5_4682(Col, V);
+    end;
+    W_3634 := W_3638;
+  end;
+end;
+
+procedure P5_4CD7;
+var
+  X, Y, U, I, N, Anim: Integer;
+begin
+  if W_E204 > 0 then
+  begin
+    B_3606 := (B_3606 + 1) and $FF;
+    Dec(W_E204);
+    if B_0A54 and ((W_E204 = $78) or (W_E204 = $3C)) and (W_E206 > 0) and (I_E1F4 = 0) then
+      PlaySfx(W_E206);
+    if I_E1F4 = 0 then
+      with B_3006[B_3606] do
+      begin
+        B1 := $F;
+        W2 := I_E186;
+        W4 := I_E188;
+        B0 := B_3606 * $43;
+      end;
+    N := $FF;
+    for I := 0 to N do
+      with B_3006[I] do
+        if B1 > 0 then
+        begin
+          Dec(B1);
+          B0 := (B0 + 1) and $FF;
+          if W_E21C < $7F then
+            with A_E66A[W_E21C] do
+            begin
+              SprNo := B_E662 + B1 shr 2;
+              PosX := B_A2EA[SprNo] + (W2 + A_03D8[B0]);
+              PosY := B_A410[SprNo] + (W4 + A_02D8[B0]);
+              Tag1 := (C_04D8[B0] + I_E184) and 3;
+              Inc(W_E21C);
+            end
+          else
+            Break;
+        end;
+  end
+  else
+  begin
+    FillBytes(B_3006, $600, 0);
+    if not ((W_E20C > 0) or (I_E456 > 0)) then Exit;
+    if I_E456 > 0 then
+    begin
+      Anim := B_E454;
+      W_E20C := 0;
+    end
+    else
+      Anim := B_E20E;
+    if I_E46C = 0 then
+      if B_E1F1 <> 0 then
+        Inc(W_364A, 2)
+      else
+        Dec(W_364A, 2)
+    else
+      Inc(W_364A, I_E46C);
+    if I_E456 >= 4 then
+    begin
+      I_E456 := 4;
+      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
+      Y := A_05D8[W_364A and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $60) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $40) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $20 + $20) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $20) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $20 + $60) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $20 + $40) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+    end
+    else if I_E456 = 3 then
+    begin
+      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
+      Y := A_05D8[W_364A and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $20 + $2A) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $2A) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $20 + $55) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $55) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+    end
+    else if (I_E456 = 2) or (W_E20C > 0) then
+    begin
+      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
+      Y := A_05D8[W_364A and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+      X := A_05D8[(W_364A + $60) and $7F] + I_E184;
+      Y := A_05D8[(W_364A + $40) and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+    end
+    else
+    begin
+      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
+      Y := A_05D8[W_364A and $7F] + I_E188;
+      QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
+    end;
+  end;
+end;
+
+procedure P5_524C;
+var
+  Spr, Xm, X1, Y1, X2, Y2, U1, Y3, U2: Integer;
+  Ofs: Word;
+begin
+  if I_E208 < 0 then
+  begin
+    Dec(I_E208);
+    if I_E208 < -$3C then I_E208 := 0;
+  end;
+  W_E1F6 := (W_E1F6 + 1) and $1F;
+  Ofs := ((W_E1F6 and $1F) shl 2) + $F000;
+  X1 := MemW[segscr[1]: Ofs];
+  Y1 := MemW[segscr[1]: Ofs + 2] - $1E;
+  Ofs := (((W_E1F6 + 1) and $1F) shl 2) + $F000;
+  X2 := MemW[segscr[1]: Ofs];
+  Ofs := (((W_E1F6 - 8) and $1F) shl 2) + $F002;
+  Y2 := MemW[segscr[1]: Ofs] - $1E;
+  Ofs := (((W_E1F6 - 4) and $1F) shl 2) + $F000;
+  Y3 := MemW[segscr[1]: Ofs + 2] - $1E;
+  I_E1FA := (Y1 + Y2 + Y3) div 3;
+  X1 := (X1 + X2) div 2;
+  Dec(I_E1FA, A_03D8[W_E18A and $FF]);
+  Xm := A_03D8[(W_E18A + $40) and $FF] + X1;
+  I_E1F8 := Xm shr 2;
+  if W_E418 = $FA00 then
+    Spr := $35
+  else
+    Spr := 0;
+  if I_E1FA + $14 > W_E180 then I_E1FA := W_E180 - $14;
+  if I_E208 < 0 then
+    if W_E18A and 3 < 2 then
+      QueueAnim(B_E472, I_E1F8, I_E1FA, W_C536, Xm and 3, $35)
+    else
+      QueueAnim(B_E472, I_E1F8, I_E1FA, W_C536, Xm and 3, Spr)
+  else if B_E1F1 <> 0 then
+    QueueAnim(B_E473, I_E1F8, I_E1FA, W_C536, Xm and 3, Spr)
+  else
+    QueueAnim(B_E472, I_E1F8, I_E1FA, W_C536, Xm and 3, Spr);
+  Ofs := (W_E1F6 shl 2) + $F000;
+  MemW[segscr[1]: Ofs] := I_E184;
+  Inc(Ofs, 2);
+  if B_E41E <> 0 then
+    MemW[segscr[1]: Ofs] := I_E188 + $A
+  else
+    MemW[segscr[1]: Ofs] := I_E188;
+end;
+
+procedure P5_547A;
+var
+  U1: Longint;
+  U2: Byte;
+  S: string[10];
+  Changed: Boolean;
+begin
+  B_365C := 1;
+  Changed := False;
+  W_E24A := W_E21C - 1;
+  Inc(I_E1A8);
+  Inc(W_E1AA);
+  if W_E1AA > 2 then
+  begin
+    W_E1AA := 0;
+    if I_E1AC > 0 then
+    begin
+      if I_E1AC > $32 then
+      begin
+        Dec(I_E1AC, 10);
+        Inc(L_E18C, 10);
+      end
+      else
+      begin
+        Dec(I_E1AC);
+        Inc(L_E18C);
+      end;
+      Changed := True;
+    end;
+    if I_E19C < I_E1A2 then
+    begin
+      if I_E1A2 - 5 > I_E19C then
+        Inc(I_E19C, 5)
+      else
+        Inc(I_E19C);
+      Changed := True;
+    end;
+    if I_E19E < I_E1A4 then
+    begin
+      if I_E1A4 - 5 > I_E19E then
+        Inc(I_E19E, 5)
+      else
+        Inc(I_E19E);
+      Changed := True;
+    end;
+    if I_E1A6 > 0 then
+    begin
+      if I_E1A6 > $32 then
+      begin
+        Dec(I_E1A6, 10);
+        Inc(L_E18C, 10);
+      end
+      else
+      begin
+        Dec(I_E1A6);
+        Inc(L_E18C);
+      end;
+      Changed := True;
+    end;
+    if not Changed and (I_E1A8 > $B4) then
+    begin
+      I_E212 := 3;
+      B_E666 := $28;
+      if B_E448 <> 0 then
+      begin
+        B_E41A := 9;
+        PlaySfx(B_E445);
+        FillBytes(Buf6308, $300, 0);
+      end
+      else
+      begin
+        PlaySfx(B_E442);
+        FillBytes(Buf6308, $300, 0);
+        B_E41A := 2;
+      end;
+      StartFade(@Buf6308, @PalA, $1F);
+      Exit;
+    end;
+  end;
+  if Changed then PlaySfx(B_E441);
+  Str(I_E1AC:0, S);
+  P5_2705($11E, $2C, S);
+  Str(I_E1A2:0, S);
+  P5_2705($136, $40, S + '%');
+  Str(I_E1A4:0, S);
+  P5_2705($136, $54, S + '%');
+  Str(I_E1A6:0, S);
+  P5_2705($11E, $68, S);
+  if L_E18C = 0 then
+    P5_2705($11E, $90, '0')
+  else
+  begin
+    Str(L_E18C:6, S);
+    P5_2705($11E, $90, S + '0');
+  end;
+  SelectAllPlanes;
+end;
+
+procedure P5_56E6;
+begin
+  B_365C := 0;
+  W_E24A := W_E21C - 1;
+  if MacroNo > 0 then
+  begin
+    P5_2534(10, 'DEMO');
+    B_365C := 1;
+  end
+  else if Integer(W_362C) > -$14 then
+    if W_362E = $FF then
+    begin
+      P5_2534(W_362C, S_3662);
+      B_365C := 1;
+    end
+    else
+    begin
+      B_365C := 1;
+      Dec(W_362E, B_E200);
+      if Integer(W_362E) < 0 then Inc(W_362C, W_362E);
+      P5_2534(W_362C, S_3662);
+      if Integer(W_362C) < -$13 then W_362C := $FFEC;
+    end
+  else if W_3654 = 1 then
+  begin
+    P5_2534($1E, 'PAUSE');
+    B_365C := 1;
+  end;
+  if B_365C = 0 then W_E24A := W_E21C - 1;
+  SelectAllPlanes;
+end;
+
+procedure P5_5791;
+begin
+  if I_E1AC > 0 then
+  begin
+    Inc(L_E18C, I_E1AC);
+    I_E1AC := 0;
+  end;
+  if I_E19C < I_E1A2 then I_E19C := I_E1A2;
+  if I_E19E < I_E1A4 then I_E19E := I_E1A4;
+  if I_E1A6 > 0 then
+  begin
+    Inc(L_E18C, I_E1A6);
+    I_E1A6 := 0;
+  end;
+  I_E212 := 3;
+  B_E666 := $28;
+  if B_E448 <> 0 then
+  begin
+    B_E41A := 9;
+    PlaySfx(B_E445);
+  end
+  else
+    B_E41A := 2;
+  FillBytes(Buf6308, $300, 0);
+  StartFade(@Buf6308, @PalA, $1F);
+  PlaySfx(B_E442);
+end;
+
+procedure P5_585E;
+var
+  U: Integer;
+  S: string[10];
+begin
+  P5_2903(10, $28, 'Time ');
+  P5_2903(10, $3C, 'enemies');
+  P5_2903(10, $50, 'items');
+  P5_2903(10, $64, 'perfect');
+  P5_2903(10, $8C, 'score');
+  if I_E212 = 3 then
+  begin
+    P5_2A2A($11E, $2C, '0');
+    Str(I_E1A2:0, S);
+    P5_2A2A($136, $40, S + '%');
+    Str(I_E1A4:0, S);
+    P5_2A2A($136, $54, S + '%');
+    P5_2A2A($11E, $68, '0');
+    if L_E18C = 0 then
+      P5_2A2A($11E, $90, '0')
+    else
+    begin
+      Str(L_E18C:6, S);
+      P5_2A2A($11E, $90, S + '0');
+    end;
+  end;
+  SelectAllPlanes;
 end;
 
 procedure RenderFrame;

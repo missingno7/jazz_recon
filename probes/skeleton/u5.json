@@ -103,6 +103,10 @@
    "name": "P5_369D",
    "decl": "procedure P5_369D"
   },
+  "5:6828": {
+   "name": "P5_6828",
+   "decl": "procedure P5_6828"
+  },
   "5:2CC4": {
    "name": "P5_2CC4",
    "decl": "procedure P5_2CC4(Steps, R, G, B: Byte)"
@@ -111,15 +115,87 @@
    "name": "P5_31B8",
    "decl": "procedure P5_31B8(var A: ActRec)"
   },
-  "5:6828": {
-   "name": "P5_6828",
-   "decl": "procedure P5_6828"
+  "5:2B54": {
+   "name": "P5_2B54",
+   "decl": "procedure P5_2B54"
+  },
+  "5:2BAC": {
+   "name": "P5_2BAC",
+   "decl": "procedure P5_2BAC(Ext, Num: Integer)"
+  },
+  "5:284B": {
+   "name": "P5_284B",
+   "decl": "procedure P5_284B(X, Y: Integer; Idx: Integer; Plane: Word)"
+  },
+  "5:2903": {
+   "name": "P5_2903",
+   "decl": "procedure P5_2903(X, Y: Integer; S: string)"
+  },
+  "5:2A2A": {
+   "name": "P5_2A2A",
+   "decl": "procedure P5_2A2A(X, Y: Integer; S: string)"
+  },
+  "5:2534": {
+   "name": "P5_2534",
+   "decl": "procedure P5_2534(Y: Integer; S: string)"
+  },
+  "5:2705": {
+   "name": "P5_2705",
+   "decl": "procedure P5_2705(X, Y: Integer; S: string)"
+  },
+  "5:1499": {
+   "name": "P5_1499",
+   "decl": "procedure P5_1499(N: Integer)"
+  },
+  "5:2CF9": {
+   "name": "P5_2CF9",
+   "decl": "procedure P5_2CF9"
+  },
+  "5:4682": {
+   "name": "P5_4682",
+   "decl": "procedure P5_4682(X, Y: Integer)"
+  },
+  "5:4A82": {
+   "name": "P5_4A82",
+   "decl": "procedure P5_4A82"
+  },
+  "5:4AF6": {
+   "name": "P5_4AF6",
+   "decl": "procedure P5_4AF6"
+  },
+  "5:56E6": {
+   "name": "P5_56E6",
+   "decl": "procedure P5_56E6"
+  },
+  "5:5791": {
+   "name": "P5_5791",
+   "decl": "procedure P5_5791"
+  },
+  "5:585E": {
+   "name": "P5_585E",
+   "decl": "procedure P5_585E"
+  },
+  "5:547A": {
+   "name": "P5_547A",
+   "decl": "procedure P5_547A"
+  },
+  "5:524C": {
+   "name": "P5_524C",
+   "decl": "procedure P5_524C"
+  },
+  "5:4CD7": {
+   "name": "P5_4CD7",
+   "decl": "procedure P5_4CD7"
   }
  },
  "types": [
   "type",
   "  TrailRec = record",
   "    TX, TY: Integer;",
+  "  end;",
+  "  SparkRec = record",
+  "    B0, B1: Byte;",
+  "    W2, W4: Word;",
   "  end;"
  ],
  "data": [
@@ -333,10 +409,10 @@
   {
    "name": "C_04D8",
    "storage": "const",
-   "type": "array[0..383] of Byte",
+   "type": "array[0..255] of Byte",
    "offset": "0x4D8",
-   "size": 384,
-   "value": "($03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $10, $10, $10, $10, $10, $10, $0F, $0F, $0F, $0E, $0E, $0E, $0D, $0D, $0C, $0C,\n    $0B, $0B, $0A, $0A, $09, $08, $08, $07, $06, $05, $05, $04, $03, $02, $02, $01,\n    $00, $FF, $FE, $FE, $FD, $FC, $FB, $FB, $FA, $F9, $F8, $F8, $F7, $F6, $F6, $F5,\n    $F5, $F4, $F4, $F3, $F3, $F2, $F2, $F2, $F1, $F1, $F1, $F0, $F0, $F0, $F0, $F0,\n    $F0, $F0, $F0, $F0, $F0, $F0, $F1, $F1, $F1, $F2, $F2, $F2, $F3, $F3, $F4, $F4,\n    $F5, $F5, $F6, $F6, $F7, $F8, $F8, $F9, $FA, $FB, $FB, $FC, $FD, $FE, $FE, $FF,\n    $00, $01, $02, $02, $03, $04, $05, $05, $06, $07, $08, $08, $09, $0A, $0A, $0B,\n    $0B, $0C, $0C, $0D, $0D, $0E, $0E, $0E, $0F, $0F, $0F, $10, $10, $10, $10, $10)"
+   "size": 256,
+   "value": "(3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3)"
   },
   {
    "name": "A_0660",
@@ -349,7 +425,7 @@
   {
    "name": "B_3006",
    "storage": "var",
-   "type": "array[0..$5FF] of Byte",
+   "type": "array[0..255] of SparkRec",
    "offset": "0x3006",
    "size": 1536
   },
@@ -506,6 +582,36 @@
    "type": "Word",
    "offset": "0x365E",
    "size": 2
+  },
+  {
+   "name": "A_02D8",
+   "storage": "const",
+   "type": "array[0..255] of ShortInt",
+   "offset": "0x2D8",
+   "size": 256,
+   "value": "(15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,\n   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,\n   15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,\n   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,\n   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,\n   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,\n   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,\n   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,\n   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,\n   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,\n   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,\n   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,\n   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,\n   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14,\n   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,\n   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14)"
+  },
+  {
+   "name": "A_05D8",
+   "storage": "const",
+   "type": "array[0..127] of ShortInt",
+   "offset": "0x5D8",
+   "size": 128,
+   "value": "(16, 16, 16, 16, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 12, 12,\n   11, 11, 10, 10, 9, 8, 8, 7, 6, 5, 5, 4, 3, 2, 2, 1,\n   0, -1, -2, -2, -3, -4, -5, -5, -6, -7, -8, -8, -9, -10, -10, -11,\n   -11, -12, -12, -13, -13, -14, -14, -14, -15, -15, -15, -16, -16, -16, -16, -16,\n   -16, -16, -16, -16, -16, -16, -15, -15, -15, -14, -14, -14, -13, -13, -12, -12,\n   -11, -11, -10, -10, -9, -8, -8, -7, -6, -5, -5, -4, -3, -2, -2, -1,\n   0, 1, 2, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 10, 10, 11,\n   11, 12, 12, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 16, 16)"
+  },
+  {
+   "name": "B_3606",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3606",
+   "size": 1
+  },
+  {
+   "name": "W_364A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x364A",
+   "size": 2
   }
  ],
  "harness": {
@@ -526,7 +632,8 @@
    "src/U7_38A2.PAS",
    "src/U7_3530.PAS",
    "src/U1C.PAS",
-   "src/U6A.PAS"
+   "src/U6A.PAS",
+   "src/U8.PAS"
   ],
   "stock": [
    {
@@ -902,6 +1009,670 @@
     "type": "Boolean",
     "offset": "0x6908",
     "size": 1
+   },
+   {
+    "unit": "U6_2CB1",
+    "name": "Ptr6304",
+    "storage": "var",
+    "type": "Pointer",
+    "offset": "0x6304",
+    "size": 4
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "P_977C",
+    "storage": "var",
+    "type": "array[0..292] of Pointer",
+    "offset": "0x977c",
+    "size": 1172
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E176",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe176",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "P_78D8",
+    "storage": "var",
+    "type": "^TileMap",
+    "offset": "0x78d8",
+    "size": 4
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_C54C",
+    "storage": "var",
+    "type": "array[0..126] of array[0..31] of Byte",
+    "offset": "0xc54c",
+    "size": 4064
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "C_148A",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x148a",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "C_1484",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x1484",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_D55C",
+    "storage": "var",
+    "type": "array[0..47] of ActRec",
+    "offset": "0xd55c",
+    "size": 2016
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_E234",
+    "storage": "var",
+    "type": "array[0..7] of Word",
+    "offset": "0xe234",
+    "size": 16
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E42C",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe42c",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E1C2",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe1c2",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1C6",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1c6",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1C8",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1c8",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1CA",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1ca",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E1F6",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe1f6",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E1F1",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe1f1",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E184",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe184",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E204",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe204",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E206",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe206",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E208",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe208",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E20A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe20a",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E20C",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe20c",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E222",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe222",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E224",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe224",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E226",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe226",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E228",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe228",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E22E",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe22e",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E414",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe414",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E416",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe416",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E418",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe418",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E41A",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe41a",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E445",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe445",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E448",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe448",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E456",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe456",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E470",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe470",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E471",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe471",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "Rgb_E47A",
+    "storage": "var",
+    "type": "array[0..2] of Byte",
+    "offset": "0xe47a",
+    "size": 3
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E666",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe666",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E244",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe244",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E245",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe245",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E2AC",
+    "storage": "var",
+    "type": "array[0..3, 0..87] of Byte",
+    "offset": "0xe2ac",
+    "size": 352
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E254",
+    "storage": "var",
+    "type": "array[0..87] of Byte",
+    "offset": "0xe254",
+    "size": 88
+   },
+   {
+    "unit": "U6_2CB1",
+    "name": "segscr",
+    "storage": "var",
+    "type": "array[0..20] of Word",
+    "offset": "0x5aca",
+    "size": 42
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "P_78DC",
+    "storage": "var",
+    "type": "^AnimArr",
+    "offset": "0x78dc",
+    "size": 4
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "P_78E0",
+    "storage": "var",
+    "type": "^TileFlags",
+    "offset": "0x78e0",
+    "size": 4
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_D52C",
+    "storage": "var",
+    "type": "array[0..47] of Byte",
+    "offset": "0xd52c",
+    "size": 48
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_8E00",
+    "storage": "var",
+    "type": "array[0..15] of Byte",
+    "offset": "0x8e00",
+    "size": 16
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_8E10",
+    "storage": "var",
+    "type": "array[0..15] of Longint",
+    "offset": "0x8e10",
+    "size": 64
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_80E6",
+    "storage": "var",
+    "type": "array[0..255] of array[0..7] of Byte",
+    "offset": "0x80e6",
+    "size": 2048
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1E2",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe1e2",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E41C",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe41c",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E188",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe188",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1BA",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1ba",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1BC",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1bc",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E24A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe24a",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "L_E18C",
+    "storage": "var",
+    "type": "Longint",
+    "offset": "0xe18c",
+    "size": 4
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E19C",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe19c",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E19E",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe19e",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1A2",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1a2",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1A4",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1a4",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1A6",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1a6",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1AC",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1ac",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E212",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe212",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E442",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe442",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1F8",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1f8",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1FA",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1fa",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E41E",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe41e",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E472",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe472",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E473",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe473",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_C536",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xc536",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1A8",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1a8",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E1AA",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe1aa",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E441",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe441",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1F4",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1f4",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E186",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe186",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E20E",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe20e",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E454",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe454",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E46C",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe46c",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E662",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe662",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_A2EA",
+    "storage": "var",
+    "type": "array[0..292] of Byte",
+    "offset": "0xa2ea",
+    "size": 293
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_A410",
+    "storage": "var",
+    "type": "array[0..292] of Byte",
+    "offset": "0xa410",
+    "size": 293
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "MacroNo",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x4274",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A54",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0xA54",
+    "size": 1
    }
   ],
   "main_attributes": "discardable",
@@ -912,22 +1683,7 @@
    "U6_3CD7.C_148E := 80;",
    "U6B.B_0A50 := False;"
   ],
-  "stubs": [
-   {
-    "unit": "U8",
-    "routines": [
-     {
-      "declaration": "procedure ClearActors",
-      "body": ""
-     },
-     {
-      "declaration": "procedure UpdateActors",
-      "body": ""
-     }
-    ],
-    "types": []
-   }
-  ]
+  "stubs": []
  },
  "objects": [
   "src/MASIASM.ASM",
@@ -1125,6 +1881,31 @@
    "public": "NoSound",
    "oracle": "9:3A7C",
    "length": 7
+  },
+  {
+   "public": "SeekPos",
+   "oracle": "6:3BD3",
+   "length": 77
+  },
+  {
+   "public": "OpenFile",
+   "oracle": "6:3C20",
+   "length": 100
+  },
+  {
+   "public": "ReadRleChunk",
+   "oracle": "6:225B",
+   "length": 89
+  },
+  {
+   "public": "NewFx0",
+   "oracle": "9:03A6",
+   "length": 91
+  },
+  {
+   "public": "Proc9_0056",
+   "oracle": "9:0056",
+   "length": 364
   }
  ],
  "comment": "U5 skeleton"

@@ -181,3 +181,9 @@ loc,routine,form,label,evidence
 7:211F,U7A.RevealPage,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 7:223D,U7A.RunPage,asm statement,PROVEN,"hard: rep stosw, 386 operand/address size (66h/67h)"
 8:3D2B,U8.P8_3D2B,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
+5:1499,U5.P5_1499,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < W_C546 then A := W_C546; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
+5:284B,U5.P5_284B,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
+5:2B54,U5.P5_2B54,assembler,PROVEN,frameless; hard: loop
+5:2CC4,U5.P5_2CC4,assembler,PROVEN,hard: stosw
+5:2CF9,U5.P5_2CF9,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 20): Pascal-only attempt of the palette brighten tail (R := (R+15)*2 clipped to 63; G,B shr 1 over 256 entries) in probe pr/H1.PAS: BPC gives index arithmetic with a for-variable in memory and read-modify-write through registers; the oracle has les di,Ptr6304; cx=256 loop with al/stosb and shr byte es:[di],1 (memory-operand shift) and dead mov ax,3F3F/"
+5:31B8,U5.P5_31B8,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 21): case Cmd of 1..41 (34 labels, dense, also with else, Byte/Word/Integer/subrange/enum/Longint selectors, R+/G-, compound bodies) in probes pr/C*,D*,E*,F*: BPC 7.0 always emits a cmp/jne chain and never jmp word ptr cs:[bx+table]; a Pascal case therefore cannot give the oracle's dispatch (mov bx,Cmd; add bx,bx; jmp cs:[bx+tab] with the table inline)"

@@ -73,7 +73,7 @@ type
     B10, B11, B12, B13: Byte;
   end;
   TileMap = array[0..255] of array[0..63] of Word;
-  ByteMap = array[0..255] of array[0..63] of Byte;
+  TileFlags = array[0..255] of array[0..63] of Byte;
 
 const
   SinTab: SinArr = (
@@ -213,7 +213,7 @@ var
   I_78D6: Integer;
   P_78D8: ^TileMap;
   P_78DC: ^AnimArr;
-  P_78E0: ^ByteMap;
+  P_78E0: ^TileFlags;
   W_78E4: Word;
   B_78E6: array[0..2047] of Byte;
   A_80E6: array[0..255] of array[0..7] of Byte;
@@ -301,7 +301,7 @@ var
   I_E1A4: Integer;
   I_E1A6: Integer;
   I_E1A8: Integer;
-  U_E1AA: array[$E1AA..$E1AB] of Byte;
+  W_E1AA: Word;
   I_E1AC: Integer;
   L_E1AE: Longint;
   L_E1B2: Longint;

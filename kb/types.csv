@@ -510,4 +510,9 @@ RGBColor,B,2,1,Byte,B,PROV,S20:tools/prove_u1a.py,,6-bit DAC blue
 ActRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u8.py,,
 ActRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u8.py,,shots left; decremented per shot when the kind template byte A_C54C[Idx][1] is non-zero
 ActRec,B11,17,1,Byte,B11,PROV,S20:tools/prove_u8.py,,frame delay: B7 advances when B12 exceeds it
-ByteMap,,,16384,array,ByteMap,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (P_78E0^)
+TileFlags,,,16384,array,TileFlags,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (P_78E0^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
+SparkRec,,,6,record,SparkRec,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,sparkle/after-image record of B_3006 (U5)
+SparkRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,phase index into the wave tables (+1 per frame)
+SparkRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"life counter ($F at spawn, counts down; 0 = free)"
+SparkRec,W2,2,2,Word,W2,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin x (I_E186 at spawn)
+SparkRec,W4,4,2,Word,W4,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin y (I_E188 at spawn)

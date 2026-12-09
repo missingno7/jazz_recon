@@ -404,9 +404,14 @@ def merge_main(argv):
     ap.add_argument('--slice', nargs='*', default=[])
     ap.add_argument('--write', action='store_true')
     a = ap.parse_args(argv)
-    spec = merge_spec(json.loads(Path(a.spec).read_text(encoding='utf-8')),
-                      *[json.loads(Path(d).read_text(encoding='utf-8')) for d in a.delta])
     texts = [Path(a.src).read_text(encoding='latin-1')] + [Path(s).read_text(encoding='latin-1') for s in a.slice]
+    deltas = [json.loads(Path(d).read_text(encoding='utf-8')) for d in a.delta]
+    # the routines each slice defines (delta i belongs to slice i when both lists are given in the same order)
+    owned = [{n.upper() for n, _ in split_source(t)[2]} for t in texts[1:]] if len(a.slice) == len(a.delta) else None
+    if owned:
+        for d, own in zip(deltas, owned):
+            d['_owned'] = own
+    spec = merge_spec(json.loads(Path(a.spec).read_text(encoding='utf-8')), *deltas)
     text = merge_sources(spec, texts)
     generate(spec, text)          # every block must map to a routine and nesting must be consistent
     if a.write:
@@ -471,8 +476,16 @@ def merge_spec(base, *deltas):
             dst.append(x)
             have[k] = x
 
+    owner = {}                                  # address -> the override from the slice that defines the routine
     for d in deltas:
         for addr, ov in d.get('routines', {}).items():
+            if (ov.get('name') or '').upper() in d.get('_owned', ()):
+                owner[addr] = ov
+    for d in deltas:
+        for addr, ov in d.get('routines', {}).items():
+            if addr in owner:
+                out.setdefault('routines', {})[addr] = owner[addr]
+                continue
             cur = out.setdefault('routines', {}).get(addr)
             if cur is not None and cur != ov:
                 # a stub declaration made by another slice yields to the owning slice's named routine

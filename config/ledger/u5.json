@@ -161,7 +161,7 @@
       "name": "U5.RenderFrame",
       "oracle": "5:5988",
       "length": 936,
-      "class": "PARTIAL",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U5.PAS"
     },
@@ -217,7 +217,7 @@
       "name": "U5.P5_369D",
       "oracle": "5:369D",
       "length": 1791,
-      "class": "PARTIAL",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U5.PAS"
     },
@@ -226,6 +226,166 @@
       "oracle": "5:3D9C",
       "length": 2278,
       "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_1499",
+      "oracle": "5:1499",
+      "length": 1066,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2534",
+      "oracle": "5:2534",
+      "length": 465,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2705",
+      "oracle": "5:2705",
+      "length": 326,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_284B",
+      "oracle": "5:284B",
+      "length": 184,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2903",
+      "oracle": "5:2903",
+      "length": 295,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2A2A",
+      "oracle": "5:2A2A",
+      "length": 298,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2B54",
+      "oracle": "5:2B54",
+      "length": 75,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2BAC",
+      "oracle": "5:2B9F",
+      "length": 293,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2CC4",
+      "oracle": "5:2CC4",
+      "length": 53,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_2CF9",
+      "oracle": "5:2CF9",
+      "length": 1215,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_31B8",
+      "oracle": "5:31B8",
+      "length": 1253,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_4682",
+      "oracle": "5:4682",
+      "length": 1024,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_4A82",
+      "oracle": "5:4A82",
+      "length": 116,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_4AF6",
+      "oracle": "5:4AF6",
+      "length": 481,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_4CD7",
+      "oracle": "5:4CD7",
+      "length": 1397,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_524C",
+      "oracle": "5:524C",
+      "length": 554,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_547A",
+      "oracle": "5:5476",
+      "length": 613,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_56E6",
+      "oracle": "5:56DB",
+      "length": 182,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_5791",
+      "oracle": "5:5791",
+      "length": 167,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_585E",
+      "oracle": "5:5838",
+      "length": 336,
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U5.PAS"
     }
