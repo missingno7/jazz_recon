@@ -31,9 +31,9 @@
    "unit": "U4E",
    "name": "SoundDir",
    "storage": "const",
-   "type": "string[81]",
+   "type": "string[80]",
    "offset": "0x0A5C",
-   "size": 82
+   "size": 81
   },
   {
    "unit": "U4E",

@@ -72,17 +72,17 @@
    "unit": "U6_3CD7",
    "name": "B_A09E",
    "storage": "var",
-   "type": "array[0..293] of Byte",
+   "type": "array[0..292] of Byte",
    "offset": "0xA09E",
-   "size": 294
+   "size": 293
   },
   {
    "unit": "U6_3CD7",
    "name": "B_A1C4",
    "storage": "var",
-   "type": "array[0..293] of Byte",
+   "type": "array[0..292] of Byte",
    "offset": "0xA1C4",
-   "size": 294
+   "size": 293
   },
   {
    "unit": "U6_3CD7",

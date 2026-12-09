@@ -93,17 +93,17 @@
    "unit": "U6_3CD7",
    "name": "A_80E6",
    "storage": "var",
-   "type": "array[0..287] of array[0..7] of Byte",
+   "type": "array[0..255] of array[0..7] of Byte",
    "offset": "0x80e6",
-   "size": 2304
+   "size": 2048
   },
   {
    "unit": "U6_3CD7",
    "name": "A_89E6",
    "storage": "var",
-   "type": "array[0..257] of Longint",
+   "type": "array[0..255] of Longint",
    "offset": "0x89e6",
-   "size": 1032
+   "size": 1024
   },
   {
    "unit": "U6_3CD7",
@@ -141,17 +141,17 @@
    "unit": "U6_3CD7",
    "name": "B_A09E",
    "storage": "var",
-   "type": "array[0..293] of Byte",
+   "type": "array[0..292] of Byte",
    "offset": "0xa09e",
-   "size": 294
+   "size": 293
   },
   {
    "unit": "U6_3CD7",
    "name": "B_A1C4",
    "storage": "var",
-   "type": "array[0..293] of Byte",
+   "type": "array[0..292] of Byte",
    "offset": "0xa1c4",
-   "size": 294
+   "size": 293
   },
   {
    "unit": "U6_3CD7",

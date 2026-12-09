@@ -1,0 +1,295 @@
+{
+ "comment": "Jazz unit U1A placed at 1:0053 (built in seg 2 at the same offset). Real callees: src/U6_2CB1.PAS, src/U6_3CD7.PAS, src/U7B.PAS, src/MASI.PAS (+object). Stubs (harness only) stand for unreconstructed owners. Crt/System are stock. U7_3530 is stubbed: the landed src/U7_3530.PAS does not compile against the landed src/U6B.PAS (P_6982, Proc6_380D).",
+ "unit": "U1A",
+ "sources": [
+  "src/U1A.PAS",
+  "src/U4A.PAS",
+  "src/U1C.PAS",
+  "src/U7_38A2.PAS",
+  "src/U6A.PAS",
+  "src/U6_2CB1.PAS",
+  "src/U6B.PAS",
+  "src/U4E.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
+  "src/MASI.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 1,
+  "start": "0x0053",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  },
+  {
+   "unit": "Dos",
+   "oracle_segments": [
+    7
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6_0994",
+   "routines": [],
+   "types": []
+  },
+  {
+   "unit": "U7A",
+   "routines": [
+    {
+     "declaration": "procedure ClearFont(N: Integer)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure LoadFont(Name: string; N: Integer)",
+     "body": ""
+    }
+   ],
+   "types": []
+  },
+  {
+   "unit": "U7_3530",
+   "routines": [
+    {
+     "declaration": "procedure RemoveKeys",
+     "body": ""
+    },
+    {
+     "declaration": "procedure InstallKeys",
+     "body": ""
+    }
+   ],
+   "types": []
+  }
+ ],
+ "ds_order": [
+  "U1A",
+  "U4A",
+  "U6_0994",
+  "U7A",
+  "U7_3530",
+  "U1C",
+  "U7_38A2",
+  "U6A",
+  "U6_2CB1",
+  "U6B",
+  "U4E",
+  "MASI",
+  "U6_3CD7",
+  "U7B",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "segscr",
+   "storage": "var",
+   "type": "array[0..20] of Word",
+   "offset": "0x5ACA",
+   "size": 42
+  },
+  {
+   "unit": "U6_0994",
+   "name": "W_36B2",
+   "storage": "var",
+   "type": "array[0..62] of Word",
+   "offset": "0x36B2",
+   "size": 126
+  },
+  {
+   "unit": "U6_0994",
+   "name": "W_39C6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x39C6",
+   "size": 2
+  },
+  {
+   "unit": "U7A",
+   "name": "P_39CC",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x39CC",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_78D4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78D4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "SinTab",
+   "storage": "const",
+   "type": "SinArr",
+   "offset": "0xAF0",
+   "size": 2048
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "FatalHalt",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1488",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "TextActive",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x161E",
+   "size": 1
+  },
+  {
+   "unit": "U1A",
+   "name": "LevelFile",
+   "storage": "var",
+   "type": "File",
+   "offset": "0x2F68",
+   "size": 128
+  },
+  {
+   "unit": "U1A",
+   "name": "ExitIdx",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x2FEA",
+   "size": 2
+  },
+  {
+   "unit": "U1A",
+   "name": "SaveExit",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x2FEC",
+   "size": 4
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA54",
+   "size": 1
+  },
+  {
+   "unit": "U1A",
+   "name": "B_01B0",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0x1B0",
+   "size": 1
+  },
+  {
+   "unit": "U1A",
+   "name": "DebugCode",
+   "storage": "const",
+   "type": "string[8]",
+   "offset": "0x1B2",
+   "size": 9
+  },
+  {
+   "unit": "U7B",
+   "name": "UseAltRegs",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1624",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroMark",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4276",
+   "size": 2
+  },
+  {
+   "unit": "U7B",
+   "name": "ModeKind",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0x1620",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "UseUnchain",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1622",
+   "size": 1
+  },
+  {
+   "unit": "U1C",
+   "name": "TimerOn",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x79A",
+   "size": 1
+  },
+  {
+   "unit": "U1C",
+   "name": "Ticks",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E42",
+   "size": 4
+  }
+ ],
+ "retain": [
+  "U1A.SetSplitScreen",
+  "U1A.P1_2ED3",
+  "U1A.ResetPlayer",
+  "U6_3CD7.SinMul",
+  "U6_3CD7.CosMul",
+  "U6_3CD7.WriteBlock",
+  "U6_3CD7.FileExist",
+  "U1A.InitJazz",
+  "U7B.SetUpVideoMode"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;",
+  "U6_3CD7.C_148C := 0;",
+  "U6_3CD7.C_148E := 0;"
+ ]
+}

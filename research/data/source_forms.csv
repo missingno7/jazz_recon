@@ -112,3 +112,9 @@ loc,routine,form,label,evidence
 7:0A5A,U7A.DrawSpriteColor_0A5A,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 71): DrawSpriteColor_0A5A: Pascal attempt: nested for loops with Mem[] store, no assembler"
 7:0AA4,U7A.DrawSpriteKey_0AA4,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 73): DrawSpriteKey_0AA4: Pascal attempt: nested for loops with Mem[] store, no assembler"
 7:0AEB,U7A.DrawSpriteAdd_0AEB,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 74): DrawSpriteAdd_0AEB: Pascal attempt: nested for loops with Mem[] store, no assembler"
+1:0053,U1A.SavePlanes,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 1): Pascal form: PortW + Move(Mem[SegA000:..]) instead of asm block (predict: calls Move, not rep movsb)"
+1:00B9,U1A.RestorePlanes,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 45): Pascal form: PortW + Move(Mem[..]) for RestorePlanes (predict: calls Move, not rep movsb)"
+1:011F,U1A.SetSplitScreen,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 2): Pascal form: retrace wait as while Port[$3DA] and 8, PortW/Port for CRTC/attr (predict: and al,8; value-first port loads)"
+1:018C,U1A.LoadSprites,asm statement,PROVEN,"frameless; hard: rep stosw, xlatb"
+1:1359,U1A.LoadLevel,asm statement,PROVEN,frameless; hard: lodsw
+1:19B0,U1A.LoadBlocks,asm statement,PROVEN,frameless; hard

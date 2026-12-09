@@ -39,17 +39,20 @@ procedure RemapRect(DataSeg, X1, Y1, X2, Y2: Word; var Table);
 
 var
   B_427A, B_427B: Byte;
-  Gap1: array[1..384] of Byte;
+  Pal427C: array[0..127] of array[0..2] of Byte;
   Pal43FC: array[0..111] of array[0..2] of Byte;
   Gap1b: array[1..816] of Byte;
   Pal487C: array[0..767] of array[0..2] of Byte;
   Pal517C: PaletteType;
   Pal547C: PaletteType;
-  Gap1c: array[1..846] of Byte;
+  Gap1c: array[1..764] of Byte;
+  Screens: array[0..19] of Pointer;
+  U_5AC8: Word;
   segscr: array[0..20] of Word;
   sseg: Word;
   Page: Byte;
-  Gap2: array[1..512] of Byte;
+  XlatTab: array[0..255] of Byte;
+  Gap2: array[1..256] of Byte;
   PalA: PaletteType;
   PalB: PaletteType;
   PalPtr: Pointer;

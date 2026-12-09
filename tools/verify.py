@@ -164,6 +164,11 @@ def main(argv=None):
                 failures.append("source tree: " + out[-1500:])
             else:
                 print("[verify] " + out.splitlines()[-1], file=sys.stderr)
+    st = subprocess.run([sys.executable, "-P", "tools/kb.py", "check"], cwd=ROOT, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT)
+    if st.returncode:
+        failures.append("kb check: " + "\n".join(l for l in st.stdout.decode("utf-8", "replace").splitlines()
+                                                  if l.startswith("ERROR"))[:1500])
     st = subprocess.run([sys.executable, "tools/status.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT)
     if st.returncode:

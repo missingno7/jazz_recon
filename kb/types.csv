@@ -437,3 +437,8 @@ ShotRec,B6,6,1,Byte,B6,PROV,S20:tools/prove_u9.py,,
 ShotRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
 ShotRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
 ShotRec,B9,9,1,Byte,B9,PROV,S20:tools/prove_u9.py,,
+EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld)
+EventRec,Kind,4,1,Byte,Kind,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
+EventRec,Anim1,5,1,Byte,Anim1,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
+EventRec,Anim2,6,1,Byte,Anim2,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
+EventRec,Code,10,1,Byte,Code,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)

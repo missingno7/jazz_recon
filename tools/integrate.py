@@ -115,6 +115,16 @@ def normalise_kb(table, path):
         if table == 'types' and r.get('offset', '').lower().startswith('0x'):
             r['offset'] = str(int(r['offset'], 16))
             changed = True
+    if table == 'types':  # a record type delivered with members only gets its header row (size from the members)
+        heads = {r['type'] for r in rows if not r.get('member')}
+        for t in dict.fromkeys(r['type'] for r in rows if r.get('member') and r['type'] not in heads):
+            mem = [r for r in rows if r['type'] == t and r.get('member')]
+            size = max(int(r['offset']) + int(r['size'] or 0) for r in mem if r.get('offset', '').isdigit())
+            h = {k: '' for k in rows[0]}
+            h.update(type=t, size=str(size), ptype='record', name=t, tier=mem[0].get('tier', 'PROV'),
+                     evidence=mem[0].get('evidence', ''), note=mem[0].get('note', ''))
+            rows.insert(rows.index(mem[0]), h)
+            changed = True
     if not changed:
         return path
     out = ROOT / 'build' / 'merge' / f'{path.parent.name}_{path.name}'

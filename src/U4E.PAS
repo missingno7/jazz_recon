@@ -9,7 +9,7 @@ type
   TSoundParams = array[0..67] of Byte;
 
 const
-  SoundDir: string[81] = '.';
+  SoundDir: string[80] = '.';
 
 var
   CardName: string[8];

@@ -7,9 +7,9 @@ interface
 
 procedure ScaleBitmap(SrcSeg, Pad: Word; Dest: Pointer; SrcW, SrcH: Byte; DstW, DstH: Word);
 
-function CompileSpriteA(Frame: Word; Dest: Pointer): Word;
-function CompileSpriteB(Frame: Word; Dest: Pointer): Word;
-function CompileBitmap(Src: Pointer; W, H, Key: Byte; Skip, DstSeg: Word): Word;
+function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
+function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
+function CompileBitmap(var Src; W, H, Key: Byte; Skip, DstSeg: Word): Word;
 
 implementation
 
@@ -62,7 +62,7 @@ begin
 end;
 
 
-function CompileSpriteA(Frame: Word; Dest: Pointer): Word;
+function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
   Prev: Byte;
@@ -96,9 +96,9 @@ begin
     mov Size, ax
     inc ax
     mov Prev, al
-    mov di, word ptr Dest
+    mov di, DestOfs
     mov Cur, di
-    mov ax, word ptr Dest+2
+    mov ax, DestSeg
     mov es, ax
     mov al, 0BEh
     stosb
@@ -270,14 +270,14 @@ begin
   @L1C3:
     mov al, 0CBh
     stosb
-    sub di, word ptr Dest
+    sub di, DestOfs
     mov Size, di
     pop ds
   end;
   CompileSpriteA := Size;
 end;
 
-function CompileSpriteB(Frame: Word; Dest: Pointer): Word;
+function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
   W: Byte;
@@ -303,9 +303,9 @@ begin
     xor ax, ax
     mov Size, ax
     mov Phase, al
-    mov di, word ptr Dest
+    mov di, DestOfs
     mov Cur, di
-    mov ax, word ptr Dest+2
+    mov ax, DestSeg
     mov es, ax
     push ds
     mov ax, SrcSeg
@@ -391,14 +391,14 @@ begin
   @L135:
     mov al, 0CBh
     stosb
-    sub di, word ptr Dest
+    sub di, DestOfs
     mov Size, di
     pop ds
   end;
   CompileSpriteB := Size;
 end;
 
-function CompileBitmap(Src: Pointer; W, H, Key: Byte; Skip, DstSeg: Word): Word; assembler;
+function CompileBitmap(var Src; W, H, Key: Byte; Skip, DstSeg: Word): Word; assembler;
 var
   Width: Integer;
   Col: Integer;
