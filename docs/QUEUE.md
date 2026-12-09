@@ -32,9 +32,11 @@ load-time transformations, replay); VGA, DPMI and compiled-sprite mechanics matt
 Subsystem reviews of every unit; docs/engine/ (7 pages); assembly origin audit (all 189 forms PROVEN); 134 renames.
 Findings are in the sources, docs/engine/ and docs/DEBT.md.
 
-### Running (wave 12, base a6487ba; wave 13)
+### Running (wave 14)
 | Worker | Scope | Model |
 |---|---|---|
+| `w14_visual` | visuals and asset decoding: what is computed, apart from how VGA does it | Sonnet |
+| `w14_model` | comprehension test: throw-away model of the hero against recorded traces; finds gaps in the pages | Opus |
 | `w14_fix` | review findings: comment corrections, original-bug remarks, rules an implementer could not decide | Sonnet |
 
 ### Next
