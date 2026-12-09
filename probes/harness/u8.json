@@ -1,0 +1,920 @@
+{
+ "comment": "Jazz unit U8 prefix placed at 8:0002. Real units: U9, U4D, U6_2CB1, U6_3CD7, U7B; U6B, U1C and MASI are harness stubs (data and calls only). Crt/System are stock.",
+ "unit": "U8",
+ "sources": [
+  "src/U8.PAS",
+  "src/U9.PAS",
+  "src/U4D.PAS",
+  "src/U6_2CB1.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 8,
+  "start": "0x2",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6B",
+   "types": [
+    "var",
+    "W_789A: Word;"
+   ],
+   "routines": [
+    {
+     "declaration": "procedure PlaySfxPan(A, B: Word)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure PlaySfx(A: Word)",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "MASI",
+   "routines": [
+    {
+     "declaration": "procedure DrvFn04",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "U1C",
+   "routines": []
+  }
+ ],
+ "ds_order": [
+  "U8",
+  "U9",
+  "U4D",
+  "U1C",
+  "U6_2CB1",
+  "U6B",
+  "U6_3CD7",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U6_3CD7",
+   "name": "I_78D6",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x78d6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_78D8",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78d8",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_78DC",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78dc",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_80E6",
+   "storage": "var",
+   "type": "array[0..255] of array[0..7] of Byte",
+   "offset": "0x80e6",
+   "size": 2048
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_89E6",
+   "storage": "var",
+   "type": "array[0..255] of Longint",
+   "offset": "0x89e6",
+   "size": 1024
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_8DF0",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x8df0",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_8DFC",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x8dfc",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_8E00",
+   "storage": "var",
+   "type": "array[0..15] of Byte",
+   "offset": "0x8e00",
+   "size": 16
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_8E10",
+   "storage": "var",
+   "type": "array[0..15] of Longint",
+   "offset": "0x8e10",
+   "size": 64
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_A09E",
+   "storage": "var",
+   "type": "array[0..292] of Byte",
+   "offset": "0xa09e",
+   "size": 293
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_A1C4",
+   "storage": "var",
+   "type": "array[0..292] of Byte",
+   "offset": "0xa1c4",
+   "size": 293
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_C536",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xc536",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_C546",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xc546",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_C548",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xc548",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_C54C",
+   "storage": "var",
+   "type": "array[0..126] of array[0..31] of Byte",
+   "offset": "0xc54c",
+   "size": 4064
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_D52C",
+   "storage": "var",
+   "type": "array[0..47] of Byte",
+   "offset": "0xd52c",
+   "size": 48
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_D55C",
+   "storage": "var",
+   "type": "array[0..47] of ActRec",
+   "offset": "0xd55c",
+   "size": 2016
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_DD3C",
+   "storage": "var",
+   "type": "array[0..47] of Byte",
+   "offset": "0xdd3c",
+   "size": 48
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_DDAC",
+   "storage": "var",
+   "type": "array[0..15] of ShotRec",
+   "offset": "0xddac",
+   "size": 160
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_DE4C",
+   "storage": "var",
+   "type": "array[0..31] of ShotType",
+   "offset": "0xde4c",
+   "size": 640
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_E0CC",
+   "storage": "var",
+   "type": "array[0..7] of FxRec",
+   "offset": "0xe0cc",
+   "size": 72
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_E114",
+   "storage": "var",
+   "type": "array[0..15] of Integer",
+   "offset": "0xe114",
+   "size": 32
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_E134",
+   "storage": "var",
+   "type": "array[0..15] of Integer",
+   "offset": "0xe134",
+   "size": 32
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E154",
+   "storage": "var",
+   "type": "array[0..15] of Byte",
+   "offset": "0xe154",
+   "size": 16
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E164",
+   "storage": "var",
+   "type": "array[0..15] of Byte",
+   "offset": "0xe164",
+   "size": 16
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E178",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe178",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E186",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe186",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E188",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe188",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E190",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe190",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E198",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe198",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1BA",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1ba",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1C8",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1c8",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1DC",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1dc",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1E2",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1e2",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1EA",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1ea",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1EC",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1ec",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1EE",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1ee",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1F0",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1f0",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1F1",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1f1",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1F2",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1f2",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1F3",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1f3",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1F4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1f4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1F6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1f6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1FC",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1fc",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E200",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe200",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E202",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe202",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E204",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe204",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E208",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe208",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E20C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe20c",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E21C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe21c",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E253",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe253",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E426",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe426",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E43D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe43d",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E444",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe444",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E456",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe456",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E46C",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe46c",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E666",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe666",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_E66A",
+   "storage": "var",
+   "type": "array[0..127] of DrawRec",
+   "offset": "0xe66a",
+   "size": 1024
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "segscr",
+   "storage": "var",
+   "type": "array[0..20] of Word",
+   "offset": "0x5aca",
+   "size": 42
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E180",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE180",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E184",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE184",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E18A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE18A",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E19C",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE19C",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E19E",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE19E",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1A0",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1A0",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1A2",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1A2",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1A4",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1A4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1A6",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1A6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1A8",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1A8",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1AC",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1AC",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1CA",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1CA",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1CC",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1CC",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1CE",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1CE",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1D0",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1D0",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1D2",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1D2",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1E4",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE1E4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1FE",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE1FE",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E212",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE212",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E41C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE41C",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E430",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE430",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E462",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE462",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E464",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE464",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E46A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE46A",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E46E",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xE46E",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_78E0",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78E0",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "SinTab",
+   "storage": "const",
+   "type": "array[0..1023] of Integer",
+   "offset": "0xAF0",
+   "size": 2048
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A52",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA52",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A53",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA53",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA54",
+   "size": 1
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4A",
+   "size": 2
+  },
+  {
+   "unit": "U8",
+   "name": "B_3B8C",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3B8C",
+   "size": 1
+  },
+  {
+   "unit": "U8",
+   "name": "B_3B8D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3B8D",
+   "size": 1
+  },
+  {
+   "unit": "U8",
+   "name": "B_3B8E",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3B8E",
+   "size": 1
+  },
+  {
+   "unit": "U8",
+   "name": "Bridges",
+   "storage": "var",
+   "type": "array[0..3] of BridgeRec",
+   "offset": "0x3B90",
+   "size": 552
+  },
+  {
+   "unit": "U8",
+   "name": "W_3DB8",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3DB8",
+   "size": 2
+  },
+  {
+   "unit": "U8",
+   "name": "W_3DBA",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3DBA",
+   "size": 2
+  },
+  {
+   "unit": "U8",
+   "name": "W_3DBC",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3DBC",
+   "size": 2
+  },
+  {
+   "unit": "U8",
+   "name": "W_3DBE",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3DBE",
+   "size": 2
+  },
+  {
+   "unit": "U8",
+   "name": "A_3DC0",
+   "storage": "var",
+   "type": "array[0..4] of Integer",
+   "offset": "0x3DC0",
+   "size": 10
+  },
+  {
+   "unit": "U8",
+   "name": "W_3DCA",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3DCA",
+   "size": 2
+  }
+ ],
+ "retain": [
+  "U9.CellFree",
+  "U9.Proc9_0056",
+  "U9.SpawnActor",
+  "U9.NewFx2",
+  "U9.NewFx1",
+  "U9.NewFx4",
+  "U9.NewFx0",
+  "U9.NewFx3",
+  "U9.UpdateFx",
+  "U9.SpawnSpark",
+  "U9.UpdateSparks",
+  "U9.ShotAim",
+  "U9.FireShot",
+  "U9.UpdateShots",
+  "U8.CalcLevelStats",
+  "U8.StartBridge",
+  "U8.ClearActors"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

@@ -41,7 +41,8 @@ var
   B_427A, B_427B: Byte;
   Pal427C: array[0..127] of array[0..2] of Byte;
   Pal43FC: array[0..111] of array[0..2] of Byte;
-  Gap1b: array[1..816] of Byte;
+  Gap1b: array[1..48] of Byte;
+  Pal457C: PaletteType;
   Pal487C: array[0..767] of array[0..2] of Byte;
   Pal517C: PaletteType;
   Pal547C: PaletteType;
@@ -52,7 +53,7 @@ var
   sseg: Word;
   Page: Byte;
   XlatTab: array[0..255] of Byte;
-  Gap2: array[1..256] of Byte;
+  ScratchTab: array[0..255] of Byte;      { palette blend table / dissolve order, by mode }
   PalA: PaletteType;
   PalB: PaletteType;
   PalPtr: Pointer;

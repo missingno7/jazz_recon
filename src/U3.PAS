@@ -1,0 +1,5282 @@
+unit U3;
+{ Bonus level: the rotating 3D bonus stage (BONUSMAP.0xx map, BONUS.000 graphics) (provisional unit name). }
+
+{$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
+
+interface
+
+type
+  BonusHit = record
+    Ev, X, Y, Ofs: Word;
+  end;
+
+const
+  QuitMsg: string[8] = 'QUIT Y/N';
+  C_018E: Word = 1;
+  C_0190: Word = 1;
+  C_0192: Word = 1;
+  C_0194: Word = 0;
+  C_0196: Word = $80;
+  C_0198: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
+
+var
+  FrameCount: Word;
+  U_2852: array[$2852..$2853] of Byte;
+  I_2854: Integer;
+  W_2856: Integer;
+  W_2858: Integer;
+  W_285A: Integer;
+  W_285C: Word;
+  W_285E: Word;
+  W_2860: array[0..1] of Integer;
+  L_2864, L_2868: Longint;
+  CamX, CamY: Longint;
+  W_2874: Word;
+  W_2876: Integer;
+  W_2878: Integer;
+  W_287A: Word;
+  TexX: Word;
+  W_287E: Word;
+  TexY: Word;
+  CamAngle: Integer;
+  W_2884: Integer;
+  W_2886: Integer;
+  U_2888: array[$2888..$288B] of Byte;
+  W_288C: Integer;
+  TileSeg: Word;
+  MapSeg: Word;
+  W_2892: Word;
+  EventSeg: Word;
+  W_2896: Integer;
+  B_2898: Boolean;
+  U_2899: Byte;
+  W_289A: Word;
+  U_289C: array[$289C..$289F] of Byte;
+  FrameW: array[0..511] of Byte;
+  FrameH: array[0..511] of Byte;
+  Hits: array[0..63] of BonusHit;
+  U_2EA0: array[$2EA0..$2F37] of Byte;
+  TileSetName: string[8];
+  U_2F41: Byte;
+  U_2F42: array[$2F42..$2F43] of Byte;
+  W_2F44, W_2F46, W_2F48, W_2F4A: Word;
+  W_2F4C: Word;
+  W_2F4E: Word;
+  U_2F50: array[$2F50..$2F55] of Byte;
+  W_2F56: Word;
+  U_2F58: array[$2F58..$2F59] of Byte;
+  W_2F5A: Integer;
+  U_2F5C: array[$2F5C..$2F61] of Byte;
+  W_2F62, W_2F64, W_2F66: Integer;
+
+implementation
+
+uses U1C, U4A, U6A, U6B, U6_2CB1, U6_3CD7, U7B, U7_3530;
+
+const
+  { Collision class of each group of 16 floor tiles (indexed by tile number shr 4). }
+  CellKind: array[0..15] of Byte = (0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 8);
+
+type
+  BonusTables = record
+    U0: array[0..9] of Byte;
+    RowOfs: array[0..599] of Word;
+    U4BA: array[$4BA..$7FF] of Byte;
+    FirstFrame: array[0..127] of Word;
+  end;
+  BonusEvent = record
+    U0: array[0..3] of Byte;
+    Level: Byte;
+    Anim: Byte;
+    Frame: Byte;
+    Kind: Byte;
+    U8: array[8..10] of Byte;
+    Size: Byte;
+    UC: Byte;
+    Sound: Byte;
+    UE: array[14..15] of Byte;
+  end;
+  BonusDrawRec = record
+    PosX, PosY: Integer;
+    Sprite, Attr: Byte;
+    Depth: Integer;
+  end;
+
+var
+  Tabs: BonusTables absolute A_80E6;
+  FramePtr: array[0..511] of Pointer absolute A_D55C;
+  Events: array[0..15] of BonusEvent absolute A_C54C;
+  DrawList: array[0..255] of BonusDrawRec absolute A_E66A;
+  W_A536: array[0..83] of Word absolute Paths;
+
+{ Fills the perspective tables: row distances W_A536, the doubled ramp at DS:89EB and the row offsets
+  (multiples of 84) at DS:80F0 derived from it; the game's A_80E6/A_89E6 memory is reused. }
+procedure InitTables; assembler;
+var
+  Unused: Word; { keeps frame size }
+asm
+  mov cx, 446
+  mov ax, ds
+  mov es, ax
+  mov di, offset W_A536
+  mov bx, 84
+@1:
+  mov ax, 04B0h
+  mov dx, 1
+  idiv cx
+  stosw
+  sub cx, 5
+  dec bx
+  jne @1
+  mov di, offset A_89E6
+  add di, 5
+  mov bx, 171
+  mov al, 0FFh
+  sub al, bl
+@2:
+  stosb
+  stosb
+  inc al
+  dec bx
+  jne @2
+  mov di, offset A_80E6
+  add di, 10
+  mov si, 5
+  mov bx, 600
+@3:
+  xor ah, ah
+  mov al, byte ptr A_89E6[si]
+  shl ax, 5
+  shr ax, 8
+  mov cx, ax
+  mov dx, ax
+  shl ax, 6
+  shl cx, 4
+  shl dx, 2
+  add ax, cx
+  add ax, dx
+  stosw
+  inc si
+  dec bx
+  jne @3
+end;
+
+{ Loads BONUSMAP.0nn (header, animations, names, tile map, events, event map, properties) and the
+  tile set it names (<name>.000: tiles, palette, background). }
+procedure LoadBonusMap;
+var
+  F: File;
+  W: Word;
+  S: string;
+begin
+  Str(W_E44A, S);
+  if Length(S) = 1 then S := '0' + S;
+  S := 'BONUSMAP.0' + S;
+  if not FileExist(S) then Fatal(1, S);
+  OpenFile(S, F);
+  SeekPos(F, FilePos(F) + 90);
+  ReadBlock(F, TileSetName, 9);
+  SeekPos(F, FilePos(F) + 9 + 13);
+  ReadBlock(F, S_E5D2, 13);
+  ReadBlock(F, P_78DC^, $800);
+  ReadBlock(F, Mem[MapSeg:0], $200);
+  ReadRleChunk(F, Mem[MapSeg:$4040], $FFFF);
+  ReadRleChunk(F, A_C54C, $100);
+  ReadRleChunk(F, Mem[EventSeg:$4040], $FFFF);
+  ReadBlock(F, SfxRate, $20);
+  FillBytes(SfxName, $120, 0);
+  ReadBlock(F, SfxName, $90);
+  ReadBlock(F, W, 2);
+  if W = $FFFF then
+  begin
+    ReadBlock(F, I_3E4A, 2);
+    ReadBlock(F, W_2F56, 2);
+    ReadBlock(F, W_287A, 2);
+    ReadBlock(F, W_287E, 2);
+    ReadBlock(F, W, 2);
+    ReadBlock(F, W, 2);
+    ReadBlock(F, W, 2);
+    ReadBlock(F, W, 2);
+    ReadBlock(F, W, 2);
+    ReadBlock(F, W, 2);
+  end;
+  Close(F);
+  OpenFile(TileSetName + '.000', F);
+  ReadRleChunk(F, Mem[TileSeg:0], $4100);
+  asm
+    push ds
+    mov ax, TileSeg
+    mov es, ax
+    mov ds, ax
+    mov si, 0
+    mov di, 200h
+    mov bx, 20
+  @1:
+    mov cx, 160
+    rep movsw
+    add di, 200h
+    add si, 200h
+    dec bx
+    jne @1
+    pop ds
+  end;
+  CopyPlanes(TileSeg, 0, $8880, $1040);
+  CopyPlanes(TileSeg, 2, $98C0, $1040);
+  SelectAllPlanes;
+  ReadRleChunk(F, Pal427C, $300);
+  ReadRleChunk(F, Mem[TileSeg:0], $FA00);
+  Close(F);
+end;
+
+{ Map mask bytes per plane (code-resident table, read as cs:PlaneMasks[bx]). }
+procedure PlaneMasks; assembler;
+asm
+  db 11h, 22h, 44h, 88h
+end;
+
+{ Loads the bonus sprites from Name (BONUS.000): every sprite is compiled to code, plain sprites in 32 scaled
+  sizes; the code is packed into the 64000-byte buffers segscr[6..15] and indexed by FramePtr/FrameW/FrameH. }
+procedure LoadSprites(Name: string);
+var
+  DstPos: Word;
+  I: Integer;
+  U106: Word;
+  Size: Word;
+  W, H: Word;
+  VidOfs: Word;
+  Kind: Word;
+  U112: Word;
+  SrcSeg, SrcOfs: Word;
+  U118, U11A: Word;
+  SegNo, DstSeg, DstOfs: Word;
+  CopySeg, CopyOfs: Word;
+  Src, Dst: Pointer;
+  Scale, SH, SW: Word;
+  F: File;
+  EndA, EndB: Longint;
+  U1BC: array[0..13] of Byte; { keeps frame size }
+begin
+  OpenFile(Name, F);
+  VidOfs := $A900;
+  W_C540 := 0;
+  W_C53E := 0;
+  L_E1B2 := 0;
+  SegNo := 6;
+  DstSeg := segscr[SegNo];
+  DstOfs := 0;
+  FillBytes(FramePtr, $800, 0);
+  FrameCount := 0;
+  L_E1AE := 0;
+  ReadBlock(F, W_E174, 2);
+  ReadBlock(F, W_E176, 2);
+  for I := 0 to W_E174 - 1 do
+  begin
+    ReadBlock(F, Mem[segscr[2]:0], 8);
+    asm
+      mov es, word ptr segscr+4
+      mov ax, es:[0]
+      mov W, ax
+      mov ax, es:[2]
+      mov H, ax
+      mov ax, es:[4]
+      mov Kind, ax
+      mov ax, es:[6]
+      mov Size, ax
+    end;
+    B_A09E[I] := W;
+    B_A1C4[I] := H;
+    if Kind = $FFFF then
+    begin
+      P_8E54[I] := nil;
+      P_92E8[I] := Ptr(segscr[2], 0);
+      ReadBlock(F, P_92E8[I]^, Size);
+      W_9E54[I] := 1;
+      CopySeg := segscr[2];
+      CopyOfs := 0;
+      sseg := W_78D4;
+      W := B_A09E[I];
+      H := B_A1C4[I];
+      asm
+        push ds
+        mov ax, sseg
+        mov es, ax
+        xor di, di
+        mov si, CopyOfs
+        mov dx, W
+        mov ax, CopySeg
+        mov ds, ax
+        mov bx, H
+        cld
+      @1:
+        mov cx, dx
+        rep movsb
+        mov cx, 320
+        sub cx, dx
+        xor ax, ax
+        rep stosb
+        dec bx
+        jne @1
+        pop ds
+      end;
+      Tabs.FirstFrame[I] := FrameCount;
+      Src := Ptr(sseg, 0);
+      Dst := Ptr(W_78D4, $7D00);
+      for Scale := 1 to 32 do
+      begin
+        SW := Scale * W div 10 + 1;
+        SH := Scale * H div 10 + 1;
+        DstPos := (SW - 1) shr 4 + SH * 84;
+        ScaleBitmap(Src^, Dst^, W, H, SW, SH);
+        Size := CompileBitmap(Dst^, $80, SH, 0, DstPos, segscr[3]);
+        if Size = 0 then Fatal(4, '');
+        EndB := DstOfs;
+        Inc(EndB, Size);
+        if EndB >= $FA00 then
+        begin
+          Inc(SegNo);
+          if SegNo > 15 then Fatal(0, '');
+          DstSeg := segscr[SegNo];
+          DstOfs := 0;
+          Inc(L_E1B2, $FA00);
+        end;
+        FrameW[FrameCount] := SW;
+        FrameH[FrameCount] := SH;
+        FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+        Inc(FrameCount);
+        if FrameCount > $1FF then Fatal(0, '');
+        Move(Mem[segscr[3]:0], Mem[DstSeg:DstOfs], Size);
+        Inc(DstOfs, Size);
+        Inc(L_E1AE, Size);
+      end;
+    end
+    else if I >= W_E176 then
+    begin
+      Scale := Kind;
+      Kind := Size;
+      Size := Scale;
+      P_92E8[I] := Ptr(segscr[2], 0);
+      SrcSeg := segscr[2];
+      SrcOfs := 0;
+      ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
+      Inc(SrcOfs, Size + 1);
+      ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
+      Inc(SrcOfs, Size + 1);
+      ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
+      Inc(SrcOfs, Size + 1);
+      ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
+      W_9E54[I] := 3;
+      Scale := B_A09E[I];
+      B_A09E[I] := Scale shr 2;
+      if Scale and 3 <> 0 then Inc(B_A09E[I]);
+      Size := CompileSpriteB(I, W_78D4, 0);
+      if Size = 0 then Fatal(4, '');
+      B_A09E[I] := Scale;
+      EndA := DstOfs;
+      Inc(EndA, Size);
+      if EndA >= $FA00 then
+      begin
+        Inc(SegNo);
+        if SegNo > 15 then Fatal(0, '');
+        DstSeg := segscr[SegNo];
+        DstOfs := 0;
+        Inc(L_E1B2, $FA00);
+      end;
+      Tabs.FirstFrame[I] := FrameCount;
+      FrameW[FrameCount] := B_A09E[I];
+      FrameH[FrameCount] := B_A1C4[I];
+      FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+      Inc(FrameCount);
+      if FrameCount > $1FF then Fatal(0, '');
+      MoveBytes(Mem[W_78D4:0], Mem[DstSeg:DstOfs], Size);
+      Inc(DstOfs, Size);
+      Inc(L_E1AE, Size);
+    end
+    else
+    begin
+      P_92E8[I] := Ptr(segscr[2], 0);
+      ReadBlock(F, P_92E8[I]^, Size);
+      EndA := VidOfs;
+      Inc(EndA, Kind);
+      if EndA > $FFFF then Fatal(0, '');
+      SelectPlane(0);
+      ReadBlock(F, Mem[SegA000:VidOfs], Kind);
+      SelectPlane(1);
+      ReadBlock(F, Mem[SegA000:VidOfs], Kind);
+      SelectPlane(2);
+      ReadBlock(F, Mem[SegA000:VidOfs], Kind);
+      SelectPlane(3);
+      ReadBlock(F, Mem[SegA000:VidOfs], Kind);
+      W_9E54[I] := VidOfs;
+      Inc(W_C540, Kind);
+      Inc(VidOfs, Kind);
+      Size := CompileSpriteA(I, W_78D4, 0);
+      if Size = 0 then Fatal(0, '');
+      EndA := DstOfs;
+      Inc(EndA, Size);
+      if EndA >= $FA00 then
+      begin
+        Inc(SegNo);
+        if SegNo > 15 then Fatal(0, '');
+        DstSeg := segscr[SegNo];
+        DstOfs := 0;
+        Inc(L_E1B2, $FA00);
+      end;
+      Tabs.FirstFrame[I] := FrameCount;
+      FrameW[FrameCount] := B_A09E[I] shl 2;
+      FrameH[FrameCount] := B_A1C4[I];
+      FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+      Inc(FrameCount);
+      if FrameCount > $1FF then Fatal(0, '');
+      Move(Mem[W_78D4:0], Mem[DstSeg:DstOfs], Size);
+      Inc(DstOfs, Size);
+      Inc(L_E1AE, Size);
+    end;
+  end;
+  Close(F);
+  Inc(L_E1B2, DstOfs);
+end;
+
+{ Draws compiled frame Frame (FramePtr) at byte column X, row Y of the current page; Plane selects the first plane
+  of the 4-pixel group (the frame code steps the map mask itself). }
+procedure DrawFrame(X, Y: Integer; Frame, Plane: Word);
+var
+  Ofs: Word;
+  P: Pointer;
+begin
+  Ofs := W_8E52 + X + Mul84[Y];
+  P := FramePtr[Frame];
+  if P <> nil then
+  asm
+    push ds
+    mov ds, SegA000
+    mov si, Ofs
+    add si, 80h
+    mov di, si
+    mov dx, 3C5h
+    mov cl, byte ptr Plane
+    mov ax, 11h
+    rol ax, cl
+    out dx, al
+    call P
+    pop ds
+  end;
+end;
+
+{ Draws S with the bonus font (frames after W_E176: a..z, 0..9, ':', '!', '/', '.'); other characters advance
+  X by 12 pixels. }
+procedure DrawText(X, Y: Integer; S: string);
+var
+  Frame: Word;
+  C: Integer;
+  I: Integer;
+begin
+  for I := 1 to Length(S) do
+  begin
+    if S[I] in ['0'..'9'] then
+      C := Ord(S[I]) + 26 - $30
+    else if S[I] in ['a'..'z'] then
+      C := Ord(S[I]) - $61
+    else if S[I] in ['A'..'Z'] then
+      C := Ord(S[I]) - $41
+    else
+      case S[I] of
+        ':': C := 36;
+        '!': C := 37;
+        '/': C := 38;
+        '.': C := 39;
+      else
+        Inc(X, 12);
+        Continue;
+      end;
+    Frame := Tabs.FirstFrame[W_E176 + C];
+    DrawFrame(X shr 2, Y, Frame, X and 3);
+    Inc(X, B_A09E[W_E176 + C]);
+  end;
+end;
+
+{ Appends a sprite to the bonus draw list (at most 128 entries). }
+procedure QueueDraw(X, Y, Z: Integer; Spr, A: Byte);
+begin
+  if W_E21C <= $7F then
+    with DrawList[W_E21C] do
+    begin
+      PosX := X;
+      PosY := Y;
+      Depth := Z;
+      Sprite := Spr;
+      Attr := A;
+      Inc(W_E21C);
+    end;
+end;
+
+procedure P3_0DB5; assembler;
+asm
+  push ds
+  push ds
+  mov ds, word ptr SegA000
+  pop es
+  mov di, word ptr es:W_8E52
+  add di, 35F5h
+  mov dx, 3CEh
+  mov ax, 803h
+  out dx, ax
+  mov dx, 3C4h
+  mov ax, 0F02h
+  out dx, ax
+  mov al, 3
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 4Ch
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 49h
+  mov al, 3
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 48h
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 48h
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 49h
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  add di, 4Ch
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov ah, byte ptr [di]
+  mov byte ptr [di], al
+  inc di
+  mov bl, 3
+  mov al, 0Ch
+  inc dx
+  out dx, al
+  mov di, 35F4h
+  add di, word ptr es:W_8E52
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov al, 3
+  out dx, al
+  add di, 7
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov al, 8
+  out dx, al
+  add di, 0F2h
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov al, 1
+  out dx, al
+  add di, 0Dh
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov al, 0Eh
+  out dx, al
+  add di, 0F2h
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov al, 7
+  out dx, al
+  add di, 7
+  mov ah, byte ptr [di]
+  mov byte ptr [di], bl
+  mov dx, 3CEh
+  mov ax, 3
+  out dx, ax
+  pop ds
+end;
+
+{ Projects world position (X, Y) through the camera (CamX/CamY, angle CamAngle) to the screen and queues the
+  sprite when it is visible; result 1 when queued. }
+function ProjectSprite(X, Y: Integer; Frame, Attr: Word): Integer;
+var
+  U4: array[0..4] of Integer;
+  RelY, RelX: Integer;
+  U12: Integer;
+  SX, SY, Z: Integer;
+  L, L2: Longint;
+  U24: array[0..3] of Integer;
+  CA, CB: Integer;
+  U2E: Integer;
+begin
+  asm
+    db 66h; mov ax, word ptr CamX
+    db 66h; shr ax, 9
+    mov bx, X
+    add bx, 10h
+    shl bx, 2
+    sub bx, ax
+    cmp bx, 450
+    jge @Off
+    cmp bx, -450
+    jle @Off
+    mov RelX, bx
+    mov W_2F64, bx
+    db 66h; mov ax, word ptr CamY
+    db 66h; shr ax, 9
+    mov bx, Y
+    add bx, 10h
+    shl bx, 2
+    sub bx, ax
+    cmp bx, 450
+    jge @Off
+    cmp bx, -450
+    jle @Off
+    mov RelY, bx
+    mov W_2F62, bx
+    jmp @Done
+  @Off:
+    mov ax, 7FFFh
+    mov RelX, ax
+    mov RelY, ax
+  @Done:
+  end;
+  if (RelX = $7FFF) and (RelY = $7FFF) then
+  begin
+    ProjectSprite := 0;
+    Exit;
+  end;
+  asm
+    mov cx, 400h
+    sub cx, W_288C
+    mov bx, CamAngle
+    shl bx, 2
+    mov ax, word ptr SinTab[bx]
+    cwd
+    idiv cx
+    mov CA, ax
+    mov bx, CamAngle
+    add bx, 80h
+    and bx, 1FFh
+    shl bx, 2
+    mov ax, word ptr SinTab[bx]
+    cwd
+    idiv cx
+    mov CB, ax
+  end;
+  L := (RelX * CA - RelY * CB) div 64;
+  if (L <= -41) or (L > 450) then
+  begin
+    ProjectSprite := 0;
+    Exit;
+  end;
+  Z := L;
+  SY := 2024 div (Z + 41) + 112;
+  L2 := (RelY * CA + RelX * CB) div 64;
+  L2 := L2 * 50 div (Z div 4 + 20) + 160;
+  SX := L2;
+  if (SY > 0) and (SY < 210) and (SX > -8) and (SX < 320) then
+  begin
+    W_2F64 := SY;
+    W_2F62 := SX;
+    W_2F66 := Z + 100;
+    QueueDraw(SX, SY, W_2F66, Frame, Attr);
+    ProjectSprite := 1;
+  end
+  else
+    ProjectSprite := 0;
+end;
+
+{ Sorts the draw list by depth (far first) and draws it: scaled sprites (Attr+1 copies stacked upwards, the
+  topmost row per B_E200 kept in W_2860) or, for Attr = $FF, unscaled planar sprites. }
+procedure DrawSprites;
+var
+  Y, X, H: Integer;
+  U8: Integer;
+  FrameNo: Word;
+  Ofs: Word;
+  First: Word;
+  I: Word;
+  U12: Integer;
+  J: Word;
+  Scale: Integer;
+  N: Integer;
+  P: Pointer;
+  U20: array[0..3] of Integer;
+begin
+  N := W_E21C - 1;
+  if N > 0 then
+  asm
+    mov dx, 1
+  @Outer:
+    mov di, N
+    mov si, di
+    shl si, 3
+  @Inner:
+    mov ax, word ptr DrawList[si + 6]
+    cmp ax, word ptr DrawList[si - 2]
+    jbe @Next
+    db 66h; mov ax, word ptr DrawList[si - 8]
+    db 66h; mov bx, word ptr DrawList[si]
+    db 66h; mov word ptr DrawList[si - 8], bx
+    db 66h; mov word ptr DrawList[si], ax
+    db 66h; mov ax, word ptr DrawList[si - 4]
+    db 66h; mov bx, word ptr DrawList[si + 4]
+    db 66h; mov word ptr DrawList[si - 4], bx
+    db 66h; mov word ptr DrawList[si + 4], ax
+  @Next:
+    sub si, 8
+    dec di
+    cmp di, dx
+    jge @Inner
+    inc dx
+    cmp dx, N
+    jle @Outer
+  end;
+  for I := 0 to N do
+    with DrawList[I] do
+    begin
+      First := Tabs.FirstFrame[Sprite];
+      if (Sprite = $30) or (W_9E54[First] <= 3) then
+      begin
+        if Depth < 100 then
+          Scale := 0
+        else
+        begin
+          Scale := ((600 - W_288C) div 2 + Depth) div 16;
+          if Scale < 0 then
+            Scale := 0
+          else if Scale > 31 then
+            Scale := 31;
+        end;
+        FrameNo := First + 31 - Scale;
+        if FrameW[FrameNo] + PosX > 336 then Continue;
+        P := FramePtr[FrameNo];
+        Y := PosY;
+        X := PosX;
+        H := FrameH[FrameNo];
+        if P <> nil then
+          for J := 0 to Attr do
+          asm
+            mov si, Y
+            mov ax, si
+            cmp ax, 60
+            jle @Skip
+            mov dx, ax
+            shl dx, 2
+            shl ax, 4
+            shl si, 6
+            add si, dx
+            add si, ax
+            mov ax, X
+            sar ax, 2
+            add si, ax
+            add si, W_8E52
+            mov dx, 3C4h
+            mov al, 2
+            out dx, al
+            inc dx
+            mov bx, X
+            and bx, 3
+            mov al, byte ptr cs:[bx + offset PlaneMasks]
+            out dx, al
+            push ds
+            mov bx, SegA000
+            mov ds, bx
+            call P
+            pop ds
+            mov ax, H
+            sub Y, ax
+          @Skip:
+          end;
+        if W_2860[B_E200] > Y then W_2860[B_E200] := Y;
+      end
+      else if Attr = $FF then
+      begin
+        Ofs := W_8E52 + PosX + Mul84[PosY];
+        P := FramePtr[First];
+        if P <> nil then
+        asm
+          mov dx, 3CEh
+          mov ax, 4105h
+          out dx, ax
+          mov di, Ofs
+          push ds
+          mov ax, SegA000
+          mov es, ax
+          mov ds, ax
+          mov cx, 53h
+          mov dx, 3C5h
+          mov ax, 1
+          call P
+          pop ds
+          mov dx, 3CEh
+          mov ax, 4005h
+          out dx, ax
+        end;
+      end;
+    end;
+end;
+
+{ One frame of the bonus stage: collects the events of the 8x8 map cells around the player, projects and queues
+  them (and handles touching one), chooses the player sprite, queues it and draws the scene. }
+procedure UpdateBonus;
+var
+  U2: array[0..4] of Integer;
+  R: Integer;
+  U0E: array[0..2] of Integer;
+  MapX, MapY: Integer;
+  U18: array[0..1] of Integer;
+  N: Integer;
+  U1E: array[0..2] of Integer;
+begin
+  W_E21C := 0;
+  MapX := (W_285C - 4) and $FF;
+  MapY := (W_285E - 4) and $FF;
+  asm
+    mov ax, ds
+    mov es, ax
+    push ds
+    mov si, MapY
+    shl si, 8
+    mov ax, MapX
+    add si, ax
+    add si, 404h
+    xor bx, bx
+    mov ax, EventSeg
+    mov ds, ax
+    xor ch, ch
+    mov di, 8
+  @Row:
+    mov dx, 8
+  @Col:
+    mov cl, [si]
+    and cl, cl
+    je @Empty
+    mov word ptr es:Hits[bx], cx
+    add bx, 2
+    mov ax, 8
+    sub ax, dx
+    add ax, MapX
+    xor ah, ah
+    shl ax, 5
+    mov word ptr es:Hits[bx], ax
+    add bx, 2
+    mov ax, 8
+    sub ax, di
+    add ax, MapY
+    xor ah, ah
+    shl ax, 5
+    mov word ptr es:Hits[bx], ax
+    add bx, 2
+    mov word ptr es:Hits[bx], si
+    add bx, 2
+  @Empty:
+    inc si
+    dec dx
+    jne @Col
+    add si, 0F8h
+    dec di
+    jne @Row
+    shr bx, 3
+    dec bx
+    pop ds
+    mov N, bx
+  end;
+  if N >= 0 then
+    for I_2854 := 0 to N do
+      with Events[Hits[I_2854].Ev] do
+        if Level <= Byte(W_E41C) then
+        begin
+          Inc(Frame, B_E200);
+          if P_78DC^[Anim].Count <= Frame then Frame := 0;
+          R := ProjectSprite(Hits[I_2854].X, Hits[I_2854].Y, P_78DC^[Anim].Frames[Frame], Size);
+          if (R = 1) and (W_2F66 < 180) and ((W_288C > 530) or (Size > 1)) and (W_2F62 > 96) and
+            (W_2F62 < 204) and (W_2F64 > 150) and (W_2F64 < 190) then
+          begin
+            if Kind <> 8 then Mem[EventSeg:Hits[I_2854].Ofs] := 0;
+            if Kind > 0 then
+            begin
+              if B_0A52 then
+                PlaySfx(Sound + 32)
+              else
+                PlaySfx(Sound);
+              case Kind of
+                1:
+                  begin
+                    Inc(I_3E4A, 60);
+                    if I_3E4A > 599 then I_3E4A := 599;
+                  end;
+                2: Inc(W_78E4);
+                7:
+                  begin
+                    B_E666 := 1;
+                    B_E41A := 2;
+                    FillBytes(Buf6308, $300, 0);
+                    StartFade(@Buf6308, @PalA, $3F);
+                  end;
+                8:
+                  if W_2858 >= 0 then
+                  begin
+                    W_2858 := -5 - W_2858;
+                    if W_2858 < -30 then W_2858 := -30;
+                  end
+                  else
+                  begin
+                    W_2858 := 5 - W_2858;
+                    if W_2858 > 30 then W_2858 := 30;
+                  end;
+              end;
+            end;
+          end;
+        end;
+  if W_289A > 0 then
+    B_E253 := C_0198[((640 - CamAngle) and $1FF) div 64]
+  else if B_E666 > 0 then
+    B_E253 := C_0198[((512 - CamAngle) and $1FF) div 64]
+  else if W_2896 > 0 then
+  begin
+    if W_E18A and 3 = 0 then Inc(W_2884);
+    if W_2884 > 3 then W_2884 := 0;
+    B_E253 := W_2884 + 34;
+  end
+  else if W_288C < 600 then
+  begin
+    if W_2876 < -3 then
+      B_E253 := 10
+    else if W_2876 < 0 then
+      B_E253 := 11
+    else if W_2876 < 2 then
+      B_E253 := 12
+    else if W_2876 < 4 then
+      B_E253 := 13
+    else
+      B_E253 := 19;
+  end
+  else if W_2858 <> 0 then
+  begin
+    if W_2858 > 64 then
+      W_2858 := 64
+    else if W_2858 < -64 then
+      W_2858 := -64;
+    if B_2898 then
+      case W_2858 of
+        10..65: B_E253 := 15;
+        9, 6, 3, 0: B_E253 := 18;
+        8, 5, 2: B_E253 := 16;
+      else
+        B_E253 := 17;
+      end
+    else
+    begin
+      if W_2858 < 0 then
+      begin
+        if W_2858 <= -12 then
+        begin
+          if W_E18A and 1 = 0 then Dec(W_2884);
+        end
+        else if W_2858 < -7 then
+        begin
+          if W_E18A mod 3 = 0 then Dec(W_2884);
+        end
+        else if W_2858 < 0 then
+          if W_E18A mod 6 = 0 then Dec(W_2884);
+        if W_2884 < 0 then W_2884 := 9;
+      end
+      else
+      begin
+        if W_2858 >= 10 then
+        begin
+          if W_E18A mod 3 = 0 then Inc(W_2884);
+        end
+        else if W_2858 > 5 then
+        begin
+          if W_E18A mod 6 = 0 then Inc(W_2884);
+        end
+        else if W_2858 > 0 then
+          if W_E18A and 15 = 0 then Inc(W_2884);
+      end;
+      if W_2884 >= 10 then W_2884 := 0;
+      B_E253 := W_2884;
+    end;
+  end
+  else if W_2F44 > 200 then
+  begin
+    if W_2F44 = 201 then
+    begin
+      W_2F46 := W_E18A mod 6;
+      W_2F48 := 0;
+    end
+    else if W_E18A mod 6 = W_2F46 then
+      Inc(W_2F48);
+    W_2F44 := 400;
+    case W_2F48 of
+      0: B_E253 := 29;
+      1, 5, 9: B_E253 := 30;
+      2, 6, 10: B_E253 := 31;
+      3, 7, 11: B_E253 := 32;
+      4, 8, 12: B_E253 := 33;
+      13: B_E253 := 29;
+    else
+      W_2F44 := 0;
+    end;
+  end
+  else if W_2856 < -3 then
+    B_E253 := 28
+  else if W_2856 > 3 then
+    B_E253 := 21
+  else
+    B_E253 := 19;
+  if W_2F4A > 0 then
+  begin
+    if W_E18A and 3 = W_2F4E then Inc(W_2F4A);
+    case W_2F4A of
+      0..2: B_E253 := 38;
+      3: B_E253 := 39;
+      4: B_E253 := 40;
+      5: B_E253 := 41;
+      6: B_E253 := 42;
+      7: B_E253 := 43;
+      8: B_E253 := 44;
+      9..20:
+        begin
+          W_2858 := 0;
+          B_E253 := 45;
+        end;
+    else
+      W_2F4A := 0;
+    end;
+  end;
+  QueueDraw(31, W_285A + 94, 90, B_E253, $FF);
+  W_2860[B_E200] := W_285A + 94;
+  P3_0DB5;
+  DrawSprites;
+  if (B_E666 = 0) and (W_78E4 >= W_2F56) then
+  begin
+    B_E41A := 0;
+    B_E666 := 1;
+    asm
+      les di, Ptr6304
+      mov cx, 180h
+      cld
+      mov ax, 3F3Fh
+      rep stosw
+    end;
+    StartFade(@Buf6308, @PalA, $3F);
+  end;
+end;
+
+{ Draws the rotated floor: 84 rows (distance W_A536) sampled from the 256x256 texture at W_2892 around the
+  player position L_2864/L_2868, turned by CamAngle. }
+procedure DrawFloor; assembler;
+var
+  U2: Word;
+  Rows: Word;
+  RowIdx: Word;
+  SinA, CosA: Integer;
+  StepU, StepV: Integer;
+  V, U: Word;
+  U14: Word;
+  W16: Word;
+asm
+  mov dx, 3C4h
+  mov ax, 0F02h
+  out dx, ax
+  mov bx, CamAngle
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov SinA, ax
+  mov bx, CamAngle
+  add bx, 80h
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov CosA, ax
+  mov bx, 0FFE2h
+  mov ax, SinA
+  imul bx
+  mov StepU, ax
+  mov ax, CosA
+  imul bx
+  neg ax
+  mov StepV, ax
+  mov di, 414Ch
+  add di, W_8E52
+  mov RowIdx, 0
+  mov es, SegA000
+  mov Rows, 54h
+@Row:
+  mov bx, RowIdx
+  mov ax, word ptr W_A536[bx]
+  mov bx, ax
+  imul StepV
+  add ax, word ptr L_2868
+  adc dx, word ptr L_2868+2
+  mov byte ptr V+1, dl
+  mov byte ptr V, ah
+  mov ax, bx
+  imul StepU
+  add ax, word ptr L_2864
+  adc dx, word ptr L_2864+2
+  mov byte ptr U+1, dl
+  mov byte ptr U, ah
+  mov ax, bx
+  imul CosA
+  mov ch, dl
+  mov cl, ah
+  mov W16, cx
+  mov ax, bx
+  imul SinA
+  mov dh, dl
+  mov dl, ah
+  mov si, dx
+  mov ax, dx
+  mov bx, dx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov bx, cx
+  mov cx, V
+  sub cx, ax
+  mov ax, bx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov dx, U
+  sub dx, ax
+  push ds
+  mov ds, W_2892
+  push bp
+  mov bp, W16
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  stosw
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  stosw
+  pop bp
+  pop ds
+  mov ax, SinA
+  add StepU, ax
+  mov ax, CosA
+  sub StepV, ax
+  add RowIdx, 2
+  sub di, 0A4h
+  dec Rows
+  je @Done
+  jmp @Row
+@Done:
+end;
+
+{ DrawFloor at half horizontal resolution: planes 0+1 then planes 2+3 with the sample positions shifted by half
+  a step, 80 bytes per row. }
+procedure DrawFloorFast; assembler;
+var
+  U2: Word;
+  Rows: Word;
+  RowIdx: Word;
+  SinA, CosA: Integer;
+  StepU, StepV: Integer;
+  V, U: Word;
+  U14: Word;
+  W16: Word;
+  Step2: Word;
+  SaveU, SaveV: Word;
+  SaveStep: Word;
+asm
+  mov bx, CamAngle
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov SinA, ax
+  mov bx, CamAngle
+  add bx, 80h
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov CosA, ax
+  mov bx, 0FFE2h
+  mov ax, SinA
+  imul bx
+  mov StepU, ax
+  mov ax, CosA
+  imul bx
+  neg ax
+  mov StepV, ax
+  mov di, 414Ch
+  add di, W_8E52
+  mov RowIdx, 0
+  mov es, SegA000
+  mov Rows, 54h
+@Row:
+  mov bx, RowIdx
+  mov ax, word ptr W_A536[bx]
+  mov bx, ax
+  imul StepV
+  add ax, word ptr L_2868
+  adc dx, word ptr L_2868+2
+  mov byte ptr V+1, dl
+  mov byte ptr V, ah
+  mov ax, bx
+  imul StepU
+  add ax, word ptr L_2864
+  adc dx, word ptr L_2864+2
+  mov byte ptr U+1, dl
+  mov byte ptr U, ah
+  mov ax, bx
+  imul CosA
+  mov ch, dl
+  mov cl, ah
+  mov W16, cx
+  mov ax, bx
+  imul SinA
+  mov dh, dl
+  mov dl, ah
+  mov si, dx
+  mov ax, dx
+  mov bx, dx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov bx, cx
+  mov cx, V
+  sub cx, ax
+  mov ax, bx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov dx, U
+  sub dx, ax
+  mov SaveV, cx
+  mov SaveU, dx
+  mov SaveStep, si
+  mov dx, 3C4h
+  mov ax, 302h
+  out dx, ax
+  mov dx, SaveU
+  push ds
+  mov ds, W_2892
+  push bp
+  mov bp, W16
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  mov dx, 3C4h
+  mov ax, 0C02h
+  out dx, ax
+  mov dx, SaveU
+  mov cx, SaveV
+  mov si, W16
+  mov Step2, si
+  mov si, SaveStep
+  sar SaveStep, 1
+  sar W16, 1
+  add cx, SaveStep
+  add dx, W16
+  push bp
+  mov bp, Step2
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  pop ds
+  mov ax, SinA
+  add StepU, ax
+  mov ax, CosA
+  sub StepV, ax
+  add RowIdx, 2
+  sub di, 54h
+  dec Rows
+  je @Done
+  jmp @Row
+@Done:
+  mov dx, 3C4h
+  mov ax, 0F02h
+  out dx, ax
+end;
+
+{ DrawFloor at full resolution, one plane per pass (4 passes, each shifted by a quarter step). }
+procedure DrawFloorFull; assembler;
+var
+  U2: Word;
+  Rows: Word;
+  RowIdx: Word;
+  SinA, CosA: Integer;
+  StepU, StepV: Integer;
+  V, U: Word;
+  U14: Word;
+  W16: Word;
+  Step2: Word;
+  SaveU, SaveV: Word;
+  SaveStep: Word;
+asm
+  mov bx, CamAngle
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov SinA, ax
+  mov bx, CamAngle
+  add bx, 80h
+  and bx, 1FFh
+  shl bx, 2
+  mov ax, word ptr SinTab[bx]
+  cwd
+  idiv W_288C
+  mov CosA, ax
+  mov bx, 0FFE2h
+  mov ax, SinA
+  imul bx
+  mov StepU, ax
+  mov ax, CosA
+  imul bx
+  neg ax
+  mov StepV, ax
+  mov di, 414Ch
+  add di, W_8E52
+  mov RowIdx, 0
+  mov es, SegA000
+  mov Rows, 54h
+@Row:
+  mov bx, RowIdx
+  mov ax, word ptr W_A536[bx]
+  mov bx, ax
+  imul StepV
+  add ax, word ptr L_2868
+  adc dx, word ptr L_2868+2
+  mov byte ptr V+1, dl
+  mov byte ptr V, ah
+  mov ax, bx
+  imul StepU
+  add ax, word ptr L_2864
+  adc dx, word ptr L_2864+2
+  mov byte ptr U+1, dl
+  mov byte ptr U, ah
+  mov ax, bx
+  imul CosA
+  mov ch, dl
+  mov cl, ah
+  mov W16, cx
+  mov ax, bx
+  imul SinA
+  mov dh, dl
+  mov dl, ah
+  mov si, dx
+  mov ax, dx
+  mov bx, dx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov bx, cx
+  mov cx, V
+  sub cx, ax
+  mov ax, bx
+  shl bx, 5
+  shl ax, 3
+  add ax, bx
+  mov dx, U
+  sub dx, ax
+  mov SaveV, cx
+  mov SaveU, dx
+  mov SaveStep, si
+  mov dx, 3C4h
+  mov ax, 102h
+  out dx, ax
+  mov dx, SaveU
+  push ds
+  mov ds, W_2892
+  push bp
+  mov bp, W16
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  mov dx, 3C4h
+  mov ax, 202h
+  out dx, ax
+  mov dx, SaveU
+  mov cx, SaveV
+  mov si, W16
+  mov Step2, si
+  mov si, SaveStep
+  mov ax, SaveStep
+  sar ax, 2
+  add cx, ax
+  mov ax, W16
+  sar ax, 2
+  add dx, ax
+  push bp
+  mov bp, Step2
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  mov dx, 3C4h
+  mov ax, 402h
+  out dx, ax
+  mov dx, SaveU
+  mov cx, SaveV
+  mov si, W16
+  mov Step2, si
+  mov si, SaveStep
+  mov ax, SaveStep
+  sar ax, 2
+  add cx, ax
+  add cx, ax
+  mov ax, W16
+  sar ax, 2
+  add dx, ax
+  add dx, ax
+  push bp
+  mov bp, Step2
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  mov dx, 3C4h
+  mov ax, 802h
+  out dx, ax
+  mov dx, SaveU
+  mov cx, SaveV
+  mov si, W16
+  mov Step2, si
+  mov si, SaveStep
+  mov ax, SaveStep
+  sar ax, 2
+  add cx, ax
+  add cx, ax
+  add cx, ax
+  mov ax, W16
+  sar ax, 2
+  add dx, ax
+  add dx, ax
+  add dx, ax
+  push bp
+  mov bp, Step2
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 6], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 8], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 0Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 10h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 12h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 14h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 16h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 18h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 1Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 20h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 22h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 24h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 26h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 28h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 2Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 30h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 32h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 34h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 36h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 38h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 3Eh], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 40h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 42h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 44h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 46h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 48h], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ah], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Ch], ax
+  mov bh, ch
+  mov bl, dh
+  add cx, si
+  add dx, bp
+  mov al, byte ptr [bx]
+  mov bh, ch
+  mov bl, dh
+  mov ah, byte ptr [bx]
+  mov word ptr es:[di + 4Eh], ax
+  pop bp
+  pop ds
+  mov ax, SinA
+  add StepU, ax
+  mov ax, CosA
+  sub StepV, ax
+  add RowIdx, 2
+  sub di, 54h
+  dec Rows
+  je @Done
+  jmp @Row
+@Done:
+  mov dx, 3C4h
+  mov ax, 0F02h
+  out dx, ax
+end;
+
+{ Sky colour per screen row above the horizon (four pixels per dword, code-resident table read by DrawSky). }
+procedure SkyRows; assembler;
+asm
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 0, 0, 0
+  dd 0, 0, 0, 0, 0, 80808080h, 81818181h, 82828282h
+  dd 83838383h, 84848484h, 85858585h, 86868686h, 87878787h, 88888888h, 89898989h, 8A8A8A8Ah
+  dd 8B8B8B8Bh, 8C8C8C8Ch, 8D8D8D8Dh, 8E8E8E8Eh, 8F8F8F8Fh, 90909090h, 91919191h, 92929292h
+  dd 93939393h, 94949494h, 95959595h, 96969696h, 97979797h, 98989898h, 99999999h, 9A9A9A9Ah
+  dd 9B9B9B9Bh, 9C9C9C9Ch, 9D9D9D9Dh, 9E9E9E9Eh, 9F9F9F9Fh, 0A0A0A0A0h, 0A1A1A1A1h, 0A2A2A2A2h
+  dd 0A3A3A3A3h, 0A4A4A4A4h, 0A5A5A5A5h, 0A6A6A6A6h, 0A7A7A7A7h, 0A8A8A8A8h, 0A9A9A9A9h, 0AAAAAAAAh
+  dd 0ABABABABh, 0ACACACACh, 0ADADADADh, 0AEAEAEAEh, 0AFAFAFAFh, 0, 0, 0
+  dd 0, 0
+end;
+
+{ Draws the sky above the horizon row Horizon (at most 80) from SkyRows and the 80-row background strip (offset
+  8880h or 98C0h in video memory, scrolled by CamAngle) below it. }
+procedure DrawSky(Horizon: Integer); assembler;
+asm
+  push ds
+  mov ax, 0F02h
+  mov dx, 3C4h
+  out dx, ax
+  mov si, 8880h
+  mov ax, CamAngle
+  shr ax, 1
+  jae @Even
+  add si, 1040h
+@Even:
+  and ax, 7Fh
+  add si, ax
+  cmp Horizon, 50h
+  jle @Clip
+  mov Horizon, 50h
+@Clip:
+  mov di, W_8E52
+  mov ax, Horizon
+  mov bx, 54h
+  mul bx
+  add di, ax
+  mov bx, Horizon
+  shl bx, 2
+  mov dx, 60h
+  sub dx, Horizon
+  mov ax, SegA000
+  mov es, ax
+  mov ds, ax
+  cld
+@Sky:
+  db 66h; mov ax, word ptr cs:[bx + offset SkyRows]
+  add bx, 4
+  mov cx, 15h
+  db 66h; rep stosw
+  dec dx
+  jne @Sky
+  mov dx, 3CEh
+  mov ax, 4105h
+  out dx, ax
+  mov dx, 4
+  mov ax, 50h
+  mov bx, 80h
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  add di, dx
+  add si, bx
+  mov cx, ax
+  rep movsb
+  mov dx, 3CEh
+  mov ax, 4005h
+  out dx, ax
+  pop ds
+end;
+
+{ Keeps the 256x256 floor texture at W_2892 in step with the camera: renders the texture columns/rows that
+  scrolled in from the 32x32-pixel tiles (TileSeg) named by the 256x256 tile map (MapSeg). }
+procedure UpdateFloorTexture;
+var
+  CX, CY: Word;
+  X, Y: Word;
+  I: Word;
+  U0C, U0E: Word;
+  T: Word;
+  C: Byte;
+begin
+  CX := (CamX shr 11) and $1FFF;
+  CY := (CamY shr 11) and $1FFF;
+  X := CX;
+  Y := CY;
+  if X < TexX then
+    repeat
+      for I := Y to Y + 255 do
+      begin
+        T := Mem[MapSeg:TexX shr 5 + ((I and $1FFF) shr 5) shl 8] shl 10;
+        C := Mem[TileSeg:(TexX and $1F) + T + (I and $1F) shl 5];
+        Mem[W_2892:(TexX and $FF) + (I and $1FFF) shl 8] := C;
+      end;
+      Dec(TexX);
+      asm and TexX, 1FFFh end;
+    until X = TexX
+  else if X > TexX then
+    repeat
+      for I := Y to Y + 255 do
+      begin
+        T := Mem[MapSeg:(TexX + 255) shr 5 + ((I and $1FFF) shr 5) shl 8] shl 10;
+        C := Mem[TileSeg:((TexX + 255) and $1F) + T + (I and $1F) shl 5];
+        Mem[W_2892:((TexX + 255) and $FF) + I shl 8] := C;
+      end;
+      Inc(TexX);
+      asm and TexX, 1FFFh end;
+    until X = TexX;
+  X := CX;
+  Y := CY;
+  if Y < TexY then
+    repeat
+      for I := X to X + 255 do
+      begin
+        T := Mem[MapSeg:(I and $1FFF) shr 5 + (TexY shr 5) shl 8] shl 10;
+        C := Mem[TileSeg:(I and $1F) + T + (TexY and $1F) shl 5];
+        Mem[W_2892:(I and $FF) + TexY shl 8] := C;
+      end;
+      Dec(TexY);
+      asm and TexY, 1FFFh end;
+    until Y = TexY
+  else if Y > TexY then
+    repeat
+      for I := X to X + 255 do
+      begin
+        T := Mem[MapSeg:(I and $1FFF) shr 5 + ((TexY + 255) shr 5) shl 8] shl 10;
+        C := Mem[TileSeg:(I and $1F) + T + ((TexY + 255) and $1F) shl 5];
+        Mem[W_2892:(I and $FF) + (TexY + 255) shl 8] := C;
+      end;
+      Inc(TexY);
+      asm and TexY, 1FFFh end;
+    until Y = TexY;
+end;
+
+{ Puts the camera 256 texels ahead so that UpdateFloorTexture redraws the whole floor texture. }
+procedure ResetFloorTexture;
+var
+  U2: Word;
+begin
+  U2 := 0;
+  TexX := (CamX shr 11) and $1FFF;
+  TexY := (CamY shr 11) and $1FFF;
+  Inc(CamX, $80000);
+  UpdateFloorTexture;
+end;
+
+{ Colour cycling: rotates five 16-colour ranges of PalA and sends colours 192..255 and 112..127 to the DAC
+  (unless a fade is running). }
+procedure CyclePalette;
+var
+  P: Word;
+  U4: array[0..7] of Byte;
+
+  procedure Rotate(Base: Word); assembler;
+  asm
+    mov bx, Base
+    xor si, si
+    mov di, 3
+    cld
+    mov cx, 10h
+  @Next:
+    cmp di, 2Dh
+    jle @SrcOk
+    sub di, di
+  @SrcOk:
+    cmp si, 2Dh
+    jle @DstOk
+    sub si, si
+  @DstOk:
+    mov ax, word ptr PalA[bx + di]
+    mov word ptr PalA[bx + si], ax
+    mov al, byte ptr PalA[bx + di + 2]
+    mov byte ptr PalA[bx + si + 2], al
+    add di, 3
+    add si, 3
+    loop @Next
+  end;
+
+begin
+  if B_427A = 0 then Exit;
+  P := Ofs(PalA[192]);
+  Rotate(112 * 3);
+  Rotate(192 * 3);
+  Rotate(208 * 3);
+  Rotate(224 * 3);
+  Rotate(240 * 3);
+  if not FadeOn then
+    asm
+      mov si, P
+      mov cx, 0C0h
+      mov dx, 3C8h
+      mov al, 0C0h
+      out dx, al
+      inc dl
+      cld
+      cmp B_427B, 1
+      jne @FastA
+  @SlowA:
+      lodsb
+      out dx, al
+      loop @SlowA
+      jmp @Second
+  @FastA:
+      outsb
+      loop @FastA
+  @Second:
+      mov si, P
+      sub si, 0F0h
+      dec dl
+      mov al, 70h
+      out dx, al
+      inc dl
+      mov cx, 30h
+      cmp B_427B, 1
+      jne @FastB
+  @SlowB:
+      lodsb
+      out dx, al
+      loop @SlowB
+      jmp @Done
+  @FastB:
+      outsb
+      loop @FastB
+    @Done:
+    end;
+end;
+
+{ Sets the CRTC line compare to 399 (split screen) during vertical retrace. }
+procedure SetSplitLine; assembler;
+asm
+  mov bx, 18Fh
+  mov dx, 3DAh
+@InRetrace:
+  in al, dx
+  test al, 8
+  jne @InRetrace
+@WaitRetrace:
+  in al, dx
+  test al, 8
+  je @WaitRetrace
+  cli
+  mov dx, 3D4h
+  mov ah, bl
+  mov al, 18h
+  out dx, ax
+  mov ah, bh
+  and ah, 1
+  shl ah, 4
+  mov al, 7
+  out dx, al
+  inc dx
+  in al, dx
+  and al, 0EFh
+  or al, ah
+  out dx, al
+  dec dx
+  mov ah, bh
+  and ah, 2
+  ror ah, 3
+  mov al, 9
+  out dx, al
+  inc dx
+  in al, dx
+  and al, 0BFh
+  or al, ah
+  out dx, al
+  sti
+end;
+
+{ Switches to the bonus-level video mode: mode X with 84-byte (336-pixel) rows, split screen, black border. }
+procedure SetBonusMode;
+var
+  U2: Word;
+begin
+  if UseAltRegs then
+    ProgramModeXAlt
+  else if UseUnchain then
+    SetModeX;
+  Mem[Seg0040:$4A] := 42;
+  PortW[$3D4] := $2A13;
+  SetSplitLine;
+  SetBorderColor(0);
+end;
+
+{ Warp effect: shifts 8 pairs of screen rows left/right by W_2F5A..1 bytes, then advances W_2F5A. }
+procedure WarpRows; assembler;
+var
+  U2: Word;
+  Rows: Word;
+asm
+  mov bx, W_2F5A
+  cmp bx, 0
+  js @Done
+  je @Done
+  cmp bx, 28h
+  ja @Done
+  mov dx, 3CEh
+  mov ax, 5905h
+  out dx, ax
+  mov dx, 3C4h
+  mov ax, 0F02h
+  out dx, ax
+  mov dx, 63Ch
+  add dx, W_8E52
+  push ds
+  mov ax, SegA000
+  mov es, ax
+  mov ds, ax
+  mov Rows, 8
+@Row:
+  mov cx, 54h
+  sub cx, bx
+  mov si, dx
+  mov di, dx
+  add si, bx
+  rep movsb
+  add dx, 54h
+  mov cx, 54h
+  sub cx, bx
+  add dx, 54h
+  mov si, dx
+  mov di, dx
+  add di, bx
+  std
+  rep movsb
+  cld
+  sub dx, 54h
+  dec bx
+  je @Restore
+  add dx, 54h
+  dec Rows
+  jne @Row
+@Restore:
+  mov dx, 3CEh
+  mov ax, 4005h
+  out dx, ax
+  pop ds
+@Done:
+  inc W_2F5A
+end;
+
+{ Moves the player: turns by W_2856, steps along the heading Speed times with collision against the floor tiles
+  and reacts to the first special tile touched. }
+procedure MovePlayer;
+var
+  StepX, StepY: Integer;
+  I: Integer;
+  Speed: Integer;
+  MoveX, MoveY: Longint;
+  PX, PY: Longint;
+  TX: Word;
+  SubX: Integer;
+  TY: Word;
+  SubY: Integer;
+  Tile: Word;
+  Cell: Byte;
+  Kind: Byte;
+  Hit: Byte;
+  U26: array[0..2] of Byte;
+begin
+  Inc(CamAngle, W_2856);
+  asm and CamAngle, 1FFh end;
+  StepX := SinTab[CamAngle * 2] div 128;
+  StepY := (-SinTab[((CamAngle + 128) and $1FF) * 2]) div 128;
+  Speed := W_2858 - W_285A div 16;
+  if Speed < 0 then
+  begin
+    StepX := -StepX;
+    StepY := -StepY;
+    Speed := -Speed;
+  end;
+  Hit := 0;
+  MoveX := 0;
+  MoveY := 0;
+  PX := (CamX + $40000) and $FFFFFF + StepX;
+  PY := (CamY + $40000) and $FFFFFF + StepY;
+  TX := PX shr 16;
+  SubX := (PX shr 11) and $1F;
+  TY := PY shr 16;
+  SubY := (PY shr 11) and $1F;
+  if Speed > 0 then
+  begin
+    for I := 0 to Speed - 1 do
+    begin
+      if StepX <> 0 then
+      begin
+        Inc(PX, StepX);
+        TX := PX shr 16;
+        SubX := (PX shr 11) and $1F;
+        Tile := Mem[MapSeg:TY shl 8 + TX];
+        Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
+        Kind := CellKind[Cell shr 4];
+        if (Kind = 1) or (W_288C < $212) and (Kind = 2) then
+        begin
+          Dec(PX, StepX);
+          TX := PX shr 16;
+          SubX := (PX shr 11) and $1F;
+          StepX := 0;
+          if Hit = 0 then Hit := Kind;
+        end
+        else
+        begin
+          Inc(MoveX, StepX);
+          if Hit = 0 then Hit := Kind;
+        end;
+      end
+      else
+      begin
+        TX := PX shr 16;
+        SubX := (PX shr 11) and $1F;
+      end;
+      if StepY <> 0 then
+      begin
+        Inc(PY, StepY);
+        TY := PY shr 16;
+        SubY := (PY shr 11) and $1F;
+        Tile := Mem[MapSeg:TY shl 8 + TX];
+        Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
+        Kind := CellKind[Cell shr 4];
+        if (Kind = 1) or (W_288C < $212) and (Kind = 2) then
+        begin
+          Dec(PY, StepY);
+          TY := PY shr 16;
+          SubY := (PY shr 11) and $1F;
+          StepY := 0;
+          if Hit = 0 then Hit := Kind;
+        end
+        else
+        begin
+          Inc(MoveY, StepY);
+          if Hit = 0 then Hit := Kind;
+        end;
+      end
+      else
+      begin
+        TY := PY shr 16;
+        SubY := (PY shr 11) and $1F;
+      end;
+    end;
+  end
+  else
+  begin
+    Tile := Mem[MapSeg:TY shl 8 + TX];
+    Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
+    Hit := CellKind[Cell shr 4];
+  end;
+  if Hit <> 0 then
+    case Hit of
+      1:
+        if (W_2858 > 12) and (W_2F4A = 0) then
+        begin
+          W_2F4A := 1;
+          W_2F4C := $26;
+          W_2F4E := W_E18A and 3;
+          W_2858 := -W_2858;
+          W_2896 := 0;
+          Keys[KeyCfg[4]] := 0;
+        end;
+      2, 3:
+        if W_288C > $212 then
+          if W_2896 > 0 then
+          begin
+            if W_2858 > 10 then W_2858 := 10;
+          end
+          else if W_2858 > 5 then
+            W_2858 := 5;
+      4:
+        if W_288C > $212 then
+        begin
+          W_2F44 := 0;
+          if W_2878 >= 8 then
+          begin
+            W_288C := $258;
+            W_285A := 0;
+            W_2878 := -8;
+            W_2876 := -4;
+            W_2874 := W_E18A and 7;
+            if B_0A52 then
+              PlaySfx($21)
+            else
+              PlaySfx(1);
+          end;
+        end;
+      5:
+        if W_288C > $212 then
+        begin
+          Inc(CamAngle);
+          W_2886 := CamAngle;
+          if W_2856 < 8 then Inc(W_2856);
+        end;
+    end;
+  CamX := (CamX + MoveX) and $FFFFFF;
+  CamY := (CamY + MoveY) and $FFFFFF;
+  W_285C := CamX shr 16;
+  W_285E := CamY shr 16;
+end;
+
+end.

@@ -624,7 +624,7 @@ begin
   ReadRleChunk(LevelFile, A_80E6, $800);
   FillBytes(A_80E6[254], 8, 0);
   FillBytes(A_80E6[255], 8, $FF);
-  ReadRleChunk(LevelFile, B_A536, $2000);
+  ReadRleChunk(LevelFile, Paths, $2000);
   ReadRleChunk(LevelFile, A_C54C, $FE0);
   SkipRleChunk(LevelFile, $7F0);
   ReadRleChunk(LevelFile, P_78DC^, $2000);

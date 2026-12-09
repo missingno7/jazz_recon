@@ -1,0 +1,402 @@
+{
+ "comment": "Jazz unit U3 (bonus level) placed at 3:0002, link-order prefix. The real units own the foreign data and far routines; Crt/System are stock. 'keeper' is a harness-only public procedure that tools/prove_u3.py appends to a copy of the unit so that smart linking keeps the private prefix routines.",
+ "unit": "U3",
+ "sources": [
+  "src/U3.PAS",
+  "src/U4A.PAS",
+  "src/U1C.PAS",
+  "src/U6A.PAS",
+  "src/U6_2CB1.PAS",
+  "src/U6B.PAS",
+  "src/U4E.PAS",
+  "src/MASI.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
+  "src/U7_3530.PAS",
+  "src/U7_38A2.PAS",
+  "probes/lib/DOSUSE.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 3,
+  "start": "0x2",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Dos",
+   "oracle_segments": [
+    7
+   ]
+  },
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "ds_order": [
+  "U3",
+  "U4A",
+  "U7_3530",
+  "U1C",
+  "U7_38A2",
+  "U6A",
+  "U6_2CB1",
+  "U6B",
+  "U4E",
+  "MASI",
+  "U6_3CD7",
+  "U7B",
+  "Dos",
+  "DosUse",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U3",
+   "name": "QuitMsg",
+   "storage": "const",
+   "type": "string[8]",
+   "offset": "0x184",
+   "size": 9
+  },
+  {
+   "unit": "U3",
+   "name": "C_0198",
+   "storage": "const",
+   "type": "array[0..7] of Byte",
+   "offset": "0x198",
+   "size": 8
+  },
+  {
+   "unit": "U7_3530",
+   "name": "KeyCfg",
+   "storage": "var",
+   "type": "array[0..7] of Byte",
+   "offset": "0x3dd6",
+   "size": 8
+  },
+  {
+   "unit": "U7_3530",
+   "name": "Keys",
+   "storage": "var",
+   "type": "array[0..95] of Byte",
+   "offset": "0x3dde",
+   "size": 96
+  },
+  {
+   "unit": "U3",
+   "name": "FrameCount",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x2850",
+   "size": 2
+  },
+  {
+   "unit": "U3",
+   "name": "FrameW",
+   "storage": "var",
+   "type": "array[0..511] of Byte",
+   "offset": "0x28a0",
+   "size": 512
+  },
+  {
+   "unit": "U3",
+   "name": "TileSeg",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x288e",
+   "size": 2
+  },
+  {
+   "unit": "U3",
+   "name": "TileSetName",
+   "storage": "var",
+   "type": "string[8]",
+   "offset": "0x2f38",
+   "size": 9
+  },
+  {
+   "unit": "U3",
+   "name": "W_2F66",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x2f66",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "Ticks",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3e42",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3e4a",
+   "size": 2
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "B_427A",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x427a",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "Pal427C",
+   "storage": "var",
+   "type": "array[0..127] of array[0..2] of Byte",
+   "offset": "0x427c",
+   "size": 384
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "segscr",
+   "storage": "var",
+   "type": "array[0..20] of Word",
+   "offset": "0x5aca",
+   "size": 42
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeSteps",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x6910",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "SinTab",
+   "storage": "const",
+   "type": "SinArr",
+   "offset": "0xaf0",
+   "size": 2048
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_78D4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78d4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_78DC",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78dc",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "Paths",
+   "storage": "var",
+   "type": "array[0..15, 0..255] of Word",
+   "offset": "0xa536",
+   "size": 8192
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_C53E",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xc53e",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "L_E1AE",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0xe1ae",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E174",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe174",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_8E54",
+   "storage": "var",
+   "type": "array[0..292] of Pointer",
+   "offset": "0x8e54",
+   "size": 1172
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E60A",
+   "storage": "var",
+   "type": "array[0..15] of Word",
+   "offset": "0xe60a",
+   "size": 32
+  },
+  {
+   "unit": "System",
+   "name": "SegA000",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x164a",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A52",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xa52",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "Ptr6304",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x6304",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E41A",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe41a",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "SfxRate",
+   "storage": "var",
+   "type": "array[1..32] of Word",
+   "offset": "0xdd6c",
+   "size": 64
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E44A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe44a",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "SfxName",
+   "storage": "var",
+   "type": "array[1..32] of string[8]",
+   "offset": "0xe4b2",
+   "size": 288
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "S_E5D2",
+   "storage": "var",
+   "type": "string[12]",
+   "offset": "0xe5d2",
+   "size": 13
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_EA6E",
+   "storage": "var",
+   "type": "array[0..255] of SpanRec",
+   "offset": "0xea6e",
+   "size": 2560
+  },
+  {
+   "unit": "U7B",
+   "name": "TextActive",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x161e",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "UseUnchain",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1622",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "UseAltRegs",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1624",
+   "size": 1
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xf470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xf484",
+   "size": 256
+  }
+ ],
+ "keeper": {
+  "declaration": "procedure HarnessKeep",
+  "body": "InitTables;\nLoadBonusMap;\nPlaneMasks;\nLoadSprites('');\nDrawText(0, 0, '');\nQueueDraw(0, 0, 0, 0, 0);\nP3_0DB5;\nProjectSprite(0, 0, 0, 0);\nDrawSprites;\nUpdateBonus;\nDrawFloor;\nDrawFloorFast;\nDrawFloorFull;\nSkyRows;\nDrawSky(0);\nUpdateFloorTexture;\nResetFloorTexture;\nCyclePalette;\nSetSplitLine;\nSetBonusMode;\nWarpRows;\nMovePlayer;"
+ },
+ "retain": [
+  "U3.HarnessKeep",
+  "U6B.UnloadDriver",
+  "U6B.SetVoicesGame",
+  "U6B.SetVoicesMenu",
+  "U6B.LoadSfxFile",
+  "U6B.StepSpeakerSfx",
+  "U6B.PlaySfx",
+  "U6B.PlaySfxPan",
+  "U6B.FreeSfx",
+  "U6B.FreeSong",
+  "U6B.LoadSong",
+  "U6B.LoadSfx",
+  "U6B.StartSong",
+  "U6B.StopSound",
+  "U6B.ShutdownSound",
+  "U6B.LoadVoices",
+  "U6B.FreeVoices",
+  "U6B.PlayVoice"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "DosUse.Exercise;",
+  "LibUse.Exercise;"
+ ]
+}

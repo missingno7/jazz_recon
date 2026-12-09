@@ -63,21 +63,252 @@
    "name": "SetDefaultConfig"
   },
   "2:200F": {
-   "decl": "procedure P2_200F(L, T, R, B: Integer)"
+   "name": "DrawPanel",
+   "decl": "procedure DrawPanel(L, T, R, B: Integer)"
   },
   "2:1C68": {
-   "decl": "procedure P2_1C68(L, T, R, B, Color: Integer)"
+   "name": "FillRect",
+   "decl": "procedure FillRect(X1, Y1, X2, Y2, Color: Word)"
   },
   "2:1BEF": {
-   "decl": "procedure P2_1BEF(L, T, W, H, C1, C2: Integer)"
+   "name": "Bevel",
+   "decl": "procedure Bevel(X, Y, W, H, Light, Dark: Word)"
   },
   "2:29A1": {
+   "name": "AskYesNo",
+   "decl": "function AskYesNo(Msg: string): Integer",
    "kind": "func",
-   "result": 2,
-   "decl": "function P2_29A1(const S: string): Integer"
+   "result": 2
   },
   "2:096C": {
-   "decl": "procedure P2_096C(Delay: Integer)"
+   "name": "AnimWait",
+   "decl": "procedure AnimWait(N: Integer)"
+  },
+  "2:211C": {
+   "name": "DrawMenu",
+   "decl": "procedure DrawMenu(M: TMenu)"
+  },
+  "2:2333": {
+   "name": "RedrawMenu",
+   "decl": "procedure RedrawMenu(M: TMenu)"
+  },
+  "2:2C4B": {
+   "name": "RunMenu",
+   "decl": "procedure RunMenu(var M: TMenu; var Key: Integer)"
+  },
+  "2:4A9F": {
+   "name": "DrawKeyNames",
+   "decl": "procedure DrawKeyNames"
+  },
+  "2:4C97": {
+   "name": "ReadKeyCode",
+   "kind": "func",
+   "result": 1,
+   "decl": "function ReadKeyCode: Byte"
+  },
+  "2:4D41": {
+   "name": "CheckKeys",
+   "decl": "procedure CheckKeys"
+  },
+  "2:4E2B": {
+   "name": "KeySetupMenu",
+   "decl": "procedure KeySetupMenu"
+  },
+  "2:5035": {
+   "name": "SelectSavedGame",
+   "kind": "func",
+   "result": 2,
+   "decl": "function SelectSavedGame: Integer"
+  },
+  "2:52E5": {
+   "name": "DrawMenuBox",
+   "decl": "procedure DrawMenuBox(X1, Y1, X2, Y2: Integer)"
+  },
+  "2:624F": {
+   "name": "OptionsMenu",
+   "decl": "procedure OptionsMenu"
+  },
+  "2:5BDB": {
+   "name": "SelectDifficulty",
+   "decl": "procedure SelectDifficulty"
+  },
+  "2:58BF": {
+   "name": "TransitionEffect",
+   "decl": "procedure TransitionEffect(Mode, Ofs, X, Y: Word)"
+  },
+  "2:53FF": {
+   "name": "LineGradient",
+   "decl": "procedure LineGradient(X0, Y0, V0, X1, Y1, V1: Integer)"
+  },
+  "2:56B1": {
+   "name": "StepA"
+  },
+  "2:56E1": {
+   "name": "ScanA",
+   "decl": "procedure ScanA(Base: Word)"
+  },
+  "2:578D": {
+   "name": "ScanB",
+   "decl": "procedure ScanB(Base: Word)"
+  },
+  "2:5842": {
+   "name": "NextA"
+  },
+  "2:5B72": {
+   "name": "DrawMasked",
+   "decl": "procedure DrawMasked(Dest, SrcSeg, SrcOfs: Word)"
+  },
+  "2:0002": {
+   "name": "SeedDrop",
+   "decl": "procedure SeedDrop(I: Integer)"
+  },
+  "2:0040": {
+   "name": "InitDrops",
+   "decl": "procedure InitDrops"
+  },
+  "2:0062": {
+   "name": "RespawnDrop",
+   "decl": "procedure RespawnDrop(I: Integer)"
+  },
+  "2:009F": {
+   "name": "RestoreDrops",
+   "decl": "procedure RestoreDrops"
+  },
+  "2:01E0": {
+   "name": "Splat",
+   "decl": "procedure Splat(Pos: Word)"
+  },
+  "2:022E": {
+   "name": "StepDrops",
+   "decl": "procedure StepDrops"
+  },
+  "2:051B": {
+   "name": "ISqrt",
+   "decl": "function ISqrt(N: Longint): Integer",
+   "kind": "func",
+   "result": 2
+  },
+  "2:0549": {
+   "name": "DrawPlasma",
+   "decl": "procedure DrawPlasma(Page: Word)"
+  },
+  "2:08AA": {
+   "name": "ClearSnowCols",
+   "decl": "procedure ClearSnowCols"
+  },
+  "2:090D": {
+   "name": "AnimUntilKey",
+   "decl": "procedure AnimUntilKey"
+  },
+  "2:0CE6": {
+   "name": "LowerCase",
+   "decl": "procedure LowerCase(var S: string)"
+  },
+  "2:13D3": {
+   "name": "StartMenuSong",
+   "decl": "procedure StartMenuSong"
+  },
+  "2:1444": {
+   "name": "StopMenuSong",
+   "decl": "procedure StopMenuSong"
+  },
+  "2:183D": {
+   "name": "EnterGraphics",
+   "decl": "procedure EnterGraphics(Dummy: Word)"
+  },
+  "2:0634": {
+   "name": "DrawTitleFx",
+   "decl": "procedure DrawTitleFx(Page: Word)"
+  },
+  "2:09EB": {
+   "name": "ScrollTextIn",
+   "decl": "procedure ScrollTextIn"
+  },
+  "2:0A90": {
+   "name": "ExitScreen",
+   "decl": "procedure ExitScreen"
+  },
+  "2:0DF8": {
+   "name": "ShowLevelTitle",
+   "decl": "procedure ShowLevelTitle(Kind: Integer)"
+  },
+  "2:14C7": {
+   "name": "LevelEndFlow",
+   "decl": "procedure LevelEndFlow"
+  },
+  "2:18CC": {
+   "name": "UpdateSoundLabels",
+   "decl": "procedure UpdateSoundLabels"
+  },
+  "2:1957": {
+   "name": "UpdateDetailLabel",
+   "decl": "procedure UpdateDetailLabel"
+  },
+  "2:1A34": {
+   "name": "UpdateColorLabel",
+   "decl": "procedure UpdateColorLabel"
+  },
+  "2:1ACF": {
+   "name": "InitMenuState",
+   "decl": "procedure InitMenuState"
+  },
+  "2:1CCD": {
+   "name": "LoadMenuPicture",
+   "decl": "procedure LoadMenuPicture"
+  },
+  "2:1DF5": {
+   "name": "InitMenuScreen",
+   "decl": "procedure InitMenuScreen"
+  },
+  "2:1EC3": {
+   "name": "CopyItemBox",
+   "decl": "procedure CopyItemBox(Src, Dst: Word; N: Integer)"
+  },
+  "2:1F76": {
+   "name": "ShowMenu",
+   "decl": "procedure ShowMenu"
+  },
+  "2:259B": {
+   "name": "BonusStats",
+   "decl": "procedure BonusStats"
+  },
+  "2:28EB": {
+   "name": "MoveCursor",
+   "decl": "procedure MoveCursor(var M: TMenu)"
+  },
+  "2:65DB": {
+   "name": "Blend",
+   "decl": "procedure Blend(SegA, SegB, DstOfs, SrcOfs: Word; MulA, MulB: Byte)"
+  },
+  "2:66B9": {
+   "name": "PutPicture",
+   "decl": "procedure PutPicture(var Src; Dest: Word)"
+  },
+  "2:66DD": {
+   "name": "MessageBox",
+   "decl": "procedure MessageBox(const L1, L2, L3, L4: string)"
+  },
+  "2:68E0": {
+   "name": "EpisodeAvailable",
+   "kind": "func",
+   "result": 1,
+   "decl": "function EpisodeAvailable: Boolean"
+  },
+  "2:6A92": {
+   "name": "GrayPalette",
+   "decl": "procedure GrayPalette"
+  },
+  "2:6B29": {
+   "name": "RestorePalette",
+   "decl": "procedure RestorePalette"
+  },
+  "2:6B4E": {
+   "name": "Highlight",
+   "decl": "procedure Highlight(Idx, Delta: Integer)"
+  },
+  "2:6C21": {
+   "name": "EpisodeMenu",
+   "decl": "procedure EpisodeMenu"
   }
  },
  "types": [
@@ -86,13 +317,14 @@
   "    Name: string[7];",
   "    Score: Longint;",
   "  end;",
-  "  TDialog = record",
-  "    X1, Y1, X2, Y2: Integer;",
-  "    B10, B11, B12, B13, B14: Byte;",
+  "  TMenu = record",
+  "    Left, Top, Right, Bottom: Integer;",
+  "    Cur: ShortInt;",
+  "    Prev: ShortInt;\n    Last, ItemH, Flag: Byte;",
   "    Title: string[39];",
-  "    U3D: array[0..10] of Byte;",
-  "    Line1: string[31];",
-  "    Line2: string[31];",
+  "    Unk: array[0..10] of Byte;",
+  "    Items: array[0..15] of string[31];",
+  "    Tail: array[0..4] of Byte;",
   "  end;"
  ],
  "data": [
@@ -105,11 +337,34 @@
    "value": "True"
   },
   {
-   "name": "B_1684",
-   "type": "Byte",
+   "name": "EpisodeChars",
+   "type": "array[0..10] of Char",
+   "storage": "const",
+   "offset": "0x0014",
+   "size": 11,
+   "value": "'123456ABCXZ'"
+  },
+  {
+   "name": "DefaultNames",
+   "type": "array[0..9] of string[7]",
+   "storage": "const",
+   "offset": "0x0020",
+   "size": 80,
+   "value": "('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES')"
+  },
+  {
+   "name": "OptMenu",
+   "type": "TMenu",
    "storage": "var",
-   "offset": "0x1684",
-   "size": 1
+   "offset": "0x18C2",
+   "size": 581
+  },
+  {
+   "name": "Dlg",
+   "type": "TMenu",
+   "storage": "var",
+   "offset": "0x1B08",
+   "size": 581
   },
   {
    "name": "B_1D50",
@@ -133,27 +388,18 @@
    "size": 1
   },
   {
-   "name": "EpisodeChars",
-   "type": "array[0..10] of Char",
-   "storage": "const",
-   "offset": "0x0014",
-   "size": 11,
-   "value": "'123456ABCXZ'"
-  },
-  {
-   "name": "DefaultNames",
-   "type": "array[0..9] of string[7]",
-   "storage": "const",
-   "offset": "0x0020",
-   "size": 80,
-   "value": "('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES')"
-  },
-  {
-   "name": "Dlg",
-   "type": "TDialog",
+   "name": "I_1D56",
+   "type": "Integer",
    "storage": "var",
-   "offset": "0x1B08",
-   "size": 128
+   "offset": "0x1D56",
+   "size": 2
+  },
+  {
+   "name": "B_1D64",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x1D64",
+   "size": 1
   },
   {
    "name": "PlayerName",
@@ -168,16 +414,287 @@
    "storage": "var",
    "offset": "0x1D6E",
    "size": 120
+  },
+  {
+   "name": "W_281C",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x281C",
+   "size": 2
+  },
+  {
+   "name": "B_2821",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x2821",
+   "size": 1
+  },
+  {
+   "name": "BufSeg",
+   "type": "array[0..6] of Word",
+   "storage": "var",
+   "offset": "0x2822",
+   "size": 14
+  },
+  {
+   "name": "W_2830",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x2830",
+   "size": 2
+  },
+  {
+   "name": "W_2834",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x2834",
+   "size": 2
+  },
+  {
+   "name": "W_2836",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x2836",
+   "size": 2
+  },
+  {
+   "name": "W_2838",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x2838",
+   "size": 2
+  },
+  {
+   "name": "W_283A",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x283a",
+   "size": 2
+  },
+  {
+   "name": "W_283C",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x283c",
+   "size": 2
+  },
+  {
+   "name": "W_283E",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x283e",
+   "size": 2
+  },
+  {
+   "name": "W_2840",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x2840",
+   "size": 2
+  },
+  {
+   "name": "W_2842",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x2842",
+   "size": 2
+  },
+  {
+   "name": "W_2844",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x2844",
+   "size": 2
+  },
+  {
+   "name": "W_2846",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x2846",
+   "size": 2
+  },
+  {
+   "name": "W_2848",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x2848",
+   "size": 2
+  },
+  {
+   "name": "W_284A",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x284a",
+   "size": 2
+  },
+  {
+   "name": "W_284E",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x284E",
+   "size": 2
+  },
+  {
+   "name": "I_1678",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x1678",
+   "size": 2
+  },
+  {
+   "name": "W_1DE6",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x1DE6",
+   "size": 2
+  },
+  {
+   "name": "A_1DE8",
+   "type": "array[0..511] of Byte",
+   "storage": "var",
+   "offset": "0x1DE8",
+   "size": 512
+  },
+  {
+   "name": "A_1FE8",
+   "type": "array[0..511] of Byte",
+   "storage": "var",
+   "offset": "0x1FE8",
+   "size": 512
+  },
+  {
+   "name": "A_21E8",
+   "type": "array[0..511] of Word",
+   "storage": "var",
+   "offset": "0x21E8",
+   "size": 1024
+  },
+  {
+   "name": "A_25E8",
+   "type": "array[0..511] of Byte",
+   "storage": "var",
+   "offset": "0x25E8",
+   "size": 512
+  },
+  {
+   "name": "A_27E8",
+   "type": "array[0..24] of Word",
+   "storage": "var",
+   "offset": "0x27E8",
+   "size": 50
+  },
+  {
+   "name": "W_281A",
+   "type": "Word",
+   "storage": "var",
+   "offset": "0x281A",
+   "size": 2
+  },
+  {
+   "name": "I_167A",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x167A",
+   "size": 2
+  },
+  {
+   "unit": "U2",
+   "name": "B_1D53",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x1D53",
+   "size": 1
+  },
+  {
+   "unit": "U2",
+   "name": "B_1D58",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x1D58",
+   "size": 1
+  },
+  {
+   "unit": "U2",
+   "name": "B_1D5A",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x1D5A",
+   "size": 1
+  },
+  {
+   "name": "C_0012",
+   "type": "Word",
+   "storage": "const",
+   "offset": "0x0012",
+   "size": 2,
+   "value": "1"
+  },
+  {
+   "name": "EpisodeName",
+   "type": "array[0..10] of string[20]",
+   "storage": "const",
+   "offset": "0x0070",
+   "size": 231,
+   "value": "('TURTLE TERROR',\n   'BALLISTIC BUNNY',\n   'RABBITS REVENGE',\n   'GENE MACHINE',\n   'THE CHASE IS ON',\n   'THE FINAL CLASH',\n   'OUTTA DIS WORLD',\n   'TURTLE SOUP',\n   'WILD WABBIT',\n   'HOLIDAY HARE',\n   'BONUS LEVELS')"
+  },
+  {
+   "name": "MenuY",
+   "type": "array[0..10] of Integer",
+   "storage": "const",
+   "offset": "0x0158",
+   "size": 22,
+   "value": "(47, 61, 75, 89, 103, 117, 131, 145, 159, 173, 159)"
+  },
+  {
+   "name": "MenuX",
+   "type": "array[0..10] of Integer",
+   "storage": "const",
+   "offset": "0x016E",
+   "size": 22,
+   "value": "(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 156)"
+  },
+  {
+   "name": "MainMenu",
+   "type": "TMenu",
+   "storage": "var",
+   "offset": "0x167C",
+   "size": 581
+  },
+  {
+   "name": "W_1D5C",
+   "type": "Integer",
+   "storage": "var",
+   "offset": "0x1D5C",
+   "size": 2
+  },
+  {
+   "name": "S_1D5E",
+   "type": "string[5]",
+   "storage": "var",
+   "offset": "0x1D5E",
+   "size": 6
+  },
+  {
+   "name": "B_001F",
+   "type": "Byte",
+   "storage": "const",
+   "offset": "0x001F",
+   "size": 1,
+   "value": "0"
   }
  ],
  "harness": {
   "sources": [
    "src/U6_2CB1.PAS",
+   "src/U7_3530.PAS",
    "src/U6_3CD7.PAS",
    "src/U7B.PAS",
    "src/U4E.PAS",
    "src/MASI.PAS",
-   "probes/lib/LIBUSE.PAS"
+   "probes/lib/LIBUSE.PAS",
+   "src/U7_38A2.PAS",
+   "src/U1C.PAS",
+   "src/U6A.PAS"
   ],
   "stock": [
    {
@@ -185,19 +702,28 @@
     "oracle_segments": [
      9
     ]
+   },
+   {
+    "unit": "Dos",
+    "oracle_segments": [
+     7
+    ]
    }
   ],
   "ds_order": [
    "U2",
    "U7A",
    "U7_3530",
+   "U1C",
    "U7_38A2",
+   "U6A",
    "U6_2CB1",
    "U6B",
    "U4E",
    "MASI",
    "U6_3CD7",
    "U7B",
+   "Dos",
    "Crt",
    "LibUse",
    "System"
@@ -335,7 +861,7 @@
    },
    {
     "unit": "U6B",
-    "name": "P_6982",
+    "name": "Info",
     "storage": "var",
     "type": "PMasiInfo",
     "offset": "0x6982",
@@ -588,6 +1114,295 @@
     "type": "Boolean",
     "offset": "0x3E73",
     "size": 1
+   },
+   {
+    "unit": "U4E",
+    "name": "SoundDir",
+    "storage": "const",
+    "type": "string[80]",
+    "offset": "0x0A5C",
+    "size": 81
+   },
+   {
+    "unit": "Dos",
+    "name": "DosError",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xf46e",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "B_7798",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x7798",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "C_148A",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x148A",
+    "size": 2,
+    "value": "2"
+   },
+   {
+    "unit": "U6_2CB1",
+    "name": "ScratchTab",
+    "storage": "var",
+    "type": "array[0..255] of Byte",
+    "offset": "0x5BF8",
+    "size": 256
+   },
+   {
+    "unit": "U1C",
+    "name": "I_3E48",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E48",
+    "size": 2
+   },
+   {
+    "unit": "U1C",
+    "name": "I_3E4C",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E4C",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyDirX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E62",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyDirY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E64",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E41C",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xE41C",
+    "size": 2
+   },
+   {
+    "unit": "U7B",
+    "name": "UseUnchain",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x1622",
+    "size": 1
+   },
+   {
+    "unit": "U1C",
+    "name": "I_3E4A",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E4A",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "W_7794",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x7794",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "Handles",
+    "storage": "var",
+    "type": "array[0..32] of Word",
+    "offset": "0x7650",
+    "size": 66
+   },
+   {
+    "unit": "System",
+    "name": "SegB800",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x164E",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "P_39CC",
+    "storage": "var",
+    "type": "Pointer",
+    "offset": "0x39CC",
+    "size": 4
+   },
+   {
+    "unit": "U7A",
+    "name": "B_39D2",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x39D2",
+    "size": 1
+   },
+   {
+    "unit": "U7A",
+    "name": "B_39EA",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x39EA",
+    "size": 1
+   },
+   {
+    "unit": "U7A",
+    "name": "B_39EC",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x39EC",
+    "size": 1
+   },
+   {
+    "unit": "U1C",
+    "name": "OldInt8",
+    "storage": "var",
+    "type": "Pointer",
+    "offset": "0x3E58",
+    "size": 4
+   },
+   {
+    "unit": "U6A",
+    "name": "RowOfs",
+    "storage": "const",
+    "type": "array[0..199] of Word",
+    "offset": "0x79c",
+    "size": 400
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39DA",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39DA",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39DC",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39DC",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39DE",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39DE",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39E0",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39E0",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "B_39D4",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x39d4",
+    "size": 1
+   },
+   {
+    "unit": "U7B",
+    "name": "TextActive",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x161e",
+    "size": 1
+   },
+   {
+    "unit": "U7B",
+    "name": "ModeKind",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x1620",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_78E4",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x78E4",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1D8",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xE1D8",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E41A",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xE41A",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E44A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xE44A",
+    "size": 2
+   },
+   {
+    "unit": "U1C",
+    "name": "Ticks",
+    "type": "Longint",
+    "storage": "var",
+    "offset": "0x3E42",
+    "size": 4
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "MacroNo",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x4274",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "MacroMark",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x4276",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "MacroState",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x4278",
+    "size": 2
    }
   ],
   "main_attributes": "discardable",
@@ -596,7 +1411,8 @@
    "LibUse.Exercise;",
    "U6B.B_0A52 := False;",
    "MASI.LoadFlags[0] := True;",
-   "U6B.W_789A := 0;"
+   "U6B.W_789A := 0;",
+   "U6A.RowOfs[0] := 0;"
   ],
   "stubs": [
    {
@@ -608,6 +1424,18 @@
      },
      {
       "declaration": "procedure DrawText(X, Y: Integer; S: string)",
+      "body": ""
+     },
+     {
+      "declaration": "procedure ClearFont(Idx: Integer)",
+      "body": ""
+     },
+     {
+      "declaration": "procedure LoadFont(const S: string; A: Integer)",
+      "body": ""
+     },
+     {
+      "declaration": "procedure P7_301E(const S: string; A, B, C: Word)",
       "body": ""
      }
     ],
@@ -627,39 +1455,83 @@
      {
       "declaration": "procedure PlaySfx(N: Word)",
       "body": ""
+     },
+     {
+      "declaration": "procedure PlayVoice(N: Word)",
+      "body": ""
+     },
+     {
+      "declaration": "procedure LoadSong(Name: string)",
+      "body": ""
+     },
+     {
+      "declaration": "procedure StartSong",
+      "body": ""
+     },
+     {
+      "declaration": "procedure StopSound",
+      "body": ""
+     },
+     {
+      "declaration": "procedure FreeSong",
+      "body": ""
+     },
+     {
+      "declaration": "procedure FreeVoices",
+      "body": ""
      }
     ],
     "types": []
    },
    {
-    "unit": "U7_3530",
+    "unit": "U1A",
     "routines": [
      {
-      "declaration": "procedure SetDefaultKeys",
+      "declaration": "procedure P1_2ED3",
+      "body": ""
+     },
+     {
+      "declaration": "procedure SetSplitScreen",
+      "body": ""
+     },
+     {
+      "declaration": "procedure ResetPlayer",
       "body": ""
      }
-    ]
+    ],
+    "types": [],
+    "uses": []
    },
    {
-    "unit": "U7_38A2",
+    "unit": "U3",
     "routines": [
      {
-      "declaration": "function InitJoystick: Boolean",
-      "body": "InitJoystick := False;"
-     },
-     {
-      "declaration": "procedure PollJoystick",
+      "declaration": "procedure P3_44F7",
       "body": ""
-     },
-     {
-      "declaration": "function ButtonsChanged: Boolean",
-      "body": "ButtonsChanged := False;"
-     },
-     {
-      "declaration": "function ButtonDown(Mask: Byte): Boolean",
-      "body": "ButtonDown := False;"
      }
-    ]
+    ],
+    "types": [],
+    "uses": []
+   },
+   {
+    "unit": "U5",
+    "routines": [
+     {
+      "declaration": "procedure P5_6828",
+      "body": ""
+     }
+    ],
+    "types": []
+   },
+   {
+    "unit": "U4B",
+    "routines": [
+     {
+      "declaration": "function ReadSaveFile(Slot: Byte): Integer",
+      "body": "ReadSaveFile := 0;"
+     }
+    ],
+    "types": []
    }
   ]
  },
@@ -677,6 +1549,141 @@
    "public": "InitDriver",
    "oracle": "9:248F",
    "length": 406
+  },
+  {
+   "public": "FillBytes",
+   "oracle": "6:269F",
+   "length": 26
+  },
+  {
+   "public": "FindFirst",
+   "oracle": "7:3AEA",
+   "length": 62
+  },
+  {
+   "public": "FindNext",
+   "oracle": "7:3B28",
+   "length": 26
+  },
+  {
+   "public": "WaitRetrace",
+   "oracle": "6:23DB",
+   "length": 14
+  },
+  {
+   "public": "FadeOut",
+   "oracle": "6:27EF",
+   "length": 180
+  },
+  {
+   "public": "FadeIn",
+   "oracle": "6:28A3",
+   "length": 207
+  },
+  {
+   "public": "RetraceBlip",
+   "oracle": "6:23E9",
+   "length": 36
+  },
+  {
+   "public": "SetPaletteBios",
+   "oracle": "6:2BB3",
+   "length": 36
+  },
+  {
+   "public": "SinMul",
+   "oracle": "6:39F0",
+   "length": 32
+  },
+  {
+   "public": "SetWriteMode1",
+   "oracle": "6:267B",
+   "length": 8
+  },
+  {
+   "public": "SetStartAddr",
+   "oracle": "6:27B1",
+   "length": 23
+  },
+  {
+   "public": "ReadBlock",
+   "oracle": "6:3B77",
+   "length": 92
+  },
+  {
+   "public": "SeekPos",
+   "oracle": "6:3BD3",
+   "length": 77
+  },
+  {
+   "public": "OpenFile",
+   "oracle": "6:3C20",
+   "length": 100
+  },
+  {
+   "public": "FileExist",
+   "oracle": "6:3C84",
+   "length": 83
+  },
+  {
+   "public": "SetTextMode",
+   "oracle": "7:38C6",
+   "length": 83
+  },
+  {
+   "public": "SetUpVideoMode",
+   "oracle": "7:3A2B",
+   "length": 77
+  },
+  {
+   "public": "NoSound",
+   "oracle": "9:3A7C",
+   "length": 7
+  },
+  {
+   "public": "PollJoystick",
+   "oracle": "7:3702",
+   "length": 153
+  },
+  {
+   "public": "ButtonsChanged",
+   "oracle": "7:37B6",
+   "length": 185
+  },
+  {
+   "public": "SkipRleChunk",
+   "oracle": "6:2222",
+   "length": 57
+  },
+  {
+   "public": "ReadRleChunk",
+   "oracle": "6:225B",
+   "length": 89
+  },
+  {
+   "public": "MapPalette",
+   "oracle": "6:2BD7",
+   "length": 149
+  },
+  {
+   "public": "SetMode13",
+   "oracle": "7:3919",
+   "length": 58
+  },
+  {
+   "public": "RemapRect",
+   "oracle": "6:2C6C",
+   "length": 69
+  },
+  {
+   "public": "MoveBytes",
+   "oracle": "6:2683",
+   "length": 28
+  },
+  {
+   "public": "FadeToPalette",
+   "oracle": "6:2972",
+   "length": 118
   }
  ]
 }

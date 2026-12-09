@@ -5,7 +5,7 @@ unit U4A;
 
 interface
 
-procedure ScaleBitmap(SrcSeg, Pad: Word; Dest: Pointer; SrcW, SrcH: Byte; DstW, DstH: Word);
+procedure ScaleBitmap(var Src, Dest; SrcW, SrcH: Byte; DstW, DstH: Word);
 
 function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
 function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
@@ -15,7 +15,7 @@ implementation
 
 uses U6_3CD7;
 
-procedure ScaleBitmap(SrcSeg, Pad: Word; Dest: Pointer; SrcW, SrcH: Byte; DstW, DstH: Word);
+procedure ScaleBitmap(var Src, Dest; SrcW, SrcH: Byte; DstW, DstH: Word);
 var
   Unused: Integer; { keeps frame size }
   Fill: Integer;
@@ -30,7 +30,7 @@ begin
   asm
     push ds
     les di, Dest
-    mov ax, SrcSeg
+    mov ax, word ptr Src+2
     mov ds, ax
     dec word ptr StepX+2
   @Row:

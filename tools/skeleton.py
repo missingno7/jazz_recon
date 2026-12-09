@@ -461,6 +461,11 @@ def merge_spec(base, *deltas):
                         for f in ('uses', 'types'):
                             merge_list(have[k].setdefault(f, []), x.get(f, []), where + '/' + f)
                         continue
+                    if (where == 'data' or where.startswith('harness.')) and where != 'harness.stubs':
+                        # slices briefed at different times describe the same foreign row differently: the
+                        # base (merged earlier) wins; the proof run after the merge checks it
+                        print(f'skeleton merge: KEEP {where} row {k} (slice: {json.dumps(x)[:120]})', file=sys.stderr)
+                        continue
                     raise ValueError(f'conflicting {where} row {k}')
                 continue
             dst.append(x)
@@ -470,7 +475,11 @@ def merge_spec(base, *deltas):
         for addr, ov in d.get('routines', {}).items():
             cur = out.setdefault('routines', {}).get(addr)
             if cur is not None and cur != ov:
-                raise ValueError(f'conflicting routine override {addr}: {cur} vs {ov}')
+                # a stub declaration made by another slice yields to the owning slice's named routine
+                if 'name' in cur and 'name' not in ov:
+                    continue
+                if not ('name' in ov and 'name' not in cur):
+                    raise ValueError(f'conflicting routine override {addr}: {cur} vs {ov}')
             out['routines'][addr] = ov
         merge_list(out.setdefault('data', []), d.get('data', []), 'data')
         merge_list(out.setdefault('bind', []), d.get('bind', []), 'bind')
@@ -481,6 +490,9 @@ def merge_spec(base, *deltas):
                 merge_ordered(out['harness'].setdefault(k, []), v)
             else:
                 merge_list(out['harness'].setdefault(k, []), v, 'harness.' + k)
+    # a unit built from its real source (a later slice switched it over) is no longer stubbed
+    real = {Path(x).stem.upper() for x in out['harness'].get('sources', [])}
+    out['harness']['stubs'] = [x for x in out['harness'].get('stubs', []) if x['unit'].upper() not in real]
     return out
 
 
@@ -534,6 +546,12 @@ def merge_sources(spec, texts):
     order = {}
     for r in rs:
         order[(over.get(f'{seg}:{r.entry:04X}', {}).get('name') or f'P{seg}_{r.entry:04X}').upper()] = r.start
+    # a slice names its routines; every text's references to the neutral P<seg>_<entry> names follow
+    names = {f'P{seg}_{r.entry:04X}': over.get(f'{seg}:{r.entry:04X}', {}).get('name') for r in rs}
+    names = {k: v for k, v in names.items() if v and v != k}
+    if names:
+        pat = re.compile(r'\b(' + '|'.join(map(re.escape, names)) + r')\b', re.I)
+        texts = [pat.sub(lambda m: names[m.group(1).upper()], t) for t in texts]
     parts = [split_source(t) for t in texts]
     iface, head, _, _ = parts[0]
     uses = []

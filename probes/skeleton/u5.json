@@ -1,0 +1,368 @@
+{
+ "unit": "U5",
+ "unit_id": "U5",
+ "seg": 5,
+ "end": "0x8FDE",
+ "init": "0x8F79",
+ "source": "src/U5.PAS",
+ "attributes": "permanent",
+ "routines": {
+  "5:0002": {
+   "name": "P5_0002",
+   "decl": "procedure P5_0002(Ofs: Word)"
+  },
+  "5:004D": {
+   "name": "P5_004D",
+   "decl": "procedure P5_004D(Ofs: Word)"
+  },
+  "5:0098": {
+   "name": "P5_0098",
+   "decl": "procedure P5_0098(Ofs, Count, Rows: Word; Value: Integer)"
+  },
+  "5:01B5": {
+   "name": "P5_01B5",
+   "decl": "procedure P5_01B5(N: Integer)"
+  },
+  "5:0384": {
+   "name": "P5_0384",
+   "decl": "procedure P5_0384(Page, N: Integer)"
+  },
+  "5:04BC": {
+   "name": "P5_04BC",
+   "decl": "procedure P5_04BC(N: Integer)"
+  },
+  "5:0693": {
+   "name": "P5_0693",
+   "decl": "procedure P5_0693(N: Integer)"
+  },
+  "5:075F": {
+   "name": "P5_075F",
+   "decl": "procedure P5_075F"
+  },
+  "5:0811": {
+   "name": "P5_0811",
+   "decl": "procedure P5_0811(N: Integer)"
+  },
+  "5:09D5": {
+   "name": "P5_09D5",
+   "decl": "procedure P5_09D5(N: Integer)"
+  },
+  "5:0B1B": {
+   "name": "P5_0B1B",
+   "decl": "procedure P5_0B1B(N: Integer)"
+  },
+  "5:0CE7": {
+   "name": "P5_0CE7",
+   "decl": "procedure P5_0CE7(N: Integer)"
+  },
+  "5:0E91": {
+   "name": "P5_0E91",
+   "decl": "procedure P5_0E91(N: Integer)"
+  },
+  "5:1038": {
+   "name": "P5_1038",
+   "decl": "procedure P5_1038(N: Integer)"
+  },
+  "5:1252": {
+   "name": "P5_1252",
+   "decl": "procedure P5_1252(Spr, Ofs, Src, Wd, Ht: Word)"
+  },
+  "5:12B7": {
+   "name": "P5_12B7",
+   "decl": "procedure P5_12B7(Spr, Ofs, Src, Wd, Ht: Word)"
+  },
+  "5:134E": {
+   "name": "P5_134E",
+   "decl": "procedure P5_134E(Spr, Ofs, Src, Wd, Ht: Word)"
+  },
+  "5:1403": {
+   "name": "P5_1403",
+   "decl": "procedure P5_1403(Spr, Ofs, Src, Wd, Ht: Word)"
+  }
+ },
+ "types": [],
+ "data": [
+  {
+   "name": "W_3678",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3678",
+   "size": 2
+  },
+  {
+   "name": "EdgeMaskL",
+   "storage": "const",
+   "type": "array[0..3] of Byte",
+   "offset": "0x658",
+   "size": 4,
+   "value": "($0F, $0E, $0C, $08)"
+  },
+  {
+   "name": "EdgeMaskR",
+   "storage": "const",
+   "type": "array[0..3] of Byte",
+   "offset": "0x65C",
+   "size": 4,
+   "value": "(0, 1, 3, 7)"
+  }
+ ],
+ "harness": {
+  "sources": [
+   "src/U6_2CB1.PAS",
+   "src/U6B.PAS",
+   "src/U4E.PAS",
+   "src/MASI.PAS",
+   "src/U6_3CD7.PAS",
+   "src/U7B.PAS",
+   "probes/lib/LIBUSE.PAS"
+  ],
+  "stock": [
+   {
+    "unit": "Crt",
+    "oracle_segments": [
+     9
+    ]
+   }
+  ],
+  "ds_order": [
+   "U5",
+   "U6_2CB1",
+   "U6B",
+   "U4E",
+   "MASI",
+   "U6_3CD7",
+   "U7B",
+   "Crt",
+   "LibUse",
+   "System"
+  ],
+  "data": [
+   {
+    "unit": "Crt",
+    "name": "CheckBreak",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0xF470",
+    "size": 1
+   },
+   {
+    "unit": "System",
+    "name": "HInstance",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x1626",
+    "size": 2
+   },
+   {
+    "unit": "System",
+    "name": "Input",
+    "storage": "var",
+    "type": "Text",
+    "offset": "0xF484",
+    "size": 256
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "Mul84",
+    "storage": "const",
+    "type": "array[0..199] of Word",
+    "offset": "0x12f4",
+    "size": 400
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_E200",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xe200",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_C548",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xc548",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E180",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe180",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_EA6E",
+    "storage": "var",
+    "type": "array[0..255] of SpanRec",
+    "offset": "0xea6e",
+    "size": 2560
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E182",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe182",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E18A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe18a",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_8E50",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x8e50",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E21C",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe21c",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_C546",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xc546",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_E66A",
+    "storage": "var",
+    "type": "array[0..127] of DrawRec",
+    "offset": "0xe66a",
+    "size": 1024
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_A09E",
+    "storage": "var",
+    "type": "array[0..292] of Byte",
+    "offset": "0xa09e",
+    "size": 293
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_A1C4",
+    "storage": "var",
+    "type": "array[0..292] of Byte",
+    "offset": "0xa1c4",
+    "size": 293
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_9E54",
+    "storage": "var",
+    "type": "array[0..292] of Word",
+    "offset": "0x9e54",
+    "size": 586
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_8E52",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x8e52",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1BE",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1be",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E1C0",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe1c0",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "I_E192",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0xe192",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_E194",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xe194",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "W_C544",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0xc544",
+    "size": 2
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "B_DD3C",
+    "storage": "var",
+    "type": "array[0..47] of Byte",
+    "offset": "0xdd3c",
+    "size": 48
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "A_89E6",
+    "storage": "var",
+    "type": "array[0..255] of Longint",
+    "offset": "0x89e6",
+    "size": 1024
+   }
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable",
+  "statements": [
+   "LibUse.Exercise;"
+  ]
+ },
+ "objects": [
+  "src/MASIASM.ASM"
+ ],
+ "bind": [
+  {
+   "public": "SelectAllPlanes",
+   "oracle": "6:266B",
+   "length": 8
+  },
+  {
+   "public": "SetGcRotate",
+   "oracle": "6:26CE",
+   "length": 16
+  },
+  {
+   "public": "SinMul",
+   "oracle": "6:39F0",
+   "length": 32
+  }
+ ],
+ "comment": "U5 skeleton"
+}

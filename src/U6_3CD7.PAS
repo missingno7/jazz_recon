@@ -9,7 +9,7 @@ interface
 
 type
   AnimDef = record
-    Hdr: array[0..1] of Byte;
+    SprX, SprY: ShortInt;
     Next: Byte;
     DX, DY: ShortInt;
     Unk5: ShortInt;
@@ -22,6 +22,11 @@ type
   DrawRec = record
     PosX, PosY, SprNo: Integer;
     Tag1, Tag2: Byte;
+  end;
+  SpanRec = record
+    B0, B1: Byte;
+    W2, W4: Integer;
+    W6, W8: Word;
   end;
   SinArr = array[0..1023] of Integer;
   EventRec = record
@@ -39,19 +44,21 @@ type
     B6, B7, B8: Byte;
   end;
   ActRec = record
-    U0: array[0..3] of Byte;
+    U0: array[0..1] of Byte;
+    B2, B3: Byte;
     B4, B5, B6, B7: Byte;
     B8, B9: ShortInt;
     BA, BB: Byte;
-    UC: array[$C..$11] of Byte;
+    BC, B0D, BE, BF, B10, U11: Byte;
     B12: Byte;
     U13: Byte;
     Idx, B15, B16, B17: Byte;
-    U18: Byte;
+    B18: Byte;
     B19, B1A, B1B, B1C, B1D: Byte;
-    U1E: array[$1E..$1F] of Byte;
+    B1E, B1F: Byte;
     B20, B21: Byte;
-    W22, W24, W26, W28: Word;
+    W22, W24: Word;
+    W26, W28: Integer;
   end;
   ShotRec = record
     SX, SY: Integer;
@@ -206,7 +213,7 @@ var
   P_78D8: ^TileMap;
   P_78DC: ^AnimArr;
   P_78E0: Pointer;
-  U_78E4: array[$78E4..$78E5] of Byte;
+  W_78E4: Word;
   B_78E6: array[0..2047] of Byte;
   A_80E6: array[0..255] of array[0..7] of Byte;
   B_88E6: array[0..255] of Byte;
@@ -237,7 +244,7 @@ var
   U_A40F: Byte;
   B_A410: array[0..292] of Byte;
   U_A535: Byte;
-  B_A536: array[0..$1FFF] of Byte;
+  Paths: array[0..15, 0..255] of Word;
   W_C536: Word;
   B_C538: Byte;
   U_C539: Byte;
@@ -272,27 +279,41 @@ var
   W_E17C: Integer;
   U_E17E: array[$E17E..$E17F] of Byte;
   W_E180: Integer;
-  U_E182: array[$E182..$E185] of Byte;
+  W_E182: Integer;
+  I_E184: Integer;
   I_E186: Integer;
   I_E188: Integer;
   W_E18A: Word;
   L_E18C: Longint;
   W_E190: Word;
-  U_E192: array[$E192..$E197] of Byte;
+  I_E192: Integer;
+  W_E194: Word;
+  U_E196: array[$E196..$E197] of Byte;
   B_E198: Byte;
   U_E199: Byte;
-  U_E19A: array[$E19A..$E1AD] of Byte;
+  U_E19A: array[$E19A..$E19B] of Byte;
+  I_E19C: Integer;
+  I_E19E: Integer;
+  I_E1A0: Integer;
+  I_E1A2: Integer;
+  I_E1A4: Integer;
+  I_E1A6: Integer;
+  I_E1A8: Integer;
+  U_E1AA: array[$E1AA..$E1AB] of Byte;
+  I_E1AC: Integer;
   L_E1AE: Longint;
   L_E1B2: Longint;
   L_E1B6: Longint;
   I_E1BA: Integer;
-  U_E1BC: array[$E1BC..$E1C1] of Byte;
+  I_E1BC: Integer;
+  I_E1BE: Integer;
+  I_E1C0: Integer;
   B_E1C2: Byte;
   U_E1C3: Byte;
   I_E1C4: Integer;
   I_E1C6: Integer;
   I_E1C8: Integer;
-  U_E1CA: array[$E1CA..$E1CB] of Byte;
+  I_E1CA: Integer;
   I_E1CC: Integer;
   I_E1CE: Integer;
   I_E1D0: Integer;
@@ -304,7 +325,8 @@ var
   I_E1DC: Integer;
   U_E1DE: array[$E1DE..$E1E1] of Byte;
   W_E1E2: Word;
-  U_E1E4: array[$E1E4..$E1E9] of Byte;
+  I_E1E4: Integer;
+  U_E1E6: array[$E1E6..$E1E9] of Byte;
   B_E1EA: Byte;
   U_E1EB: Byte;
   W_E1EC: Word;
@@ -388,7 +410,9 @@ var
   U_E42D: Byte;
   B_E42E: Byte;
   U_E42F: Byte;
-  U_E430: array[$E430..$E43B] of Byte;
+  B_E430: Byte;
+  U_E431: Byte;
+  U_E432: array[$E432..$E43B] of Byte;
   B_E43C: Byte;
   B_E43D: Byte;
   B_E43E: Byte;
@@ -417,9 +441,12 @@ var
   W_E45A: Word;
   L_E45C: Longint;
   W_E460: Word;
-  U_E462: array[$E462..$E46B] of Byte;
+  I_E462: Integer;
+  I_E464: Integer;
+  U_E466: array[$E466..$E469] of Byte;
+  I_E46A: Integer;
   I_E46C: Integer;
-  U_E46E: array[$E46E..$E46F] of Byte;
+  I_E46E: Integer;
   B_E470: Byte;
   B_E471: Byte;
   B_E472: Byte;
@@ -446,7 +473,8 @@ var
   S_E5FC: string[12];
   U_E609: Byte;
   W_E60A: array[0..15] of Word;
-  U_E62A: array[$E62A..$E645] of Byte;
+  U_E62A: array[$E62A..$E633] of Byte;
+  S_E634: string[17];
   S_E646: string[5];
   S_E64C: string[21];
   B_E662: Byte;
@@ -455,9 +483,10 @@ var
   B_E666: Byte;
   B_E667: Byte;
   B_E668: Boolean;
-  U_E669: Byte;
-  A_E66A: array[0..255] of DrawRec;
-  U_EE6A: array[$EE6A..$F46D] of Byte;
+  B_E669: Byte;
+  A_E66A: array[0..127] of DrawRec;
+  U_EA6A: array[$EA6A..$EA6D] of Byte;
+  A_EA6E: array[0..255] of SpanRec;
 
 function SinMul(R, Angle: Integer): Integer;
 function CosMul(R, Angle: Integer): Integer;

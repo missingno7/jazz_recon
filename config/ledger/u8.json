@@ -1,0 +1,201 @@
+{
+  "area": "u8",
+  "proof": [
+    "python",
+    "tools/prove_u8.py"
+  ],
+  "entries": [
+    {
+      "name": "U8.CalcLevelStats",
+      "oracle": "8:0002",
+      "length": 306,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.StartBridge",
+      "oracle": "8:0134",
+      "length": 337,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.ReleaseBridge",
+      "oracle": "8:0285",
+      "length": 26,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.UpdateBridge",
+      "oracle": "8:029F",
+      "length": 764,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveSwingA",
+      "oracle": "8:059B",
+      "length": 574,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveSwingB",
+      "oracle": "8:07D9",
+      "length": 430,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveSwingC",
+      "oracle": "8:0987",
+      "length": 729,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveSwingD",
+      "oracle": "8:0C60",
+      "length": 709,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MovePathActor",
+      "oracle": "8:0F25",
+      "length": 614,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveDropActor",
+      "oracle": "8:118B",
+      "length": 969,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveBoss",
+      "oracle": "8:1554",
+      "length": 647,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveStateActor",
+      "oracle": "8:17DB",
+      "length": 999,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveFlyActor",
+      "oracle": "8:1BC2",
+      "length": 877,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveWalkActor",
+      "oracle": "8:1F2F",
+      "length": 1077,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.StepSideways",
+      "oracle": "8:2364",
+      "length": 285,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveShuttleActor",
+      "oracle": "8:2481",
+      "length": 797,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveGunner",
+      "oracle": "8:279E",
+      "length": 1455,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.SetTile",
+      "oracle": "8:2D4D",
+      "length": 83,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.SpawnTemplate",
+      "oracle": "8:2DA0",
+      "length": 238,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveSpawner",
+      "oracle": "8:2E8E",
+      "length": 866,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveHomingActor",
+      "oracle": "8:31F0",
+      "length": 657,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveCurtainBoss",
+      "oracle": "8:3481",
+      "length": 1467,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.MoveFallActor",
+      "oracle": "8:3A3C",
+      "length": 501,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.ClearActors",
+      "oracle": "8:3C31",
+      "length": 250,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
+    }
+  ]
+}

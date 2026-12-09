@@ -9,7 +9,7 @@ function CellFree(X, Y: Integer): Boolean;
 procedure Proc9_0056;
 procedure SpawnActor(Kind: Integer; PX, PY: Word; Dir: Integer);
 procedure NewFx2(PX, PY: Integer; Life: Byte);
-procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Byte);
+procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 procedure NewFx4(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 procedure NewFx0(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 procedure NewFx3(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
@@ -156,7 +156,7 @@ begin
   until I_78D6 > 7;
 end;
 
-procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Byte);
+procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 begin
   I_78D6 := 0;
   repeat

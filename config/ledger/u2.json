@@ -49,7 +49,7 @@
       "name": "U2.ShowScreen",
       "oracle": "2:1BD8",
       "length": 23,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -57,7 +57,7 @@
       "name": "U2.P2_6438",
       "oracle": "2:6438",
       "length": 62,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -81,7 +81,7 @@
       "name": "U2.P2_65B5",
       "oracle": "2:65B5",
       "length": 38,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -137,7 +137,7 @@
       "name": "U2.P2_3C3E",
       "oracle": "2:3C3E",
       "length": 21,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -153,7 +153,7 @@
       "name": "U2.ClearField",
       "oracle": "2:3CAD",
       "length": 68,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -161,7 +161,7 @@
       "name": "U2.BlinkCursor",
       "oracle": "2:3CF1",
       "length": 126,
-      "class": "PARTIAL",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -193,7 +193,7 @@
       "name": "U2.DrawJoyGrid",
       "oracle": "2:407D",
       "length": 396,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -226,6 +226,502 @@
       "oracle": "2:47C3",
       "length": 732,
       "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.SeedDrop",
+      "oracle": "2:0002",
+      "length": 62,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.InitDrops",
+      "oracle": "2:0040",
+      "length": 34,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.RespawnDrop",
+      "oracle": "2:0062",
+      "length": 61,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.RestoreDrops",
+      "oracle": "2:009F",
+      "length": 321,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.Splat",
+      "oracle": "2:01E0",
+      "length": 78,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.StepDrops",
+      "oracle": "2:022E",
+      "length": 749,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ISqrt",
+      "oracle": "2:051B",
+      "length": 46,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawPlasma",
+      "oracle": "2:0549",
+      "length": 235,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawTitleFx",
+      "oracle": "2:0634",
+      "length": 630,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ClearSnowCols",
+      "oracle": "2:08AA",
+      "length": 99,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.AnimUntilKey",
+      "oracle": "2:090D",
+      "length": 95,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.AnimWait",
+      "oracle": "2:096C",
+      "length": 127,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ScrollTextIn",
+      "oracle": "2:09EB",
+      "length": 139,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ExitScreen",
+      "oracle": "2:0A76",
+      "length": 624,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.LowerCase",
+      "oracle": "2:0CE6",
+      "length": 91,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ShowLevelTitle",
+      "oracle": "2:0D41",
+      "length": 1670,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.StartMenuSong",
+      "oracle": "2:13C7",
+      "length": 125,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.StopMenuSong",
+      "oracle": "2:1444",
+      "length": 51,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.LevelEndFlow",
+      "oracle": "2:1477",
+      "length": 966,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.EnterGraphics",
+      "oracle": "2:183D",
+      "length": 51,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.UpdateSoundLabels",
+      "oracle": "2:1896",
+      "length": 160,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.UpdateDetailLabel",
+      "oracle": "2:1936",
+      "length": 192,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.UpdateColorLabel",
+      "oracle": "2:19F6",
+      "length": 168,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.InitMenuState",
+      "oracle": "2:1A9E",
+      "length": 206,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.Bevel",
+      "oracle": "2:1BEF",
+      "length": 121,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.FillRect",
+      "oracle": "2:1C68",
+      "length": 92,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.LoadMenuPicture",
+      "oracle": "2:1CC4",
+      "length": 297,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.InitMenuScreen",
+      "oracle": "2:1DED",
+      "length": 214,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.CopyItemBox",
+      "oracle": "2:1EC3",
+      "length": 179,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ShowMenu",
+      "oracle": "2:1F76",
+      "length": 153,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawPanel",
+      "oracle": "2:200F",
+      "length": 269,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawMenu",
+      "oracle": "2:211C",
+      "length": 535,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.RedrawMenu",
+      "oracle": "2:2333",
+      "length": 516,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.BonusStats",
+      "oracle": "2:2537",
+      "length": 948,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.MoveCursor",
+      "oracle": "2:28EB",
+      "length": 175,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.AskYesNo",
+      "oracle": "2:299A",
+      "length": 689,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.RunMenu",
+      "oracle": "2:2C4B",
+      "length": 781,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawKeyNames",
+      "oracle": "2:4A9F",
+      "length": 504,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ReadKeyCode",
+      "oracle": "2:4C97",
+      "length": 114,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.CheckKeys",
+      "oracle": "2:4D09",
+      "length": 213,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.KeySetupMenu",
+      "oracle": "2:4DDE",
+      "length": 548,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.SelectSavedGame",
+      "oracle": "2:5002",
+      "length": 739,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawMenuBox",
+      "oracle": "2:52E5",
+      "length": 282,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.LineGradient",
+      "oracle": "2:53FF",
+      "length": 690,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.StepA",
+      "oracle": "2:56B1",
+      "length": 48,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ScanA",
+      "oracle": "2:56E1",
+      "length": 172,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ScanB",
+      "oracle": "2:578D",
+      "length": 181,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.NextA",
+      "oracle": "2:5842",
+      "length": 125,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.TransitionEffect",
+      "oracle": "2:58BF",
+      "length": 691,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawMasked",
+      "oracle": "2:5B72",
+      "length": 64,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.SelectDifficulty",
+      "oracle": "2:5BB2",
+      "length": 1693,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.OptionsMenu",
+      "oracle": "2:624F",
+      "length": 489,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.Blend",
+      "oracle": "2:65DB",
+      "length": 222,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.PutPicture",
+      "oracle": "2:66B9",
+      "length": 36,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.MessageBox",
+      "oracle": "2:66DD",
+      "length": 493,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.EpisodeAvailable",
+      "oracle": "2:68CA",
+      "length": 456,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.GrayPalette",
+      "oracle": "2:6A92",
+      "length": 151,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.RestorePalette",
+      "oracle": "2:6B29",
+      "length": 37,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.Highlight",
+      "oracle": "2:6B4E",
+      "length": 80,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.EpisodeMenu",
+      "oracle": "2:6B9E",
+      "length": 2794,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_76C4",
+      "oracle": "2:7688",
+      "length": 1067,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_7AB3",
+      "oracle": "2:7AB3",
+      "length": 8,
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U2.PAS"
     }

@@ -1,0 +1,161 @@
+{
+  "area": "u5",
+  "proof": [
+    "python",
+    "tools/prove_u5.py"
+  ],
+  "entries": [
+    {
+      "name": "U5.P5_0002",
+      "oracle": "5:0002",
+      "length": 75,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_004D",
+      "oracle": "5:004D",
+      "length": 75,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0098",
+      "oracle": "5:0098",
+      "length": 285,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_01B5",
+      "oracle": "5:01B5",
+      "length": 221,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0292",
+      "oracle": "5:0292",
+      "length": 242,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0384",
+      "oracle": "5:0384",
+      "length": 312,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_04BC",
+      "oracle": "5:04BC",
+      "length": 471,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0693",
+      "oracle": "5:0693",
+      "length": 204,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_075F",
+      "oracle": "5:075F",
+      "length": 178,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0811",
+      "oracle": "5:0811",
+      "length": 452,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_09D5",
+      "oracle": "5:09D5",
+      "length": 326,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0B1B",
+      "oracle": "5:0B1B",
+      "length": 460,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0CE7",
+      "oracle": "5:0CE7",
+      "length": 426,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_0E91",
+      "oracle": "5:0E91",
+      "length": 423,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_1038",
+      "oracle": "5:1038",
+      "length": 538,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_1252",
+      "oracle": "5:1252",
+      "length": 101,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_12B7",
+      "oracle": "5:12B7",
+      "length": 151,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_134E",
+      "oracle": "5:134E",
+      "length": 181,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_1403",
+      "oracle": "5:1403",
+      "length": 150,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    }
+  ]
+}

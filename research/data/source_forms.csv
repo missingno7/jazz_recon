@@ -118,4 +118,58 @@ loc,routine,form,label,evidence
 1:018C,U1A.LoadSprites,asm statement,PROVEN,"frameless; hard: rep stosw, xlatb"
 1:1359,U1A.LoadLevel,asm statement,PROVEN,frameless; hard: lodsw
 1:19B0,U1A.LoadBlocks,asm statement,PROVEN,frameless; hard
+2:051B,?.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
+2:09EB,?.ScrollTextIn,assembler,PROVEN,"frameless; hard: int, js, loop"
+2:0634,?.DrawTitleFx,asm statement,PROVEN,hard: BP as data
+2:0A90,?.ExitScreen,asm statement,PROVEN,hard: loop
+2:0DF8,?.ShowLevelTitle,asm statement,PROVEN,hard: rep stosw
+2:1BEF,?.Bevel,assembler,PROVEN,"hard: js, rep stosb, rep stosw"
+2:1EC3,?.CopyItemBox,asm statement,PROVEN,hard: rep movsw
+2:299A,?.AskYesNo,asm statement,STRONG,"failed Pascal trial (w6_u2b trials.jsonl line 16): PASCAL ATTEMPT for 'and word [bp-114h],0Fh' (81 /4): probes/P1,P2 (about 17 variants: C:=C and $F, mod 16, Succ, shl/or/xor, Word/Integer/Byte, local/global/var param) all give mov ax,[m]; and ax,imm; mov [m],ax; only asm 'and C,15' gives 81 66 fe 0f 00"
+2:53FF,?.LineGradient,assembler,PROVEN,hard: BP as data
+2:56E1,?.ScanA,assembler,STRONG,failed Pascal trial (w6_u2d trials.jsonl line 34): ScanA as Pascal (repeat/Mem form) vs BASM
+2:578D,?.ScanB,assembler,STRONG,failed Pascal trial (w6_u2d trials.jsonl line 34): ScanA as Pascal (repeat/Mem form) vs BASM
+2:5842,?.NextA,assembler,STRONG,failed Pascal trial (w6_u2d trials.jsonl line 34): ScanA as Pascal (repeat/Mem form) vs BASM
+2:5B72,?.DrawMasked,assembler,PROVEN,hard: lodsw
+2:58BF,?.TransitionEffect,asm statement,PROVEN,"hard: rep movsw, 386 operand/address size (66h/67h)"
 2:4041,?.FillRect,assembler,PROVEN,hard: rep stosw
+2:65DB,?.Blend,asm statement,PROVEN,"hard: loop, BP as data, 386 operand/address size (66h/67h)"
+2:66B9,?.PutPicture,assembler,PROVEN,hard: rep movsw
+2:6B4E,?.Highlight,assembler,STRONG,failed Pascal trial (w6_u2e trials.jsonl line 11): recheck after 68E0/6A92 fix
+3:0002,U3.InitTables,assembler,PROVEN,hard: stosw
+3:0078,U3.LoadBonusMap,asm statement,PROVEN,hard: rep movsw
+3:039E,U3.PlaneMasks,assembler,PROVEN,frameless; hard
+3:03A4,U3.LoadSprites,asm statement,PROVEN,hard: rep stosb
+3:0BC0,U3.DrawFrame,asm statement,STRONG,"failed Pascal trial (w5_u3 trials.jsonl line 26): DrawFrame all-Pascal: Port[$3C5] := $11 shl Plane; procedure-variable call (cannot load DS=SegA000, SI/DI inputs for the frame code)"
+3:0DB5,U3.P3_0DB5,assembler,PROVEN,frameless; hard
+3:0F8C,U3.ProjectSprite,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
+3:1136,U3.DrawSprites,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
+3:13A4,U3.UpdateBonus,asm statement,PROVEN,hard: rep stosw
+3:1A0D,U3.DrawFloor,assembler,PROVEN,"hard: stosw, BP as data"
+3:1E47,U3.DrawFloorFast,assembler,PROVEN,hard: BP as data
+3:26EC,U3.DrawFloorFull,assembler,PROVEN,hard: BP as data
+3:376D,U3.SkyRows,assembler,PROVEN,frameless; hard
+3:3916,U3.DrawSky,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
+3:3A2B,U3.UpdateFloorTexture,asm statement,STRONG,"failed Pascal trial (w5_u3 trials.jsonl line 21): UpdateFloorTexture Pascal: repeat/for, Mem[] index operand order right-first"
+3:3D9A,U3.Rotate,assembler,PROVEN,hard: loop
+3:3DD3,U3.CyclePalette,asm statement,PROVEN,hard: loop
+3:3E52,U3.SetSplitLine,assembler,PROVEN,"frameless; hard: cli, sti"
+3:3ECF,U3.WarpRows,assembler,PROVEN,"hard: js, std"
+3:3F43,U3.MovePlayer,asm statement,STRONG,failed Pascal trial (w5_u3 trials.jsonl line 28): MovePlayer alone: CamAngle := CamAngle and $1FF in Pascal instead of asm statement (trial 27 was shifted by the DrawFrame trial)
+5:0002,U5.P5_0002,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 1): Pascal form of 0002: PortW, Mem[SegA000:I] reads/writes in for loop; predicted: ES reloaded per access"
+5:004D,U5.P5_004D,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 19): Pascal form of 004D (as 0002): PortW/Mem in for loop; predicted ES reloaded per access, longer code"
+5:0098,U5.P5_0098,assembler,PROVEN,hard: movsw
+5:0384,U5.P5_0384,asm statement,PROVEN,hard: movsb
+5:075F,U5.P5_075F,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 20): Pascal form of 075F: Port[]/Mem[] loops instead of the DS-switched asm; predicted: different code
+5:0811,U5.P5_0811,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 22): Pascal form of 0811: PortW and pointer loops instead of the register-held asm loop; predicted: different loop code
+5:09D5,U5.P5_09D5,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0B1B,U5.P5_0B1B,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0CE7,U5.P5_0CE7,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0E91,U5.P5_0E91,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1038,U5.P5_1038,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:12B7,U5.P5_12B7,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:134E,U5.P5_134E,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1403,U5.P5_1403,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1252,U5.P5_1252,asm statement,PROVEN,hard: loop
+5:0807,U5.MaskTabA,assembler,PROVEN,frameless; hard
+5:080C,U5.MaskTabB,assembler,PROVEN,frameless; hard

@@ -1,0 +1,201 @@
+{
+  "area": "u3",
+  "proof": [
+    "python",
+    "tools/prove_u3.py"
+  ],
+  "entries": [
+    {
+      "name": "U3.InitTables",
+      "oracle": "3:0002",
+      "length": 100,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.LoadBonusMap",
+      "oracle": "3:0066",
+      "length": 824,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.PlaneMasks",
+      "oracle": "3:039E",
+      "length": 5,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.LoadSprites",
+      "oracle": "3:03A3",
+      "length": 2077,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawFrame",
+      "oracle": "3:0BC0",
+      "length": 105,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawText",
+      "oracle": "3:0C29",
+      "length": 330,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.QueueDraw",
+      "oracle": "3:0D73",
+      "length": 66,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.P3_0DB5",
+      "oracle": "3:0DB5",
+      "length": 471,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.ProjectSprite",
+      "oracle": "3:0F8C",
+      "length": 426,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawSprites",
+      "oracle": "3:1136",
+      "length": 622,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.UpdateBonus",
+      "oracle": "3:13A4",
+      "length": 1641,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawFloor",
+      "oracle": "3:1A0D",
+      "length": 1082,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawFloorFast",
+      "oracle": "3:1E47",
+      "length": 2213,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawFloorFull",
+      "oracle": "3:26EC",
+      "length": 4225,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.SkyRows",
+      "oracle": "3:376D",
+      "length": 425,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.DrawSky",
+      "oracle": "3:3916",
+      "length": 277,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.UpdateFloorTexture",
+      "oracle": "3:3A2B",
+      "length": 801,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.ResetFloorTexture",
+      "oracle": "3:3D4C",
+      "length": 78,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.Rotate",
+      "oracle": "3:3D9A",
+      "length": 57,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.CyclePalette",
+      "oracle": "3:3DD3",
+      "length": 127,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.SetSplitLine",
+      "oracle": "3:3E52",
+      "length": 64,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.SetBonusMode",
+      "oracle": "3:3E92",
+      "length": 61,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.WarpRows",
+      "oracle": "3:3ECF",
+      "length": 116,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    },
+    {
+      "name": "U3.MovePlayer",
+      "oracle": "3:3F43",
+      "length": 1414,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U3.PAS"
+    }
+  ]
+}

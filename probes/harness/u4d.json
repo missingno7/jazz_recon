@@ -128,9 +128,9 @@
    "unit": "U6_3CD7",
    "name": "A_E66A",
    "storage": "var",
-   "type": "array[0..255] of DrawRec",
+   "type": "array[0..127] of DrawRec",
    "offset": "0xE66A",
-   "size": 2048
+   "size": 1024
   },
   {
    "unit": "Crt",

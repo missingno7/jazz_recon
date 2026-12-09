@@ -51,7 +51,7 @@ def learn_types(text: str):
         SIZES[m.group(1).lower()] = size_of(m.group(2))
 
 
-VAR = re.compile(r'^  (\w+): (.+);\s*$')
+VAR = re.compile(r'^  (\w+(?:,\s*\w+)*): (.+);\s*$')
 OFFNAME = re.compile(r'^[A-Za-z]+_([0-9A-F]{4})$')
 
 
@@ -65,20 +65,21 @@ def block(text: str):
     last = first
     while last + 1 < len(lines) and VAR.match(lines[last + 1]):
         last += 1
-    m0 = OFFNAME.match(VAR.match(lines[first]).group(1))
+    m0 = OFFNAME.match(VAR.match(lines[first]).group(1).split(',')[0])
     if not m0:
         raise SystemExit('varmerge: the first variable of the block must be named after its DS offset')
     pos, decls = int(m0.group(1), 16), {}
     for i in range(first, last + 1):
-        name, t = VAR.match(lines[i]).groups()
-        n = size_of(t)
-        if n > 1 and pos % 2:
-            pos += 1
-        m = OFFNAME.match(name)
-        if m and int(m.group(1), 16) != pos and not name.startswith('U_'):
-            raise SystemExit(f'varmerge: {name} sits at {pos:04X} by the size walk (line {i + 1})')
-        decls[pos] = (name, t)
-        pos += n
+        names, t = VAR.match(lines[i]).groups()
+        for name in [x.strip() for x in names.split(',')]:
+            n = size_of(t)
+            if n > 1 and pos % 2:
+                pos += 1
+            m = OFFNAME.match(name)
+            if m and int(m.group(1), 16) != pos and not name.startswith('U_'):
+                raise SystemExit(f'varmerge: {name} sits at {pos:04X} by the size walk (line {i + 1})')
+            decls[pos] = (name, t)
+            pos += n
     return lines, first, last, decls, pos
 
 
@@ -128,6 +129,8 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--no-base', action='store_true',
                     help='two-way merge; default: three-way against the git version of CURRENT closest to each copy')
+    ap.add_argument('--prefer-current', action='store_true',
+                    help='when CURRENT and a copy both changed a declaration differently, keep CURRENT (listed as KEEP)')
     ap.add_argument('--override', action='store_true',
                     help='a copy may rename/retype a variable at the same offset with the same size; renames are listed')
     a = ap.parse_args(argv)
@@ -159,6 +162,9 @@ def main(argv=None):
             if v[0].startswith('U_'):
                 continue
             if o in typed and typed[o] != v:
+                if a.prefer_current and base is not None and typed[o] != base.get(o):
+                    print(f'KEEP {typed[o][0]}: {typed[o][1]} (copy: {v[0]}: {v[1]})')
+                    continue
                 if not (a.override and size_of(typed[o][1]) == size_of(v[1])):
                     raise SystemExit(f'varmerge: {o:04X} declared {typed[o]} in one copy and {v} in {c}')
                 if typed[o][0] != v[0]:

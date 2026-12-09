@@ -9,6 +9,7 @@ procedure LoadMacro(var N: Integer);
 procedure SaveMacro(N: Integer);
 procedure PollJoystick;
 function ButtonsChanged: Boolean;
+function ButtonDown(Mask: Byte): Boolean;
 function InitJoystick: Boolean;
 
 var
@@ -131,7 +132,7 @@ asm
   pop bp
 end;
 
-function ButtonDown(Mask: Byte): Boolean; far; assembler;
+function ButtonDown(Mask: Byte): Boolean; assembler;
 asm
   mov dx, 201h
   cli

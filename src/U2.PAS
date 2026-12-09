@@ -1,7 +1,7 @@
 unit U2;
 { Menus, options, episode selection and endings (provisional unit name). }
 
-{$A+,B-,F-,G+,I+,Q-,R-,S-,V+,X+}
+{$A+,B-,F-,G+,I-,Q-,R-,S-,V-,X+}
 
 interface
 
@@ -10,7 +10,960 @@ procedure P2_76C4;
 implementation
 
 
-uses U6_2CB1, U7A, MASI, U4E, U6B, Crt, U6_3CD7, U7_3530, U7_38A2;
+uses Dos, U7B, U1C, U6_2CB1, U7A, MASI, U4E, U6B, Crt, U6_3CD7, U7_3530, U7_38A2, U1A, U3, U5, U6A, U4B;
+
+var
+  BasePal: PaletteType absolute Pal427C;
+
+  PalMenu: PaletteType absolute Pal427C;
+procedure BonusStats; forward;
+
+procedure SeedDrop(I: Integer);
+begin
+  A_1FE8[I] := Random(190);
+  A_1DE8[I] := Random(255);
+  A_21E8[I] := Random($1000);
+  A_25E8[I] := $EF;
+end;
+
+procedure InitDrops;
+var
+  I: Integer;
+begin
+  W_1DE6 := 0;
+  for I := 0 to 511 do
+    SeedDrop(I);
+end;
+
+procedure RespawnDrop(I: Integer);
+begin
+  A_1FE8[I] := Random(10);
+  A_1DE8[I] := Random(256);
+  A_21E8[I] := Random($1000);
+  A_25E8[I] := $EF;
+end;
+
+procedure RestoreDrops;
+var
+  I: Integer;
+  W: Word;
+  Pos: Word;
+  Phase: Word;
+  Amp: Integer;
+  Unused1: Integer;
+  XS: Integer;
+  XN: Integer;
+  X: Integer;
+  Y: Integer;
+  Unused2, Unused3, Unused4, Unused5: Integer;
+begin
+  if B_E668 then
+    for I := 0 to 511 do
+    begin
+      Y := A_1FE8[I];
+      W := A_21E8[I];
+      if (I <= 255) and (W >= $4000) then
+      begin
+        X := W and $3FFF;
+        Pos := Y * 320 + X;
+        if (Pos >= $F8BE) or (Y > 198) then
+        begin
+          RespawnDrop(I);
+          Continue;
+        end;
+        if (A_25E8[I] <> $EF) and (Mem[SegA000:Pos] = $F7) then
+          Mem[SegA000:Pos] := A_25E8[I];
+        SeedDrop(I);
+      end
+      else
+      begin
+        X := A_1DE8[I];
+        X := X + X shr 2;
+        Phase := W and $3FF;
+        Amp := ((W shr 10) and $F) - 8;
+        XS := SinMul(16, Phase) + X;
+        if XS > 319 then
+          XS := 319;
+        if XS < 0 then
+          XS := 0;
+        Pos := Y * 320 + XS;
+        if (Pos < $F9FF) and (A_25E8[I] <> $EF) and (Mem[SegA000:Pos] = $F7) then
+          Mem[SegA000:Pos] := A_25E8[I];
+        SeedDrop(I);
+      end;
+    end;
+end;
+
+procedure StepDrops;
+
+  procedure Splat(Pos: Word);
+  begin
+    if Mem[SegA000:Pos] >= $10 then
+      Exit;
+    if B_1D64 <> 0 then
+    begin
+      Mem[segscr[7]:Pos] := $F7;
+      Mem[segscr[8]:Pos] := $F7;
+    end;
+    Mem[SegA000:Pos] := $F7;
+    Mem[segscr[6]:Pos] := $F7;
+  end;
+
+var
+  I: Integer;
+  W: Word;
+  Pos: Word;
+  Phase: Word;
+  Amp: Integer;
+  Unused1: Integer;
+  XS: Integer;
+  XN: Integer;
+  X: Integer;
+  Y: Integer;
+  Unused2, Unused3, Unused4, Unused5: Integer;
+begin
+  if B_E668 then
+  begin
+    Inc(W_1DE6);
+    for I := 0 to 511 do
+    begin
+      Y := A_1FE8[I];
+      W := A_21E8[I];
+      if (I <= 255) and (W >= $4000) then
+      begin
+        X := W and $3FFF;
+        Pos := Y * 320 + X;
+        if (Pos >= $F8BE) or (Y > 198) or (X > 319) then
+        begin
+          RespawnDrop(I);
+          Continue;
+        end;
+        if (A_25E8[I] <> $EF) and (Mem[SegA000:Pos] = $F7) then
+          Mem[SegA000:Pos] := A_25E8[I];
+        if Mem[SegA000:Pos + 320] < $10 then
+          Inc(Y)
+        else if (X > 0) and (Mem[SegA000:Pos + 319] < $10) then
+        begin
+          Dec(X);
+          Inc(Y);
+        end
+        else if (X < 319) and (Mem[SegA000:Pos + 321] < $10) then
+        begin
+          Inc(X);
+          Inc(Y);
+        end
+        else
+        begin
+          Splat(Pos);
+          RespawnDrop(I);
+          Continue;
+        end;
+        Pos := Y * 320 + X;
+        if Y = 199 then
+        begin
+          Splat(Pos);
+          RespawnDrop(I);
+          Continue;
+        end;
+        A_25E8[I] := Mem[SegA000:Pos];
+        Mem[SegA000:Pos] := $F7;
+        A_21E8[I] := X + $4000;
+        A_1FE8[I] := Y;
+      end
+      else
+      begin
+        X := A_1DE8[I];
+        X := X + X shr 2;
+        Phase := W and $3FF;
+        Amp := ((W shr 10) and $F) - 8;
+        XS := SinMul(16, Phase) + X;
+        if XS > 319 then
+          XS := 319;
+        if XS < 0 then
+          XS := 0;
+        Pos := Y * 320 + XS;
+        if (Pos < $F9FF) and (A_25E8[I] <> $EF) and (Mem[SegA000:Pos] = $F7) then
+          Mem[SegA000:Pos] := A_25E8[I];
+        A_21E8[I] := ((Phase + Amp) and $3FF) + ((Amp + 8) shl 10);
+        XN := SinMul(16, A_21E8[I] and $3FF) + X;
+        if XN > 319 then
+          XN := 319;
+        if XN < 0 then
+          XN := 0;
+        if I > 255 then
+          Inc(Y, 2)
+        else
+          Inc(Y);
+        Pos := Y * 320 + XN;
+        if Y > 199 then
+          RespawnDrop(I)
+        else
+        begin
+          if Pos < $F9FF then
+            if (I <= 255) and (Mem[SegA000:Pos] > 15) then
+              A_21E8[I] := XN + $4000
+            else
+            begin
+              A_25E8[I] := Mem[SegA000:Pos];
+              Mem[SegA000:Pos] := $F7;
+            end;
+          A_1FE8[I] := Y;
+        end;
+      end;
+    end;
+  end;
+end;
+
+procedure DrawPlasma(Page: Word);
+
+  function ISqrt(N: Longint): Integer; assembler;
+  asm
+    db 66h; xor ax,ax
+    db 66h; mov bx,1; dw 0
+    db 66h; mov cx,word ptr N
+  @1:
+    db 66h; sub cx,bx
+    js @2
+    db 66h; add bx,2
+    db 66h; inc ax
+    db 66h; sub cx,bx
+    js @2
+    db 66h; add bx,2
+    db 66h; inc ax
+    jmp @1
+  @2:
+    sar ax,1
+  end;
+
+var
+  Y, X: Integer;
+  A, B: Integer;
+  Ofs: Word;
+  Tab: array[0..255] of Integer;
+begin
+  for X := 0 to 255 do
+    Tab[X] := ISqrt((X - 128) * (X - 128));
+  Ofs := Random(128);
+  for Y := -128 to 127 do
+  begin
+    B := SinTab[((Y shl 4) + $100) and $3FF];
+    A := Tab[Y + 128];
+    for X := -128 to 127 do
+    begin
+      Mem[Page:Ofs] := (SinTab[(Tab[X + 128] * A) and $3FF] + B + SinTab[(X shl 4) and $3FF]) div $1000;
+      Inc(Ofs, 256);
+    end;
+    Inc(Ofs);
+  end;
+  I_1678 := 0;
+  if B_E668 then
+    InitDrops;
+end;
+
+procedure DrawTitleFx(Page: Word);
+var
+  A, B: Integer;
+  SegSrc, SegMap: Word;
+begin
+  if I_3E48 = I_167A then
+    repeat
+    until I_3E48 <> I_167A;
+  I_167A := I_3E48;
+  if C_0010 then
+  begin
+    SegSrc := segscr[5];
+    SegMap := segscr[6];
+    A := Round((Cos(I_1678 / 256) * 48 + 48) + Round(Sin(I_1678 / 192) * 47 + 48) * 256);
+    B := Round((Sin(I_1678 / 144) * 48 + 48) + Round(Cos(I_1678 / 128) * 47 + 48) * 256 - A);
+    asm
+      mov di,I_1678
+      and di,1
+      je @1
+      mov di,320
+    @1:
+      mov ax,SegMap
+      db 8Eh,0E0h
+      cld
+      mov ax,Page
+      mov es,ax
+      mov ax,A
+      mov bx,B
+      push ds
+      mov dx,SegSrc
+      mov ds,dx
+      mov si,ax
+      push bp
+      mov cx,0F0Fh
+      mov dx,100
+    @2:
+      mov bp,20
+    @3:
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @4
+      mov al,[si]
+      add al,[bx+si]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @4:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @5
+      mov al,[si+1]
+      add al,[bx+si+1]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @5:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @6
+      mov al,[si+2]
+      add al,[bx+si+2]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @6:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @7
+      mov al,[si+3]
+      add al,[bx+si+3]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @7:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @8
+      mov al,[si+4]
+      add al,[bx+si+4]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @8:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @9
+      mov al,[si+5]
+      add al,[bx+si+5]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @9:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @10
+      mov al,[si+6]
+      add al,[bx+si+6]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @10:
+      add di,2
+      db 64h
+      mov ax,word ptr [di]
+      cmp ax,cx
+      ja @11
+      mov al,[si+7]
+      add al,[bx+si+7]
+      and al,0Fh
+      mov ah,al
+      mov es:[di],ax
+    @11:
+      add di,2
+      add si,8
+      dec bp
+      je @12
+      jmp @3
+    @12:
+      add si,96
+      add di,320
+      dec dx
+      je @13
+      jmp @2
+    @13:
+      pop bp
+      pop ds
+    end;
+    Inc(I_1678);
+    if B_E668 then
+      StepDrops;
+  end;
+end;
+
+procedure ClearSnowCols;
+var
+  Unused1: Integer;
+  I: Integer;
+  Unused2, Unused3: Integer;
+  Pos: Word;
+  Zero: Byte;
+  Cnt: Integer;
+begin
+  for I := 0 to 319 do
+  begin
+    Pos := I + $5500;
+    Zero := 0;
+    Cnt := $44;
+    while (Cnt > 0) and (Pos > 320) and (Mem[SegA000:Pos] = $F7) do
+    begin
+      Mem[SegA000:Pos] := 0;
+      Mem[segscr[6]:Pos] := 0;
+      Dec(Pos, 320);
+    end;
+  end;
+end;
+
+procedure AnimUntilKey;
+begin
+  FillChar(Keys, SizeOf(Keys), 0);
+  I_78D6 := 0;
+  repeat
+    Inc(I_78D6);
+    if I_78D6 > 88 then
+    begin
+      DrawTitleFx(SegA000);
+      I_78D6 := 0;
+      if JoyOn = True then
+      begin
+        PollJoystick;
+        if ButtonsChanged then
+          Break;
+      end;
+    end;
+  until Keys[I_78D6] <> 0;
+  FillChar(Keys, SizeOf(Keys), 0);
+end;
+
+procedure AnimWait(N: Integer);
+var
+  Limit: Longint;
+begin
+  FillChar(Keys, SizeOf(Keys), 0);
+  Limit := I_3E4A - N;
+  I_78D6 := 0;
+  repeat
+    Inc(I_78D6);
+    if I_78D6 > 88 then
+    begin
+      DrawTitleFx(SegA000);
+      I_78D6 := 0;
+      if JoyOn = True then
+      begin
+        PollJoystick;
+        if ButtonsChanged then
+          Break;
+      end;
+    end;
+  until (Keys[I_78D6] <> 0) or (I_3E4A < Limit);
+  FillChar(Keys, SizeOf(Keys), 0);
+end;
+
+procedure ScrollTextIn; assembler;
+asm
+  mov KeyPressed,0
+  mov es,SegB800
+  xor di,di
+  mov si,offset A_27E8
+  mov W_281A,0
+@1:
+  mov dx,3DAh
+@2:
+  in al,dx
+  test al,8
+  jnz @2
+@3:
+  in al,dx
+  test al,8
+  jz @3
+  cmp W_281A,0
+  je @5
+  mov di,W_281A
+  sub di,2
+  mov cx,25
+  xor bx,bx
+@4:
+  mov ax,[bx+si]
+  mov es:[di],ax
+  add bx,2
+  add di,158
+  loop @4
+  mov ah,1
+  int 16h
+  jnz @9
+@5:
+  mov di,W_281A
+  cmp di,180
+  jae @9
+  mov cx,25
+  xor bx,bx
+  mov dx,di
+  shr dx,1
+@6:
+  mov ax,es:[di]
+  mov [bx+si],ax
+  cmp dx,0
+  js @7
+  cmp dx,80
+  jae @7
+  and ah,0F0h
+  add ah,0Fh
+  mov es:[di],ax
+@7:
+  dec dx
+  add bx,2
+  add di,158
+  loop @6
+  add W_281A,2
+  cmp W_281A,182
+  jbe @1
+@9:
+end;
+
+procedure ExitScreen;
+var
+  I, J: Word;
+  Unused1, Unused2, Unused3: Integer;
+  Prompt: string;
+  S1, S2, S3: string;
+  Y: Integer;
+  F: File;
+begin
+  NoSound;
+  if B_0A54 and not B_0A52 and (B_0A4C > 1) then
+    repeat
+      WaitRetrace;
+      if B_0A4C > 8 then
+        Dec(B_0A4C, 8)
+      else
+        B_0A4C := 1;
+      if B_0A4E > 8 then
+        Dec(B_0A4E, 8)
+      else
+        B_0A4E := 1;
+      DrvFn26(B_0A4C);
+      DrvFn27(B_0A4E);
+      DrvFn04;
+    until B_0A4C = 1;
+  if B_0A54 and not B_0A52 then
+    DrvFn28;
+  FreeVoices;
+  SetTextMode;
+  OpenFile('ENDING.000', F);
+  ReadBlock(F, Mem[W_78D4:0], 4000);
+  Close(F);
+  asm
+    push ds
+    mov es,W_78D4
+    mov ds,SegB800
+    xor si,si
+    mov cx,4000
+    cld
+    xor al,al
+  @1:
+    mov al,es:[si]
+    sub al,cl
+    xor al,cl
+    mov [si],al
+    inc si
+    loop @1
+    pop ds
+  end;
+  Y := 25;
+  TextAttr := 7;
+  GotoXY(1, Y);
+  Prompt := '';
+  for I := 1 to EnvCount do
+    if Copy(EnvStr(I), 1, 7) = 'PROMPT=' then
+    begin
+      S1 := EnvStr(I);
+      Delete(S1, 1, 7);
+      for J := 1 to Length(S1) do
+        S1[J] := UpCase(S1[J]);
+      if S1 = '$P$G' then
+      begin
+        FSplit(ParamStr(0), S1, S2, S3);
+        if Length(S1) > 0 then
+          Prompt := Copy(S1, 1, Length(S1) - 1) + '>';
+      end;
+      Break;
+    end;
+  Write(Prompt);
+  RemoveKeys;
+  ScrollTextIn;
+  GotoXY(1, WhereY - 1);
+  Halt;
+end;
+
+procedure LowerCase(var S: string);
+var
+  I: Integer;
+begin
+  for I := 1 to Length(S) do
+    if S[I] in ['A'..'Z'] then
+      S[I] := Chr(Ord(S[I]) + 32);
+end;
+
+procedure ShowLevelTitle(Kind: Integer);
+var
+  I: Integer;
+  X: Integer;
+  Unused1: Longint;
+  Unused2: Byte;
+  Title: string[30];
+  Num: string[5];
+  A, B: Word;
+  F: File;
+begin
+  SetSplitScreen;
+  A := $2760;
+  B := $498;
+  Title := 'loading ';
+  case Kind of
+    0:
+      begin
+        Str(Integer(W_E1D4), Num);
+        if Length(Num) = 1 then
+          Num := '00' + Num
+        else if Length(Num) = 2 then
+          Num := '0' + Num;
+        OpenFile('PLANET.' + Num, F);
+        SeekPos(F, 2);
+        ReadBlock(F, S_E634, 1);
+        ReadBlock(F, S_E634[1], Length(S_E634));
+        Close(F);
+        LowerCase(S_E634);
+        if W_E1D4 = $32 then
+        begin
+          if W_E1D6 = 0 then
+            Title := Title + S_E634 + ' level one'
+          else
+            Title := 'secret level';
+        end
+        else if W_E1D4 = $33 then
+          Title := Title + S_E634 + ' level two'
+        else if W_E1D4 = $34 then
+          Title := Title + S_E634 + ' level three'
+        else if Copy(S_E634, 1, 4) = 'boss' then
+          Title := Title + 'boss level'
+        else
+        begin
+          Title := Title + S_E634 + ' level ';
+          I := W_E1D6;
+          case I of
+            0: Num := 'one';
+            1: Num := 'two';
+            2: Num := 'three';
+            3: Num := 'four';
+            4: Num := 'five';
+            5: Num := 'six';
+            6: Num := 'seven';
+          else
+            Num := '#';
+          end;
+          if Num <> '#' then
+            Title := Title + Num;
+        end;
+        SetSplitScreen;
+      end;
+    1:
+      begin
+        Title := Title + 'secret level';
+        SetSplitScreen;
+      end;
+    2:
+      begin
+        Title := Title + 'bonus level ';
+        A := $17A0;
+        SetStartAddr(0);
+        B := $888;
+        I := W_E44A mod 3;
+        case I of
+          0: Title := Title + 'one';
+          1: Title := Title + 'two';
+        else
+          Title := Title + 'three';
+        end;
+      end;
+    3:
+      begin
+        Title := 'skipping level';
+        SetSplitScreen;
+      end;
+  end;
+  SetWriteMode1;
+  asm
+    cld
+    mov dx,3C4h
+    mov ax,0F02h
+    out dx,ax
+    mov es,SegA000
+    xor di,di
+    mov cx,4590h
+    xor ax,ax
+    rep stosw
+    mov dx,3C8h
+    mov al,1
+    out dx,al
+    inc dx
+    xor al,al
+    out dx,al
+    out dx,al
+    out dx,al
+    mov di,A
+    sub di,150h
+    mov ax,101h
+    mov cx,B
+    rep stosw
+    mov dx,3C8h
+    mov al,0F0h
+    out dx,al
+    inc dx
+    mov al,4
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,0Ch
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,15h
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,1Dh
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,26h
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,2Eh
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,37h
+    out dx,al
+    out dx,al
+    out dx,al
+    mov al,3Fh
+    out dx,al
+    out dx,al
+    out dx,al
+  end;
+  P_39CC := Ptr(segscr[10], 0);
+  ClearFont(0);
+  LoadFont('FONTMN2', 0);
+  W_39D8 := 0;
+  B_39D2 := False;
+  W_39D0 := segscr[1];
+  FillBytes(Mem[W_39D0:0], $2580, 1);
+  W_39D6 := 0;
+  B_0702 := False;
+  X := $A0 - TextWidth(Title) div 2;
+  DrawText(X, 0, Title);
+  BlitToPlanes(W_39D0, 0, 0, $150, $16, A);
+  if Kind = 2 then
+  begin
+    FillBytes(Mem[W_39D0:0], $2580, 1);
+    Title := 'collect all gems';
+    X := $A0 - TextWidth(Title) div 2;
+    DrawText(X, 0, Title);
+    BlitToPlanes(W_39D0, 0, 0, $150, $16, A + $738);
+  end;
+end;
+
+procedure StartMenuSong;
+var
+  I: Integer;
+begin
+  if B_0A54 and not B_0A52 and not B_7798 then
+  begin
+    for I := 0 to W_7794 - 1 do
+      if Handles[I] <> $FFFF then
+        DrvFn15(Handles[I]);
+    B_E1FE := 0;
+    LoadSong('MENUSNG.PSM');
+    StartSong;
+    B_7798 := True;
+    B_E1FE := 1;
+  end;
+end;
+
+procedure StopMenuSong;
+begin
+  if B_7798 and not B_0A52 then
+  begin
+    B_E1FE := 0;
+    StopSound;
+    B_7798 := False;
+    FreeSong;
+  end;
+  if B_0A54 then
+    DrvFn28;
+end;
+
+procedure LevelEndFlow;
+var
+  Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer;
+begin
+  if I_E1D8 = 999 then
+  begin
+    BonusStats;
+    Exit;
+  end;
+  SetUpVideoMode;
+  B_E41A := 0;
+  if B_E44C <> 0 then
+  begin
+    ShowLevelTitle(2);
+    P3_44F7;
+    if B_E41A = 0 then
+    begin
+      Inc(I_E1C6);
+      Inc(W_E44A);
+      P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
+      if B_39EA <> 0 then
+        SetUpVideoMode;
+    end;
+    if B_0A54 and B_0A56 then
+      DrvFn26(0);
+    B_E44C := 0;
+    W_E1D6 := 0;
+    W_E1D4 := 0;
+    Halt;
+  end;
+  B_39EC := 0;
+  repeat
+    P7_301E(S_E5E0, segscr[4], segscr[3], segscr[2]);
+    if B_39EA <> 0 then
+      SetUpVideoMode;
+    if B_E41A = 5 then
+      ShowLevelTitle(1)
+    else if B_E41A = 6 then
+      ShowLevelTitle(3)
+    else
+      ShowLevelTitle(0);
+    P1_2ED3;
+    P5_6828;
+    if I_E1C6 < 0 then
+    begin
+      if B_0A54 and B_0A56 then
+        DrvFn26(0);
+      P7_301E('CONTINUE.0SC', segscr[4], segscr[3], segscr[2]);
+      if B_39EC <> 0 then
+      begin
+        ResetPlayer;
+        B_E41A := 0;
+        B_39EC := 0;
+        C_148C := W_E1D6;
+        C_148E := W_E1D4;
+        B_E244 := W_E1D6;
+        B_E245 := W_E1D4;
+      end;
+      if B_39EA <> 0 then
+        SetUpVideoMode;
+    end
+    else
+      case B_E41A of
+        2, 4:
+          begin
+            if B_0A54 and B_0A56 then
+              DrvFn26(0);
+            C_148C := W_E1D6;
+            C_148E := W_E1D4;
+            W_E1D6 := B_E244;
+            W_E1D4 := B_E245;
+            if B_E41A = 2 then
+            begin
+              P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
+              if B_39EA <> 0 then
+                SetUpVideoMode;
+            end;
+          end;
+      else
+        if (B_E41A = 5) or (B_E41A = 6) then
+        begin
+          if B_0A54 and B_0A56 then
+            DrvFn26(0);
+          W_E1D6 := B_E244;
+          W_E1D4 := B_E245;
+          C_148C := W_E1D6;
+          C_148E := W_E1D4;
+        end
+        else if B_E41A = 9 then
+        begin
+          if B_0A54 and B_0A56 then
+            DrvFn26(0);
+          P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
+          if B_39EA <> 0 then
+            SetUpVideoMode;
+          ShowLevelTitle(2);
+          P3_44F7;
+          if B_E41A = 0 then
+          begin
+            Inc(I_E1C6);
+            Inc(W_E44A);
+            P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
+            if B_39EA <> 0 then
+              SetUpVideoMode;
+          end;
+          if B_0A54 and B_0A56 then
+            DrvFn26(0);
+          C_148C := W_E1D6;
+          C_148E := W_E1D4;
+          W_E1D6 := B_E244;
+          W_E1D4 := B_E245;
+        end;
+      end;
+  until (B_E41A = 1) or (I_E1C6 < 0) or ((B_E244 = $63) and (B_E245 = $63));
+  if (B_E41A = 2) and (C_148E = $12) and (B_E244 = $63) and (B_E245 = $63) then
+  begin
+    if B_E216 <> 0 then
+      P7_301E('CHEAT.0SC', segscr[4], segscr[3], segscr[2]);
+    P7_301E('ENDE1', segscr[4], segscr[3], segscr[2]);
+    if not FileExist('LEVEL0.004') and not FileExist('LEVEL0.010') then
+      P7_301E('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
+  end
+  else if B_E41A <> 1 then
+  begin
+    if I_E1C6 < 0 then
+      P7_301E('DEAD.0SC', segscr[4], segscr[3], segscr[2]);
+    W_E1D6 := 0;
+    W_E1D4 := 0;
+  end;
+end;
+
+procedure EnterGraphics(Dummy: Word);
+begin
+  SetUpVideoMode;
+  if W_E44A = $FFFF then
+  begin
+    P1_2ED3;
+    StartSong;
+    P5_6828;
+    StopSound;
+    FreeSong;
+  end
+  else
+    P3_44F7;
+end;
 
 procedure FillBar(Ofs, Width, Color: Word); assembler;
 asm
@@ -28,6 +981,86 @@ asm
   add di,cx
   dec bl
   jnz @1
+end;
+
+procedure UpdateSoundLabels;
+var
+  I, J: Integer;
+begin
+  if (B_0A4C = 0) and not B_0A52 then
+    OptMenu.Items[0] := 'MUSIC OFF'
+  else
+    OptMenu.Items[0] := 'MUSIC VOLUME ';
+  if (B_0A4E = 0) and not B_0A52 then
+    OptMenu.Items[1] := 'SOUND FX OFF'
+  else
+    OptMenu.Items[1] := 'SOUND FX VOLUME ';
+end;
+
+procedure UpdateDetailLabel;
+begin
+  OptMenu.Items[4] := 'GRAPHICS DETAIL ';
+  case C_148A of
+    1: OptMenu.Items[4] := OptMenu.Items[4] + 'MEDIUM';
+    2: OptMenu.Items[4] := OptMenu.Items[4] + 'HIGH';
+  else
+    begin
+      C_148A := 0;
+      OptMenu.Items[4] := OptMenu.Items[4] + 'LOW';
+    end;
+  end;
+end;
+
+procedure UpdateColorLabel;
+begin
+  case B_1D54 of
+    1:
+      begin
+        OptMenu.Items[5] := 'SLOW COLOR ANIMATION';
+        B_427A := 1;
+        B_427B := 1;
+      end;
+    2:
+      begin
+        OptMenu.Items[5] := 'NO COLOR ANIMATION';
+        B_427A := 0;
+        B_427B := 1;
+      end;
+  else
+    begin
+      B_1D54 := 0;
+      OptMenu.Items[5] := '[DEFAULT] FAST COLORS';
+      B_427A := 1;
+      B_427B := 0;
+    end;
+  end;
+end;
+
+procedure InitMenuState;
+var
+  I, J: Integer;
+begin
+  PlayerName[0] := #0;
+  MainMenu.Cur := 0;
+  MainMenu.Prev := 0;
+  MainMenu.Flag := $FF;
+  MainMenu.Last := 5;
+  OptMenu.Left := 50;
+  OptMenu.Top := 70;
+  OptMenu.Right := 270;
+  OptMenu.Bottom := 194;
+  OptMenu.ItemH := 14;
+  OptMenu.Flag := 1;
+  OptMenu.Cur := 0;
+  OptMenu.Prev := 0;
+  OptMenu.Last := 6;
+  OptMenu.Title := 'gameplay options';
+  UpdateSoundLabels;
+  OptMenu.Items[2] := 'SETUP JOYSTICK';
+  OptMenu.Items[3] := 'CHANGE KEYS';
+  UpdateDetailLabel;
+  UpdateColorLabel;
+  OptMenu.Items[6] := 'DONE';
 end;
 
 procedure CopyPage(Src, Dst: Word); assembler;
@@ -68,8 +1101,664 @@ end;
 
 procedure ShowScreen;
 begin
-  P2_0634(W_39D0);
+  DrawTitleFx(W_39D0);
   CopyPage(W_39D0, SegA000);
+end;
+
+procedure Bevel(X, Y, W, H, Light, Dark: Word); assembler;
+asm
+  mov ax,W_39D0
+  mov es,ax
+  mov di,Y
+  mov ax,di
+  shl ax,8
+  shl di,6
+  add di,ax
+  add di,X
+  mov dx,H
+  sub dx,2
+  mov ax,Light
+  mov ah,al
+  mov bx,W
+  mov si,320
+  sub si,bx
+  mov cx,bx
+  shr cx,1
+  rep stosw
+  adc cx,cx
+  rep stosb
+  add di,si
+  push dx
+  mov dx,Light
+  mov ax,Dark
+  sub dx,ax
+  js @1
+  inc byte ptr es:[di-320]
+@1:
+  mov dx,Light
+  mov ah,dl
+  pop dx
+@2:
+  mov es:[di],ah
+  mov es:[bx+di-1],al
+  add di,320
+  dec dx
+  jne @2
+  mov ax,Dark
+  mov ah,al
+  mov cx,bx
+  shr cx,1
+  rep stosw
+  adc cx,cx
+  rep stosb
+  mov dx,Light
+  sub dl,al
+  jns @3
+  inc byte ptr es:[di-1]
+@3:
+end;
+
+procedure LoadMenuPicture;
+var
+  F: File;
+begin
+  OpenFile('MENU.000', F);
+  W_78D4 := segscr[1];
+  if B_E668 then
+  begin
+    SkipRleChunk(F, $300);
+    SkipRleChunk(F, $FA00);
+    SkipRleChunk(F, $FA00);
+    ReadRleChunk(F, Pal427C, $300);
+    ReadRleChunk(F, Mem[segscr[7]:0], $FA00);
+    ReadRleChunk(F, Mem[segscr[8]:0], $FA00);
+  end
+  else
+  begin
+    ReadRleChunk(F, Pal427C, $300);
+    ReadRleChunk(F, Mem[segscr[7]:0], $FA00);
+    ReadRleChunk(F, Mem[segscr[8]:0], $FA00);
+    SkipRleChunk(F, $300);
+    SkipRleChunk(F, $FA00);
+    SkipRleChunk(F, $FA00);
+  end;
+  ReadRleChunk(F, Pal487C, $300);
+  ReadRleChunk(F, Mem[segscr[9]:0], $FA00);
+  Close(F);
+end;
+
+procedure InitMenuScreen;
+begin
+  if B_1D51 = 0 then
+  begin
+    if B_1D50 <> 0 then
+    begin
+      SetMode13;
+      LoadMenuPicture;
+      SetPaletteBios(PalMenu);
+      Move(Pal427C, PalA, $300);
+      FillChar(Pal427C, $30, $3F);
+      MapPalette(PalMenu, XlatTab, $80);
+      FillChar(XlatTab, $10, $22);
+      Move(PalA, Pal427C, $300);
+      P_39CC := Ptr(segscr[10], 0);
+      ClearFont(0);
+      LoadFont('FONTMN2', 0);
+      W_39D8 := 0;
+      B_39D2 := False;
+      B_39D4 := $10;
+      B_0702 := True;
+      DrawPlasma(segscr[5]);
+      B_1D50 := 0;
+    end;
+    CopyPage(segscr[7], segscr[6]);
+  end;
+  W_39D0 := segscr[6];
+end;
+
+procedure CopyItemBox(Src, Dst: Word; N: Integer);
+var
+  Unk, Ofs, Wid, Hgt: Word;
+begin
+  case N of
+    0:
+      begin
+        Ofs := $2C1C;
+        Hgt := $16;
+        Wid := $88;
+      end;
+    1:
+      begin
+        Ofs := $48DA;
+        Hgt := $16;
+        Wid := $8E;
+      end;
+    2:
+      begin
+        Ofs := $6818;
+        Hgt := $16;
+        Wid := $90;
+      end;
+    3:
+      begin
+        Ofs := $8894;
+        Hgt := $17;
+        Wid := $98;
+      end;
+    4:
+      begin
+        Ofs := $AB92;
+        Hgt := $1A;
+        Wid := $9C;
+      end;
+    5:
+      begin
+        Ofs := $CFCE;
+        Hgt := $1D;
+        Wid := $A6;
+      end;
+  end;
+  asm
+    push ds
+    mov es,Dst
+    mov di,Ofs
+    mov si,di
+    mov bx,Hgt
+    mov dx,Wid
+    mov ax,320
+    sub ax,dx
+    shr dx,1
+    cld
+    mov ds,Src
+  @1:
+    mov cx,dx
+    rep movsw
+    add di,ax
+    mov si,di
+    dec bx
+    jne @1
+    pop ds
+  end;
+end;
+
+procedure ShowMenu;
+begin
+  B_1D64 := 1;
+  if B_1D51 = 0 then
+  begin
+    InitMenuScreen;
+    DrawTitleFx(segscr[6]);
+    CopyItemBox(segscr[8], segscr[6], MainMenu.Cur);
+    DrawTitleFx(segscr[6]);
+    CopyPage(segscr[6], SegA000);
+    B_1D51 := 1;
+    MainMenu.Prev := MainMenu.Cur;
+  end
+  else if MainMenu.Cur <> MainMenu.Prev then
+  begin
+    CopyItemBox(segscr[7], SegA000, MainMenu.Prev);
+    CopyItemBox(segscr[8], SegA000, MainMenu.Cur);
+    CopyItemBox(segscr[7], segscr[6], MainMenu.Prev);
+    CopyItemBox(segscr[8], segscr[6], MainMenu.Cur);
+    MainMenu.Prev := MainMenu.Cur;
+  end;
+end;
+
+procedure DrawPanel(L, T, R, B: Integer);
+begin
+  FillRect(L + 4, T + $15, R - 4, B - 4, $10);
+  Bevel(L + 4, T + $15, R - 4 + 1 - (L + 4), B - 4 - (T + $14), $F1, $F2);
+  RemapRect(W_39D0, L + 4, B - 3, R - 4, B, XlatTab);
+  RemapRect(W_39D0, L, T + $15, L + 3, B, XlatTab);
+  RemapRect(W_39D0, R - 3, T + $15, R, B, XlatTab);
+  RemapRect(W_39D0, L, T, R, T + $14, XlatTab);
+  Bevel(L, T - 1, R - L + 2, B + 2 - T, $F2, $F1);
+end;
+
+procedure DrawMenu(M: TMenu);
+var
+  Y, I: Integer;
+  Unk: array[0..9] of Byte;
+begin
+  InitMenuScreen;
+  DrawPanel(M.Left, M.Top, M.Right, M.Bottom);
+  W_39D8 := 0;
+  B_0702 := False;
+  Y := M.Top;
+  W_39D6 := 0;
+  DrawText(M.Left + $12, Y + 1, M.Title);
+  B_0702 := True;
+  Inc(Y, $18);
+  if M.Flag = 1 then
+  begin
+    for I := 0 to M.Last do
+    begin
+      if M.Cur = I then
+        W_39D6 := 8
+      else
+        W_39D6 := 0;
+      if I = 0 then
+      begin
+        DrawText(M.Left + $14, Y, M.Items[0]);
+        if B_0A52 then
+          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $FF)
+        else
+          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $90);
+      end
+      else if I = 1 then
+      begin
+        DrawText(M.Left + $14, Y, M.Items[1]);
+        if B_0A52 then
+          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $FF)
+        else
+          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $90);
+      end
+      else
+        DrawText(M.Left + $14, Y, M.Items[I]);
+      Inc(Y, M.ItemH);
+    end;
+  end
+  else
+    for I := 0 to M.Last do
+    begin
+      if M.Cur = I then
+        W_39D6 := 8
+      else
+        W_39D6 := 0;
+      DrawText(M.Left + $14, Y, M.Items[I]);
+      Inc(Y, M.ItemH);
+    end;
+  B_1D51 := 1;
+end;
+
+procedure RedrawMenu(M: TMenu);
+var
+  Y, I: Integer;
+  Unk: array[0..9] of Byte;
+begin
+  W_39D0 := segscr[6];
+  FillRect(M.Left + 5, M.Top + $16, M.Right - 5, M.Bottom - 5, $10);
+  Y := M.Top;
+  W_39D6 := 0;
+  Inc(Y, $18);
+  if M.Flag = 1 then
+  begin
+    for I := 0 to M.Last do
+    begin
+      if M.Cur = I then
+        W_39D6 := 8
+      else
+        W_39D6 := 0;
+      if I = 0 then
+      begin
+        DrawText(M.Left + $14, Y, M.Items[0]);
+        if B_0A52 then
+          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $FF)
+        else
+          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $90);
+      end
+      else if I = 1 then
+      begin
+        DrawText(M.Left + $14, Y, M.Items[1]);
+        if B_0A52 then
+          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $FF)
+        else
+          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $90);
+      end
+      else
+        DrawText(M.Left + $14, Y, M.Items[I]);
+      Inc(Y, M.ItemH);
+    end;
+  end
+  else
+    for I := 0 to M.Last do
+    begin
+      if M.Cur = I then
+        W_39D6 := 8
+      else
+        W_39D6 := 0;
+      DrawText(M.Left + $14, Y, M.Items[I]);
+      Inc(Y, M.ItemH);
+    end;
+  B_1D51 := 1;
+end;
+
+procedure BonusStats;
+var
+  S: string[20];
+  A: array[0..26] of Integer;
+  Sum, I, N, Avg: Integer;
+begin
+  I_E1D8 := 0;
+  W_E44A := 0;
+  N := 0;
+  Sum := 0;
+  SetUpVideoMode;
+  repeat
+    Str(W_E44A, S);
+    if Length(S) = 1 then
+      S := '0' + S;
+    S := 'BONUSMAP.0' + S;
+    if not FileExist(S) then
+      repeat
+        Inc(W_E44A);
+        Str(W_E44A, S);
+        if Length(S) = 1 then
+          S := '0' + S;
+        S := 'BONUSMAP.0' + S;
+      until FileExist(S) or (W_E44A > $3C);
+    if W_E44A > $3C then
+    begin
+      B_E41A := 0;
+      Break;
+    end;
+    I_3E4A := $78;
+    I_3E4C := I_3E4A;
+    ShowLevelTitle(2);
+    P3_44F7;
+    if B_E41A = 0 then
+    begin
+      Inc(W_E44A);
+      A[N] := I_3E4C;
+      Inc(N);
+      Inc(Sum, W_78E4);
+    end;
+    if B_0A54 and B_0A56 then
+      DrvFn26(0);
+  until B_E41A = 8;
+  MainMenu.Cur := 0;
+  B_1D50 := 1;
+  B_1D51 := 0;
+  C_0010 := False;
+  InitMenuScreen;
+  B_1D51 := 1;
+  ClearPage(segscr[6]);
+  ClearPage(segscr[7]);
+  ClearPage(segscr[8]);
+  DrawPanel(40, 40, 280, 160);
+  Bevel(54, 70, 212, 60, $F2, $F1);
+  W_39D8 := 0;
+  B_0702 := False;
+  W_39D6 := 0;
+  DrawText(58, 41, 'bonus round statistics');
+  B_0702 := True;
+  DrawText(72, 74, 'stages finished');
+  Str(N, S);
+  DrawText(220, 74, S);
+  DrawText(72, 90, 'total gems');
+  Str(Sum, S);
+  DrawText(220, 90, S);
+  Avg := 0;
+  if N > 0 then
+  begin
+    for I := 0 to N - 1 do
+      Inc(Avg, A[I]);
+    Avg := Avg div N;
+  end;
+  DrawText(72, 106, 'avg time');
+  S := Chr(Avg div 60 + 48) + ':' + Chr(Avg mod 60 div 10 + 48) + Chr(Avg mod 10 + 48);
+  DrawText(220, 106, S);
+  C_0010 := True;
+  W_39D6 := 8;
+  DrawText(56, 140, 'press any key to continue');
+  I_E1D8 := $3E7;
+  ShowScreen;
+  CopyPage(W_39D0, segscr[4]);
+  AnimUntilKey;
+  FadeOut(15);
+end;
+
+procedure MoveCursor(var M: TMenu);
+var
+  A, B, C: Integer;
+begin
+  if M.Cur <> M.Prev then
+  begin
+    W_39D0 := SegA000;
+    W_39D6 := 0;
+    DrawText(M.Left + $14, M.Top + $18 + M.Prev * M.ItemH, M.Items[M.Prev]);
+    B_1D5A := $FF;
+    B_1D58 := $1F;
+    W_39D6 := 8;
+    DrawText(M.Left + $14, M.Top + $18 + M.Cur * M.ItemH, M.Items[M.Cur]);
+    M.Prev := M.Cur;
+  end;
+end;
+
+function AskYesNo(Msg: string): Integer;
+var
+  Y, T, B, L, R, Sel, Unk, W: Integer;
+  C: Word;
+begin
+  Y := $5A;
+  StorePage(3);
+  W_39D0 := segscr[6];
+  B_0702 := False;
+  W := TextWidth(Msg);
+  W := W + $28;
+  if W > 320 then
+    W := 320;
+  T := Y;
+  B := Y + $2E;
+  L := $A0 - W div 2;
+  R := W div 2 + $9E;
+  DrawPanel(L, T, R, B);
+  W_39D6 := 0;
+  DrawText(L + $14, Y, Msg);
+  B_0702 := True;
+  W_39D6 := 8;
+  DrawText(L + $14, Y + $18, 'YES');
+  DrawText(R - $28, Y + $18, 'NO');
+  ShowScreen;
+  Sel := 1;
+  C := 0;
+  W_39D0 := SegA000;
+  FillBytes(Keys, $60, 0);
+  while True do
+  begin
+    if Sel = 1 then
+    begin
+      if C < 8 then
+        W_39D6 := 0
+      else
+        W_39D6 := 8;
+      DrawText(L + $14, Y + $18, 'YES');
+      W_39D6 := 8;
+      DrawText(R - $28, Y + $18, 'NO');
+    end
+    else if Sel = 0 then
+    begin
+      W_39D6 := 8;
+      DrawText(L + $14, Y + $18, 'YES');
+      if C < 8 then
+        W_39D6 := 0
+      else
+        W_39D6 := 8;
+      DrawText(R - $28, Y + $18, 'NO');
+    end;
+    Inc(C);
+    asm
+      and C, $F
+    end;
+    if JoyOn = True then
+    begin
+      PollJoystick;
+      if ButtonsChanged then
+        Break;
+    end
+    else
+      JoyDirX := 0;
+    if (Keys[$4B] <> 0) or (JoyDirX = -1) then
+    begin
+      Sel := 1;
+      Keys[$4B] := 0;
+    end
+    else if (Keys[$4D] <> 0) or (JoyDirX = 1) then
+    begin
+      Sel := 0;
+      Keys[$4D] := 0;
+    end
+    else if Keys[1] <> 0 then
+    begin
+      B_1D53 := 1;
+      Sel := -1;
+      Break;
+    end
+    else if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then
+    begin
+      Sel := 1;
+      Break;
+    end
+    else if Keys[$31] <> 0 then
+    begin
+      Sel := 0;
+      Break;
+    end
+    else if Keys[$1C] <> 0 then
+      Break;
+    DrawTitleFx(SegA000);
+  end;
+  FillBytes(Keys, $60, 0);
+  W_39D0 := segscr[6];
+  LoadPage(3);
+  ShowScreen;
+  AskYesNo := Sel;
+end;
+
+procedure RunMenu(var M: TMenu; var Key: Integer);
+var
+  Unk: Integer;
+  Idle: Word;
+begin
+  Key := 0;
+  B_1D58 := $1F;
+  B_1D5A := $FF;
+  I_3E4C := 0;
+  if JoyOn = True then
+  begin
+    PollJoystick;
+    I_1D56 := JoyDirY;
+  end;
+  Idle := 0;
+  repeat
+    DrawTitleFx(SegA000);
+    if M.Flag = $FF then
+      ShowMenu
+    else
+      MoveCursor(M);
+    Inc(Idle);
+    if JoyOn = True then
+    begin
+      if (I_3E48 and $F) <> (I_3E4C and $F) then
+      begin
+        I_3E4C := I_3E48;
+        PollJoystick;
+        if (JoyDirY = 1) and (I_1D56 <> 1) then
+        begin
+          Inc(M.Cur);
+          PlayVoice(1);
+          RetraceBlip;
+          Idle := 0;
+          if M.Cur > M.Last then
+            M.Cur := 0;
+          I_1D56 := 1;
+          Idle := 0;
+        end
+        else if (JoyDirY = -1) and (I_1D56 <> -1) then
+        begin
+          Dec(M.Cur);
+          PlayVoice(1);
+          RetraceBlip;
+          Idle := 0;
+          if M.Cur < 0 then
+            M.Cur := M.Last;
+          I_1D56 := -1;
+          Idle := 0;
+        end
+        else if JoyDirY = 0 then
+          I_1D56 := 0;
+        if JoyDirY = 0 then
+        begin
+          if JoyDirX = -1 then
+            Keys[$4B] := 1
+          else if JoyDirX = 1 then
+            Keys[$4D] := 1;
+        end;
+        if ButtonsChanged then
+          Key := $457;
+      end;
+    end;
+    if Keys[$50] <> 0 then
+    begin
+      Inc(M.Cur);
+      if M.Cur > M.Last then
+        M.Cur := 0;
+      PlayVoice(1);
+      RetraceBlip;
+      Idle := 0;
+      Keys[$50] := 0;
+    end
+    else if Keys[$48] <> 0 then
+    begin
+      Dec(M.Cur);
+      if M.Cur < 0 then
+        M.Cur := M.Last;
+      PlayVoice(1);
+      RetraceBlip;
+      Idle := 0;
+      Keys[$48] := 0;
+    end
+    else if Keys[$4B] <> 0 then
+    begin
+      Key := -11;
+      Keys[$4B] := 0;
+    end
+    else if Keys[$4D] <> 0 then
+    begin
+      Key := 11;
+      Keys[$4D] := 0;
+    end
+    else if Keys[$47] <> 0 then
+    begin
+      Idle := 0;
+      M.Cur := 0;
+      Keys[$47] := 0;
+    end
+    else if Keys[$4F] <> 0 then
+    begin
+      Idle := 0;
+      M.Cur := M.Last;
+      Keys[$4F] := 0;
+    end
+    else if Keys[1] <> 0 then
+    begin
+      Key := -111;
+      Keys[1] := 0;
+    end
+    else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+    begin
+      Key := $457;
+      Keys[$39] := 0;
+      Keys[$1C] := 0;
+    end;
+    if (Idle > $2BC) and (M.Flag = $FF) then
+    begin
+      M.Cur := 0;
+      Key := $BBE;
+    end;
+  until Key <> 0;
+  if (Key = $457) or (Key = -111) then
+    PlayVoice(2)
+  else
+    PlayVoice(1);
+  RetraceBlip;
+  if (M.Flag <> $FF) and (M.Cur <> M.Prev) then
+  begin
+    W_39D0 := SegA000;
+    W_39D6 := 8;
+    DrawText(M.Left + $14, M.Top + $18 + M.Cur * M.ItemH, M.Items[M.Cur]);
+    M.Prev := M.Cur;
+  end;
 end;
 
 procedure P2_2F58(S1, S2, S3: String);
@@ -90,7 +1779,7 @@ begin
     Inc(Y2, 16);
   X1 := 160 - W div 2;
   X2 := X1 + W;
-  P2_200F(X1, Y1, X2, Y2);
+  DrawPanel(X1, Y1, X2, Y2);
   B_0702 := False;
   W_39D6 := 8;
   DrawText(X1 + 20, Y1, S1);
@@ -100,7 +1789,7 @@ begin
   if S3 <> '' then
     DrawText(X1 + 20, Y1 + 12 + 28, S3);
   ShowScreen;
-  P2_090D;
+  AnimUntilKey;
   LoadPage(3);
   ShowScreen;
 end;
@@ -177,7 +1866,6 @@ begin
   end;
   P2_31D3 := S;
 end;
-{$I-}
 
 procedure P2_383A;
 var
@@ -219,15 +1907,13 @@ begin
     P2_2F58('error', 'WRITE PROTECTED FILE', 'CANT WRITE HISCORES');
 end;
 
-{$I+}
-
 procedure P2_398C;
 var
   W, I, Ofs: Integer;
   S: string;
 begin
   StorePage(1);
-  P2_200F(20, 15, 300, 190);
+  DrawPanel(20, 15, 300, 190);
   W_39D8 := 0;
   B_0702 := False;
   W_39D6 := 0;
@@ -269,9 +1955,11 @@ procedure P2_3C3E;
 begin
   P2_398C;
   ShowScreen;
-  P2_096C(10);
+  AnimWait(10);
   LoadPage(1);
 end;
+
+{$I+}
 
 procedure P2_3D6F;
 var
@@ -301,9 +1989,9 @@ var
   begin
     Old := W_39D0;
     W_39D0 := segscr[6];
-    P2_1C68(X1, Y1, X2, Y2, Color);
+    FillRect(X1, Y1, X2, Y2, Color);
     W_39D0 := SegA000;
-    P2_1C68(X1, Y1, X2, Y2, Color);
+    FillRect(X1, Y1, X2, Y2, Color);
     W_39D0 := Old;
   end;
 
@@ -318,8 +2006,8 @@ var
     end
     else
       ClearField(E + 1, Y, E + 9, Y + 9, $F6);
-    P2_0634(SegA000);
-    P2_0634(SegA000);
+    DrawTitleFx(SegA000);
+    DrawTitleFx(SegA000);
     WaitRetrace;
   end;
 
@@ -386,11 +2074,52 @@ begin
     W_39D6 := 0;
     ClearField(X, Y, $C5, Y + 9, $10);
     DrawField(X, Y, 1, PlayerName);
-    P2_096C(30);
+    AnimWait(30);
     LoadPage(1);
   end;
   B_1D51 := 0;
   B_1D50 := 1;
+end;
+
+{$I-}
+
+procedure FillRect(X1, Y1, X2, Y2, Color: Word);
+var
+  I, J: Integer;
+begin
+  W_39DA := X1;
+  W_39DE := X2;
+  W_39DC := Y1;
+  W_39E0 := Y2;
+  asm
+    mov ax,W_39D0
+    mov es,ax
+    mov di,Y1
+    mov ax,di
+    shl ax,8
+    shl di,6
+    add di,ax
+    add di,X1
+    mov bx,Y2
+    sub bx,Y1
+    inc bx
+    mov ax,Color
+    mov ah,al
+    mov dx,X2
+    sub dx,X1
+    inc dx
+    mov si,320
+    sub si,dx
+  @1:
+    mov cx,dx
+    shr cx,1
+    rep stosw
+    adc cx,cx
+    rep stosb
+    add di,si
+    dec bx
+    jne @1
+  end;
 end;
 
 procedure P2_428D;
@@ -402,16 +2131,16 @@ var
     T: Integer;
   begin
     W_39D0 := segscr[6];
-    P2_200F(Dlg.X1, Dlg.Y1, Dlg.X2, Dlg.Y2);
+    DrawPanel(Dlg.Left, Dlg.Top, Dlg.Right, Dlg.Bottom);
     B_0702 := False;
-    T := Dlg.Y1;
+    T := Dlg.Top;
     W_39D6 := 0;
-    DrawText(Dlg.X1 + 18, T, Dlg.Title);
+    DrawText(Dlg.Left + 18, T, Dlg.Title);
     B_0702 := True;
-    T := Dlg.Y1 + 24;
+    T := Dlg.Top + 24;
     W_39D6 := 0;
-    DrawText(Dlg.X1 + 20, T, Dlg.Line1);
-    DrawText(Dlg.X1 + 20, T + 14, Dlg.Line2);
+    DrawText(Dlg.Left + 20, T, Dlg.Items[0]);
+    DrawText(Dlg.Left + 20, T + 14, Dlg.Items[1]);
   end;
 
   procedure FillRect(X, Y, W, H, Color: Integer); assembler;
@@ -445,10 +2174,10 @@ var
   var
     Col, Unused, XC, YC, I, J, Left, Top, CellW, CellH: Integer;
   begin
-    Left := Dlg.X1 + 20;
-    Top := Dlg.Y1 + 50;
-    CellW := (Dlg.X2 - Dlg.X1 - 40) div 3;
-    CellH := (Dlg.Y2 - Dlg.Y1 - 58) div 3;
+    Left := Dlg.Left + 20;
+    Top := Dlg.Top + 50;
+    CellW := (Dlg.Right - Dlg.Left - 40) div 3;
+    CellH := (Dlg.Bottom - Dlg.Top - 58) div 3;
     if MaxX div 3 > JoyX then
       XC := 0
     else if MaxX * 2 div 3 < JoyX then
@@ -466,7 +2195,7 @@ var
         if (XC = I) and (YC = J) then
         begin
           FillRect(CellW * I + Left + 1, CellH * J + Top + 1, CellW - 2, CellH - 2, $FF);
-          P2_1BEF(CellW * I + Left, CellH * J + Top, CellW, CellH, $F0, $FD);
+          Bevel(CellW * I + Left, CellH * J + Top, CellW, CellH, $F0, $FD);
         end
         else
         begin
@@ -488,18 +2217,18 @@ begin
     Exit;
   end;
   StorePage(2);
-  Dlg.X1 := 20;
-  Dlg.Y1 := 60;
-  Dlg.X2 := 200;
-  Dlg.Y2 := 194;
-  Dlg.B14 := 0;
-  Dlg.B13 := 14;
-  Dlg.B10 := 0;
-  Dlg.B11 := 0;
-  Dlg.B12 := 0;
+  Dlg.Left := 20;
+  Dlg.Top := 60;
+  Dlg.Right := 200;
+  Dlg.Bottom := 194;
+  Dlg.Flag := 0;
+  Dlg.ItemH := 14;
+  Dlg.Cur := 0;
+  Dlg.Prev := 0;
+  Dlg.Last := 0;
   Dlg.Title := 'setup joystick';
-  Dlg.Line1 := 'CIRCLE JOYSTICK';
-  Dlg.Line2 := 'TO CENTER IT';
+  Dlg.Items[0] := 'CIRCLE JOYSTICK';
+  Dlg.Items[1] := 'TO CENTER IT';
   Unused3 := 0;
   DrawJoyDialog;
   ShowScreen;
@@ -523,7 +2252,7 @@ begin
       Done := $457;
     if U7_3530.KeyPressed then
       Done := $457;
-    P2_0634(SegA000);
+    DrawTitleFx(SegA000);
   until Done = $457;
   if Keys[1] <> 0 then
     JoyOn := False
@@ -534,7 +2263,7 @@ begin
     JoyMinY := MaxY div 3;
     JoyMaxY := MaxY * 2 div 3;
     LoadPage(2);
-    Done := P2_29A1('do you have a gravis gamepad ?');
+    Done := AskYesNo('do you have a gravis gamepad ?');
     if Done = 1 then
       B_C53A := 1
     else
@@ -544,8 +2273,6 @@ begin
   U7_3530.KeyPressed := False;
   LoadPage(2);
 end;
-
-{$I-}
 
 function P2_4473: Boolean;
 var
@@ -683,17 +2410,1158 @@ begin
   else if R <> 0 then
     P2_2F58('error', 'ERROR WHILE SAVING CONFIGURATION', '');
 end;
-{$I+}
+
+procedure KeySetupMenu;
+var
+  Done: Boolean;
+  Pad1: Integer;
+  Ev: Integer;
+  Pad2: array[0..7] of Byte;
+
+  procedure DrawKeyNames;
+  var
+    Y: Integer;
+    Pad3: Word;
+  begin
+    W_39D0 := segscr[6];
+    Y := Dlg.Top + 4 + $14 + Dlg.ItemH;
+    if (Ev = $457) and (Dlg.Cur = 1) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[2]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 2) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[3]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 3) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[0]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 4) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[1]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 5) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[6]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 6) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[4]));
+    Inc(Y, Dlg.ItemH);
+    if (Ev = $457) and (Dlg.Cur = 7) then W_39D6 := 8 else W_39D6 := 0;
+    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[5]));
+    ShowScreen;
+    B_1D51 := 1;
+  end;
+
+  function ReadKeyCode: Byte;
+  var
+    I: Integer;
+  begin
+    RedrawMenu(Dlg);
+    DrawKeyNames;
+    ShowScreen;
+    Ev := 0;
+    FillBytes(Keys, 96, 0);
+    I := 0;
+    repeat
+      Inc(I);
+      if I > $58 then
+      begin
+        DrawTitleFx(SegA000);
+        I := 0;
+      end;
+    until (Keys[I] <> 0) and (I <> $2A) and (I <> 1);
+    Keys[I] := 0;
+    ReadKeyCode := I;
+  end;
+
+  procedure CheckKeys;
+  var
+    A: array[0..6] of Byte;
+    I, J: Integer;
+    Ok: Boolean;
+  begin
+    A[0] := KeyCfg[2];
+    A[1] := KeyCfg[3];
+    A[2] := KeyCfg[0];
+    A[3] := KeyCfg[1];
+    A[4] := KeyCfg[6];
+    A[5] := KeyCfg[4];
+    A[6] := KeyCfg[5];
+    Ok := True;
+    for I := 1 to 6 do
+      for J := 0 to I - 1 do
+        if A[I] = A[J] then Ok := False;
+    if Ok then
+      Done := True
+    else
+    begin
+      P2_2F58('key setup error', 'YOU USED THE SAME KEY TWICE !', 'TRY AGAIN');
+      Dlg.Cur := 0;
+    end;
+  end;
+
+begin
+  StorePage(1);
+  Dlg.Left := 40;
+  Dlg.Top := 42;
+  Dlg.Right := $118;
+  Dlg.Bottom := $C3;
+  Dlg.ItemH := 14;
+  Dlg.Flag := 0;
+  Dlg.Cur := 0;
+  Dlg.Prev := 0;
+  Dlg.Last := 8;
+  Dlg.Title := 'custom key setup';
+  Dlg.Items[0] := 'LOAD DEFAULT KEYS';
+  Dlg.Items[1] := 'LEFT';
+  Dlg.Items[2] := 'RIGHT';
+  Dlg.Items[3] := 'UP';
+  Dlg.Items[4] := 'DOWN';
+  Dlg.Items[5] := 'JUMP';
+  Dlg.Items[6] := 'FIRE';
+  Dlg.Items[7] := 'SPECIAL';
+  Dlg.Items[8] := 'DONE';
+  DrawMenu(Dlg);
+  DrawKeyNames;
+  ShowScreen;
+  Done := False;
+  repeat
+    RunMenu(Dlg, Ev);
+    RedrawMenu(Dlg);
+    DrawKeyNames;
+    ShowScreen;
+    if Ev = -$6F then
+      CheckKeys
+    else if Ev = $457 then
+      case Dlg.Cur of
+        0: SetDefaultKeys;
+        1: begin KeyCfg[2] := ReadKeyCode; Inc(Dlg.Cur); end;
+        2: begin KeyCfg[3] := ReadKeyCode; Inc(Dlg.Cur); end;
+        3: begin KeyCfg[0] := ReadKeyCode; Inc(Dlg.Cur); end;
+        4: begin KeyCfg[1] := ReadKeyCode; Inc(Dlg.Cur); end;
+        5: begin KeyCfg[6] := ReadKeyCode; Inc(Dlg.Cur); end;
+        6: begin KeyCfg[4] := ReadKeyCode; Inc(Dlg.Cur); end;
+        7: begin KeyCfg[5] := ReadKeyCode; Inc(Dlg.Cur); end;
+        8: CheckKeys;
+      end;
+    RedrawMenu(Dlg);
+    DrawKeyNames;
+    ShowScreen;
+  until Done;
+  LoadPage(1);
+end;
+
+function SelectSavedGame: Integer;
+var
+  J, I: Integer;
+  Names: array[0..3] of string[20];
+  SR: SearchRec;
+  F: File;
+  Edit: string;
+  Ev: Integer;
+  Pad: Integer;
+  Done: Boolean;
+begin
+  FindFirst(SoundDir + 'SAVE.?', Archive, SR);
+  for I := 0 to 3 do Names[I] := 'EMPTY';
+  while DosError = 0 do
+  begin
+    I := Ord(SR.Name[6]) - Ord('0');
+    if I <= 3 then
+    begin
+      Assign(F, SoundDir + SR.Name);
+      Reset(F, 1);
+      BlockRead(F, Names[I][1], 16);
+      Names[I][0] := #16;
+      BlockRead(F, B_2821, 1);
+      Close(F);
+      Ev := 0;
+      if B_2821 <> $1A then
+        Ev := 1
+      else
+        for J := 1 to 16 do
+          if not (Names[I][J] in [' ', '0'..'9', 'A'..'Z']) then
+          begin
+            Ev := 1;
+            Break;
+          end;
+      if (IOResult <> 0) or (Ev <> 0) then
+        Names[I] := 'EMPTY'
+      else
+        while Names[I][Length(Names[I])] = ' ' do
+          Delete(Names[I], Length(Names[I]), 1);
+    end;
+    FindNext(SR);
+  end;
+  Dlg.Title := 'select game to load';
+  Dlg.Left := $3C;
+  Dlg.Right := $118;
+  Dlg.Top := $28;
+  Dlg.Bottom := $92;
+  Dlg.Last := 4;
+  Dlg.Flag := 0;
+  Dlg.ItemH := 14;
+  Dlg.Cur := 0;
+  Dlg.Prev := Dlg.Cur;
+  for I := 0 to 4 do Dlg.Items[I] := Names[I];
+  Dlg.Items[4] := 'QUIT BACK TO MENU';
+  StorePage(1);
+  DrawMenu(Dlg);
+  ShowScreen;
+  Done := False;
+  repeat
+    RunMenu(Dlg, Ev);
+    RedrawMenu(Dlg);
+    ShowScreen;
+    if Ev = $457 then
+    begin
+      if Dlg.Cur = 4 then
+        Break
+      else if Names[Dlg.Cur] <> 'EMPTY' then
+        Break;
+    end
+    else if Ev = -$6F then
+    begin
+      Dlg.Cur := 4;
+      Break;
+    end;
+    RedrawMenu(Dlg);
+    ShowScreen;
+  until Done;
+  LoadPage(1);
+  if Dlg.Cur = 4 then Dlg.Cur := -1;
+  SelectSavedGame := Dlg.Cur;
+end;
+
+procedure DrawMenuBox(X1, Y1, X2, Y2: Integer);
+begin
+  FillRect(X1 + 4, Y1 + $15, X2 - 4, Y2 - 4, $10);
+  Bevel(X1 + 4, Y1 + $15, X2 - 4 + 1 - (X1 + 4), Y2 - 4 - (Y1 + $14), $1C, $24);
+  FillRect(X1 + 4, Y2 - 3, X2 - 4, Y2, $15);
+  FillRect(X1, Y1 + $15, X1 + 3, Y2, $15);
+  FillRect(X2 - 3, Y1 + $15, X2, Y2, $15);
+  FillRect(X1, Y1, X2, Y1 + $14, $15);
+  Bevel(X1, Y1 - 1, X2 - X1 + 2, Y2 + 2 - Y1, $24, $1C);
+  Mem[W_39D0: (Y1 - 1) * 320 + X1] := $38;
+  Mem[W_39D0: (X2 - 4) + (Y2 - 4) * 320] := $38;
+end;
+
+procedure SelectDifficulty;
+var
+  Dir: Integer;
+  Act: Integer;
+  Pad1: array[0..1] of Word;
+  Done: Boolean;
+  Prev: Word;
+  Pad2: array[0..2] of Word;
+  A, B, T: Integer;
+
+  procedure TransitionEffect(Mode, Ofs, X, Y: Word);
+  var
+    SrcSeg: Word;
+    DstSeg: Word;
+    DstOfs: Word;
+
+    procedure LineGradient(X0, Y0, V0, X1, Y1, V1: Integer); assembler;
+    asm
+        mov ax, word ptr X1
+        sub ax, word ptr X0
+        shl ax, 8
+        sar ax, 5
+        mov di, ax
+        mov dx, word ptr X0
+        shl dx, 8
+        add dx, ax
+        mov ax, word ptr Y1
+        sub ax, word ptr Y0
+        shl ax, 8
+        sar ax, 5
+        mov si, ax
+        mov cx, word ptr Y0
+        shl cx, 8
+        add cx, ax
+        mov ax, word ptr V1
+        sub ax, word ptr V0
+        shl ax, 8
+        sar ax, 5
+        push bp
+        mov bp, word ptr V0
+        shl bp, 8
+        add bp, ax
+        xchg bp, ax
+        mov es, word ptr BufSeg[0]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[2]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[4]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[6]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[8]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[10]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 06400h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 06A00h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx - 03800h], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov es, word ptr BufSeg[12]
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx], ah
+        add cx, si
+        add dx, di
+        add ax, bp
+        mov bh, ch
+        mov bl, dh
+        add bl, bl
+        shr bx, 1
+        mov byte ptr es:[bx + 03200h], ah
+        pop bp
+    end;
+    procedure StepA;
+    begin
+      Inc(W_283C);
+      if W_283C > $7F then
+      begin
+        Inc(W_2840);
+        if W_2840 >= $63 then
+        W_2848 := -1
+      else
+        Inc(W_2844, $140);
+        W_283C := 0;
+      end;
+    end;
+
+    procedure ScanA(Base: Word); assembler;
+    asm
+        mov ax, W_284E
+        mov es, ax
+        mov di, W_2844
+        mov cx, W_283C
+        mov dx, W_2840
+        mov bx, cx
+        add bx, dx
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        mov ax, W_2848
+        cmp ax, 0FFFFh
+        je @4
+      @1:
+        inc cx
+        cmp cx, 07Fh
+        jle @3
+        xor cx, cx
+        inc dx
+        cmp dx, 063h
+        jb @2
+        mov W_2848, 0FFFFh
+        jmp @4
+      @2:
+        add di, 0140h
+      @3:
+        mov bx, cx
+        add bx, dx
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        cmp byte ptr es:[bx + di], 0
+        je @1
+        jmp @6
+      @4:
+        inc cx
+        cmp cx, 07Fh
+        jle @5
+        xor cx, cx
+        inc dx
+      @5:
+        mov si, cx
+        add si, dx
+        and si, 07Fh
+        add si, 05BF8h
+        mov dl, byte ptr [si + 080h]
+        mov ax, dx
+        mov di, ax
+        shl di, 6
+        shl ax, 8
+        add di, ax
+        add di, word ptr Base
+        mov bx, cx
+        add bx, dx
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        cmp byte ptr es:[bx + di], 0
+        je @4
+      @6:
+        mov al, byte ptr es:[bx + di]
+        xor ah, ah
+        mov W_2838, ax
+        mov W_2844, di
+        mov W_2834, bx
+        mov W_283C, cx
+        mov W_2840, dx
+    end;
+    procedure ScanB(Base: Word); assembler;
+    asm
+        mov ax, W_284E
+        mov es, ax
+        mov di, W_2846
+        mov cx, W_283E
+        mov dx, W_2842
+        mov bx, cx
+        add bx, dx
+        add bx, 040h
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        mov ax, W_284A
+        cmp ax, 0FFFFh
+        je @4
+      @1:
+        inc cx
+        cmp cx, 07Fh
+        jle @3
+        xor cx, cx
+        inc dx
+        cmp dx, 063h
+        jb @2
+        mov W_284A, 0FFFFh
+        jmp @4
+      @2:
+        add di, 0140h
+      @3:
+        mov bx, cx
+        add bx, dx
+        add bx, 040h
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        cmp byte ptr es:[bx + di], 0
+        je @1
+        jmp @6
+      @4:
+        inc cx
+        cmp cx, 07Fh
+        jle @5
+        xor cx, cx
+        inc dx
+      @5:
+        mov si, cx
+        add si, dx
+        and si, 07Fh
+        add si, 05BF8h
+        mov dl, byte ptr [si + 080h]
+        mov ax, dx
+        mov di, ax
+        shl di, 6
+        shl ax, 8
+        add di, ax
+        add di, word ptr Base
+        mov bx, cx
+        add bx, dx
+        add bx, 040h
+        and bx, 07Fh
+        mov bl, byte ptr ScratchTab[bx]
+        cmp byte ptr es:[bx + di], 0
+        je @4
+      @6:
+        mov al, byte ptr es:[bx + di]
+        xor ah, ah
+        mov W_283A, ax
+        mov W_2846, di
+        mov W_2836, bx
+        mov W_283E, cx
+        mov W_2842, dx
+    end;
+    procedure NextA; assembler;
+    asm
+        inc W_283C
+        mov ax, W_2848
+        cmp ax, 0FFFFh
+        je @2
+        mov ax, W_283C
+        cmp ax, 07Fh
+        jle @3
+        mov W_283C, 0
+        inc W_2840
+        mov ax, W_2840
+        cmp ax, 063h
+        jb @1
+        mov W_2848, 0FFFFh
+        jmp @2
+      @1:
+        add W_2844, 0140h
+        jmp @3
+      @2:
+        mov di, W_2840
+        add di, W_283C
+        and di, 07Fh
+        mov bx, offset ScratchTab
+        mov bl, byte ptr [bx + di + 080h]
+        xor bh, bh
+        mov W_2840, bx
+        mov di, bx
+        shl di, 8
+        shl bx, 6
+        add di, bx
+        add di, word ptr [bp + 8]
+        mov W_2844, di
+      @3:
+        mov di, W_2840
+        add di, W_283C
+        and di, 07Fh
+        mov bx, offset ScratchTab
+        mov al, byte ptr [bx + di]
+        xor ah, ah
+        mov W_2834, ax
+    end;
+  begin
+    for W_2830 := 0 to $1F do
+    begin
+      DstSeg := BufSeg[W_2830 div 5];
+      DstOfs := (W_2830 mod 5) * $3200 + 2 + $80;
+      SrcSeg := segscr[6];
+      asm
+        mov dx, ds
+        mov es, DstSeg
+        mov di, DstOfs
+        mov si, Ofs
+        mov ds, SrcSeg
+        mov bx, 062h
+        cld
+      @1:
+        mov cx, 020h
+        db 66h
+        rep movsw
+        add si, 0C0h
+        dec bx
+        jne @1
+        mov ds, dx
+      end;
+    end;
+    W_283C := 0;
+    W_2840 := 0;
+    W_2844 := X;
+    W_283E := 0;
+    W_2842 := 0;
+    W_2846 := Y;
+    W_284E := segscr[9];
+    if Mode = 0 then
+    begin
+      W_2848 := 1;
+      W_284A := 1;
+      repeat
+        ScanA(X);
+        ScanB(Y);
+        LineGradient(W_2834, W_2840, W_2838, W_2836, W_2842, W_283A);
+      until (W_2848 = -1) and (W_284A = -1);
+    end
+    else if Mode = 1 then
+    begin
+      W_2848 := 1;
+      repeat
+        while (W_2840 < $63) and (Mem[W_284E: W_283C + W_2844] = 0) do StepA;
+        W_2838 := Mem[W_284E: W_283C + W_2844];
+        if Random(2) = 0 then
+        begin
+          if Random(2) = 0 then W_283E := $7F else W_283E := 0;
+          W_2842 := Random($64);
+        end
+        else
+        begin
+          W_283E := Random($80);
+          W_2842 := Random(2) * $63;
+        end;
+        LineGradient(W_283C, W_2840, W_2838, W_283E, W_2842, W_2838);
+        NextA;
+      until W_2848 = -1;
+    end
+    else
+    begin
+      W_2848 := 1;
+      repeat
+        while (W_2840 < $63) and (Mem[W_284E: W_283C + W_2844] = 0) do StepA;
+        W_2838 := Mem[W_284E: W_283C + W_2844];
+        LineGradient(W_283C, W_2840, W_2838, $40, $32, W_2838);
+        NextA;
+      until W_2848 = -1;
+    end;
+    DstSeg := segscr[6];
+    asm
+      mov dx, ds
+      cld
+      mov es, SegA000
+      mov di, Ofs
+      add di, 027E0h
+      mov si, di
+      mov ds, DstSeg
+      mov bx, 050h
+    @1:
+      mov cx, 010h
+      rep movsw
+      add di, 0120h
+      add si, 0120h
+      dec bx
+      jne @1
+      mov ds, dx
+    end;
+    for W_2830 := 0 to $1F do
+    begin
+      DstSeg := BufSeg[W_2830 div 5];
+      DstOfs := (W_2830 mod 5) * $3200 + 2 + $80;
+      asm
+        mov dx, ds
+        mov es, SegA000
+        mov di, Ofs
+        mov si, DstOfs
+        mov ds, DstSeg
+        mov bx, 062h
+        cld
+      @1:
+        mov cx, 01Ch
+        db 66h
+        rep movsw
+        add di, 0D0h
+        add si, 010h
+        dec bx
+        jne @1
+        mov ds, dx
+      end;
+      WaitRetrace;
+    end;
+  end;
+
+  procedure DrawMasked(Dest, SrcSeg, SrcOfs: Word); assembler;
+  asm
+      mov dx, ds
+      mov es, SegA000
+      mov di, word ptr Dest
+      mov si, word ptr SrcOfs
+      mov ds, word ptr SrcSeg
+      mov bx, 062h
+      cld
+    @1:
+      mov cx, 038h
+    @2:
+      lodsw
+      or al, al
+      je @3
+      mov byte ptr es:[di], al
+    @3:
+      or ah, ah
+      je @4
+      mov byte ptr es:[di + 1], ah
+    @4:
+      add di, 2
+      dec cx
+      jne @2
+      add di, 0D0h
+      add si, 0D0h
+      dec bx
+      jne @1
+      mov ds, dx
+  end;
+begin
+  B_1D64 := 0;
+  Dlg.Title := 'select difficulty';
+  Dlg.Left := $50;
+  Dlg.Right := $F2;
+  Dlg.Top := $3C;
+  Dlg.Bottom := $B4;
+  Dlg.Last := 3;
+  Dlg.Flag := $F0;
+  Dlg.ItemH := 14;
+  Dlg.Cur := 1;
+  Dlg.Prev := Dlg.Cur;
+  Dlg.Items[0] := 'EASY';
+  Dlg.Items[1] := 'MEDIUM';
+  Dlg.Items[2] := 'HARD';
+  Dlg.Items[3] := 'TURBO';
+  for W_281C := 0 to $7F do
+    ScratchTab[W_281C] := W_281C and $7F;
+  for W_281C := 0 to $FF do
+  begin
+    A := Random($80);
+    B := Random($80);
+    T := ScratchTab[A];
+    ScratchTab[A] := ScratchTab[B];
+    ScratchTab[B] := T;
+  end;
+  for W_281C := 0 to $7F do
+    ScratchTab[W_281C + $80] := W_281C mod $63;
+  for W_281C := 0 to $FF do
+  begin
+    A := Random($80);
+    B := Random($80);
+    T := ScratchTab[A + $80];
+    ScratchTab[A + $80] := ScratchTab[B + $80];
+    ScratchTab[B + $80] := T;
+  end;
+  BufSeg[0] := segscr[1];
+  BufSeg[1] := segscr[2];
+  BufSeg[2] := segscr[3];
+  BufSeg[3] := segscr[14];
+  BufSeg[4] := segscr[11];
+  BufSeg[5] := segscr[12];
+  BufSeg[6] := segscr[13];
+  FadeOut($F);
+  ClearPage(SegA000);
+  Move(BasePal, Pal487C, $30);
+  Move(BasePal[240], Pal487C[240], $30);
+  W_39D0 := segscr[6];
+  ClearPage(W_39D0);
+  Done := False;
+  Byte(W_E41C) := 1;
+  Dir := 0;
+  DrawMenuBox(Dlg.Left, Dlg.Top, Dlg.Right, Dlg.Bottom);
+  W_39D8 := 0;
+  B_0702 := False;
+  W_39D6 := 0;
+  DrawText(Dlg.Left + 8, Dlg.Top, Dlg.Title);
+  B_0702 := True;
+  Bevel(Dlg.Left + $10, Dlg.Top + $2A, $3C, $3B, $F2, $F1);
+  for W_281C := 0 to 3 do
+    DrawText(Dlg.Left + $14, Dlg.Top + $2D + W_281C * $E, Dlg.Items[W_281C]);
+  ShowScreen;
+  CopyPage(W_39D0, segscr[4]);
+  W_39D6 := 8;
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+  W_39D0 := SegA000;
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+  W_39D6 := 0;
+  DrawMasked(Dlg.Right - $72 + (Dlg.Top + $A) * 320, segscr[9],
+    (Byte(W_E41C) and 1) * $A0 + $14 + ((Byte(W_E41C) and 3) shr 1) * $64 * 320);
+  RestoreDrops;
+  Prev := Byte(W_E41C);
+  FadeIn(Pal487C, $1F);
+  repeat
+    Act := 0;
+    repeat
+      DrawTitleFx(SegA000);
+      if JoyOn = True then
+      begin
+        if (I_3E48 and $F) <> (I_3E4C and $F) then
+        begin
+          I_3E4C := I_3E48;
+          PollJoystick;
+          if (JoyDirY = 1) and (I_1D56 <> 1) then
+          begin
+            Dir := 1;
+            I_1D56 := 1;
+          end
+          else if (JoyDirY = -1) and (I_1D56 <> -1) then
+          begin
+            Dir := -1;
+            I_1D56 := -1;
+          end
+          else if JoyDirY = 0 then
+            I_1D56 := 0;
+          if JoyDirY = 0 then
+            if JoyDirX = -1 then
+              Keys[$4B] := 1
+            else if JoyDirX = 1 then
+              Keys[$4D] := 1;
+        end;
+        if ButtonsChanged then
+        begin
+          Done := True;
+          Act := $457;
+        end;
+      end;
+      if (Keys[$50] <> 0) or (Keys[$4D] <> 0) then
+      begin
+        Dir := 1;
+        Keys[$50] := 0;
+        Keys[$4D] := 0;
+      end
+      else if (Keys[$48] <> 0) or (Keys[$4B] <> 0) then
+      begin
+        Dir := -1;
+        Keys[$48] := 0;
+        Keys[$4B] := 0;
+      end
+      else if Keys[1] <> 0 then
+      begin
+        Done := True;
+        Byte(W_E41C) := $FF;
+        Dir := 0;
+        Act := -$6F;
+        Keys[1] := 0;
+      end
+      else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+      begin
+        Act := $457;
+        Done := True;
+        Keys[$39] := 0;
+        Keys[$1C] := 0;
+      end;
+    until (Dir <> 0) or (Act <> 0);
+    if Dir <> 0 then
+    begin
+      PlayVoice(1);
+      RetraceBlip;
+      Prev := Byte(W_E41C) and 3;
+      if Dir = -1 then
+        if Byte(W_E41C) > 0 then Dec(Byte(W_E41C)) else Byte(W_E41C) := 3;
+      if Dir = 1 then
+        if Byte(W_E41C) < 3 then Inc(Byte(W_E41C)) else Byte(W_E41C) := 0;
+      Dir := 0;
+      W_39D0 := segscr[6];
+      CopyPage(segscr[4], W_39D0);
+      W_39D6 := 8;
+      DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+      W_39D6 := 0;
+      TransitionEffect(0, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
+        (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320,
+        (Byte(W_E41C) and 1) * $A0 + $14 + ((Byte(W_E41C) and 3) shr 1) * $64 * 320);
+      RestoreDrops;
+      Prev := Byte(W_E41C);
+    end;
+  until Done;
+  PlayVoice(2);
+  RetraceBlip;
+  if Byte(W_E41C) = 3 then UseUnchain := True else UseUnchain := False;
+  if Byte(W_E41C) = $FF then
+  begin
+    TransitionEffect(1, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
+      (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
+    ClearPage(SegA000);
+    SetPaletteBios(BasePal);
+  end
+  else
+    TransitionEffect(2, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
+      (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
+  FadeOut($F);
+  B_1D50 := 1;
+  B_1D51 := 0;
+end;
+
+procedure OptionsMenu;
+var
+  Done: Boolean;
+  Pad1: Integer;
+  Ev: Integer;
+  Pad2: array[0..13] of Byte;
+begin
+  UpdateSoundLabels;
+  UpdateColorLabel;
+  UpdateDetailLabel;
+  DrawMenu(OptMenu);
+  RedrawMenu(OptMenu);
+  ShowScreen;
+  Done := False;
+  repeat
+    RunMenu(OptMenu, Ev);
+    RedrawMenu(OptMenu);
+    ShowScreen;
+    if Ev = -$6F then
+      Done := True
+    else
+      case OptMenu.Cur of
+        0:
+          if B_0A54 and not B_0A52 then
+          begin
+            if Ev < 0 then
+            begin
+              if B_0A4C <= 8 then B_0A4C := 0 else Dec(B_0A4C, 8);
+            end
+            else if Ev > 0 then
+            begin
+              Inc(B_0A4C, 8);
+              if B_0A4C > $F0 then B_0A4C := $F0;
+            end;
+            UpdateSoundLabels;
+            if B_7798 then
+              if B_0A4C <= 0 then DrvFn26(1) else DrvFn26(B_0A4C);
+          end;
+        1:
+          if B_0A54 and not B_0A52 then
+          begin
+            if Ev < 0 then
+            begin
+              if B_0A4E <= 8 then B_0A4E := 1 else Dec(B_0A4E, 8);
+            end
+            else if Ev > 0 then
+            begin
+              Inc(B_0A4E, 8);
+              if B_0A4E > $F0 then B_0A4E := $F0;
+            end;
+            UpdateSoundLabels;
+            if B_0A4E <= 0 then DrvFn27(1) else DrvFn27(B_0A4E);
+          end;
+        2: if Ev = $457 then P2_428D;
+        3: if Ev = $457 then KeySetupMenu;
+        4:
+          begin
+            if Ev < 0 then
+            begin
+              if C_148A = 0 then C_148A := 2 else Dec(C_148A);
+            end
+            else if Ev > 0 then
+            begin
+              if C_148A = 2 then C_148A := 0 else Inc(C_148A);
+            end;
+            UpdateDetailLabel;
+          end;
+        5:
+          begin
+            if Ev < 0 then
+            begin
+              if B_1D54 = 0 then B_1D54 := 2 else Dec(B_1D54);
+            end
+            else if Ev > 0 then
+            begin
+              if B_1D54 = 2 then B_1D54 := 0 else Inc(B_1D54);
+            end;
+            UpdateColorLabel;
+          end;
+        6: if Ev = $457 then Done := True;
+      end;
+    if not Done then
+    begin
+      RedrawMenu(OptMenu);
+      ShowScreen;
+    end;
+  until Done;
+  B_1D51 := 0;
+  ShowMenu;
+end;
 
 procedure P2_6438;
 begin
   B_1D54 := 0;
-  P2_1A34;
-  B_1684 := 0;
+  UpdateColorLabel;
+  MainMenu.Cur := 0;
   B_1D50 := 1;
   B_1D51 := 0;
   C_0010 := False;
-  P2_1DF5;
+  InitMenuScreen;
   B_1D51 := 1;
   ClearPage(segscr[6]);
   ClearPage(segscr[7]);
@@ -722,7 +3590,7 @@ begin
   if B_0A54 then
   begin
     B_0A50 := 1;
-    P_6982 := P9_3393;
+    Info := P9_3393;
     if CardName = 'NOSNDCRD' then
     begin
       B_0A54 := False;
@@ -757,8 +3625,8 @@ begin
   begin
     P2_6438;
     P2_64E4;
-    P2_13D3;
-    P2_624F;
+    StartMenuSong;
+    OptionsMenu;
     P2_481D;
   end
   else
@@ -766,4 +3634,815 @@ begin
   C_0010 := True;
 end;
 
+procedure EpisodeMenu;
+var
+  F: File;
+  Unused1, Unused2: Integer;
+  I: Integer;
+  Unused3: Byte;
+  Done: Boolean;
+  Sel: Integer;
+  Y: Integer;
+  Action: Integer;
+  Dir: Integer;
+  Img: ^Byte;
+  Table: array[0..255] of Byte;
+  Gray: array[0..255] of Byte;
+  Avail: array[0..10] of Boolean;
+
+  procedure Blend(SegA, SegB, DstOfs, SrcOfs: Word; MulA, MulB: Byte);
+  var
+    Spare, J: Integer;
+  begin
+    for J := 0 to 255 do
+    begin
+      XlatTab[J] := Gray[J] * MulA shr 7 + $10;
+      ScratchTab[J] := Gray[J] * MulB shr 7;
+    end;
+    asm
+      mov es,SegA000
+      mov ax,SegA
+      db 8Eh,0E0h
+      mov ax,SegB
+      db 8Eh,0E8h
+      xor bh,bh
+      cld
+      mov di,3F24h
+      add di,DstOfs
+      mov si,3F24h
+      add si,SrcOfs
+      push bp
+      mov bp,6Eh
+    @1:
+      mov cx,22h
+    @2:
+      db 65h,66h
+      mov dx,[di]
+      db 66h
+      rol dx,16
+      mov bl,dl
+      mov al,byte ptr [bx+offset XlatTab]
+      db 64h
+      mov bl,[si+2]
+      add al,byte ptr [bx+offset ScratchTab]
+      mov bl,dh
+      mov ah,byte ptr [bx+offset XlatTab]
+      db 64h
+      mov bl,[si+3]
+      add ah,byte ptr [bx+offset ScratchTab]
+      db 66h
+      rol dx,16
+      db 66h
+      shl ax,16
+      mov bl,dl
+      mov al,byte ptr [bx+offset XlatTab]
+      db 64h
+      mov bl,[si]
+      add al,byte ptr [bx+offset ScratchTab]
+      mov bl,dh
+      mov ah,byte ptr [bx+offset XlatTab]
+      db 64h
+      mov bl,[si+1]
+      add ah,byte ptr [bx+offset ScratchTab]
+      db 66h
+      stosw
+      add si,4
+      loop @2
+      add di,0B8h
+      add si,0B8h
+      dec bp
+      jne @1
+      pop bp
+    end;
+  end;
+
+  procedure PutPicture(var Src; Dest: Word); assembler;
+  asm
+    push ds
+    mov es,Dest
+    mov di,3F24h
+    lds si,Src
+    cld
+    xor ax,ax
+    mov dx,6Eh
+  @1:
+    mov cx,43h
+    rep movsw
+    add di,0BAh
+    dec dx
+    jne @1
+    pop ds
+  end;
+
+  procedure MessageBox(const L1, L2, L3, L4: string);
+  var
+    TextY, Top, Bottom, Left, Right, Spare, W2, W1, SavedPage: Integer;
+  begin
+    CopyPage(segscr[6], segscr[7]);
+    CopyPage(SegA000, segscr[6]);
+    CopyPage(segscr[6], segscr[1]);
+    SavedPage := W_39D0;
+    TextY := $46;
+    W_39D0 := segscr[6];
+    B_0702 := False;
+    W1 := TextWidth(L1);
+    W2 := TextWidth(L2);
+    Top := TextWidth(L3);
+    Bottom := TextWidth(L4);
+    if Bottom > Top then
+      Top := Bottom;
+    if Top > W2 then
+      W2 := Top;
+    if W2 > W1 then
+      W1 := W2;
+    W1 := W1 + $28;
+    if W1 > $140 then
+      W1 := $140;
+    Top := $46;
+    Bottom := $90;
+    Left := $A0 - W1 div 2;
+    Right := Left + W1;
+    FillRect(Left, Top, Right, Bottom, $10);
+    Bevel(Left + 4, Top + $15, Right - 4 + 1 - (Left + 4), Bottom - 4 - (Top + $14), $F0, $F1);
+    Bevel(Left, Top - 1, Right - Left + 2, Bottom + 2 - Top, $F1, $F0);
+    W_39D6 := 8;
+    DrawText(Left + $14, TextY, L1);
+    B_0702 := True;
+    W_39D6 := 0;
+    DrawText(Left + $14, TextY + $18, L2);
+    DrawText(Left + $14, TextY + $26, L3);
+    DrawText(Left + $14, TextY + $26 + $E, L4);
+    CopyPage(W_39D0, SegA000);
+    AnimUntilKey;
+    CopyPage(segscr[7], segscr[6]);
+    DrawTitleFx(segscr[1]);
+    DrawTitleFx(segscr[1]);
+    CopyPage(segscr[1], SegA000);
+    W_39D0 := SavedPage;
+  end;
+
+  function EpisodeAvailable: Boolean;
+  var
+    S: string[3];
+  begin
+    if I_E1D8 < 0 then
+      I_E1D8 := 9
+    else if I_E1D8 > 9 then
+      I_E1D8 := 0;
+    case I_E1D8 of
+      0:
+        begin
+          W_E1D4 := 0;
+          W_E44A := W_E1D4;
+        end;
+      1:
+        begin
+          W_E1D4 := 3;
+          W_E44A := W_E1D4;
+        end;
+      2:
+        begin
+          W_E1D4 := 6;
+          W_E44A := W_E1D4;
+        end;
+      3:
+        begin
+          W_E1D4 := 9;
+          W_E44A := W_E1D4;
+        end;
+      4:
+        begin
+          W_E1D4 := 12;
+          W_E44A := W_E1D4;
+        end;
+      5:
+        begin
+          W_E1D4 := 15;
+          W_E44A := 15;
+        end;
+      6:
+        begin
+          W_E1D4 := 30;
+          W_E44A := 18;
+        end;
+      7:
+        begin
+          W_E1D4 := 33;
+          W_E44A := 21;
+        end;
+      8:
+        begin
+          W_E1D4 := 36;
+          W_E44A := 24;
+        end;
+      9:
+        begin
+          W_E1D4 := 50;
+          W_E44A := 27;
+        end;
+    else
+      W_E1D4 := -1;
+    end;
+    W_E1DA := 0;
+    Str(W_E1D4, S);
+    if Length(S) = 1 then
+      S := '00' + S
+    else if Length(S) = 2 then
+      S := '0' + S;
+    if FileExist('LEVEL0.' + S) and FileExist('SPRITES.' + S) then
+      EpisodeAvailable := True
+    else
+      EpisodeAvailable := False;
+  end;
+
+  procedure GrayPalette;
+  type
+    TRgb = record
+      R, G, B: Byte;
+    end;
+  var
+    J: Integer;
+    V: Byte;
+  begin
+    Move(Pal487C[512], PalA, $300);
+    Move(Pal487C[512], Pal457C, $300);
+    for J := $50 to $EF do
+      with TRgb(Pal457C[J]) do
+      begin
+        V := (R * 30 + G * 59 + B * 11) div 100;
+        R := V;
+        G := V;
+        B := V;
+      end;
+    FadeToPalette(Pal457C, $10);
+  end;
+
+  procedure RestorePalette;
+  begin
+    MoveBytes(Pal487C[512], Pal457C, $300);
+    FadeToPalette(Pal457C, $10);
+  end;
+
+  procedure Highlight(Idx, Delta: Integer); assembler;
+  asm
+    mov es,W_39D0
+    mov bx,Idx
+    add bx,bx
+    mov ax,word ptr MenuY[bx]
+    add ax,2
+    mov bx,ax
+    shl ax,8
+    shl bx,6
+    add ax,bx
+    mov di,6
+    add di,ax
+    mov bx,Idx
+    add bx,bx
+    add di,word ptr MenuX[bx]
+    mov dl,byte ptr Delta
+    mov bx,0Fh
+    cld
+  @1:
+    mov cx,92h
+  @2:
+    mov al,es:[di]
+    and al,7
+    mov ah,dl
+    sub ah,al
+    mov es:[di],ah
+    inc di
+    dec cx
+    jne @2
+    add di,0AEh
+    dec bx
+    jne @1
+  end;
+
+begin
+  B_1D64 := 0;
+  ClearPage(SegA000);
+  OpenFile('MENU.000', F);
+  W_78D4 := segscr[1];
+  SkipRleChunk(F, $300);
+  SkipRleChunk(F, $FA00);
+  SkipRleChunk(F, $FA00);
+  SkipRleChunk(F, $300);
+  SkipRleChunk(F, $FA00);
+  SkipRleChunk(F, $FA00);
+  SkipRleChunk(F, $300);
+  SkipRleChunk(F, $FA00);
+  ReadRleChunk(F, Pal457C, $300);
+  for I := 0 to 10 do
+    ReadRleChunk(F, Mem[segscr[I div 4 + 2]:(I and 3) * $3E80], $3888);
+  Close(F);
+  Move(Pal457C, PalA, $300);
+  FillChar(Pal457C, $30, $3F);
+  Pal457C[0][0] := 7;
+  Pal457C[0][1] := 7;
+  Pal457C[0][2] := $F;
+  MapPalette(Pal457C, Table, 100);
+  FillChar(Table, $12, $12);
+  Move(PalA, Pal457C, $300);
+  for I := 0 to 255 do
+    Gray[I] := (Pal457C[I][0] * 30 + Pal457C[I][1] * 59 + Pal457C[I][2] * 11) div 100;
+  ClearPage(segscr[8]);
+  ClearPage(segscr[9]);
+  W_39D0 := segscr[6];
+  ClearPage(W_39D0);
+  DrawTitleFx(W_39D0);
+  DrawTitleFx(W_39D0);
+  Move(Pal427C, Pal457C, $30);
+  Move(Gap1b, Pal457C[240], $30);
+  Move(Pal457C, Pal487C[512], $300);
+  DrawMenuBox(8, $10, $138, $C4);
+  W_39D8 := 0;
+  B_0702 := False;
+  W_39D6 := 0;
+  Y := $A0 - TextWidth('episodes') div 2;
+  DrawText(Y, $10, 'episodes');
+  B_0702 := True;
+  for I_E1D8 := 0 to 9 do
+    Avail[I_E1D8] := EpisodeAvailable;
+  I_E1D8 := 0;
+  if (not Avail[0]) and (Avail[9] = True) then
+    I_E1D8 := 9;
+  if FileExist('BONUS.000') then
+    Avail[10] := True;
+  RestoreDrops;
+  Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+  PutPicture(Img^, W_39D0);
+  Bevel($A3, $31, $88, $70, $F2, $F1);
+  Sel := -1;
+  for I := 0 to 10 do
+  begin
+    if Sel = I then
+      FillRect(MenuX[I] + 5, MenuY[I] + 2, MenuX[I] + $97, MenuY[I] + $10, $10);
+    if Avail[I] then
+      W_39D6 := 0
+    else
+      W_39D6 := 8;
+    DrawText(MenuX[I] + 6, MenuY[I] + 4, EpisodeChars[I]);
+    DrawText(MenuX[I] + $18, MenuY[I] + 4, EpisodeName[I]);
+    if I_E1D8 = I then
+      if Avail[I] then
+        Highlight(I_E1D8, -9)
+      else
+        Highlight(I_E1D8, -1);
+  end;
+  Sel := I_E1D8;
+  W_39D6 := 0;
+  DrawTitleFx(W_39D0);
+  DrawTitleFx(W_39D0);
+  CopyPage(W_39D0, SegA000);
+  CopyPage(W_39D0, segscr[7]);
+  W_39D0 := SegA000;
+  W_1D5C := 0;
+  FadeIn(Pal457C, $1F);
+  Done := False;
+  repeat
+    Dir := 0;
+    Action := 0;
+    repeat
+      DrawTitleFx(SegA000);
+      if JoyOn = True then
+      begin
+        if (I_3E48 and $F) <> (I_3E4C and $F) then
+        begin
+          I_3E4C := I_3E48;
+          PollJoystick;
+          if (JoyDirY = 1) and (I_1D56 <> 1) then
+          begin
+            Dir := 1;
+            I_1D56 := 1;
+          end
+          else if (JoyDirY = -1) and (I_1D56 <> -1) then
+          begin
+            Dir := -1;
+            I_1D56 := -1;
+          end
+          else if JoyDirY = 0 then
+            I_1D56 := 0;
+          if JoyDirY = 0 then
+          begin
+            if JoyDirX = -1 then
+              Keys[$4B] := 1
+            else if JoyDirX = 1 then
+              Keys[$4D] := 1;
+          end;
+        end;
+        if ButtonsChanged then
+        begin
+          Done := True;
+          Action := $457;
+        end;
+      end;
+      if (Keys[$50] <> 0) or (Keys[$4D] <> 0) then
+      begin
+        Dir := 1;
+        Keys[$50] := 0;
+        Keys[$4D] := 0;
+      end
+      else if (Keys[$48] <> 0) or (Keys[$4B] <> 0) then
+      begin
+        Dir := -1;
+        Keys[$48] := 0;
+        Keys[$4B] := 0;
+      end
+      else if Keys[1] <> 0 then
+      begin
+        Dir := 0;
+        Byte(W_E41C) := $FF;
+        Done := True;
+        Action := -111;
+        Keys[1] := 0;
+      end
+      else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+      begin
+        Action := $457;
+        Done := True;
+        Keys[$39] := 0;
+        Keys[$1C] := 0;
+      end
+      else if (Keys[2] <> 0) or (Keys[$47] <> 0) then
+      begin
+        Action := $AF;
+        Dir := 1;
+        Keys[2] := 0;
+        Keys[$47] := 0;
+      end
+      else if Keys[3] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 2;
+        Keys[3] := 0;
+      end
+      else if Keys[4] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 3;
+        Keys[4] := 0;
+      end
+      else if Keys[5] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 4;
+        Keys[5] := 0;
+      end
+      else if Keys[6] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 5;
+        Keys[6] := 0;
+      end
+      else if Keys[7] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 6;
+        Keys[7] := 0;
+      end
+      else if Keys[$1E] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 7;
+        Keys[$1E] := 0;
+      end
+      else if Keys[$30] <> 0 then
+      begin
+        Action := $AF;
+        Dir := 8;
+        Keys[$30] := 0;
+      end
+      else if Keys[$2D] <> 0 then
+      begin
+        Action := $AF;
+        Dir := $A;
+        Keys[$2D] := 0;
+      end
+      else if Keys[$2C] <> 0 then
+      begin
+        Action := $AF;
+        Dir := $B;
+        Keys[$B] := 0;
+      end
+      else if (Keys[$2E] <> 0) or (Keys[$4F] <> 0) then
+      begin
+        Action := $AF;
+        Dir := 9;
+        Keys[$2E] := 0;
+        Keys[$4F] := 0;
+      end
+      else if (Keys[$58] <> 0) and (Keys[$57] <> 0) and (Keys[$44] <> 0) then
+      begin
+        Write(#7);
+        Action := $457;
+        if Avail[I_E1D8] then
+          W_1D5C := I_E1D8 + $FF;
+        Keys[$58] := 0;
+        Keys[$57] := 0;
+        Keys[$44] := 0;
+      end;
+    until (Dir <> 0) or (Action <> 0);
+    if W_1D5C > 0 then
+    begin
+      FadeOut($F);
+      Exit;
+    end;
+    KeyPressed := False;
+    if Dir <> 0 then
+    begin
+      PlayVoice(1);
+      RetraceBlip;
+      Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+      PutPicture(Img^, segscr[8]);
+      if Action <> $AF then
+      begin
+        Inc(I_E1D8, Dir);
+        if I_E1D8 > 10 then
+          I_E1D8 := 0
+        else if I_E1D8 < 0 then
+          I_E1D8 := 10;
+      end
+      else
+        I_E1D8 := Dir - 1;
+      Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+      PutPicture(Img^, segscr[9]);
+      RestoreDrops;
+      for I := 0 to 10 do
+      begin
+        if Sel = I then
+          FillRect(MenuX[I] + 5, MenuY[I] + 2, MenuX[I] + $97, MenuY[I] + $10, $10);
+        if Avail[I] then
+          W_39D6 := 0
+        else
+          W_39D6 := 8;
+        DrawText(MenuX[I] + 6, MenuY[I] + 4, EpisodeChars[I]);
+        DrawText(MenuX[I] + $18, MenuY[I] + 4, EpisodeName[I]);
+        if I_E1D8 = I then
+          if Avail[I] then
+            Highlight(I_E1D8, -9)
+          else
+            Highlight(I_E1D8, -1);
+      end;
+      Sel := I_E1D8;
+      W_39D6 := 0;
+      DrawTitleFx(SegA000);
+      GrayPalette;
+      I := 0;
+      Ticks := 0;
+      Y := 0;
+      repeat
+        if Dir > 0 then
+          Blend(segscr[8], segscr[9], 0, Y, I + I, $80 - I - I)
+        else
+          Blend(segscr[8], segscr[9], 0, -Y, I + I, $80 - I - I);
+        if Ticks = 0 then
+          repeat
+          until Ticks <> 0;
+        Inc(Y, 2);
+        Inc(I, Integer(Ticks));
+        Ticks := 0;
+      until (I > $3F) or KeyPressed or ButtonsChanged;
+      PutPicture(Img^, SegA000);
+      if I > $3F then
+        RestorePalette
+      else
+      begin
+        MoveBytes(Pal487C[512], Pal457C, $300);
+        FadeToPalette(Pal457C, 4);
+      end;
+      RestoreDrops;
+    end;
+    if (Byte(W_E41C) <> $FF) and Done then
+    begin
+      if I_E1D8 = 10 then
+        I_E1D8 := $3E7
+      else if not EpisodeAvailable then
+      begin
+        PlayVoice(2);
+        RetraceBlip;
+        Done := False;
+        MessageBox('episode not available', 'READ THE ORDER INFO TO FIND OUT',
+          'HOW TO PURCHASE THIS EPISODE FROM', 'EPIC MEGAGAMES');
+      end;
+    end;
+  until Done;
+  PlayVoice(2);
+  RetraceBlip;
+  W_E1D6 := 0;
+  FadeOut($1F);
+  B_1D50 := 1;
+  B_1D51 := 0;
+end;
+
+procedure P2_76C4;
+var
+  Joy: Integer;
+  Evt: Integer;
+  Quit: Boolean;
+begin
+  B_E1FE := 0;
+  B_7798 := False;
+  P2_65B5;
+  if MacroMark >= 0 then
+  begin
+    if MacroMark > 0 then
+    begin
+      B_1D51 := 0;
+      B_1D50 := 1;
+      ShowMenu;
+      SelectDifficulty;
+    end
+    else
+    begin
+      Byte(W_E41C) := 1;
+      UseUnchain := False;
+    end;
+    if Byte(W_E41C) <> $FF then
+    begin
+      MacroNo := -MacroMark;
+      MacroState := 0;
+      LevelEndFlow;
+      B_1D50 := 1;
+      B_1D51 := 0;
+    end;
+  end;
+  StartMenuSong;
+  if B_E248 = 0 then
+  begin
+    P7_301E('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
+    B_1D51 := 0;
+    B_1D50 := 1;
+  end;
+  StartMenuSong;
+  Quit := False;
+  MainMenu.Cur := 0;
+  B_1D50 := 1;
+  B_1D51 := 0;
+  ShowMenu;
+  C_0012 := 1;
+  repeat
+    RunMenu(MainMenu, Evt);
+    ShowMenu;
+    if Evt = $BBE then
+    begin
+      if C_0012 > 4 then
+      begin
+        C_0012 := 0;
+        FadeOut($F);
+        P7_301E('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
+        B_1D51 := 0;
+        B_1D50 := 1;
+      end
+      else
+      begin
+        if (C_0012 = 2) or (C_0012 = 4) then
+        begin
+          I_E1D8 := 0;
+          L_E18C := 0;
+          P2_3D6F;
+        end;
+        MacroNo := C_0012;
+        LoadMacro(MacroNo);
+        if MacroNo <> -1 then
+        begin
+          FadeOut($F);
+          StopMenuSong;
+          Joy := Byte(JoyOn);
+          JoyOn := True;
+          HookMacroKey;
+          ResetPlayer;
+          Byte(W_E41C) := 1;
+          UseUnchain := False;
+          EnterGraphics(1);
+          HookKeys;
+          JoyOn := Boolean(Joy);
+          B_1D50 := 1;
+          B_1D51 := 0;
+          StartMenuSong;
+        end;
+      end;
+      Inc(C_0012);
+    end
+    else if Evt = -111 then
+      Quit := True
+    else if Evt = $457 then
+    begin
+      case MainMenu.Cur of
+        0:
+          begin
+            if B_E248 = 0 then
+            begin
+              W_E1D6 := 0;
+              W_E1D4 := 0;
+            end;
+            SelectDifficulty;
+            if (Byte(W_E41C) <> $FF) and (B_E248 = 0) then
+            begin
+              EpisodeMenu;
+              if W_1D5C > 0 then
+              begin
+                if W_1D5C - $FF = 9 then
+                  S_1D5E := 'ENDEX'
+                else if W_1D5C - $FF = 10 then
+                  S_1D5E := 'BONUS'
+                else
+                begin
+                  Str(W_1D5C - $FE, S_1D5E);
+                  S_1D5E := 'ENDE' + S_1D5E;
+                end;
+                StopMenuSong;
+                P7_301E(S_1D5E, segscr[4], segscr[3], segscr[2]);
+                StartMenuSong;
+                B_1D51 := 0;
+                B_1D50 := 1;
+                W_1D5C := 0;
+                Continue;
+              end;
+            end;
+            B_E666 := 0;
+            C_1486 := 0;
+            ResetPlayer;
+            if Byte(W_E41C) = $FF then
+              B_1D51 := 0
+            else
+            begin
+              if (B_E1FE <> 0) and B_0A54 then
+              begin
+                StopMenuSong;
+                LevelEndFlow;
+                StartMenuSong;
+              end
+              else
+                LevelEndFlow;
+              B_1D50 := 1;
+              if (B_E41A <> 1) and (I_E1D8 <> $3E7) then
+              begin
+                B_1D51 := 0;
+                ShowMenu;
+                L_E18C := L_E18C * 10;
+                P2_3D6F;
+              end
+              else
+                B_1D51 := 0;
+            end;
+          end;
+        1:
+          begin
+            ResetPlayer;
+            W_281C := SelectSavedGame;
+            if W_281C >= 0 then
+            begin
+              if ReadSaveFile(Byte(W_281C)) = 0 then
+              begin
+                if B_0A54 and not B_0A52 then
+                  B_E1FE := 1;
+                if (B_E1FE <> 0) and B_0A54 then
+                begin
+                  StopMenuSong;
+                  LevelEndFlow;
+                  StartMenuSong;
+                end
+                else
+                  LevelEndFlow;
+                B_1D50 := 1;
+              end;
+            end;
+            B_1D51 := 0;
+          end;
+        2:
+          begin
+            P7_301E('INSTRUCT.0SC', segscr[4], segscr[3], segscr[2]);
+            B_1D51 := 0;
+            B_1D50 := 1;
+          end;
+        3:
+          begin
+            OptionsMenu;
+            P2_481D;
+            if B_E668 then
+              ClearSnowCols;
+          end;
+        4:
+          begin
+            P7_301E('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
+            B_1D51 := 0;
+            B_1D50 := 1;
+          end;
+      else
+        Quit := True;
+      end;
+    end;
+    if B_1D51 = 0 then
+      ShowMenu;
+  until Quit;
+  if B_E248 = 0 then
+  begin
+    FadeOut($1F);
+    P7_301E('END.0SC', segscr[4], segscr[3], segscr[2]);
+  end;
+  ExitScreen;
+end;
+
+begin
+  InitMenuState;
 end.
