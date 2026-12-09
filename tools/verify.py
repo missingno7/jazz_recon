@@ -229,6 +229,11 @@ def main(argv=None):
     if st.returncode:
         failures.append("kb check: " + "\n".join(l for l in st.stdout.decode("utf-8", "replace").splitlines()
                                                   if l.startswith("ERROR"))[:1500])
+    if a.full or not a.fast:  # structural facts in kb/*.csv against src/ and the map of the build just made
+        st = subprocess.run([sys.executable, "tools/kbcheck_src.py", "--map", "build/full/bpc/JAZZ.MAP", "--level", "ERR"],
+                            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if st.returncode:
+            failures.append("kb against src: " + st.stdout.decode("utf-8", "replace")[:1500])
     st = subprocess.run([sys.executable, "tools/status.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT)
     if st.returncode:
