@@ -49,3 +49,10 @@ no ledger), `renames.csv` when needed, `engine_*.md`, and notes. `python tools/i
 --dry-run` must pass. Write only under your directory; no commits; leave no msdos.exe/DOSBox-X running; never wait
 for input. Final answer: first line `STATUS: done | partial | blocked | failed`, then at most 20 lines: what is now
 understood, what changed, evidence labels, what stays uncertain and why, experiments proposed.
+
+## Practical notes (from wave 11)
+- KB evidence cells: parts separated by ` ; `, each starting with an `S##:` source code; no other semicolons.
+- `renames.csv`: give `loc` for every row; leave out names you already applied in your own unit text except as KB rows.
+- docs/engine/*.md are part of the project now: read the pages of your subsystem first, and correct them (deliver the
+  whole page as `docs/engine/<page>.md` in `files`) instead of writing new ones.
+- Never deliver a file you did not mean to change.
