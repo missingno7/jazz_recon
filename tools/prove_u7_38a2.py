@@ -1,8 +1,8 @@
 """Proof for the Jazz unit U7_38A2 (JAZZ.EXE 7:353F-38C5: macro load/save, joystick polling, init).
 
 Builds probes/harness/u7_38a2.json (src/U7_38A2.PAS at 7:353F, unit variables at DS:3E5C-4279; the stub unit
-probes/stub/U7EXT.PAS stands for the unreconstructed units behind DS:E1D4/E1D6/E41C/E44A and the far routine
-6:3B3B) and compares every routine strictly (tools/compare.py). System is bound as a whole; Crt and the
+probes/stub/U6_3CD7.PAS stands for the unreconstructed unit U6_3CD7 (owner of DS:E1D4/E1D6/E41C/E44A and the far routine
+6:3B3B)) and compares every routine strictly (tools/compare.py). System is bound as a whole; Crt and the
 stock calls are bound by content. Calls into the stub cannot be better than PARTIAL (target identity unproven).
 
     python tools/prove_u7_38a2.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)

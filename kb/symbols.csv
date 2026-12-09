@@ -589,3 +589,8 @@ DS:3E74,var,MacroBuf,U7_38A2,array[0..1023] of Byte,PROV,S20:tools/prove_u7_38a2
 DS:4274,var,MacroNo,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4276,var,MacroMark,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus),"3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
+DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),"2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
+DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),"4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
+DS:E44A,var,W_E44A,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,GameMode(PROV pilot_opus),"1st word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
+6:3B3B,proc,WriteBlock,U6_3CD7,(var F: File; var Buf; Count: Word); far,PROV,S20:src/U7_38A2.PAS SaveMacro,BlockOut(PROV pilot_sonnet),"BlockWrite plus Written/IOResult check, then fatal 6:3A7C(9, literal) (pilot_opus reading; unproven)"

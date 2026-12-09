@@ -1,9 +1,9 @@
 {
- "comment": "Jazz unit U7_38A2 placed at 7:353F. Stub U7Ext (probes/stub/U7EXT.PAS) stands for the unreconstructed units owning DS:E1D4/E1D6/E41C/E44A and the far routine 6:3B3B. Crt/System are stock.",
+ "comment": "Jazz unit U7_38A2 placed at 7:353F. Stub U6_3CD7 (probes/stub/U6_3CD7.PAS) stands for the unreconstructed unit U6_3CD7 owning DS:E1D4/E1D6/E41C/E44A and the far routine 6:3B3B. Crt/System are stock.",
  "unit": "U7_38A2",
  "sources": [
   "src/U7_38A2.PAS",
-  "probes/stub/U7EXT.PAS",
+  "probes/stub/U6_3CD7.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -21,7 +21,7 @@
  ],
  "ds_order": [
   "U7_38A2",
-  "U7Ext",
+  "U6_3CD7",
   "Crt",
   "LibUse",
   "System"
@@ -172,32 +172,32 @@
    "size": 2
   },
   {
-   "unit": "U7Ext",
-   "name": "HdrC",
+   "unit": "U6_3CD7",
+   "name": "W_E1D4",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D4",
    "size": 2
   },
   {
-   "unit": "U7Ext",
-   "name": "HdrB",
+   "unit": "U6_3CD7",
+   "name": "W_E1D6",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D6",
    "size": 2
   },
   {
-   "unit": "U7Ext",
-   "name": "HdrD",
+   "unit": "U6_3CD7",
+   "name": "W_E41C",
    "storage": "var",
    "type": "Word",
    "offset": "0xE41C",
    "size": 2
   },
   {
-   "unit": "U7Ext",
-   "name": "HdrA",
+   "unit": "U6_3CD7",
+   "name": "W_E44A",
    "storage": "var",
    "type": "Word",
    "offset": "0xE44A",

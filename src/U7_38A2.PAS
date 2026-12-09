@@ -25,7 +25,7 @@ var
 
 implementation
 
-uses Crt, U7Ext;
+uses Crt, U6_3CD7;
 
 procedure LoadMacro(var N: Integer);
 var
@@ -35,10 +35,10 @@ begin
   Str(N:0, S);
   Assign(F, 'MACRO.' + S[1]);
   Reset(F, 1);
-  BlockRead(F, HdrA, 2);
-  BlockRead(F, HdrB, 2);
-  BlockRead(F, HdrC, 2);
-  BlockRead(F, HdrD, 2);
+  BlockRead(F, W_E44A, 2);
+  BlockRead(F, W_E1D6, 2);
+  BlockRead(F, W_E1D4, 2);
+  BlockRead(F, W_E41C, 2);
   BlockRead(F, MacroBuf, 1024);
   Close(F);
   if IOResult <> 0 then
@@ -59,11 +59,11 @@ begin
   Str(N:0, S);
   Assign(F, 'MACRO.' + S[1]);
   Rewrite(F, 1);
-  BlockOut(F, HdrA, 2);
-  BlockOut(F, HdrB, 2);
-  BlockOut(F, HdrC, 2);
-  BlockOut(F, HdrD, 2);
-  BlockOut(F, MacroBuf, 1024);
+  WriteBlock(F, W_E44A, 2);
+  WriteBlock(F, W_E1D6, 2);
+  WriteBlock(F, W_E1D4, 2);
+  WriteBlock(F, W_E41C, 2);
+  WriteBlock(F, MacroBuf, 1024);
   Close(F);
   NoSound;
 end;
