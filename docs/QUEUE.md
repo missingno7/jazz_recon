@@ -1,43 +1,47 @@
 # Queue (integrator-maintained; top = next)
 
-State 2026-12-09 (night): every code byte of segments 1-10 is covered by a ledger proof (docs/STATUS.md):
-application 43.6 KB STRICT EXACT, 68.8 KB RELOCATION EQUIVALENT, 77.2 KB PARTIAL; MASI and stock RTL complete.
-All 22 Pascal units compile against src/ (srccheck); U5 is assembled from skeleton slices (probes/skeleton/u5.json).
-Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git history.
+State 2026-12-09: binary matching is complete (every ledger range STRICT EXACT). `src/` alone builds JAZZ.EXE
+(`tools/build_full.py`); the documented post-link step `tools/package.py` makes it byte-identical to the shipped
+file (docs/06 "Distribution packaging"). `tools/verify.py` enforces both. Every change below must keep this.
+Matching-phase findings: docs/COMPILER.md, docs/LEDGER.md, git history.
 
-## Phase 2: source quality (owner decision 2026-12-09)
-Binary matching is closed; the goal now is a coherent, readable, deeply understood source: DEBT.md, provisional
-structures, anonymous variables and fields, uncertain unit boundaries, unexplained constants, matching-specific
-constructs. Every change keeps the full build identical (verify.py enforces it). No invented certainty: where the
-original structure cannot be recovered uniquely, the alternatives are recorded.
+## Phase 2: semantic reconstruction (owner brief 2026-12-09)
+Goal: a competent developer who has never seen the project understands the original game from `src/`, plus short
+documents for the difficult parts. Workstreams: (1) Pascal vs genuine assembly, (2) reconstruction debt,
+(3) data structures, (4) symbols, (5) knowledge base, (6) engine understanding, (7) readability. No invented
+certainty; no bug fixes, modernisation or OpenJazz work. Worker rules: docs/workers/PHASE2.md.
 
-Metrics at the start (2026-12-09): 165 placeholder data names, 7 placeholder routine names, 44 anonymous
-record fields in U6_3CD7, 83 U_/HG_/Gap fillers, 6 `absolute`, 48 Spare locals, 258 BASM statements in Pascal
-routines (forms: ~120 PROVEN hard, ~70 STRONG after a failed Pascal trial), 149 DEBT rows.
+### Metrics
+| | Before wave 10 | After wave 10 |
+|---|---|---|
+| placeholder data names | 165 | 64 |
+| placeholder routine names | 7 | 1 |
+| U_/HG_/Gap fillers | 83 | 47 |
+| `absolute` | 6 | 5 (all U3) |
+| DEBT.md rows | 149 | 62 (triaged: open or genuine) |
+| assembler forms not PROVEN | ~70 | 68 of 188 |
 
-### Running (wave 10)
+"Before" figures were counted ad hoc; compare trends, not single units.
+
+### Running (wave 11, base 3a20c62)
+Each subsystem worker owns whole units (text, locals, types, comments) and writes `engine_<topic>.md`.
 | Worker | Scope | Model |
 |---|---|---|
-| `w10_link` | DS:01BC zero block owner/type; the 3 uses edges without reference; U6A/U6_2CB1 cut | Opus |
-| `w10_recs` | record types: named, typed fields (ActRec, SpanRec, DrawRec, AnimDef, TMenu, ...) | Sonnet |
-| `w10_types` | global variable/constant types (DEBT "type" rows, naming notes) | Sonnet |
-| `w10_debt` | DEBT.md triage against the complete tree; work packages (read-only) | Sonnet |
-| `w10_nm7`, `w10_nm4` | names for the remaining placeholder data (rename lists, applied after source copies) | Sonnet |
+| `w11_player` | U5 U1C U1B U4C: loop order, timing, player physics, camera | Sonnet |
+| `w11_actors` | U8: EventRec/ActRec fields, kind dispatch, lifecycle, bosses | Opus |
+| `w11_shots` | U9 U4D U4A U6A: shots, effects, sprite tables and drawing | Sonnet |
+| `w11_world` | U1A U6_0994 U6_2CB1: level files, tiles, masks, palettes, rendering | Opus |
+| `w11_bonus` | U3: bonus level, projection, memory overlays | Sonnet |
+| `w11_ui` | U2 U4 U4B U7A U7_3530 U7_38A2 JAZZ: menus, saves, macros, scenes, input | Sonnet |
+| `w11_sound` | MASI MASIASM U6B U7B U4E: music, effects, file helpers | Sonnet |
+| `w11_asm` | assembly origin audit: the 68 forms below PROVEN, MASI.PutLong | Opus |
+| `w11_kb` | kb/*.csv against the source; structural checker | Sonnet |
 
-## Binary matching: complete
-`src/` alone builds JAZZ.EXE (`tools/build_full.py`); the documented post-link step `tools/package.py` makes it
-byte-identical to the shipped file (SHA-256), enforced by `tools/verify.py` on every run (docs/06 "Distribution
-packaging"). Every ledger range is STRICT EXACT. From here on every change must keep this.
-
-## Next
-1. ~~PARTIAL -> RELOCATION EQUIVALENT~~ done by the full build. Every PARTIAL has identical bytes; the gap is far
-   calls bound to harness stubs or rejected binds (top targets: DrawText 7:1659 65 sites, Fatal 6:3A7C 50,
-   MASI DrvFn04/26/27/28/15/06 ~80, TextWidth, PlayScene, PlaySfx). Route: the whole-program build (w8_full) binds
-   every call at its real target; otherwise per-harness rebinding with real units (u1a harness: real U7A/U4).
-   Tally script: build/merge/reasons.py (run once; no need to repeat per landing).
-2. **DGROUP initialised data (seg 11, 2,890 B unproven)**: typed constants are proven per unit; the remaining
-   image bytes come with the full build (`verify.py --full`).
-3. **Shared layout debt** (docs/DEBT.md): TMenu tail fields; DrawList 256 vs DrawQueue 128; uses order (MASI before
-   U6_3CD7); unit-private `absolute` aliases; spare locals kept for frame size.
-4. **Locals and parameters**: placeholder locals (U1, U2, Spare...) inside routines; a later naming pass per unit.
-5. **Event-record semantics from data** (doc 13 §13.6 item 2) and G_MAIN/G_EDIT -> Jazz naming (item 5).
+### Next
+1. Land wave 11 (source-editing deliveries first, three-way merge on 3a20c62; rename lists after them).
+2. Install the KB checker in tools/ and the gate if it is quick and has no false positives.
+3. Second pass: U6_3CD7 (shared declarations) as one coherent unit - grouping, types, comments; unit names by
+   responsibility (marked as ours).
+4. Runtime experiments the workers propose, when they settle a specific question.
+5. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?
+6. Retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).
