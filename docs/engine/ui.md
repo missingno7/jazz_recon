@@ -71,6 +71,7 @@ MACRO.<-MacroNo> when the level ends or `MacroState` reaches $3FF; playback (`Ma
 recorded. `MacroKeyInt` replaces INT 9 during a demo: any key aborts it. PROVEN (U3, U5 reader and writer).
 
 ## Scene files (.0SC), used by PlayScene (U7A)
+Decoders, animation timing, text layout and transitions in detail: [visual.md](visual.md).
 Header: `Digital Dimensions` + $1A (19 bytes), Longint `TablePos`, Word `PageCount`, then `PageCount` Longint page
 offsets (from byte 25). At `TablePos`: Word `Count` and `Count + 1` Longint chunk offsets (index 0..Count). A chunk is a
 Word packed size and an RLE stream (palette 768 bytes, or bitmap = word width, word height, pixels). Each page is a
@@ -133,7 +134,7 @@ Word (50 in PLANET.050; read into a scratch variable and not used), `string` pla
 are drawn (PROVEN against PLANET.050: 4300 bytes). 512 stars exist twice (draw and erase slot, one step apart);
 `StarLive` grows and `StarCap` follows. Phases by the frame counter Y (-140..900): stars only up to -20; from -20 the two banner lines zoom in (zoom 2..64 of
 64, the first line sinking to row 187); from 0 the planet grows from 2 to 64 pixels wide; above 350 it accelerates
-to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at Y = 8.
+to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at Y = 7 (planet width 8); timeline and star arithmetic in [visual.md](visual.md).
 
 ## Episode menu (EpisodeMenu, U2)
 Eleven entries: episodes 0..9 and BONUS LEVELS (entry 10, `EpisodeNo` is then set to 999). Direct keys: 1-6 = entries 0-5,
@@ -142,8 +143,8 @@ returns the action code $AF with `Dir - 1` as the entry; arrows move by one with
 episode to `WorldNo` 0, 3, 6, 9, 12, 15, 30, 33, 36, 50 and `BonusMapNo` 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, and the entry is
 available only if LEVEL0.<world> and SPRITES.<world> exist (BONUS.000 for entry 10); others are drawn dim and refused with
 the "episode not available" box. The picture changes with a cross-fade through a grey palette (`Blend`: output pixel =
-`XlatTab[a] + ScratchTab[b]` for the pixels a, b of the old and new picture, tables of grey level * weight / 128 with weights
-growing 0..$7E and falling $80..2, offset $10 for the first); a key or button during the fade cuts it short. Quirk: after the Z key
+`XlatTab[b] + ScratchTab[a]` for the pixels a, b of the old and new picture, tables of grey level * weight / 128: weight 2I (0..$7E)
+and offset $10 for the new picture b, weight $80 - 2I (falling to 2) for the old picture a; details in [visual.md](visual.md)); a key or button during the fade cuts it short. Quirk: after the Z key
 the code clears `Keys[$0B]` (the 0 key) instead of `Keys[$2C]`; harmless because the pick ends the loop. PROVEN (code).
 
 ## Units U2 and U7A

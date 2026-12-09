@@ -117,8 +117,11 @@ begin
     end;
 end;
 
-{ Copies the mode 13h picture in segment Src to the screen in pseudo-random order (multiplicative generator, 65536
-  draws, so some pixels may be left out), waiting for one retrace after every Delay + 1 draws. }
+{ Copies the mode 13h picture in segment Src to the screen, one pixel at a time in a pseudo-random order: state := (state +
+  $2B0F) * $35C5 mod 65536, started from the value of Src, and the pixel at offset state is copied when state < 64000. The
+  generator has full period 65536, so every pixel is drawn exactly once, in 256 passes of 256 steps (steps with state >= 64000
+  draw nothing). After every Delay + 1 passes (256 * (Delay + 1) steps) it waits for the end of one vertical retrace, so the
+  whole picture takes 256 div (Delay + 1) retraces (Delay 8: 28 retraces, about 0.4 s at 70 Hz). }
 procedure Dissolve(Src: Word; Delay: Integer); assembler;
 asm
   push ds
@@ -226,7 +229,9 @@ begin
   end;
 end;
 
-{ Screen wipe: grows a circle outline over the screen, three radii per retrace. }
+{ Screen wipe: grows a circle outline of radius 0, 1, 2 ... 220 around the screen centre (160, 100), copying the picture from
+  Seg; three radii (the next three outlines) per retrace, so 74 retraces (about 1 s at 70 Hz). The outline of radius r covers
+  every pixel at distance r from the centre only roughly (a midpoint circle), and the screen corners are 189 pixels away. }
 procedure CircleWipe(Seg: Word);
 var
   I: Integer;
@@ -527,7 +532,11 @@ asm
   je @2
 end;
 
-{ Blocking fade of CurPalPtr^ to black in Steps + 1 retraces; the sound driver is served meanwhile. }
+{ Blocking fade of the palette CurPalPtr^ to black, in Steps + 1 retraces; the sound driver is served meanwhile. Step I (Steps
+  down to 0) loads the DAC with c * F >> 8 for every component c, F = (256 div Steps) * I, from the original palette each
+  time; step 0 is black. The first step is F = 256 div Steps * Steps (255 for Steps 15, 248 for 31, 252 for 63 and 7), so the
+  first frame is already slightly dark (a component c > 0 gives c - 1 or less). The palette in CurPalPtr^ is left unchanged,
+  and Steps must be below 256. }
 procedure FadeOut(Steps: Word);
 var
   I, J: Integer;
@@ -584,7 +593,10 @@ begin
   SongPlaying := Saved;
 end;
 
-{ Blocking fade from black to the palette Target in Steps + 1 retraces; Target is copied to CurPalPtr^. }
+{ Blocking fade from black to the palette Target, in Steps + 1 retraces, with the arithmetic of FadeOut in rising order: step
+  I = 0..Steps loads c * F >> 8, F = (256 div Steps) * I. The last DAC load is therefore slightly below Target (F = 255, 248,
+  252 for Steps 15, 31, 63: components c > 0 come out as c - 1 or less) until the caller loads the palette itself. Target is
+  then copied to CurPalPtr^. }
 procedure FadeIn(var Target; Steps: Word);
 var
   I, J: Integer;
@@ -650,7 +662,9 @@ begin
   SongPlaying := Saved;
 end;
 
-{ Blocking: in each of 32 retraces moves every component of CurPal by at most 2 towards Target.  Speed is not used. }
+{ Blocking: in each of 32 retraces moves every component of CurPal by 1 towards the same component of Target (the second step
+  in the code can never happen) and loads the DAC with the result; so a colour that differs from Target by more than 32 levels
+  does not arrive. Speed is not used. }
 procedure FadeToPalette(var Target; Speed: Word);
 var
   I, J: Integer;
@@ -715,8 +729,9 @@ begin
     end;
 end;
 
-{ Starts a fade from palette Start to palette Target in Steps + 1 calls of StepFade or StepFadeSync; a negative Steps
-  first waits for retrace.  The 768 bytes after Target are used as work space. }
+{ Starts a fade from palette Start to palette Target in Steps + 1 calls of StepFade or StepFadeSync (one call per frame or per
+  retrace; the fade is done when FadeOn is False); a negative Steps first waits for retrace and runs -Steps steps. The 768
+  bytes after Target are used as work space (the palette on screen is Start + (Target - Start) * F / 256, see StepFade). }
 procedure StartFade(Target, Start: Pointer; Steps: Integer);
 begin
   FadeTarget := Target;
@@ -733,8 +748,9 @@ begin
   FadeOn := True;
 end;
 
-{ One step of the fade; the palette, Start + (Target - Start) * Factor / 256, is worked out first and loaded into the
-  DAC in the retrace.  The last step loads Target itself and copies it to CurPalPtr^. }
+{ One step of the fade (see StepFade), with the palette worked out first; the load into the DAC starts when the current
+  retrace has ended, so callers call WaitRetrace first. The last step, number FadeSteps, loads Target itself and copies it to
+  CurPalPtr^; so this one ends exactly on Target. }
 procedure StepFadeSync;
 var
   Factor: Word;
@@ -825,7 +841,11 @@ begin
   end;
 end;
 
-{ One step of the fade without waiting for retrace: loads the DAC while interpolating. }
+{ One step of the fade without waiting for retrace: loads the DAC while interpolating. Step n (0..FadeSteps) loads, per
+  component, Start + d * F >> 8 with F = (256 div FadeSteps) * n and d = Target - Start taken as an absolute value, added or
+  subtracted by its sign (so the rounding is towards Start). Step 0 is Start, and the last step has F = 255 (FadeSteps 15),
+  248, 252 and so does not quite reach Target in the DAC; at the end Target is copied to CurPalPtr^ but not loaded (callers
+  either load it or continue animating the palette). }
 procedure StepFade;
 var
   Factor: Word;
@@ -906,8 +926,10 @@ asm
   pop ds
 end;
 
-{ For each of 256 colours, scaled by Scale/256, finds the nearest colour of Src (sum of absolute differences) and
-  stores its index in Dest. }
+{ For each of the 256 colours i of Src, scales its three components by Scale / 256 (c * Scale >> 8; $100 keeps them, $80
+  halves them), finds the colour of Src whose sum of absolute component differences is smallest (the lowest index wins a tie,
+  a difference of 1000 or more matches none: colour 0) and stores its index in Dest[i]. Used to darken parts of the screen
+  with RemapRect. }
 procedure MapPalette(var Src: PaletteType; var Dest; Scale: Word);
 var
   R, G, B: Word;

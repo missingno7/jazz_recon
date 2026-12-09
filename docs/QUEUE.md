@@ -35,7 +35,6 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 ### Running (wave 14)
 | Worker | Scope | Model |
 |---|---|---|
-| `w14_visual` | visuals and asset decoding: what is computed, apart from how VGA does it | Sonnet |
 
 ### Next
 1. Land wave 14.

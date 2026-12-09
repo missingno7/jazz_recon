@@ -131,10 +131,13 @@ procedure BonusStats; forward;
 
 { ======== Holiday snow: 512 flakes falling over the menu picture ======== }
 
-{ Holiday-season snow: gives flake I a random start. Flakes 0..255 are the slow layer (1 pixel per step), 256..511 the
-  fast layer (2 pixels per step). DropBaseX is the base column (x + x div 4 gives 0..318), DropState the wobble state:
-  bits 0-9 a sine index, bits 10-13 the wobble step (minus 8); once bit 14 is set the low bits are the column of a flake
-  that slides down over the picture instead. }
+{ Holiday-season snow: gives flake I a random start. Flakes 0..255 are the slow layer (1 pixel per step), 256..511 the fast
+  layer (2 pixels per step); a step is one StepDrops call, made by every DrawTitleFx.
+  DropBaseX is the base column (x + x div 4 gives 0..318), DropState the wobble state: bits 0-9 the sine phase (1024 per
+  turn), bits 10-13 the phase speed plus 8, so the phase moves by (bits - 8) per step. Seeding draws 12 bits, so the speed is
+  always -8..-5: every flake sways the same way, a full sine period every 128..205 steps. The flake is drawn at column base +
+  16 sin(phase), clamped to 0..319, in row DropY (0..199). Once bit 14 of DropState is set the low bits are the column of a
+  flake that slides down over the picture instead. }
 procedure SeedDrop(I: Integer);
 begin
   DropY[I] := Random(190);
@@ -215,10 +218,13 @@ begin
     end;
 end;
 
-{ One animation step of the snow (holiday season only). A falling flake follows a sine path, draws one $F7 pixel on the
-  visible page and remembers the pixel it covers (DropSaved, $EF = none). Slow-layer flakes that meet a picture pixel
-  (colour above 15) slide down over it diagonally; on the last row, or when blocked, they settle as permanent $F7 pixels
-  (Splat), also in the page copies when SplatBackPages is set. }
+{ One animation step of the snow (holiday season only). A falling flake draws one white pixel ($F7, palette entry 63, 63, 63)
+  on the visible page and remembers the pixel it covers (DropSaved, $EF = none); the next step puts that pixel back before the
+  flake moves. A flake that has left the bottom (row > 199) restarts at the top (RespawnDrop, row 0..9).
+  A slow-layer flake that would land on a picture pixel (colour above 15, that is not plasma) switches to sliding: each step
+  it moves one row down, or one row down and one column aside, into pixels below 16; when it cannot (or on the last row) it
+  settles (Splat) as a permanent $F7 pixel in the visible page and page 6 (and in pages 7 and 8 when SplatBackPages), but only
+  onto a pixel below $10. Fast-layer flakes never slide or settle. }
 procedure StepDrops;
 
   procedure Splat(Pos: Word);
@@ -341,8 +347,14 @@ end;
 
 { ======== Title effect: plasma colour animation of the menu picture ======== }
 
-{ Builds the 256 x 256 sine-sum texture of the title effect in the segment Page, restarts the effect and, in the
-  holiday season, the snow. }
+{ Builds the 256 x 256 sine-sum texture of the title effect in the segment Page (the byte of column c, row r is at offset
+  Random(128) + 256 r + c, wrapping inside the segment), restarts the effect (TitleFxFrame 0) and, in the holiday season, the
+  snow.
+  With x = c - 128 and y = r - 128 (-128..127), dx = |x| shr 1 and dy = |y| shr 1 (0..64) and S = SinTab (round(32767 sin(2 pi
+  i / 1024))):
+    texel = (S[(dx * dy) and 3FFh] + S[(16 x + 256) and 3FFh] + S[16 y and 3FFh]) div 4096
+  The sum is a 16-bit Integer (it can wrap) and div truncates towards zero, so a texel is -8..7, stored as a byte. The first
+  term is a radial moire, the others a cosine over 64 columns and a sine over 64 rows. Only the low 4 bits matter later. }
 procedure DrawPlasma(Page: Word);
 
   function ISqrt(N: Longint): Integer; assembler;
@@ -389,11 +401,19 @@ begin
     InitDrops;
 end;
 
-{ One frame of the animated title background, followed by a snow step in the holiday season. Waits for the next
-  SubSecond change first, which paces every menu loop. Two windows of the plasma texture (segscr[5], positions driven by
-  slow sin/cos paths of TitleFxFrame) are added and masked to colour indices 0..15, and written into Page wherever the
-  menu picture page (segscr[6], read through FS) has an index below 16 in both pixels. Only every second scan line is
-  drawn per frame (TitleFxFrame bit 0). }
+{ One frame of the animated title background, followed by a snow step in the holiday season. First waits for the 70 Hz tick
+  counter SubSecond to change (at most one frame per tick, which paces every menu loop).
+  The effect only recolours: where the menu picture (segscr[6], read through FS) has the colour indices 0..15, which are a
+  ping-pong ramp of one hue (0..8..1 in the palette), the plasma colour (T1 + T2) and 15 is written; the other pixels are not
+  touched. T1 and T2 are texels of the texture of DrawPlasma (segscr[5]) read through two 160 x 100 windows whose origins
+  (column, row) move with f = TitleFxFrame (radians, Real arithmetic):
+    window 1: (round(48 + 48 cos(f / 256)), round(48 + 47 sin(f / 192)))
+    window 2: (round(48 + 48 sin(f / 144)), round(48 + 47 cos(f / 128)))
+  Window row k, byte j colours the screen pixel pair (2j, 2j + 1) of scan line 2k + (f and 1): the windows are stretched 2
+  times horizontally, and only one scan line of each pair is written per call (the parity alternates), so a picture takes 2
+  calls and the two interleaved halves come from window positions one frame apart.
+  The test is one word compare per pixel pair: the pair is recoloured unless its right pixel is above 15, or is 15 with the
+  left one above 15; so a pair with a left pixel above 15 and a right pixel below 15 loses the left one. }
 procedure DrawTitleFx(Page: Word);
 var
   A, B: Integer;
@@ -615,9 +635,10 @@ begin
   FillChar(Keys, SizeOf(Keys), 0);
 end;
 
-{ Exit effect on the DOS text screen: a one-column highlight (foreground colour 15 on the old attribute) sweeps from
-  left to right, one column per vertical retrace; the previous column is restored from ScrollColSave. Ends at the right
-  edge or at a key press. }
+{ Exit effect on the DOS text screen (80 x 25 character and attribute cells): a slanted one-cell stroke moves from left to
+  right, one step per vertical retrace, 90 steps. In step s the cell of row r (0..24) at column s - r is highlighted (only
+  columns 0..79): foreground colour 15 on its old background. The cells of the previous step are restored from ScrollColSave
+  first. Ends after the last step or at a key press (tested from the second step on). }
 procedure SweepTextHighlight; assembler;
 asm
   mov KeyPressed,0
@@ -679,9 +700,11 @@ asm
 @9:
 end;
 
-{ Leaves the program: fades music and sound effects out, shuts the sound driver, shows the text screen ENDING.000 (4000
-  bytes of character/attribute pairs, obfuscated per byte as (b - c) xor c with c the low byte of the loop counter),
-  prints the DOS prompt reconstructed from the PROMPT variable ($P$G only, else empty) and halts. }
+{ Leaves the program: fades the music and effects volumes out (-8 per retrace, down to 1), shuts the sound driver, shows the
+  text screen ENDING.000 (4000 bytes of character and attribute pairs, stored obfuscated: screen byte i is (b - c) xor c, with
+  b the file byte and c = (4000 - i) and $FF), writes a DOS prompt on the bottom line (only when PROMPT is $P$G: the directory
+  of the program with the last backslash replaced by >, else nothing), runs the highlight sweep (SweepTextHighlight), puts the
+  cursor one line up and halts. }
 procedure ExitScreen;
 var
   I, J: Word;
@@ -769,10 +792,17 @@ end;
 
 { ======== Level flow: loading banner, menu music, LevelEndFlow ======== }
 
-{ Draws the loading banner in the top bar of the split screen and programs its palette ($F0.. gradient). Kind: 0 normal
-  level ("loading <planet> level <n>"; the planet name is the first string of PLANET.nnn; worlds $32..$34 are the three
-  Holiday Hare worlds, world $32 also holds the secret level), 1 secret level, 2 bonus level (adds "collect all gems",
-  numbered from BonusMapNo mod 3), 3 level skip. }
+{ Draws the loading banner on a cleared screen (all four planes 0; colour 1 is set to black) and sets the palette it needs:
+  colours $F0..$F7 become a grey ramp (4, $C, $15, $1D, $26, $2E, $37, $3F in all three components), which are the pixel
+  values of the FONTMN2 glyphs. A black bar (colour 1) 28 rows high is filled at row 116 (52 rows at row 68 for the bonus
+  level) and the title, drawn centred (x = 160 - width div 2) into a 336 x 22 buffer of colour 1, is copied to row 120 (bonus
+  level: row 72, and a second line "collect all gems" at row 94). The bonus level uses display start 0, the others the split
+  screen.
+  Kind 0 is a normal level: "loading <planet> level <n>", with the planet name (lower case) from the first string of
+  PLANET.nnn and the level number in words (one to seven; none above); worlds $32..$34 are the Holiday Hare worlds, "level
+  one", two and three, and in world $32 every level but 0 is "secret level" (no "loading"); a planet name beginning with
+  "boss" gives "loading boss level". Kind 1 is "loading secret level", 2 "loading bonus level one/two/three" (BonusMapNo mod
+  3), 3 "skipping level". }
 procedure ShowLevelTitle(Kind: Integer);
 var
   I: Integer;
@@ -1378,9 +1408,13 @@ end;
 
 { ======== Menu screen: MENU.000 picture, panels and item boxes ======== }
 
-{ Reads MENU.000, five RLE chunks per variant: the file holds the palette and two pictures of the normal main menu
-  (normal and highlighted, pages 7 and 8) followed by the same three chunks for the holiday variant (HolidaySeason
-  skips the other set), then the palette and the picture shared by the difficulty and episode screens (segscr[9]). }
+{ Reads MENU.000, 20 run-length chunks: [0] palette (768 bytes), [1] main menu picture (320 x 200), [2] the same with the item
+  boxes drawn highlighted (the box of the selected item is copied from it), [3..5] palette and the two pictures of the holiday
+  variant (grey instead of blue), [6] palette and [7] picture shared by the difficulty and episode screens (the four
+  portraits, see TransitionEffect), [8] palette of the episode screen and [9..19] the eleven episode pictures (134 x 110
+  pixels each, read by EpisodeMenu).
+  Here the variant selected by HolidaySeason goes to LevelPal and pages 7 (normal) and 8 (highlighted), the other is skipped,
+  then [6] to SkyPal[0] and [7] to page 9. }
 procedure LoadMenuPicture;
 var
   F: File;
@@ -1530,7 +1564,9 @@ begin
   end;
 end;
 
-{ Dialog panel: dark body, bevelled frame, border and 21 pixel title bar darkened through XlatTab. }
+{ Dialog panel: body $10, bevelled frame ($F1 light, $F2 dark) and the border and the 21 pixel title bar darkened by remapping
+  the picture underneath through XlatTab (InitMenuScreen: every colour becomes the palette entry nearest to half its
+  brightness (MapPalette scale $80), the plasma colours 0..15 become $22). }
 procedure DrawPanel(L, T, R, B: Integer);
 begin
   FillRect(L + 4, T + $15, R - 4, B - 4, $10);
@@ -2154,8 +2190,11 @@ begin
     InfoBox('error', 'WRITE PROTECTED FILE', 'CANT WRITE HISCORES');
 end;
 
-{ Draws the table, one line per episode (letter, name, score). A score above 999 gets a dot before its last three
-  digits, above 999999 it is shown as "x.nn MIL"; a negative score is shown as HACKED. }
+{ Draws the table on a panel: a header (episode, name, score), then one line per episode 0..9 (the episode letter centred at x
+  = 54, the name at x = 94, the score right aligned at x = 292), 12 rows apart from row 60. The score is shown as its decimal
+  digits, with a dot before the last three digits when there are 4 to 6 and from 7 digits on as the leading digits, a dot, the
+  next two digits and " MIL"; a negative score is meant to read HACKED, but its 6 letters take the 4 to 6 digit path and come
+  out as HAC.KED. }
 procedure DrawHiScores;
 var
   W, I, Ofs: Integer;
@@ -2876,11 +2915,12 @@ begin
   Mem[DrawSeg: (X2 - 4) + (Y2 - 4) * 320] := $38;
 end;
 
-{ Difficulty screen: EASY, MEDIUM, HARD, TURBO (DifficultyLevel 0..3, initially 1), each with a portrait from segscr[9].
-  Moving the choice morphs the old portrait into the new one (TransitionEffect mode 0), Enter dissolves the screen (mode
-  2); Esc sets DifficultyLevel to $FF and dissolves differently (mode 1). TURBO sets UseUnchain, which makes
-  U7B.SetUpVideoMode choose the 70 Hz mode instead of 59.7 Hz: a pass of the level loop is one retrace, so Turbo then
-  plays 17% faster (the mode is not set again after a planet approach, which ends in SetModeX). }
+{ Difficulty screen: EASY, MEDIUM, HARD, TURBO (DifficultyLevel 0..3, initially 1), each with a portrait from segscr[9] (128 x
+  99 pixels, colour 0 transparent, in the 160 x 100 cell at column (n and 1) * 160 + 20, row ((n and 3) shr 1) * 100). Moving
+  the choice morphs the old portrait into the new one (TransitionEffect mode 0), Enter dissolves the screen (mode 2); Esc sets
+  DifficultyLevel to $FF and dissolves differently (mode 1). TURBO sets UseUnchain, which makes U7B.SetUpVideoMode choose the
+  70 Hz mode instead of 59.7 Hz: a pass of the level loop is one retrace, so Turbo then plays 17% faster (the mode is not set
+  again after a planet approach, which ends in SetModeX). }
 procedure SelectDifficulty;
 var
   Dir: Integer;
@@ -2891,6 +2931,19 @@ var
   Pad2: array[0..2] of Word; { unused, keeps the frame layout }
   A, B, T: Integer;
 
+  { Animates the portrait box (128 x 98 pixels at screen offset Ofs) in 32 frames. X and Y are the offsets in page 9 of the
+    old and the new portrait (Y unused in modes 1 and 2). Every frame starts as a copy of the background box (page 6); then
+    every opaque pixel of the old portrait is moved along a straight line over the 32 frames, in steps of 1/32 of the line
+    (LineGradient: frame k holds the pixel after k + 1 steps, so the last frame is at the end of the line; the colour index is
+    interpolated the same way). Frames are 128 pixels wide, 100 rows, 12800 bytes each, frame k in BufSeg[k div 5] at (k mod
+    5) * $3200. Then the frames are shown in turn, one per retrace (0.46 s at 70 Hz).
+      mode 0 (the choice moved): the line goes to a pixel of the new portrait; both portraits are scanned in a shuffled order
+        (ScratchTab: permutations of the columns and rows) and the scan of the portrait with fewer pixels is restarted, so
+        that
+        every pixel of both is used;
+      mode 1 (Esc): each pixel flies, colour unchanged, to a random point of the box border (left or right edge at a random
+        row, or top or bottom row at a random column);
+      mode 2 (Enter): each pixel flies, colour unchanged, to the middle of the box (64, 50). }
   procedure TransitionEffect(Mode, Ofs, X, Y: Word);
   var
     SrcSeg: Word;
@@ -3885,10 +3938,14 @@ end;
 
 { ======== Episode selection ======== }
 
-{ Episode selection with 11 entries (10 episodes and BONUS LEVELS). Up/down or the letters 1-6, A, B, C, X, Z select,
-  Enter accepts; unavailable episodes are drawn dim and refused with the order message. BONUS LEVELS sets EpisodeNo to
-  999. Holding F10, F11 and F12 together plays that episode's ending scene instead (CheatEpisode = EpisodeNo + $FF).
-  The picture changes with a cross-fade through a grey palette (Blend). }
+{ Episode selection with 11 entries (10 episodes and BONUS LEVELS). Up/down or the letters 1-6, A, B, C, X, Z select, Enter
+  accepts; unavailable episodes are drawn dim and refused with the order message. BONUS LEVELS sets EpisodeNo to 999. Holding
+  F10, F11 and F12 together plays that episode's ending scene instead (CheatEpisode = EpisodeNo + $FF).
+  The picture (134 x 110 pixels at column 164, row 50; MENU.000 chunks 9..19, four per segment of segscr[2..4] at (n and 3) *
+  $3E80) changes with a cross-fade through a grey palette: GrayPalette moves the picture colours $50..$EF towards grey in 32
+  retraces, Blend frames follow until 64 timer ticks have passed (the loop adds the ticks elapsed since its last pass; a key
+  or button cuts it short), the new picture is drawn and RestorePalette moves the colours back to the picture palette in 32
+  retraces. }
 procedure EpisodeMenu;
 var
   F: File;
@@ -3905,6 +3962,11 @@ var
   Gray: array[0..255] of Byte;
   Avail: array[0..10] of Boolean;
 
+  { One frame of the cross-fade: for each pixel of the 134 x 110 picture (136 per row are processed) the screen at DstOfs gets
+    the colour $10 + (gB * MulA) div 128 + (gA * MulB) div 128, with gA and gB the grey levels g = (30 R + 59 G + 11 B) div
+    100 (0..63) of the pixel in A (SegA, the old picture, read SrcOfs bytes further on, so the old picture slides sideways)
+    and in B (SegB, the new picture); palette entries $10..$4F are a grey ramp. The caller uses MulA = 2 I and MulB = 128 - 2
+    I, I rising from 0 to 63. }
   procedure Blend(SegA, SegB, DstOfs, SrcOfs: Word; MulA, MulB: Byte);
   var
     Spare, J: Integer;
@@ -4114,6 +4176,9 @@ var
       EpisodeAvailable := False;
   end;
 
+  { Moves the picture colours (palette entries $50..$EF of the episode palette) towards grey, g = (30 R + 59 G + 11 B) div 100
+    in all three components, by one DAC level per retrace for 32 retraces (FadeToPalette), so a component further than 32
+    levels from g does not arrive; the other colours stay. }
   procedure GrayPalette;
   var
     J: Integer;
@@ -4138,6 +4203,8 @@ var
     FadeToPalette(Pal457C, $10);
   end;
 
+  { Highlights episode entry Idx: the 146 x 15 pixels at (MenuX + 6, MenuY + 2) become Delta - (pixel and 7), a reversed ramp:
+    $F7 - v (colours $F0..$F7) for Delta -9, an available episode, $FF - v ($F8..$FF) for Delta -1. }
   procedure Highlight(Idx, Delta: Integer); assembler;
   asm
     mov es,DrawSeg

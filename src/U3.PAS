@@ -4903,7 +4903,10 @@ asm
   out dx, ax
 end;
 
-{ Sky colour per screen row above the horizon (four pixels per dword, code-resident table read by DrawSky). }
+{ Sky colour per screen line above the horizon (four pixels per dword, code-resident table read by DrawSky): lines 0..52 use
+  colour 0, line 52 + k (k = 1..43) the colour $7F + k, so $80 at line 53 rising by one per line to $AA at line 95; the
+  entries after line 95 are never read. The colours $80..$AA are a gradient of the tile set's palette (CDBONUS1: (1, 0, 0) at
+  $80 to (55, 42, 53) at $AA, 6-bit values). }
 procedure SkyRows; assembler;
 asm
   dd 0, 0, 0, 0, 0, 0, 0, 0
@@ -5146,8 +5149,12 @@ begin
   UpdateFloorTexture;
 end;
 
-{ Colour cycling: rotates five 16-colour ranges of CurPal and sends colours 192..255 and 112..127 to the DAC
-  (unless a fade is running). }
+{ Colour cycling once per frame: the five 16-colour ranges $70, $C0, $D0, $E0 and $F0 of CurPal are rotated and colours
+  $C0..$FF and $70..$7F are sent to the DAC (unless a fade is running, which loads the DAC itself). A step of Rotate(Base)
+  copies colour k + 1 to colour k for k = 0..14 and then colour 0, which is by now the old colour 1, to colour 15: after the
+  first step the original colour 0 of the range is gone and the range is a ring of its colours 1..15 (one place per frame, a
+  period of 15 frames) with colour 15 repeated as colour 0. In the shipped tile set CDBONUS1 the ranges $70 and $D0 hold one
+  colour, so the visible rings are $C0 (yellow ramp), $E0 (green up and down) and $F0 (red to yellow). }
 procedure CyclePalette;
 var
   P: Word;

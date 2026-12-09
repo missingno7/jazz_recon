@@ -14,6 +14,7 @@ these pages do not repeat it.
 | [world.md](world.md) | level files, tiles, collision, palettes, scrolling and rendering | U1A U6_0994 U6_2CB1 |
 | [bonus.md](bonus.md) | bonus stage | U3 |
 | [ui.md](ui.md) | menus, configuration, saves, demos, scenes, fonts, keyboard and joystick | U2 U4 U4B U7A U7_3530 U7_38A2 |
+| [visual.md](visual.md) | what the visual effects compute: fades, plasma and snow, cross-fades, scenes, approach screen, asset pixels, palette animation | U2 U4 U7A U6_2CB1 U6_0994 U1A U4A |
 | [sound.md](sound.md) | sound drivers, music, effects, PC speaker; video mode switch | MASI U6B U7B U4E |
 
 Start with player.md (units, timing, order of one frame); the other pages use its terms. The Pascal arithmetic conventions

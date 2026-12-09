@@ -68,9 +68,29 @@ implementation
 
 uses U6_2CB1, U6_3CD7, U7A;
 
-{ Palette animation, once per frame: first the colours of the theme, then in every second frame the cycling colours
-  70h..7Eh (a ring of 4, one of 8 and one of 3) and, in water themes with water in the window, F0h..FEh.  Colours go to
-  CurPal and, unless a fade is running, which loads the DAC itself, straight to the DAC. }
+{ Palette animation, once per frame (nothing when ColorAnimOn is 0, or when Test8086 = 2 at detail level 0): first the colours
+  of the theme, then in every second frame (FrameParity <> 0) the cycling colours 70h..7Eh and, in water themes with water in
+  the window, F0h..FEh. Colours go to CurPal and, unless a fade is running, which loads the DAC itself, straight to the DAC.
+  The two loops of each load (ColorAnimSlow) write the same values. T = GameTick (+1 per frame), BasePal = the level palette
+  as loaded, all colours are 6-bit DAC values:
+  ThemeDeepWater: with d = ScrollY - WaterLevel >= 0 (nothing otherwise): Light = 255 - d div 2 (0 when d > 510); colours
+  80h..EFh := BasePal * Light / 256, colour FFh := (0, 0, 63 * Light / 256) (a blue that darkens with depth).
+  ThemeSkyGradient (only when ScrollDirty or a fade is on): colours 9Ch..FFh (100) := entries Row div 3 .. + 99 of the sky
+  table SkyPal[0], Row = max(0, ScrollY - 10), starting at colour RowShade[Row] and wrapping from FFh to 9Ch. A pixel row r of
+  the level has the colour 9Ch + (r div 2) mod 100 (RowShade), so the sky entry at window row d is Row div 3 + d div 2: the
+  sky moves 2 rows when the level moves 3, a parallax of 2/3.
+  ThemePatternSky: colours 80h..BFh, an 8 x 8 pattern: CurPal[80h + 8 ((n + ScrollY div 4) and 7) + ((m + ScrollX div 4) and
+  7)] := BasePal[80h + m + 8 n] (the pattern shifts by one colour per 4 pixels of scrolling, torus-like); colours C0h..DFh
+  (32) cycle: CurPal[C0h + k] := BasePal[C0h + (T + k) and 1Fh].
+  ThemeDiagonalSky: colours 80h..9Fh: CurPal[80h + ((ScrollX div 2 + k + ScrollY) and 1Fh)] := BasePal[80h + k] (diagonal
+  bands, one colour per 2 pixels of horizontal and 1 of vertical scrolling); colours A0h..BFh and C0h..DFh cycle like the C0h
+  ring above (A0h + (T + k) and 1Fh in its own range), one colour per frame.
+  ThemeCyclingSky: the same two cycles, and colours 80h..9Fh cycle as well: CurPal[80h + k] := BasePal[80h + (T + k) and 1Fh].
+  The other themes have no animation of their own.
+  Cycling rings, every second frame: CycleStep advances by $10 (colours of CyclePal) and wraps from $70 to 0 (8 phases, so a
+  ring moves once per 2 frames). The phase table (built by LoadLevel) rotates the 4 colours 70h..73h, the 8 colours 74h..7Bh
+  and the 3 colours 7Ch..7Eh by one place per phase, the 3-ring too (8 phases are not a multiple of 3, so it jumps back at the
+  wrap from phase 7 to 0). F0h..FEh the same, from the same CyclePal rows + 80h, when ScrollY + 167 >= WaterLevel. }
 procedure AnimateLevelPalette;
 type
   PalBytes = array[0..767] of Byte;

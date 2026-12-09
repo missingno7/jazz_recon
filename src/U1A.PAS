@@ -1132,7 +1132,11 @@ begin
   if Size <> 0 then Fatal(6, '');
 end;
 
-{ Loads everything for a level and adjusts the animations to its sprites. }
+{ Loads everything for a level and adjusts the animations to its sprites. Every animation 0..127 gets: FootOfs 31 when 0, at
+  most 19 frames, Next 0 when above 127; a frame number above FrameOffCount (no such frame in the files) becomes $FF (nothing
+  drawn), otherwise the placement bytes FrameOffX/FrameOffY of that frame are added to the animation's OffX/OffY of the frame
+  (columns and pixels, as the draw queue wants them). Animation 128 is one invisible frame ($FE, 8 x 32 pixels, as large as a
+  block); the animations of spring events get $FE for their empty frames, so that they can be touched in every frame. }
 procedure LoadWorld(Episode, Level: Integer);
 var
   Unused2: Word; { keeps frame size }

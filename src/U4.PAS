@@ -21,8 +21,10 @@ implementation
 
 uses Crt, U6_3CD7, U6_2CB1, U7B, MASI, U7_3530, U1C, U6B, U7A;
 
-{ Draws the planet bitmap Src (64 pixels wide) stretched to W x H pixels, centred on the screen. Fixed point 16.16 steps,
-  two pixels per store; the source height is 51 rows. }
+{ Draws the planet bitmap Src (64 pixels wide, rows 0..50 used; the colour indexes are copied, 0 is not transparent) stretched
+  to W x H pixels, centred on the screen (columns 160 - W div 2 on, rows 100 - H div 2 on), with nearest-pixel sampling:
+  output pixel (i, j) takes the source pixel (i * 64 div W, j * 51 div H) (16.16 fixed point, the steps are 64 / W and 51 /
+  H). Pixels are stored in pairs, so an odd W is drawn one pixel narrower. Nothing is drawn when W or H is below 2. }
 procedure ScalePlanet(var Src; W, H: Word);
 var
   Skip: Integer;
@@ -81,8 +83,9 @@ begin
   end;
 end;
 
-{ The same stretch for a banner image of SrcW x SrcH pixels (row stride 320), centred horizontally at row CenterY and
-  framed above and below by a row of colour $FF. }
+{ The same stretch for a banner image of SrcW x SrcH pixels (row stride 320, colour 0 and every other value copied), centred
+  horizontally at row CenterY, in W x H pixels, and framed above and below by a row of colour $FF (the background colour,
+  which erases what the previous, smaller picture left). }
 procedure ScaleBanner(var Src; CenterY, SrcW, SrcH, W, H: Word);
 var
   Skip: Integer;
@@ -154,9 +157,11 @@ begin
   end;
 end;
 
-{ Star I (0..511) gets a random position in one of the four quadrants (|x| and |y| from 32 up) and depth 150..399.
-  Every star exists twice: slot I is the one being erased, slot I + 512 the one being drawn (same position, depth
-  lagging behind). }
+{ Star I (0..511) gets a random position in one of the four quadrants (|x| and |y| from 32 to 281; the quadrant x > 0, y < 0
+  has 2 chances in 5, the others 1 in 5) and a depth z of 150..399. Every star exists twice: slot I is the one that erases,
+  slot I + 512 the one that draws (same position, depth lagging behind). A star at depth z and position (x, y) is shown at the
+  screen point (x * 256 div z + 160, y * 256 div z + 100) with the multiplication wrapped to 16 bits (x shl 8 is a 16-bit
+  Integer, so |x| >= 128 gives a wrong sign and magnitude, which is part of the look). }
 procedure InitStar(I: Integer);
 var
   Spare: Integer; { unused, keeps the frame layout }
@@ -194,7 +199,13 @@ begin
   StarZ^[I + 1 + $1FF] := 500;
 end;
 
-{ Draws a star at screen position X, Y; the depth Z selects its size and brightness. }
+{ Draws a star at screen position X, Y by arithmetic on the pixels under it: each pixel that it covers with the value v gets
+  (v shr 7) * k added (byte wrap), k being 1 or 2, that is: pixels with bit 7 set (the background $FF and the cyan ramp
+  $F0..$FE of the planet palette) are changed, pixels below $80 (the planet and the banners) are not. The pattern depends on
+  the depth Z: from 400 up one pixel (k 1), from 300 one pixel (k 2), from 200 a 2 x 2 block, from 100 a plus of 5 pixels
+  centred one row above (X, Y - 1), below 100 a diamond of 13 pixels of radius 2 centred two rows above (k = 2 everywhere
+  except 1 for the farthest pixel and for the right and lower left pixels of the 2 x 2 block). UnplotStar subtracts the same
+  quantities. }
 procedure PlotStar(X, Y, Z: Integer); assembler;
 asm
   mov es, SegA000
@@ -319,7 +330,9 @@ asm
 @End:
 end;
 
-{ Undoes PlotStar by the reverse arithmetic on the pixels it changed, so the picture below survives. }
+{ Undoes PlotStar by the reverse arithmetic (subtracting (v shr 7) * k from the same pixels), which restores the pixels of a
+  plotted star only if they still have bit 7 set when the subtraction is made (an updated value with bit 7 clear stays, so the
+  trail is part of the effect). }
 procedure UnplotStar(X, Y, Z: Integer); assembler;
 asm
   mov es, SegA000
@@ -444,8 +457,13 @@ asm
 @End:
 end;
 
-{ Moves the star field one step towards the viewer (depth minus Speed), projected as x * 256 div z + 160. Stars that
-  leave the screen or pass the viewer are recycled while StarLive <= StarCap, otherwise retired (depth -1). }
+{ Moves the star field one step towards the viewer (depth minus Speed = 2 per call) for stars 0..StarLive: the erase slot is
+  unplotted at its old position (if the old depth was positive and the projected point on the screen, columns 3..316 and rows
+  2..197), the draw slot follows the erase slot at a lag of 16 depth units (it stays where it is until its depth is at least
+  that of the erase slot + 16 and, after that, moves each call) and is drawn at the new point. Stars that leave the screen or
+  pass the viewer (depth <= 0) are recycled by parking them at depth 500, where they are neither moved in nor drawn, while
+  StarLive <= StarCap; otherwise they are retired (depth -1) and the live count goes down. ShowApproach raises StarCap by 2
+  and StarLive by 1 per pass (up to 509), so the field fills over about 480 passes. }
 procedure UpdateStars;
 var
   Z, Spare, SX, SY, I, J, Left: Integer;
@@ -531,10 +549,21 @@ begin
   end;
 end;
 
-{ "NOW APPROACHING <planet>" screen of planet N (PLANET.nnn, layout in the engine notes): a star field, the two banner
-  lines zooming in, then the planet growing to 200 pixels width with a sound effect; ends at the end of the animation or
-  on Esc. Y is the frame counter (-140..900) that selects the phase: stars only, stars and banner zoom, planet grows
-  (Y > 0), final planet zoom (Y > 350). }
+{ The "NOW APPROACHING <planet>" screen of planet N (PLANET.nnn: 16-bit count, planet name as a string, a 768 byte palette in
+  the 6-bit DAC range, then the 64 x 55 byte planet bitmap, the layout is in docs/engine/ui.md): the stars rush towards the
+  viewer, the planet name zooms in from the middle and moves down to row 187, "NOW APPROACHING" zooms in and moves up to row
+  11, then the planet grows from the middle and finally rushes towards the viewer; ends when it has grown past 200 pixels,
+  after at most 900 steps, or on Esc. The palette of the file is loaded with colour 255 forced to black, and the banner pixels
+  (palette $C0 + 2 * value) and the planet use the file's colours.
+  Y is the step counter, -140 .. 900, one step per pass of the loop, that selects the phase and which is advanced at most once
+  per timer tick (70 Hz; on a slower machine a pass takes longer and the star count StarCap goes down by 3 per pass to 100, on
+  a faster one the loop waits for the tick and StarCap goes up by 2): Y < -20 only stars; Y -20..350 stars and the banners
+  (Zoom 2 to 64 in steps of 1, so the banners reach full size after 62 passes; the name banner moves down 1 row per pass from
+  row 120, the other up with the zoom from row 73); from Y > 0 also the planet, Pos 2..64 pixels wide (+1 per pass; sound
+  effect 9 at width 8, with its pitch set to 3000, Pos * 51 div 64 rows); Y > 350 final rush: Y becomes 701 once (sound effect
+  1), then each pass Accel += Dt (the ticks elapsed in the pass, at least 1) and Pos += Accel, the planet drawn Pos wide,
+  until Pos > 200 (about 17 passes). The loop then waits for a retrace, loads the DAC with white (all 256 colours 63, 63, 63)
+  and clears the screen, so that the level starts by a fade in from white. }
 procedure ShowApproach(N: Integer);
 var
   Cnt, Pos: Integer;
