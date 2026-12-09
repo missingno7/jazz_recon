@@ -101,7 +101,12 @@ def check(K):
             continue
         h = hdr[0]
         if h['ptype'] == 'record':
-            fields = sorted((int(x['offset']), int(x['size'] or 0), x) for x in rs if x['member'] and x['offset'] != '')
+            # members of a variant part (note "variant N: ...") alias the fixed layout: they only have to lie inside it
+            fields = sorted(((int(x['offset']), int(x['size'] or 0), x) for x in rs if x['member'] and x['offset'] != ''
+                             and not x['note'].startswith('variant ')), key=lambda f: f[:2])
+            for x in rs:
+                if x['note'].startswith('variant ') and h['size'] and int(x['offset']) + int(x['size'] or 0) > int(h['size']):
+                    err.append(f"types.csv:{x['_line']}: {t}.{x['member']} lies outside the record")
             end = 0
             for off, size, x in fields:
                 if off < end:

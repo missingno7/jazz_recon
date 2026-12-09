@@ -122,7 +122,7 @@ begin
       MoveBytes(EventDefs[Kind], ActorTab[I], 32);
       with ActorTab[I] do
       begin
-        Idx := I;
+        EventNo := I;
         PlatformActor := I;
         AnimFrame := 0;
         Facing := Dir;
@@ -756,7 +756,7 @@ begin
                         NewFx0(ActX, ActY, -1, 0, Par19);
                       Dec(Par17);
                       ActorUsed[J] := 1;
-                      Hitpoints := EventDefs[Idx].Hitpoints;
+                      Hitpoints := EventDefs[EventNo].Hitpoints;
                     end
                     else
                     begin

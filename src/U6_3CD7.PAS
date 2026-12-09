@@ -35,8 +35,29 @@ type
     BackOfs, VisOfs: Word;
   end;
   SinArr = array[0..1023] of Integer;
-  { Event template (32 bytes, one per event number in the level file); the first 32 bytes of ActRec are a copy of
-    it. Field names follow the editor's event fields where the role matches; Par16..Par1B are kind-dependent. }
+  { Level event (32 bytes), one per event number 1..126 of the level file: the template a tile's event number starts
+    an actor from, or the parameters of a tile that acts by itself (wind, tubes, translucent tiles).
+      Difficulty   spawns from this DifficultyLevel up; 3 = easy and turbo, 4 = normal only, 5 = easy and normal
+      Shots        shots until the actor stops firing, 0 = no limit (0 in all known levels)
+      Tint         loaded as 0 or $80: draw in the second sprite pass, in front of the foreground tiles
+      FxAnim       animation that rises from a collected pickup, 0 = none
+      IntelType    movement kind (itXxx), Modifier: effect on the hero (mdXxx or a pickup number, CollectPickup)
+      WalkL/WalkR  animations shown for Facing < 0 / >= 0; FireL/FireR: while firing (the same animation as
+                   WalkL/WalkR = fire without stopping)
+      AnimFrame    animation step, taken modulo the frame count
+      Facing       start direction (file 0 becomes -1). The template value is also a signed parameter: hero launch
+                   speed of springs (negative = up), angular speed + 1 of rotating kinds, x push of wind and tubes
+      Hitpoints    hits to kill; 0 = cannot be shot (a pickup is taken by touch). Bosses get +20/+30/+40 on
+                   normal/hard/turbo, enemies +1 on turbo. Runtime: <= 0 dead, -99 killed this frame
+      Score        tens of points for killing or collecting
+      FireType     ShotTypes index; FireTimer counts frames up to FireSpeed (0 = never fires)
+      MoveDelay    MoveTimer > MoveDelay allows the next step: one step per MoveDelay + 1 frames
+      AnimSpeed    the same for AnimTimer and the animation step
+      EventNo      the event's own number (set by LoadLevel); actors started by SpawnActor or SpawnTemplate hold
+                   their slot number here instead, so their EventDefs[EventNo] look-ups read an unrelated event
+      Sample       sound when killed, collected or triggered
+      Par16..Par1B parameters of the kind (the variant names of ActRec)
+      DeathSparkL/R spark animation at death by Facing; bit 7 = six flying pieces instead; 0 = a default }
   EventRec = record
     Difficulty, Shots, Tint, FxAnim: Byte;
     IntelType: Byte;
@@ -47,7 +68,7 @@ type
     FireType, FireSpeed, FireTimer: Byte;
     MoveDelay, MoveTimer: Byte;
     AnimSpeed, AnimTimer: Byte;
-    Unk13, Idx: Byte;
+    Unk13, EventNo: Byte;
     Sample: Byte;
     Par16, Par17, Par18, Par19, Par1A, Par1B: Byte;
     DeathSparkL, DeathSparkR: Byte;
@@ -61,11 +82,11 @@ type
     Vx, Vy: ShortInt;
     Anim, Frame, Motion: Byte;
   end;
-  { Active actor (enemy, pickup, platform, boss): bytes 0..31 are the EventRec template it was started from, then
-    runtime state. IntelType selects the movement routine, Modifier the pickup effect (0 = enemy, 6 = platform,
-    8 = boss); FireTimer/MoveTimer/AnimTimer count up to FireSpeed/MoveDelay/AnimSpeed; Par16..Par1B are
-    kind-dependent parameters and working bytes (amplitude, speed, phase, path position, state). StartX/StartY
-    are the tile column/row, OrgX/OrgY the pixel origin and ActX/ActY the current position. }
+  { Live actor (enemy, pickup, platform, boss): a working copy of its EventRec, then the tile it came from
+    (StartX, StartY), its origin (OrgX, OrgY) and position (ActX, ActY). X is in columns of 4 pixels (8 per tile),
+    y in pixels (32 per tile); some kinds keep other values in OrgX/OrgY. Platforms that move by single pixels
+    reuse DeathSparkL as the last sub-column phase. The variants name Par16..Par1B for single kinds; ParentNo is
+    the slot of the actor this one belongs to. }
   ActRec = record
     Difficulty, Shots, Tint, FxAnim: Byte;
     IntelType: Byte;
@@ -76,14 +97,52 @@ type
     FireType, FireSpeed, FireTimer: Byte;
     MoveDelay, MoveTimer: Byte;
     AnimSpeed, AnimTimer: Byte;
-    Unk13, Idx: Byte;
+    Unk13, EventNo: Byte;
     Sample: Byte;
-    Par16, Par17, Par18, Par19, Par1A, Par1B: Byte;
-    DeathSparkL, DeathSparkR: Byte;
-    FireL, FireR: Byte;
-    StartX, StartY: Byte;
-    OrgX, OrgY: Word;
-    ActX, ActY: Integer;
+    case Byte of
+      0: (Par16, Par17, Par18, Par19, Par1A, Par1B: Byte;
+          DeathSparkL, DeathSparkR: Byte;
+          FireL, FireR: Byte;
+          StartX, StartY: Byte;
+          OrgX, OrgY: Word;
+          ActX, ActY: Integer);
+      { path followers and snakes }
+      1: (PathNo, SegCount, TailAnim, SegAnim, SegGap, PathPos: Byte);
+      { destructible scenery: tile after the last hit / after earlier hits (0 = same), own tile, saved-tile slot }
+      2: (DeadTile, HitTile: Byte; Fill2: Word; OwnTile, BlockSlot: Byte);
+      { bridges: planks, sag in pixels, plank distance in columns, Bridges index }
+      3: (PlankCount, SagDepth, PlankStep: Byte; Fill3: Word; BridgeNo: Byte);
+      { gliders and pendulums: radii in pixels, angular speeds, start angles / 4 }
+      4: (RadiusX, RadiusY, SpeedX, SpeedY, PhaseX, PhaseY: Byte);
+      { chains: sprites of hub and links, number of links, pixels between links, start angle / 4 }
+      5: (HubSpr, LinkSpr, LinkCount, LinkGap, ChainPhase: Byte);
+      { state machines: frames of screen shake left, vertical speed, frames in this state, state }
+      6: (Fill6: Word; ShakeTime: Byte; VSpeed: ShortInt; StateTime, State: Byte);
+      { springs: animation after a bounce, 1 = bouncing, 1 = vanishes after use }
+      7: (BounceAnim, Bouncing: Byte; Fill7: array[0..2] of Byte; OneShot: Byte);
+      { walkers that fall off ledges: fall speed 1..3, 0 = on the ground }
+      8: (FallSpeed: Byte);
+      { jumpers: start speed, frames between jumps, frame counter, 1 = may jump }
+      9: (JumpSpeed, JumpWait, Fill9, JumpTime, JumpReady: Byte);
+      { drop platforms: frames until the drop, frame counter, fall speed }
+      10: (DropDelay, DropTimer, DropSpeed: Byte);
+      { launchers: frames of holding, countdown ($FF = recovering), catch depth, recovery countdown }
+      11: (HoldTime, HoldTimer, CatchDepth: Byte; Fill11: Word; RearmTimer: Byte);
+      { water kinds: animations out of the water, path number }
+      12: (DryAnimL, DryAnimR, SwimPath: Byte);
+      { bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started }
+      13: (BallVY: ShortInt; Fill13, BallShakeX, BallShakeY: Byte; Rebound: ShortInt; Started: Byte);
+      { minions: start angle / 4, slot of the boss, fall speed }
+      14: (OrbitPhase, ParentNo, MinionFall: Byte);
+      { pacers: steps per leg, steps made }
+      15: (PaceLen: Byte; Fill15: array[0..3] of Byte; PaceStep: Byte);
+      { Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor }
+      16: (FlyRadiusX, FlyRadiusY, FlyPhase, Fill16: Byte; HopSpeed: ShortInt; StuckTime: Byte);
+      { dashing boss: step counter, phase, target tile column }
+      17: (Fill17: Word; DashStep, DashPhase, DashTile: Byte);
+      { turning kinds and burst firing: period or length, counters }
+      18: (TurnDelay, TurnTimer: Byte);
+      19: (BurstLen: Byte; Fill19: array[0..3] of Byte; BurstTimer: Byte);
   end;
   { Shot in flight (16 slots; Spr = 0 is a free slot): position, velocity, a countdown (Timer), bounce count
     (State, 0 = ordinary shot) and Tag = shot type in bits 0..4 plus class bits from ShotType.Mode. }
@@ -105,6 +164,80 @@ type
   end;
   TileMap = array[0..255] of array[0..63] of Word;
   TileFlags = array[0..255] of array[0..63] of Byte;
+
+const
+  { EventRec.IntelType: movement kind, the index of the jump table in UpdateActors. Kinds marked "tile" never become
+    actors: the tile itself acts. Names are descriptive; the editor's kinds 5, 9, 10 and 17..20 do nothing here. }
+  itStill          = $00;  { stands, faces the hero }
+  itFaller         = $01;  { falls through everything }
+  itLedgeWalker    = $02;  { walks, turns at walls and ledges }
+  itLedgeChaser    = $03;  { the same, towards the hero }
+  itWalker         = $04;  { walks, falls off ledges, turns at walls }
+  itPathFlyer      = $06;  { repeats a level path }
+  itSnake          = $07;  { path flyer with a tail; a lethal hit first costs tail segments }
+  itAimFlyer       = $08;  { flies to where its shot would hit the hero }
+  itSinker         = $0B;  { falls to the floor, then faces the hero }
+  itSideMover      = $0C;  { left and right between walls }
+  itUpDownMover    = $0D;  { up and down between walls }
+  itPacer          = $0E;  { left and right around its origin }
+  itVertChaser     = $0F;  { rises and sinks to the hero's height }
+  itFlyAcross      = $10;  { flies straight, rearms its tile when off screen }
+  itSlimeDrop      = $14;  { name from the editor; does nothing here }
+  itScenery        = $15;  { destructible tile }
+  itStoneRain      = $16;  { falls again and again from a random column, fires downwards }
+  itFlipTiles      = $17;  { no code; used for the animated foreground tile (event 123) }
+  itRoller         = $18;  { rests until shot, then rolls }
+  itWindZone       = $19;  { tile: wind or belt, see Modifier }
+  itSpring         = $1A;  { launches the hero }
+  itFloater        = $1B;  { floats on the water line }
+  itBridge         = $1C;
+  itChainSpinner   = $1D;  { ball on a chain, full circles }
+  itChainPendulum  = $1E;  { ball on a chain, swinging }
+  itGlider         = $1F;  { sine in x and y }
+  itPendulum       = $20;  { swinging without a chain }
+  itShyFlyer       = $21;  { approaches while the hero looks away }
+  itJumper         = $22;  { jumps up from its origin }
+  itShyWalker      = $23;  { like itShyFlyer on the ground }
+  itHeroWalker     = $24;  { itWalker that stays near the hero }
+  itTubeOpen       = $25;  { tile: push tube, drawn over the sprites with transparent pixels }
+  itTubeClosed     = $26;  { tile: push tube, opaque }
+  itDropPlatform   = $27;  { falls while the hero rides it or is in its columns, at any height }
+  itXray           = $28;  { tile: recolours the sprites on it }
+  itDevonShip      = $29;  { boss }
+  itMirrorA        = $2A;  { reflecting floor, palette $20 }
+  itMirrorB        = $2B;  { reflecting floor, palette $30 }
+  itDashBoss       = $2C;  { boss }
+  itMergeTile      = $2D;  { tile: over the sprites, its colours $80.. translucent }
+  itBigBoss        = $2E;  { boss }
+  itCrawlShot      = $2F;  { shot that runs along the floor }
+  itOwlBoss        = $30;  { boss }
+  itTankBoss       = $31;  { boss }
+  itBouncer        = $32;  { bouncing ball, dies at a wall }
+  itOwlEgg         = $33;  { egg of the owl boss }
+  itSlamBoss       = $34;  { boss }
+  itWaterWalker    = $35;  { itLedgeWalker while under water }
+  itSwimmer        = $36;  { path flyer while under water }
+  itTurner         = $37;  { turns to the hero at intervals }
+  itLauncher       = $38;  { catches the hero and throws him up }
+  itWaterTurret    = $39;  { under water: shoots in bursts; out of it: invisible }
+  itBubble         = $3A;  { rises to the water line }
+  itGunnerBoss     = $3B;  { boss }
+  itDevanBoss      = $3C;  { final boss }
+  itHomer          = $3D;  { minion of the final boss }
+  itWhirlBoss      = $3E;  { boss }
+  itOrbiter        = $3F;  { minion of the whirlpool boss }
+  { EventRec.Modifier outside CollectPickup's list: what touching the actor (or standing in the tile) does. }
+  mdEnemy          = 0;    { hurts while Hitpoints > 0 }
+  mdPlatform       = 6;    { carries the hero }
+  mdNothing        = 7;    { no effect; removed when shot }
+  mdBoss           = 8;    { hurts; energy bar; its death ends the level }
+  mdWarp           = $0D;  { moves the hero to tile (Par16, Par17) }
+  mdWindFloor      = $1C;  { wind for a hero standing in the tile }
+  mdSpring         = $1D;  { launches the hero with the template's Facing as speed }
+  mdWaterValve     = $1F;  { the water line moves to the actor }
+  mdWind           = $20;  { wind for a hero in the tile }
+  mdBounce         = $2B;  { like mdSpring, without animation }
+  MaxActor         = 47;   { last slot of ActorTab }
 
 const
   SinTab: SinArr = (

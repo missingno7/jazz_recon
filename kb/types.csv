@@ -406,10 +406,9 @@ TMasiSample,Mode,67,1,Byte,Mode,PROV,S20:tools/prove_u6b.py,MASI,written by Load
 FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/U6_3CD7.PAS (w10_recs))
 FxRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,IMPL: X (S20:src/U6_3CD7.PAS (w10_recs))
 FxRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,IMPL: Y (S20:src/U6_3CD7.PAS (w10_recs))
-ActRec,,,42,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w10_recs))
-ActRec,Idx,20,1,Byte,Idx,PROV,S20:tools/prove_u9.py,,IMPL: Idx (S20:src/U6_3CD7.PAS (w10_recs))
+ActRec,,,42,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w11_actors))
 ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/U6_3CD7.PAS (w10_recs))
-EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/U6_3CD7.PAS (w10_recs))
+EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: EventRec (S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors))
 THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,U2,"one high score entry (table DS:1D6E, file HISCORES.)"
 THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
 THiScore,Score,8,4,Longint,Score,PROV,S20:tools/prove_u2.py,HiScores,
@@ -529,7 +528,6 @@ EventRec,MoveTimer,16,1,Byte,MoveTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,incr
 EventRec,AnimSpeed,17,1,Byte,AnimSpeed,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,AnimTimer limit [label of the same role: G_EDIT 'Animation spd'; not proven]
 EventRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts up; at > AnimSpeed AnimFrame advances
 EventRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/U6_3CD7.PAS (w10_recs),,unreferenced
-EventRec,Idx,20,1,Byte,Idx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,index used for EventDefs[Idx] lookups; SpawnActor/SpawnTemplate store the slot number
 EventRec,Sample,21,1,Byte,Sample,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
 EventRec,Par16,22,1,Byte,Par16,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
 EventRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnTemplate P17: parent actor)
@@ -578,3 +576,76 @@ ActRec,OrgX,34,2,Word,OrgX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,pixel origin x (
 ActRec,OrgY,36,2,Word,OrgY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,pixel origin y
 ActRec,ActX,38,2,Integer,ActX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current x (drawn at ActX)
 ActRec,ActY,40,2,Integer,ActY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current y
+ActRec,PathNo,22,1,Byte,PathNo,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,SegCount,23,1,Byte,SegCount,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,TailAnim,24,1,Byte,TailAnim,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,SegAnim,25,1,Byte,SegAnim,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,SegGap,26,1,Byte,SegGap,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,PathPos,27,1,Byte,PathPos,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 1: path followers and snakes
+ActRec,DeadTile,22,1,Byte,DeadTile,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 2: destructible scenery: tile after the last hit / after earlier hits (0 = same), own tile, saved-tile slot"
+ActRec,HitTile,23,1,Byte,HitTile,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 2: destructible scenery: tile after the last hit / after earlier hits (0 = same), own tile, saved-tile slot"
+ActRec,OwnTile,26,1,Byte,OwnTile,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 2: destructible scenery: tile after the last hit / after earlier hits (0 = same), own tile, saved-tile slot"
+ActRec,BlockSlot,27,1,Byte,BlockSlot,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 2: destructible scenery: tile after the last hit / after earlier hits (0 = same), own tile, saved-tile slot"
+ActRec,PlankCount,22,1,Byte,PlankCount,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 3: bridges: planks, sag in pixels, plank distance in columns, Bridges index"
+ActRec,SagDepth,23,1,Byte,SagDepth,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 3: bridges: planks, sag in pixels, plank distance in columns, Bridges index"
+ActRec,PlankStep,24,1,Byte,PlankStep,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 3: bridges: planks, sag in pixels, plank distance in columns, Bridges index"
+ActRec,BridgeNo,27,1,Byte,BridgeNo,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 3: bridges: planks, sag in pixels, plank distance in columns, Bridges index"
+ActRec,RadiusX,22,1,Byte,RadiusX,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,RadiusY,23,1,Byte,RadiusY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,SpeedX,24,1,Byte,SpeedX,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,SpeedY,25,1,Byte,SpeedY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,PhaseX,26,1,Byte,PhaseX,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,PhaseY,27,1,Byte,PhaseY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 4: gliders and pendulums: radii in pixels, angular speeds, start angles / 4"
+ActRec,HubSpr,22,1,Byte,HubSpr,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 5: chains: sprites of hub and links, number of links, pixels between links, start angle / 4"
+ActRec,LinkSpr,23,1,Byte,LinkSpr,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 5: chains: sprites of hub and links, number of links, pixels between links, start angle / 4"
+ActRec,LinkCount,24,1,Byte,LinkCount,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 5: chains: sprites of hub and links, number of links, pixels between links, start angle / 4"
+ActRec,LinkGap,25,1,Byte,LinkGap,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 5: chains: sprites of hub and links, number of links, pixels between links, start angle / 4"
+ActRec,ChainPhase,26,1,Byte,ChainPhase,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 5: chains: sprites of hub and links, number of links, pixels between links, start angle / 4"
+ActRec,ShakeTime,24,1,Byte,ShakeTime,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 6: state machines: frames of screen shake left, vertical speed, frames in this state, state"
+ActRec,VSpeed,25,1,ShortInt,VSpeed,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 6: state machines: frames of screen shake left, vertical speed, frames in this state, state"
+ActRec,StateTime,26,1,Byte,StateTime,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 6: state machines: frames of screen shake left, vertical speed, frames in this state, state"
+ActRec,State,27,1,Byte,State,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 6: state machines: frames of screen shake left, vertical speed, frames in this state, state"
+ActRec,BounceAnim,22,1,Byte,BounceAnim,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 7: springs: animation after a bounce, 1 = bouncing, 1 = vanishes after use"
+ActRec,Bouncing,23,1,Byte,Bouncing,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 7: springs: animation after a bounce, 1 = bouncing, 1 = vanishes after use"
+ActRec,OneShot,27,1,Byte,OneShot,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 7: springs: animation after a bounce, 1 = bouncing, 1 = vanishes after use"
+ActRec,FallSpeed,22,1,Byte,FallSpeed,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 8: walkers that fall off ledges: fall speed 1..3, 0 = on the ground"
+ActRec,JumpSpeed,22,1,Byte,JumpSpeed,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 9: jumpers: start speed, frames between jumps, frame counter, 1 = may jump"
+ActRec,JumpWait,23,1,Byte,JumpWait,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 9: jumpers: start speed, frames between jumps, frame counter, 1 = may jump"
+ActRec,JumpTime,25,1,Byte,JumpTime,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 9: jumpers: start speed, frames between jumps, frame counter, 1 = may jump"
+ActRec,JumpReady,26,1,Byte,JumpReady,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 9: jumpers: start speed, frames between jumps, frame counter, 1 = may jump"
+ActRec,DropDelay,22,1,Byte,DropDelay,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 10: drop platforms: frames until the drop, frame counter, fall speed"
+ActRec,DropTimer,23,1,Byte,DropTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 10: drop platforms: frames until the drop, frame counter, fall speed"
+ActRec,DropSpeed,24,1,Byte,DropSpeed,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 10: drop platforms: frames until the drop, frame counter, fall speed"
+ActRec,HoldTime,22,1,Byte,HoldTime,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 11: launchers: frames of holding, countdown ($FF = recovering), catch depth, recovery countdown"
+ActRec,HoldTimer,23,1,Byte,HoldTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 11: launchers: frames of holding, countdown ($FF = recovering), catch depth, recovery countdown"
+ActRec,CatchDepth,24,1,Byte,CatchDepth,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 11: launchers: frames of holding, countdown ($FF = recovering), catch depth, recovery countdown"
+ActRec,RearmTimer,27,1,Byte,RearmTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 11: launchers: frames of holding, countdown ($FF = recovering), catch depth, recovery countdown"
+ActRec,DryAnimL,22,1,Byte,DryAnimL,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 12: water kinds: animations out of the water, path number"
+ActRec,DryAnimR,23,1,Byte,DryAnimR,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 12: water kinds: animations out of the water, path number"
+ActRec,SwimPath,24,1,Byte,SwimPath,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 12: water kinds: animations out of the water, path number"
+ActRec,BallVY,22,1,ShortInt,BallVY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 13: bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started"
+ActRec,BallShakeX,24,1,Byte,BallShakeX,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 13: bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started"
+ActRec,BallShakeY,25,1,Byte,BallShakeY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 13: bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started"
+ActRec,Rebound,26,1,ShortInt,Rebound,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 13: bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started"
+ActRec,Started,27,1,Byte,Started,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 13: bouncing ball: vertical speed, shake countdowns, rebound speed, 1 = started"
+ActRec,OrbitPhase,22,1,Byte,OrbitPhase,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 14: minions: start angle / 4, slot of the boss, fall speed"
+ActRec,ParentNo,23,1,Byte,ParentNo,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 14: minions: start angle / 4, slot of the boss, fall speed"
+ActRec,MinionFall,24,1,Byte,MinionFall,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 14: minions: start angle / 4, slot of the boss, fall speed"
+ActRec,PaceLen,22,1,Byte,PaceLen,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 15: pacers: steps per leg, steps made"
+ActRec,PaceStep,27,1,Byte,PaceStep,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 15: pacers: steps per leg, steps made"
+ActRec,FlyRadiusX,22,1,Byte,FlyRadiusX,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 16: Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor"
+ActRec,FlyRadiusY,23,1,Byte,FlyRadiusY,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 16: Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor"
+ActRec,FlyPhase,24,1,Byte,FlyPhase,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 16: Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor"
+ActRec,HopSpeed,26,1,ShortInt,HopSpeed,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 16: Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor"
+ActRec,StuckTime,27,1,Byte,StuckTime,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 16: Devon's ship: radii and angle of the flight, vertical speed of the hops, frames stuck in the floor"
+ActRec,DashStep,24,1,Byte,DashStep,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 17: dashing boss: step counter, phase, target tile column"
+ActRec,DashPhase,25,1,Byte,DashPhase,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 17: dashing boss: step counter, phase, target tile column"
+ActRec,DashTile,26,1,Byte,DashTile,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 17: dashing boss: step counter, phase, target tile column"
+ActRec,TurnDelay,22,1,Byte,TurnDelay,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 18: turning kinds and burst firing: period or length, counters"
+ActRec,TurnTimer,23,1,Byte,TurnTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 18: turning kinds and burst firing: period or length, counters"
+ActRec,BurstLen,22,1,Byte,BurstLen,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 19: 
+ActRec,BurstTimer,27,1,Byte,BurstTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 19: 
+EventRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
+EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
+ActRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
+ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"

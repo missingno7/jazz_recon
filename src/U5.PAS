@@ -537,7 +537,7 @@ begin
         mov bx,cx
         add bx,bx
         sub Ht,cx
-        mov ax,word ptr [bx+12F4h]
+        mov ax,word ptr Mul84[bx]
         add Dst,ax
         add Src,ax
       end;
@@ -839,7 +839,7 @@ begin
       mov cl,byte ptr Wd
       mov bx,R
       add bx,bx
-      mov bx,word ptr [bx+12F4h]
+      mov bx,word ptr Mul84[bx]
       neg bx
       add R,4
     @3:
@@ -2814,7 +2814,7 @@ begin
             NewFx0(ActX, ActY, 1, 0, Par19);
             Dec(Par17);
             ActorUsed[I] := 1;
-            Hitpoints := EventDefs[Idx].Hitpoints;
+            Hitpoints := EventDefs[EventNo].Hitpoints;
           end
           else
           begin
@@ -3307,7 +3307,7 @@ begin
                     LookCounter := 0;
                     LookOffset := 0;
                     Par17 := 1;
-                    PlayerVy := EventDefs[Idx].Facing;
+                    PlayerVy := EventDefs[EventNo].Facing;
                     Dec(PlayerY, 4);
                     JumpActive := False;
                     KnockedBack := False;
@@ -3324,7 +3324,7 @@ begin
                   begin
                     LookCounter := 0;
                     LookOffset := 0;
-                    PlayerVy := EventDefs[Idx].Facing;
+                    PlayerVy := EventDefs[EventNo].Facing;
                     Dec(PlayerY, 4);
                     JumpActive := False;
                     KnockedBack := False;
@@ -4467,12 +4467,12 @@ begin
           mov cx, 7Eh
           cld
         @2:
-          mov byte ptr [si+0Fh], 0
-          mov al, [si+9]
+          mov byte ptr [si].EventRec.MoveDelay, 0
+          mov al, [si].EventRec.Hitpoints
           and al, al
           jle @3
           add al, 0Ah
-          mov [si+9], al
+          mov [si].EventRec.Hitpoints, al
         @3:
           add si, 20h
           dec cx

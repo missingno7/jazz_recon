@@ -1,0 +1,199 @@
+# Actors (enemies, pickups, platforms, bosses)
+
+Source: U8 (`UpdateActors` and the routines it dispatches to), U5 (activation, contact, pickups), U9 (shots, sparks),
+U1A (`LoadLevel`), types in U6_3CD7. PROVEN = read from the matched code; COMM = community name; other labels inline.
+
+## Units
+
+| quantity | unit |
+|---|---|
+| `ActX`, `OrgX`, `PlayerCol`, `ScrollCol`, `FrameWidth` | column = 4 px (level 2048 wide = 256 tiles of 8) |
+| `ActY`, `OrgY`, `PlayerY`, `FrameHeight` | pixel (tile 32 px) |
+| `PlayerX` | pixel, = `PlayerCol` * 4 |
+| `ActorShift` | pixel inside the column, 0..3 |
+| angle | 1024 = full turn; `SinMul(R, A)` = R*sin A. `CosMul` adds $FF instead of $100 (0.35 degrees short) |
+| solidity | `CellFree(X, Y)`: one 4x4 px cell |
+
+Dividing a pixel offset into column + rest for negative offsets uses rest `3 - (-DX and 3)` and quotient `(DX - 4) div 4`:
+1 px too far left, and -1 px is skipped. Seen as a small hitch of gliders and pendulums when they cross their centre line.
+
+## One frame
+
+`PlayLevel` per frame: hero physics -> **UpdateActors** -> camera/scroll, `GameTick`+1 -> **UpdateTileWindow** (starts
+actors) -> hero sprite -> **HeroVsActors** (contact; not while `CamMode` >= 2 or the hero is dying) -> **UpdateShots**
+(hits, kills) -> sparks, effects -> draw. So an actor moves before contact is tested and is first drawn one frame after
+it starts. `FrameParity` (0/1, also the display page) toggles between, hence `Inc(V, FrameParity)` = every second frame.
+
+`RandSeed` := 0 at level start: all randomness is a function of the frame history, which the demo macros rely on.
+Consumers here: `Random(31)` per started actor (animation step), itStoneRain, itDevonShip debris, boss shakes and
+explosions, itDevanBoss, itHomer start, itWhirlBoss bubbles, itOrbiter bubbles; in U9 spark bursts and spread shots.
+
+## Level event and live actor
+
+A level has 127 events of 32 bytes (`EventRec`, `EventDefs[0..126]`; 0 = no event); a tile word holds block (bits 0..7)
+and event number (8..14); bit 15 is masked off (its use is not established here). An actor is `ActRec` (42 bytes), 48
+slots (`ActorTab`, `ActorUsed`): a copy of the 32 bytes + start tile, origin, position. Byte offsets (COMM documents
+number them from 1):
+
+| byte | field | file value | at run time |
+|---|---|---|---|
+| 0 | Difficulty | n: from difficulty n up; 3 easy + turbo, 4 normal, 5 easy + normal | - |
+| 1 | Shots | shot limit, 0 = none (0 in every known level) | counts down |
+| 2 | InFront | nonzero: drawn after the foreground tiles | 0 / $80, ORed into the draw attribute |
+| 3 | FxAnim | animation rising from the collected pickup (0 in every known level) | - |
+| 4 | IntelType | kind, table below | - |
+| 5 6 | WalkL WalkR | animation for Facing < 0 / >= 0 | kind $15 loads both as $80 |
+| 7 | AnimFrame | - | animation step; random at start |
+| 8 | Facing | direction; loader turns 0 into -1 except Modifier $20 and kinds $25/$26. **Template value doubles as a signed parameter**: spring speed, wind, rotation (value + 1) | -1 / 0 / 1; kind $22: vertical speed |
+| 9 | Hitpoints | hits; 0 = not shootable | <= 0 dead, -99 killed but kept; bosses +20/30/40 by difficulty, turbo enemies +1 |
+| 10 | Modifier | effect on the hero, table below | - |
+| 11 | Score | tens of points | - |
+| 12 13 14 | FireType FireSpeed FireTimer | shot type; frames between shots, 0 = never | timer |
+| 15 16 | MoveDelay MoveTimer | a step every MoveDelay + 1 frames | timer |
+| 17 18 | AnimSpeed AnimTimer | same for animation | timer |
+| 19 | Unk13 | 0 in every known level, never read | - |
+| 20 | EventNo | - | own number, set by the loader; see quirks |
+| 21 | Sample | sound | - |
+| 22..27 | Par16..Par1B | by kind | by kind |
+| 28 29 | DeathSparkL/R | death animation; bit 7 = six pieces; 0 = `ShotTypes[IntelType and $1F].HitAnim` (the victim's kind, not the shot's type) | kinds $1D..$20: 28 = last sub-column phase |
+| 30 31 | FireL FireR | animation while firing | - |
+| 32 33 | StartX StartY | | tile (Byte) |
+| 34 36 | OrgX OrgY | | origin (Word); kinds $3A $3D $3E $3F: x in pixels / counters |
+| 38 40 | ActX ActY | | position (Integer), sprite top left |
+
+Cheat DOOM: every positive Hitpoints + 10, MoveDelay 0.
+
+## Lifecycle
+
+`EventSpawned[tile]`: 0 = may start, 1 = started, 2 = boss beaten.
+
+1. **Start** (`ActivateTileEvent`): when a tile enters columns -4..+12, rows -2..+8 around the screen's top left tile
+   (a full scan at level start, then only the new row/column), if the difficulty admits it, `EventSpawned` = 0 and a slot
+   is free. Origin = tile's left edge, feet on the tile's bottom. Events $7A.. and kinds $19 $25 $26 $28 $2D never start.
+2. **Fire / animate / move** (`UpdateActors`), by kind.
+3. **Drop** (end of `UpdateActors`): outside the window below the slot is freed, `EventSpawned` := 0: coming back starts
+   a fresh one at the start tile. Window in columns left/right of `ScrollCol`, pixels above/below `ScrollY`, by the number
+   of actors in the previous frame (bosses exempt in boss levels, `B_E429` >= 3):
+
+   | | left | above | right | below |
+   |---|---|---|---|---|
+   | platforms | 120 | 192 | 200 | 384 |
+   | 0..5 actors | 320 | 320 | 400 | 512 |
+   | 6..10 | 160 | 192 | 240 | 384 |
+   | 11..20 | 80 | 160 | 160 | 320 |
+   | 21..30 | 48 | 128 | 128 | 288 |
+   | 31.. | 32 | 96 | 104 | 288 |
+
+4. **Kill** (`UpdateShots`, TNT, shield): at Hitpoints <= 0
+   - Modifier 0 or 6, or kind $15: spark, score, slot freed and the **event number erased from the tile** (never again);
+   - Modifier 7: removed; any pickup modifier: Hitpoints := -99, and the next `HeroVsActors` collects it at any distance;
+   - kind 7 with segments left: loses one segment, gets its hit points back;
+   - kind $18 dormant: wakes with 1 hit point;
+   - Modifier 8: see bosses.
+5. **Touch** (`HeroVsActors`): Modifier 0/8 with Hitpoints > 0 hurts (a shield hurts the enemy instead); otherwise the
+   modifier's effect, pickups being removed like kills.
+
+Destructible tiles (kind $15) borrow one of 16 saved blocks and turn the map cell into block $F0 + slot while live.
+
+**Firing.** FireTimer counts to FireSpeed. If FireL/R = WalkL/R the shot leaves at once from the animation's hot spot and
+the actor keeps moving; else the actor stops, plays FireL/R, shoots at step Count-2 and resumes. Kind 8 fires by itself;
+`EnemyInRange` (lets the bird shoot) is set by any Modifier 0/8/$15 actor beside and in front of it.
+
+**Platforms** (Modifier 6): only one actor is the platform (`PlatformActor`); its movement since the frame's start goes to
+`PlatformDX/DY` in pixels and is added to the hero.
+
+**Bosses** (Modifier 8). Hit: `BossDeathTimer` := $7E. Dead: explosions while the timer falls every second frame, the body
+sinks to the floor; at 0 all actors are cleared, the level ends (`StartLevelEnd`). Kind $3C has its own ending. While
+`BossHitGuard` is set (owl with eggs left) a hit costs energy without arming the timer.
+HYPOTHESIS: an owl whose hits were all guarded (one per frame, eggs left) dies with the timer at 0 or the previous boss's
+-10 and has to count through the whole 16-bit range, some 131000 frames: the level seems to hang. TNT does not arm
+the timer either.
+
+## Kinds (IntelType)
+
+Hero-facing = Facing follows the hero each frame. Par column: file parameters, then working bytes after `;`.
+
+| | constant | behaviour | Par16.. |
+|---|---|---|---|
+| 00 | itStill | hero-facing, else nothing | |
+| 01 | itFaller | 1 px down per step through everything | 16: 1 = wraps to the top of the screen |
+| 02 | itLedgeWalker | walks, turns at wall or ledge | |
+| 03 | itLedgeChaser | walks towards the hero, stops at wall or ledge | |
+| 04 | itWalker | walks, falls off ledges, turns at walls | ;16 fall speed 0..3 |
+| 06 | itPathFlyer | loops path Par16 (dx columns, dy px per entry) | 16 path; 1B index 2.. |
+| 07 | itSnake | path, with tail | 16 path, 17 segments, 18 tail anim, 19 segment anim, 1A spacing; 1B index |
+| 08 | itAimFlyer | moves and fires where its shot would meet the hero | |
+| 0B | itSinker | drops to the floor, then hero-facing | ;16 fall speed |
+| 0C 0D | itSideMover itUpDownMover | between walls | |
+| 0E | itPacer | +-Par16 columns around the origin | 16 range; 1B steps |
+| 0F | itVertChaser | follows the hero's height | |
+| 10 | itFlyAcross | straight on; dropped a screen width off screen | |
+| 15 | itScenery | destructible tile | 16 block when destroyed, 17 when damaged; 1A own block, 1B slot |
+| 16 | itStoneRain | falls 4 px/frame, again from a random column of 8 tiles; a shot from the screen top every MoveDelay + 1 | |
+| 18 | itRoller | rolls between walls, MoveDelay grows every 128 ticks | 1B 1 = rests until shot |
+| 1A | itSpring | bounce animation when used (Facing = launch speed) | 16 anim, 1B 1 = one use; 17 bouncing |
+| 1B | itFloater | on the water line while that is on screen, hero-facing | |
+| 1C | itBridge | see `UpdateBridge`; 4 bridges | 16 planks, 17 sag, 18 spacing; 1B slot |
+| 1D 1E | itChainSpinner itChainPendulum | hub, links, ball: full turns / 1/4 turn each side | 16 hub, 17 link sprite, 18 links, 19 spacing, 1A start angle/4 |
+| 1F | itGlider | x = Par16 sin, y = Par17 cos | 16/17 radii, 18/19 speeds, 1A/1B start angles/4 |
+| 20 | itPendulum | pendulum without chain | 16/17 radii, 1A start angle/4 |
+| 21 23 | itShyFlyer itShyWalker | approach only while the hero looks away | |
+| 22 | itJumper | jumps from its origin | 16 speed, 17 pause; 19, 1A |
+| 24 | itHeroWalker | itWalker, turns back 30 columns past the hero | ;16 fall speed |
+| 27 | itDropPlatform | falls while ridden or the hero is in its columns | 16 delay; 17, 18 speed |
+| 2A 2B | itMirrorA itMirrorB | 8x16 px strip reflecting the picture above, palette $20 / $30 | |
+| 2F | itCrawlShot | shot that runs along the floor (ShotType mode 4) | |
+| 32 | itBouncer | bouncing ball, each rebound lower, dies at a wall | ;16, 18..1B |
+| 35 36 | itWaterWalker itSwimmer | itLedgeWalker / itPathFlyer under water; idle animations above | 16/17 dry anims, 18 path; 1B |
+| 37 | itTurner | hero-facing every Par16 frames | 16 |
+| 38 | itLauncher | pulls in a hero above it, holds him, throws him up (-15), rests 200 frames | 16 hold, 18 catch depth; 17, 1B |
+| 39 | itWaterTurret | fires bursts under water, invisible above | 16 burst, FireSpeed pause; 1B |
+| 3A | itBubble | wobbles up to the water line | ;16 |
+
+Tile-only: 19 itWindZone, 25/26 itTubeOpen/Closed, 28 itXray, 2D itMergeTile (and 17, the flip tile's event).
+No code here: 05 09 0A 11 12 13 (named in the publisher's editor), 14 itSlimeDrop, and anything above 3F (COMM lists 64, 65).
+
+Bosses (positions, tiles and animation numbers are fixed, so each works only in its level):
+
+| | constant | states |
+|---|---|---|
+| 29 | itDevonShip | figure of eight until half energy; then hops, breaking the floor (row 14) where it lands |
+| 2C | itDashBoss | `DashPhase` 0-2 arches of 128 frames -> 4,5 dash to the hero's tile column -> 6-9 four shots -> 10 dash home |
+| 2E | itBigBoss | 0 walk to column 40 -> 1 leap at the wall -> 2 hop back -> 3 evil eye: pulls the hero, 200 frames -> 4 walk home |
+| 30 | itOwlBoss | 1 fly over the hero -> 2 lay egg (event 4) -> 3 home -> 4 wait 200; after five eggs 5 patrol |
+| 33 | itOwlEgg | 0 fall -> 1 crack, 180 frames harmless -> 2 burst -> 3 fly to the owl -> 4 circle it |
+| 31 | itTankBoss | paces; volleys alternate shot type 4 / 9 (9 starts itBouncer) |
+| 34 | itSlamBoss | 0 walk to the wall -> 1 turn -> 3 leap at the hero, shake -> 2 walk home |
+| 3B | itGunnerBoss | 0/4 burst at right/left place; next by running (3/7) or vanishing (1-2/5-6), alternately |
+| 3C | itDevanBoss | three places at > 2/3, > 1/3, rest of energy; three itHomer (event $74) whenever none is left |
+| 3D | itHomer | one hit; Lissajous around the hero shrinking to 160; dies with the boss |
+| 3E | itWhirlBoss | floats, ring of 3 + difficulty itOrbiter (event $74); 256 frames calm, 1024 whirlpool dragging a submerged hero |
+| 3F | itOrbiter | circles the boss; falls when it dies |
+
+Kinds 36..3F occur in no level file we have (they belong to the CD levels), so their parameters are read from code only.
+
+## Modifiers
+
+0 enemy, 6 platform, 7 nothing, 8 boss, $0D warp to tile (Par16, Par17), $1D/$2B spring with/without animation,
+$1F moves the water line to the actor, $1C/$20 wind in a tile (on the floor / everywhere; Par16 up, Par18 = fixed speed),
+$1B level end. Pickups: 1 invincible Par16 s, 2 energy, 3 full energy, 4 life, 5 jump power, 9 +60 s, $0A checkpoint,
+$0B item, $0C rapid fire, $0E/$27/$0F/$10/$11 ammo 6/4/1/2/3 large, $15/$28/$12/$13/$14 the same small, $16..$19 hero
+animation set, $1A speed Par16 s, $1E TNT, $21/$24 shield of 1/4 hits, $22 bird, $23/$26 airboard on/off, $25 bonus
+warp, $29 secret level (Par16, world Par17). No code: $2A.
+
+## Quirks a reimplementation must keep (all PROVEN)
+
+- Actors started by `SpawnActor`/`SpawnMinion` carry their **slot** in `EventNo`; everything that looks the template up
+  again (rotation speed, spring speed, jump pause, shot limit, snake segments, tank weapons) then reads event [slot].
+- `ClearActors` clears 47 of 48 slots. When no saved block is free for kind $15, slot 16 is freed instead of its own.
+- itSwimmer out of the water moves down only while *inside* a wall (inverted test).
+- itDevanBoss's crew, itMirror and the bosses queue sprites themselves; the DevonShip tile redraw leaves the
+  attribute of its queue entry unset.
+- itGunnerBoss keeps its animation step and alternation flags in its event template, so they survive its restart.
+- itWhirlBoss stores bubbles in the bridge table.
+
+## Open
+
+- Owl death while eggs are left (above): needs a run. Level $22 (planet 022): keep hitting the owl from the first
+  egg; watch whether the level ends after the energy bar is empty.
+- Meaning of tile-word bit 15; kinds 36..3F against real CD level data; names other than the cited labels are ours.
