@@ -1,7 +1,7 @@
 # Exactness: time, arithmetic, randomness, state, replay
 
 What a reimplementation must reproduce to stay in step with the DOS game. Labels: PROVEN (code, or a probe compiled with the pinned
-BPC), RUN (also seen in the running original, traces of 1 700 passes), STRONG, HYPOTHESIS. Unlabelled = PROVEN.
+BPC), RUN (also seen in the running original: traces, and a model that follows them over 23 000 passes), STRONG, HYPOTHESIS. Unlabelled = PROVEN.
 "Pass" = one turn of the PlayLevel loop. Routines are named, see `src/`; what the source states plainly is not repeated.
 
 ## 1 Time
@@ -45,7 +45,7 @@ So a shot's `FrameParity` test is the opposite of an actor's in the same pass.
 
 **`FrameParity` is not `GameTick and 1`.** It flips a second time (two passes in a row with equal parity) whenever the video ring wraps,
 and that changes play. The ring state P (`PageBaseOfs`) must therefore be simulated even by a renderer that has no ring (RUN: predicts
-all 13 extra flips of a trace up to the hero's death; 24 more follow):
+all 508 extra flips of nine traces of the four HH94 levels, deaths included):
 - `StartLevel`: P = $AD4. Respawn and warp move the scroll position without touching P.
 - `ScrollBy`, pixel by pixel, rows first: row down P + 84, above $4590 P - $3ABC and wrap = 1; row up P - 84, below $AD4
   P + $3ABC and wrap = 2. Then each step of `ScrollX shr 2`: P +- 1 with the same limits; a wrap here sets wrap if it was 0, **clears it
@@ -106,7 +106,9 @@ Borland System unit (bytes at 10:1941 and 10:199E, and probe): `RandSeed := Rand
 | Random(31) | 0 | 0 | 26 | 6 | 8 | 20 | 9 | 5 |
 
 **Set** to 0 by `PlayLevel`, *after* the first `InitTileWindow`: the starting animation steps of the actors near the start come from the stream
-before the level. Not reset by death or the bonus stage. `WriteSaveFile` calls `Randomize`: **saving in a level (F6) reseeds play from the clock**.
+before the level, i.e. from the menu. **They matter**: the step decides the size of an actor's contact box (RUN: a model of
+50/0 needs the menu's seed; with seed 0 its first hit, pass 68, comes out differently). Not reset by death or the bonus stage.
+`WriteSaveFile` calls `Randomize`: **saving in a level (F6) reseeds play from the clock**.
 `ReadSaveFile` loads the file's seed (the level ends anyway).
 
 Consumers in one pass, in order (W, H = size of the actor's sprite):
@@ -182,7 +184,8 @@ weapon, $40 jump, $80 last byte. The reader has no length check: without an $80 
 **Determinism**: two runs of one macro, and a run with `/VGA`, agree in all play variables over 1 699 passes (RUN); only `Ticks`, `SubSecond`, `TimeLeft`
 differ. Conditions for agreement: same `FrameParity`, `LastJumpFrame`, `RandSeed` before the level (start the program afresh; DOS date
 outside November 1 - January 14), Easy or Normal if the run is near the time limit, same joystick. The last: forcing `JoyOn` makes `PlayLevel` poll the port
-once; with no joystick fitted (port reads $FF) the poll times out with x = -32768, so **pass 0 runs with "left" held** (RUN: `HeroSpeedX` = -1 after pass 0).
+once; with no joystick fitted (port reads $FF) the poll times out with x = -32768, so **pass 0 runs with "left" held** (x only; RUN: `HeroSpeedX` = -1
+after pass 0). The time-out also clears `JoyOn`: after the macro's $80 byte nothing is polled any more and no direction is held (RUN).
 
 **Shipped macros** (none in v1.3). All have the v1.3 format (1032 bytes, one $80, no stray bits): format-compatible.
 

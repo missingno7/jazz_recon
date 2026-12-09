@@ -157,13 +157,13 @@ Hero-facing = Facing follows the hero each frame. Par column: file parameters, t
 |---|---|---|---|
 | 00 | itStill | hero-facing, else nothing | |
 | 01 | itFaller | 1 px down per step through everything | 16: 1 = wraps to the top of the screen |
-| 02 | itLedgeWalker | walks, turns at wall or ledge | |
+| 02 | itLedgeWalker | a step of 1 column if, in the column just outside its frame, y+2+Foot div 2 is free and y+2+Foot solid; else the step is spent turning | |
 | 03 | itLedgeChaser | walks towards the hero, stops at wall or ledge | |
 | 04 | itWalker | walks, falls off ledges, turns at walls | ;16 fall speed 0..3 |
 | 06 | itPathFlyer | loops path Par16 (dx columns, dy px per entry) | 16 path; 1B index 2.. |
 | 07 | itSnake | path, with tail | 16 path, 17 segments, 18 tail anim, 19 segment anim, 1A spacing; 1B index |
 | 08 | itAimFlyer | moves and fires where its shot would meet the hero | |
-| 0B | itSinker | drops to the floor, then hero-facing | ;16 fall speed |
+| 0B | itSinker | drops 1 and 2 px alternately (1 + `FrameParity`: the speed restarts at 1 every pass, its cap 3 is never reached); on the floor hero-facing | ;16 fall speed |
 | 0C 0D | itSideMover itUpDownMover | between walls | |
 | 0E | itPacer | +-Par16 columns around the origin | 16 range; 1B steps |
 | 0F | itVertChaser | follows the hero's height | |

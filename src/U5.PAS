@@ -195,8 +195,9 @@ var
   { Invincibility sparkles: ring of 256 records, SparkHead = the newest (UpdateSparkles). }
   SparkTab: array[0..255] of SparkRec;
   SparkHead: Byte;
-  { Camera: the last two scroll requests of each axis (averaged, CamHistSlot = the one overwritten next) and the request
-    of this pass in pixels per frame (positive = right / down), cut to the level by ScrollBy. }
+  { Camera: history of the scroll requests, CamHistSlot = the entry written next. Only Y is used, as a recursive filter
+    (see PlayLevel). Then the request of this pass in pixels per frame (positive = right / down), cut to the level by
+    ScrollBy. }
   CamStepXHist: array[0..1] of Integer;
   CamStepYHist: array[0..1] of Integer;
   CamHistSlot: Integer;

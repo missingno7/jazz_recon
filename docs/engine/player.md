@@ -34,7 +34,8 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
   pass (and once more when the page ring wraps, which affects play: exactness.md) and selects the display page (`VisPageOfs += $3ABC`). Things on a divider:
   every 4th pass `GameTick and 3 = 1`: demo macro byte or joystick sample; every 2nd: animation choice, status bar
-  energy/score, gravity step; walking animation advances every `FrameDivTab[|HeroSpeedX|]` = 5..1 ticks.
+  energy/score, gravity step; the hero's animation step (`PlayerFrame`: of any animation,
+  not reset when it changes) advances when `GameTick mod FrameDivTab[|HeroSpeedX|]` = 0 (divider 5 at rest .. 1).
 - `RandSeed := 0` at level start. The random stream, every consumer in order and the conditions under which a demo replays
   identically are in exactness.md.
 
@@ -45,20 +46,49 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 5 idle timer 6 wind 7 x move 8 y speed and y move 9 `UpdateActors` (U8; platforms set `PlatformDX/DY`)
 10 hero animation (every 2nd pass or after a shot) 11 platform carry 12 shake, camera, `ScrollBy`, `GameTick` +1
 13 `UpdateTileWindow` (spikes, new actors at the edge) 14 `UpdateHero` (queues sprites, death logic)
-15 `HeroVsActors` 16 `UpdateShots`, `UpdateSparks`, `UpdateFx`, `UpdateStatus` 17 `RenderFrame`, water line,
+15 `HeroVsActors` 16 `UpdateShots`, `UpdateSparks`, `UpdateFx`, `UpdateStatus` 17 `RenderFrame` (drawing, but it also counts
+`InvincibleTime` down, clears `ShieldOneHit` if `ShieldHits` > 0 and not invincible, and moves the bird and its trail), water line,
 results screen 18 retrace wait and page flip, palette animation, fades, pause (`CheatInput`), slow motion.
 Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) passes $40.
 
+**Level start**: `PlayerX/Y` = start tile * 32 (may be in mid-air), `ScrollX` = `PlayerX`, `ScrollY` = `PlayerY` - $4E (not below 0), so the
+hero starts at the left edge and the window slides left by `MaxSpeedX` per pass; `FrameParity` as it was, `FacingRight` True. (RUN)
+**`UpdateHero`** stops after the walking step while `RespawnTimer` > 0, or `LevelEndTimer` > 0 with `LevelResult` = 0: `HurtTimer` and
+the speed boost then stand still.
+
 ## Hero physics (PROVEN unless noted; px = pixels, per pass)
+Checked by a model written from this page and the source: it follows the original over 23 000 passes of the four
+HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur in them.
 - Probe flags (`CheckPlayerTiles`, columns +3/+5 are the feet): `FeetFree` nothing at y+$1F and not on platform/bridge;
   `NoFloorNear` also free at +3 px below, `NoFloorFar` at +9; `HeadFree` at y; `LedgeLeft/Right` (no ground under that foot
   within 9 px: balance animation).
-- x acceleration: first step +-1 at once, then +-1 each 8th pass; no input: speed decays 1 per 4 passes (`SlideMode` 1: per 8,
-  accel per 8/4); water (y > `WaterLevel`): accel per 16, decay per 2. Pressing against the motion brakes 1 per 2 passes **and**
-  the no-input decay of the other direction runs too: together 3 per 4 passes (`SlideMode` 1: 3 per 8). Speed boost: +-1
-  when `FrameParity` = 1. Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); 5 uphill.
-- x move: probes at column +0/+8, y+6 and y+$12; blocked only when both are solid. After the move a solid foot probe
-  (y+$1E) lifts the hero by |speed| (45-degree slopes); when walking down it drops up to |speed| px to keep the floor.
+- x acceleration, by the phase of `GameTick` = t (all HH94 levels have `SlideMode` 1):
+
+  | | `SlideMode` 0 | `SlideMode` 1 | water (y > `WaterLevel`) |
+  |---|---|---|---|
+  | pressed, speed 0 | +-1 at once | same | same |
+  | pressed along the motion | t and 7 = 0 | t and 7 = 0 | t and 15 = 0 |
+  | pressed against it (brake) | t and 1 = 0 | t and 3 = 0 | t and 15 = 0 |
+  | direction not pressed (decay) | t and 3 = 0 | t and 7 = 0 | t and 1 = 0 |
+
+  The code does left first (press, else decay of a leftward speed), then right. A reversal therefore brakes **and** decays: 3 per 4 passes
+  (`SlideMode` 1: 3 per 8). Reversing to the right the decay comes first, so speed -1 can become +1 in one pass; to the left there is
+  always a pass at 0.
+  Speed boost: +-1 when `FrameParity` = 1 replaces the phases of a pressed direction.
+  Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); 5 uphill.
+- x move (v = |speed| after the limit; columns as in `CellFree`):
+  1. wall test at the position **before** the move, column +0 going left, +8 (just outside the box) going right, rows y+6
+     and y+$12: both solid = speed 0, no move (never a partial move up to the wall); else x moves by v at once;
+  2. uphill: foot column +0 (left) / +7 (right) at y+$1E solid: y - v at once (45-degree slopes), and without boost a v
+     above 5 becomes 5 from the next pass on (on the airboard only if the cell v+1 above the hero is free there);
+  3. else downhill, only while `PlayerVy` >= 0 and `FlyMode` = 0: if column +4 (left) / +3 (right) is solid at y+$20+v,
+     y + 1 up to v times while column +3 (left) / +4 (right) is free at y+$20.
+- `PlayerVy` is the upward impulse (jump, spring, knockback), `HeroSpeedY` the speed really used. While `PlayerVy` < 0 it
+  gets the gravity +1 (in the phase of `LastJumpFrame`, so already in the pass of the jump) and `HeroSpeedY` := `PlayerVy`;
+  otherwise `HeroSpeedY` itself gets the +1. The caps below apply to `HeroSpeedY` only. The floor clears only `HeroSpeedY`.
+  A ceiling reached **inside** the move also clears only `HeroSpeedY`: `PlayerVy` stays negative until step 3 of the next
+  pass finds `HeadFree` False. Step 8 uses the flags of step 3, taken before input, wind and x move. So a standing
+  hero gets `HeroSpeedY` 1 on every gravity pass and step 8 sets it to 0 again (`FeetFree` False); that ends `KnockedBack`.
 - Jump (key/pad when `HeroSpeedY >= 0`, above water, `HeadFree`, not `NoFloorNear`: the floor may be up to 3 px away):
   `PlayerVy := JumpPower` (-11 in all four level files) `- |HeroSpeedX| div 2` (`- 2` boosted); `PlayerVy` +1 every 2nd pass
   (every 4th in water); rising speed is capped at -5 in a jump, -12 otherwise (springs); the loops move |speed|+1 px per pass
@@ -80,11 +110,13 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
   `ShieldHits` >= 1 prevents the knockback (even when another absorber takes the hit).
 - Death: `UpdateHero` re-arms `DeathTimer` to 120 on every dying pass until the HeroDie animation, one frame per 8 passes
   (`GameTick and 7 = 0`), has shown all its frames; so dying lasts about 8 x its `Count` passes (measured: 80 in world 50), counted from the end of a
-  knockback. Neither 120 nor the 60 set below y $7E0 is a duration. The hero sinks; y > $7FF ends it at once. Then
+  knockback. Neither 120 nor the 60 set below y $7E0 is a duration. A dying pass sets both speeds to 0 and `PlayerVy` to 4; the
+  hero sinks while `FeetFree`: 1 px per pass (`UpdateHero`), 2 more on gravity passes. y > $7FF ends it at once. Then
   `LivesLeft - 1`; below 0 the game ends, else `LoadLevelMap` reloads the level (items, kills, ammo, weapon, costume, bird, shield, fast fire, boost are
   lost; `JumpPower := SavedJumpPower`), a 31-pass fade (black; red when `DeathFadeKind` = 1), then respawn at the checkpoint
   with 120 passes invincible. STRONG (code, not run): movement also runs during the 31 passes, so after a fall out of the map
-  (y left at $7FF) in a column whose tile row 0 is free, `DeathTimer` is armed again and a **second life** is lost.
+  (y left at $7FF) in a column whose tile row 0 is free, `DeathTimer` is armed again and a **second life** is lost. Probably
+  never in HH94: a search over the collision masks found no way out of the map in any of its four levels (STRONG).
 - Platforms (Modifier 6): first one under the feet wins; the hero is set to its top and carried by `PlatformDX/DY` one
   px at a time with wall tests; a rising platform against a ceiling pushes the hero down 13 px and sideways.
 - Idle: `IdleTimer` counts passes; at `IdleLimit` (375, level header) the bored animation starts for 513 passes, then repeats.
@@ -97,7 +129,8 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
   select slots 0,1,2,3,5 (kept only if ammo exists), weapon key cycles to the next slot with ammo.
 - Pickups: `CollectPickup` by Modifier (kb terms domain `modifier`, IMPL rows list every effect). The bird (Modifier 34,
   `BirdState`) follows the hero's 32-entry position history, is drawn bobbing and fires shot type
-  `BirdShotKind` every >16 passes while `EnemyInRange`. The orbiting spheres are the shields (`ShieldHits` 1..4, `ShieldOneHit`).
+  `BirdShotKind` every >16 passes while `EnemyInRange`; a lost bird flying off (`BirdState` < 0) still does.
+  The orbiting spheres are the shields (`ShieldHits` 1..4, `ShieldOneHit`).
 
 ## Input (PROVEN)
 Keyboard `Keys[scan]` every pass; defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Demo/record
@@ -106,8 +139,9 @@ playback the keyboard is not read: any key ends the demo (`MacroKeyInt`). Keys: 
 F6/S save, Backspace+F2 screenshot (U1B writes an LBM), F12 clear keys.
 
 ## Camera (PROVEN)
-Horizontal: target `ScrollX + $92`; request = distance +- shake, capped at `MaxSpeedX` per pass, hero's own speed when
-centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8), then smoothed:
+Horizontal (not smoothed): target `ScrollX + $92`; request = distance +- shake, capped at `MaxSpeedX` per pass, hero's own speed when
+centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8); **inside
+the zone the request is `HeroSpeedY`** (+ shake), not 0; above it with `PlayerY` < 0 it stays what `ScrollBy` left over. Then smoothed:
 request := (request div 2 + request + previous smoothed request) div 2, so a constant request settles at 1.5 times
 itself. `LookOffset`: after 60 passes of crouching (+) or standing up-pressed (-) it moves 2 px per pass
 to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading 1 px per pass. `CamMode`: 0 play, 1 glides to a target

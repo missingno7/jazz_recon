@@ -7,6 +7,7 @@
 For single questions about the original (docs/notes/runtime_experiments.md), not a test framework. Input comes from a generated
 MACRO.1 that the menu's attract cycle plays after 10 idle seconds, so no keys are needed. Macro words: letters L R U D
 (direction) F (fire) W (weapon) J (jump) or . (nothing), then the number of samples (1 sample = 4 passes); E = end of demo.
+The Actors column lists the live actors as slot:EventNo:x:y. A row sampled while the game was busy (level load) can be torn.
 Addresses come from build/full/bpc/JAZZ.MAP (run tools/verify.py or build_full.py first). The game copy and all output live
 in build/observe/. One emulator per run, killed by a job object when the script ends."""
 import argparse, csv, ctypes as C, ctypes.wintypes as W, hashlib, json, re, shutil, struct, subprocess, sys, time

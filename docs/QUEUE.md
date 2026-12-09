@@ -36,7 +36,6 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 | Worker | Scope | Model |
 |---|---|---|
 | `w14_visual` | visuals and asset decoding: what is computed, apart from how VGA does it | Sonnet |
-| `w14_model` | comprehension test: throw-away model of the hero against recorded traces; finds gaps in the pages | Opus |
 
 ### Next
 1. Land wave 14.
