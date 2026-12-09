@@ -289,7 +289,7 @@ begin
   begin
     ReadBlock(F, Mem[segscr[2]:0], 8);
     asm
-      mov es, word ptr segscr+4
+      mov es, word ptr segscr+2
       mov ax, es:[0]
       mov W, ax
       mov ax, es:[2]

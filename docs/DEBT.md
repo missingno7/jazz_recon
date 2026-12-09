@@ -8,7 +8,6 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 |---|---|---|---|---|
 | U6_3CD7 | `U_XXXX` byte placeholders between known vars (16 + const U_14C6) | DS 78D4-F46D | layout fixed by anchors; real names/types unknown, probably vars of units not yet matched | shared-layout |
 | U6_3CD7 | `DrawQueue` size: direct refs at EA6A-EA76 fall inside its 2048 B | DS E66A | array may be [0..127] with other vars after it | shared-layout |
-| U6_2CB1 | Gap arrays for unreferenced typed consts / vars | DS 092C-0A4B (288 B), 427A-6911 | owned by U6A/U6_2CB1 per layout, unused by either: data of another unit or dead | shared-layout |
 | U6_2CB1 | unused locals (`J`, `U`, ...) kept for frame size | several routines | may be genuine leftovers | low |
 | U6_2CB1 | unit cut: U6A + U6_2CB1 landed as one unit | 6:2222-2CDC | two-unit variant also matches; link order and RowOfs use favour two units (HYPOTHESIS) | layout |
 | U6_3CD7 | unit start 39F0 vs own unit at 39F0-3A33 | 6:39F0 | builds cannot decide | layout |
@@ -50,7 +49,6 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 | U4B | Greeting string[33] at DS:02B4 owned by U4B by assumption | src/U4B.PAS | unitmap says U4B consts start at 02B5?; the bytes at 02B4 are a length byte 0x21 and 33 characters, 4:1663-12D6 references 02B5 with count 34 (w4_u4b) | shared-layout |
 | U6_0994 | unused local Spare: Word in AnimateLevelPalette (frame slot [bp-10h]) | src/U6_0994.PAS AnimateLevelPalette | enter 14h; locals at bp-0Eh and bp-12h with nothing at bp-10h (w4_u6_0994) | low |
 | U6_0994 | U_36B2 filler array DS:36B2-39CB (unreferenced by this unit) | src/U6_0994.PAS | unit map vars 369C-39CB; only 369C-36B0 referenced by the unit (w4_u6_0994) | shared-layout |
-| U6_0994 | Gap1/Gap1b/Gap1c fillers around the palette tables in U6_2CB1 (split of the former Gap1) | src/U6_2CB1.PAS | tables 43FC/487C/517C/547C referenced by U6_0994; sizes of the tables beyond the referenced extent are guesses (w4_u6_0994) | shared-layout |
 | U6_0994 | RowShade (2048 bytes), P_89E6 (256 pointers) extents guessed from the owner array bounds | src/U6_3CD7.PAS | only element accesses by U6_0994 seen (w4_u6_0994) | shared-layout |
 | U6_0994 | unit init is `asm jmp @1; db 'fucking rejects'; @1: end` (text jumped over in code) | src/U6_0994.PAS init 6:0994 | oracle bytes at the init are a short jmp over 15 ASCII bytes; a Pascal-only init cannot place them (trial 11); an authors' signature in an asm statement is plausible but unproven (w4_u6_0994) | low |
 | U6_0994 | BlockMask (288 x 8-byte records) and BlockPtrs (258 Longints, used by U6_0994 asm as far pointers) - extents chosen to fill 80E6-8DED | src/U6_3CD7.PAS | U9 copies records/Longints by index B+$F0; U6_0994 asm loads dx:bx from BlockPtrs[i]; Longint (not Pointer) because U9 moves elements through ax/dx (w4_u6_0994) | shared-layout |
@@ -150,4 +148,4 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 | U5 | MsgX/MsgY declared Word but used signed (Integer(MsgX) casts) in QueueOverlayMessages | U5 DS 362C-362F | cmp word ptr [362C],-14h / jle, jge; slice E assigns $FFE2 (w8_u5d) | type |
 | U5 | SparkTab keeps its B_ name although it is now array[0..255] of SparkRec; PhaseTab split into PhaseTab (256) and CircleTab (128) | U5 DS 3006, 04D8-0657 | UpdateSparkles indexes both as 6-byte records / separate tables (w8_u5d) | shared-layout |
 | ? | FadePal second PaletteType (DS:6608-6907) has no reference | src/U6_2CB1.PAS var FadePal | Buf6308 is 1536 bytes (next var FadeOn at 6908); only the first 768 bytes are used by every user (w9_pal) | low |
-| ? | Gap1c: array[1..764] of Byte (DS:577C-5A77) unreferenced | src/U6_2CB1.PAS var | unchanged; between Pal547C and Screens (w9_pal) | low |
+| ? | FadePal second PaletteType (DS:6608-6907) has no reference | src/U6_2CB1.PAS var FadePal | NEGATIVE: no code in any segment addresses 6608-6907; v0.9, v1.0 and v1.1 JAZZ.EXE have the same 1536-byte buffer (FadeOn at buffer+600h, e.g. v1.0 57BC/5DBC) and no reference to buffer+300h either; kept as array[0..1] of PaletteType (w9_gaps) | low |

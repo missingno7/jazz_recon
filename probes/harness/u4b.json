@@ -395,9 +395,9 @@
    "unit": "U6_2CB1",
    "name": "segscr",
    "storage": "var",
-   "type": "array[0..20] of Word",
-   "offset": "0x5aca",
-   "size": 42
+   "type": "array[1..20] of Word",
+   "offset": "0x5acc",
+   "size": 40
   },
   {
    "unit": "U6_2CB1",

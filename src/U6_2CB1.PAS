@@ -47,10 +47,9 @@ var
   BlockPal: array[0..2] of PaletteType;
   Pal517C: PaletteType;
   Pal547C: PaletteType;
-  Gap1c: array[1..764] of Byte;
-  Screens: array[0..19] of Pointer;
-  U_5AC8: Word;
-  segscr: array[0..20] of Word;
+  Pal577C: PaletteType;
+  Screens: array[1..20] of Pointer;
+  segscr: array[1..20] of Word;
   sseg: Word;
   Page: Byte;
   XlatTab: array[0..255] of Byte;
