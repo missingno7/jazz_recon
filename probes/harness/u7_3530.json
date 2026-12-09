@@ -1,0 +1,558 @@
+{
+ "comment": "Jazz unit U7_3530 placed at 7:3250. Real: U1C, U7_38A2, U6_3CD7 (+U7B). Stubs U6B, MASI stand for unreconstructed/object-linked owners (harness only). Dos/Crt/System are stock.",
+ "unit": "U7_3530",
+ "sources": [
+  "src/U7_3530.PAS",
+  "src/U1C.PAS",
+  "src/U7_38A2.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
+  "probes/lib/DOSUSE.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 7,
+  "start": "0x3250",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Dos",
+   "oracle_segments": [
+    7
+   ]
+  },
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6B",
+   "routines": [
+    {
+     "declaration": "procedure Proc6_380D",
+     "body": ""
+    },
+    {
+     "declaration": "procedure Proc6_376B",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "MASI",
+   "routines": [
+    {
+     "declaration": "procedure DrvFn26(A: Word)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure DrvFn27(A: Word)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure DrvFn04",
+     "body": ""
+    }
+   ]
+  }
+ ],
+ "ds_order": [
+  "U7_3530",
+  "U1C",
+  "U7_38A2",
+  "U6B",
+  "U6_3CD7",
+  "Dos",
+  "DosUse",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U7_3530",
+   "name": "KeyPressed",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x796",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "B_0797",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x797",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "ChainOld",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x798",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "LastKey",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3DD4",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "KeyCfg",
+   "storage": "var",
+   "type": "array[0..7] of Byte",
+   "offset": "0x3DD6",
+   "size": 8
+  },
+  {
+   "unit": "U7_3530",
+   "name": "Keys",
+   "storage": "var",
+   "type": "array[0..95] of Byte",
+   "offset": "0x3DDE",
+   "size": 96
+  },
+  {
+   "unit": "U7_3530",
+   "name": "OldInt9",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x3E3E",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "TimerOn",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x79A",
+   "size": 1
+  },
+  {
+   "unit": "U1C",
+   "name": "Ticks",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E42",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "ChainCount",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3E46",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E48",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E48",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4A",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4C",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4C",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4E",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4E",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "Accum",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E50",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "Period",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E54",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "OldInt8",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x3E58",
+   "size": 4
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyOn",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E5C",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E5E",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E60",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E62",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E64",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyCount",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E66",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMinX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E68",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMaxX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6A",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMinY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6C",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMaxY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6E",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button1",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E70",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button2",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E71",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button3",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E72",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button4",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E73",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroBuf",
+   "storage": "var",
+   "type": "array[0..1023] of Byte",
+   "offset": "0x3E74",
+   "size": 1024
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroNo",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4274",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroMark",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4276",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroState",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4278",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1D4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE1D4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1D6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE1D6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E41C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE41C",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E44A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE44A",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A4C",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA4C",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A4D",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA4D",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A4E",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA4E",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A52",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA52",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A53",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA53",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA54",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A55",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xA55",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A56",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA56",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "P_6982",
+   "storage": "var",
+   "type": "^Byte",
+   "offset": "0x6982",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1FE",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE1FE",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E218",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE218",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E21A",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE21A",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E21B",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE21B",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E666",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE666",
+   "size": 1
+  },
+  {
+   "unit": "Dos",
+   "name": "DosError",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xF46E",
+   "size": 2
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U1C.TimerInt",
+  "U1C.StartTimer",
+  "U1C.StopTimer",
+  "U7_38A2.LoadMacro",
+  "U7_38A2.SaveMacro",
+  "U7_38A2.ButtonsChanged",
+  "U7_38A2.InitJoystick",
+  "U7_3530.WaitKey",
+  "U7_3530.KeyInt",
+  "U7_3530.MacroKeyInt",
+  "U7_3530.HookMacroKey",
+  "U7_3530.HookKeys",
+  "U7_3530.InstallKeys",
+  "U7_3530.RemoveKeys",
+  "U7_3530.VolumeKeys",
+  "U7_3530.SetDefaultKeys"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "DosUse.Exercise;",
+  "LibUse.Exercise;"
+ ]
+}

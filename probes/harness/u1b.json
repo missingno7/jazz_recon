@@ -1,0 +1,96 @@
+{
+ "comment": "Jazz unit U1B placed at 1:3BEE (built in seg 2). Real: U6_3CD7 (+U7B). Crt/System stock.",
+ "unit": "U1B",
+ "sources": [
+  "src/U1B.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 1,
+  "start": "0x3BEE",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "ds_order": [
+  "U1B",
+  "U6_3CD7",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U1B",
+   "name": "LbmHeader",
+   "storage": "const",
+   "type": "array[0..39] of Byte",
+   "offset": "0x76E",
+   "size": 40
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "ScreenName",
+   "storage": "const",
+   "type": "string[12]",
+   "offset": "0x1490",
+   "size": 13
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_8E52",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x8E52",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_C544",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xC544",
+   "size": 2
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U1B.SaveScreenshot"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

@@ -1,0 +1,89 @@
+{
+  "area": "u4",
+  "proof": [
+    "python",
+    "tools/prove_u4.py"
+  ],
+  "entries": [
+    {
+      "name": "U4.ScalePlanet",
+      "oracle": "4:0513",
+      "length": 201,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.ScaleBanner",
+      "oracle": "4:05DC",
+      "length": 253,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.InitStar",
+      "oracle": "4:06D9",
+      "length": 429,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.ParkStar",
+      "oracle": "4:0886",
+      "length": 43,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.PlotStar",
+      "oracle": "4:08B1",
+      "length": 390,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.UnplotStar",
+      "oracle": "4:0A37",
+      "length": 390,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.UpdateStars",
+      "oracle": "4:0BBD",
+      "length": 500,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.FixBannerPalette",
+      "oracle": "4:0DB1",
+      "length": 56,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.ShowApproach",
+      "oracle": "4:0DE9",
+      "length": 1203,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U4.PAS"
+    },
+    {
+      "name": "U4.Init",
+      "oracle": "4:129C",
+      "length": 50,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4.PAS"
+    }
+  ]
+}

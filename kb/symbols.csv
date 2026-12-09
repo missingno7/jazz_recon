@@ -718,3 +718,102 @@ DS:6910,var,FadeSteps,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,number of fa
 4:03D0,func,CompileBitmap,U4A,"(Src: Pointer; W, H, Key: Byte; Skip, DstSeg: Word): Word; far",PROV,S20:tools/prove_u4a.py,,compiles a W*H bitmap (transparent key) in 4 lanes to x86 code at DstSeg:0; returns size
 DS:92E8,var,P_92E8,U6_3CD7,array[0..293] of Pointer,PROV,S20:tools/prove_u4a.py,,per-frame pointer table read by U4A.CompileSpriteA/B (split from filler U_8DFE)
 DS:9E54,var,W_9E54,U6_3CD7,array[0..292] of Word,PROV,S20:tools/prove_u4a.py,,per-frame word table read by U4A.CompileSpriteA (split from filler U_8DFE)
+1:3DF7,proc,TimerInt,U1C,; interrupt,IMPL,S20:tools/prove_u1c.py,,"INT 8 handler: counts Ticks, calls MASI DrvFn04 when sound+DS:E1FE set, 69-step countdown DS:3E48/3E4A, chains the old INT 8 at the original rate via a 1000-per-tick accumulator"
+1:3E82,proc,StartTimer,U1C,(Rate: Word); far,IMPL,S20:tools/prove_u1c.py,,"saves INT 8, programs PIT channel 0 to 1193180 div Rate, installs TimerInt; once (DS:079A)"
+1:3F02,proc,StopTimer,U1C,; far,IMPL,S20:tools/prove_u1c.py,,restores INT 8 and PIT divisor 0 (18.2 Hz)
+DS:079A,tconst,TimerOn,U1C,Boolean,PROV,S20:tools/prove_u1c.py,,timer installed
+DS:3E42,var,Ticks,U1C,Longint,PROV,S20:tools/prove_u1c.py,,INT 8 count at the programmed rate | PROV: Timer (S20:tools/prove_u4.py)
+DS:3E46,var,ChainCount,U1C,Word,PROV,S20:tools/prove_u1c.py,,times the old INT 8 was chained
+DS:3E48,var,I_3E48,U1C,Integer,PROV,S20:tools/prove_u1c.py,,"countdown 69..0, reload decrements DS:3E4A | PROV: I_3E48 (S20:tools/prove_u4c.py)"
+DS:3E4A,var,I_3E4A,U1C,Integer,PROV,S20:tools/prove_u1c.py,,decremented every 69 ticks | PROV: I_3E4A (S20:tools/prove_u4c.py)
+DS:3E4C,var,I_3E4C,U1C,Integer,PROV,S20:tools/prove_u7_3530.py,,saved copy of DS:3E4A by WaitKey
+DS:3E4E,var,I_3E4E,U1C,Integer,PROV,S20:tools/prove_u7_3530.py,,saved copy of DS:3E48 by WaitKey
+DS:3E50,var,Accum,U1C,Longint,PROV,S20:tools/prove_u1c.py,,+1000 per tick; at Period the old INT 8 is chained
+DS:3E54,var,Period,U1C,Longint,PROV,S20:tools/prove_u1c.py,,65536000 div divisor
+DS:3E58,var,OldInt8,U1C,Pointer,PROV,S20:tools/prove_u1c.py,,saved INT 8 vector
+7:3250,proc,WaitKey,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,"clears the key table, waits for a key press or a joystick button change, restores DS:3E48/3E4A"
+7:329E,proc,KeyInt,U7_3530,; interrupt,IMPL,S20:tools/prove_u7_3530.py,,"INT 9: scan code -> Keys[] 1/0, LastKey, KeyPressed; chains OldInt9 if ChainOld else EOI"
+7:32F5,proc,MacroKeyInt,U7_3530,; interrupt,IMPL,S20:tools/prove_u7_3530.py,,"INT 9 during macro playback: aborts the playback when DS:E666 is 0, discards the key"
+7:332E,proc,HookMacroKey,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,"SetIntVec(9, MacroKeyInt)"
+7:3342,proc,HookKeys,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,"SetIntVec(9, KeyInt) and clear Keys"
+7:3364,proc,InstallKeys,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,"once (DS:E218): save INT 9, install KeyInt, clear Keys"
+7:339E,proc,RemoveKeys,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,restore INT 9 if installed
+7:33BE,proc,VolumeKeys,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,"scan codes 0C/0D change DS:0A4C, 1A/1B change DS:0A4E in steps of 4 (calls MASI DrvFn26/27), key 32h toggles music via 6:380D/6:376B"
+7:3503,proc,SetDefaultKeys,U7_3530,; far,IMPL,S20:tools/prove_u7_3530.py,,default key scan codes: up 48 down 50 left 4B right 4D fire 39 and 1D 38 36
+DS:0796,tconst,KeyPressed,U7_3530,Boolean,PROV,S20:tools/prove_u7_3530.py,,
+DS:0798,tconst,ChainOld,U7_3530,Boolean,PROV,S20:tools/prove_u7_3530.py,,chain to the old INT 9
+DS:3DD4,var,LastKey,U7_3530,Byte,PROV,S20:tools/prove_u7_3530.py,,
+DS:3DD6,var,KeyCfg,U7_3530,array[0..7] of Byte,PROV,S20:tools/prove_u7_3530.py,,key assignment scan codes
+DS:3DDE,var,Keys,U7_3530,array[0..95] of Byte,PROV,S20:tools/prove_u7_3530.py,,key down state by scan code | PROV: Keys (S20:tools/prove_u4.py)
+DS:3E3E,var,OldInt9,U7_3530,Pointer,PROV,S20:tools/prove_u7_3530.py,,saved INT 9 vector
+DS:E218,var,B_E218,U6_3CD7,Byte,PROV,S20:tools/prove_u7_3530.py,,keyboard handler installed | PROV: B_E218 (S20:tools/prove_u4.py)
+DS:E666,var,B_E666,U6_3CD7,Byte,PROV,S20:tools/prove_u7_3530.py,,
+4:0513,proc,ScalePlanet,U4,"(var Src; W, H: Word); near",PROV,S20:tools/prove_u4.py,,"nearest-neighbour stretch of a 64x51 picture to W x H pixels (16.16 steps, two pixels per stosw), centred at 160,100 in A000"
+4:05DC,proc,ScaleBanner,U4,"(var Src; CenterY, SrcW, SrcH, W, H: Word); near",PROV,S20:tools/prove_u4.py,,"same stretch from a 320-wide buffer centred on CenterY, with a white ($FF) row above and below"
+4:06D9,proc,InitStar,U4,(I: Integer); near,PROV,S20:tools/prove_u4.py,,"random star I: X,Y outside +-32 in one of four quadrants, Z 150..399; copied to slot I+512"
+4:0886,proc,ParkStar,U4,(I: Integer); near,PROV,S20:tools/prove_u4.py,,sets Z of slot I and I+512 to 500
+4:08B1,proc,PlotStar,U4,"(X, Y, Z: Integer); near; assembler",PROV,S20:tools/prove_u4.py,,"brightens (pixel += pixel shr 7) a 1/4/5/13-pixel pattern in A000 chosen by Z (>=400,300,200,100,less)"
+4:0A37,proc,UnplotStar,U4,"(X, Y, Z: Integer); near; assembler",PROV,S20:tools/prove_u4.py,,same pattern as PlotStar with sub instead of add (undo)
+4:0BBD,proc,UpdateStars,U4,; near,PROV,S20:tools/prove_u4.py,,"one star-field step: Z -= Speed for the live slots, projects X,Y by 256/Z, unplots old and plots new position, recycles stars"
+4:0DB1,proc,FixBannerPalette,U4,; near,PROV,S20:tools/prove_u4.py,,"maps nonzero bytes of the banner buffer (W_39D0:1040, 7520 words) to 2*b+C0h"
+4:0DE9,proc,ShowApproach,U4,(N: Integer); far,PROV,S20:tools/prove_u4.py,,"NOW APPROACHING planet screen: loads PLANETnnn picture, palette and title, runs star field, zooming title banners and the scaled planet until Esc or the planet leaves"
+DS:02B2,const,Speed,U4,Integer,PROV,S20:tools/prove_u4.py,,"star Z decrement per step, = 2"
+DS:2FF0,var,StarX,U4,^StarArr,PROV,S20:tools/prove_u4.py,,"1024-word array (slots 0..511, copies 512..1023), allocated by the unit init"
+DS:2FF4,var,StarY,U4,^StarArr,PROV,S20:tools/prove_u4.py,,
+DS:2FF8,var,StarZ,U4,^StarArr,PROV,S20:tools/prove_u4.py,,-1 = unused
+DS:2FFC,var,StarCap,U4,Integer,PROV,S20:tools/prove_u4.py,,target number of live stars
+DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot index
+7:1D5A,proc,P7_1D5A,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,,called with 1 after SetMode13 (font/text setup)
+7:1EA5,proc,P7_1EA5,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,,"called with (FONTMN1, 1): load font"
+7:13DB,func,F7_13DB,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,,width of a text string (used to scale the banners)
+7:1893,proc,P7_1893,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,,"draw S at X,Y into ScrPtr"
+6:2CFD,proc,P6_2CFD,U6B,; far,PROV,S20:tools/prove_u4.py,,called before DrvFn27 when sound is enabled
+6:3364,proc,P6_3364,U6B,(A: Integer); far,PROV,S20:tools/prove_u4.py,,"sound effect trigger (1, 9) from the planet screen"
+DS:39CC,var,ScrPtr,U7A,Pointer,PROV,S20:tools/prove_u4.py,,set to W_78D4:7D00 by the planet screen
+DS:39D0,var,W_39D0,U7A,Word,PROV,S20:tools/prove_u4.py,,= W_78D4 in the planet screen; segment of the banner buffers
+DS:39D8,var,W_39D8,U7A,Word,PROV,S20:tools/prove_u4.py,,set to 1 by the planet screen
+DS:0796,const,B_0796,U7_3530,Byte,PROV,S20:tools/prove_u4.py,,cleared with Keys
+DS:0A4E,const,B_0A4E,U6B,Byte,PROV,S20:tools/prove_u4.py,,music/driver argument
+DS:6D95,var,L_6D95,U6B,Longint,PROV,S20:tools/prove_u4.py,,set to 3000 during the planet screen and restored
+DS:7796,var,W_7796,U6B,Word,PROV,S20:tools/prove_u4.py,,
+DS:E1FE,var,B_E1FE,U6_3CD7,Byte,PROV,S20:tools/prove_u6_2cb1.py ; S20:tools/prove_u4.py,,"flag saved/cleared by the fades, set to 1 by the planet screen"
+4:2BFF,proc,DrawGlyph,U4C,"(Dst, Digit: Word); near; assembler",PROV,S20:tools/prove_u4c.py,,copy one 2x7 byte digit glyph (video memory offset Digit*16-C1h) to Dst with write mode 1 latches; rows 54h apart
+4:2C41,proc,DrawWord,U4C,"(Pos, Width: Integer; Value: Word); far",PROV,S20:tools/prove_u4c.py,,Str(Value:Width) then one glyph per character at Pos step 2 ('1'..'9' their glyph; anything else glyph 0)
+4:2CAB,proc,DrawLong,U4C,"(Pos, Width: Integer; Value: Longint); near",PROV,S20:tools/prove_u4c.py,,Longint variant of DrawWord
+4:2D14,proc,BlankIcon,U4C,(Dst: Word); near; assembler,PROV,S20:tools/prove_u4c.py,,latch video byte at A000:0051 and store it in 7 rows at Dst (sequencer all planes)
+4:2D50,proc,BarEasy,U4C,; near; assembler,PROV,S20:tools/prove_u4c.py,,energy bar animation for difficulty 0 (DS:E1C8 level to bar length DS:E1C4 by 1 per call)
+4:2E6B,proc,BarNormal,U4C,; near; assembler,PROV,S20:tools/prove_u4c.py,,energy bar animation for difficulty 1
+4:2F79,proc,BarHard,U4C,; near; assembler,PROV,S20:tools/prove_u4c.py,,energy bar animation for other difficulties
+4:307A,proc,SparkleFill,U4C,"(SeedA, SeedB: Word); near; assembler",PROV,S20:tools/prove_u4c.py,,XOR-writes two arithmetic word sequences into 26 rows of video memory at 013Ah (planes 0-1 then 2-3)
+4:3133,proc,LoadPortrait,U4C,(Face: Word); far; assembler,PROV,S20:tools/prove_u4c.py,,copy a 64x26 portrait from the image bank P_8DF8 (2048 bytes per face) to video memory 013Ah; sets DS:E450
+4:31CF,proc,LoadPortraitRows,U4C,(Rows: Integer; Face: Word); far; assembler,PROV,S20:tools/prove_u4c.py,,scroll the portrait down by Rows rows then load the next image row
+4:329D,proc,UpdateStatus,U4C,; far,PROV,S20:tools/prove_u4c.py,,per-frame status panel: timer
+4:35FA,proc,InitStatus,U4C,; far,PROV,S20:tools/prove_u4c.py,,draw the whole status panel once
+DS:0768,const,C_0768,U4C,Word,PROV,S20:tools/prove_u4c.py,,displayed lives counter (initial 213; written by UpdateStatus/InitStatus)
+DS:3B86,var,W_3B86,U4C,Word,PROV,S20:tools/prove_u4c.py,,only cleared in InitStatus
+DS:3B88,var,W_3B88,U4C,Word,PROV,S20:tools/prove_u4c.py,,only cleared in InitStatus
+DS:3B8A,var,W_3B8A,U4C,Word,PROV,S20:tools/prove_u4c.py,,unreferenced; fills the unit-map gap 3B86-3B8B
+DS:0A52,const,B_0A52,U6B,Boolean,PROV,S20:src/U6_2CB1.PAS,,sound flag
+DS:789A,var,W_789A,U6B,Word,PROV,S20:src/U6_2CB1.PAS,,sound value tested with B_0A52 before Sound(100)
+DS:8DF8,var,P_8DF8,U6_3CD7,Pointer,PROV,S20:tools/prove_u4c.py,,portrait image bank
+DS:E18A,var,W_E18A,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,low nibble sets the energy bar colour
+DS:E18C,var,L_E18C,U6_3CD7,Longint,PROV,S20:tools/prove_u4c.py,,score
+DS:E1C4,var,I_E1C4,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,displayed energy bar length
+DS:E1C6,var,I_E1C6,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,counter shown at 06ABh
+DS:E1C8,var,I_E1C8,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,energy level
+DS:E1DA,var,W_E1DA,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,counter shown at 06BAh
+DS:E1DC,var,W_E1DC,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw
+DS:E200,var,B_E200,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,nonzero enables score count-up and bar updates
+DS:E212,var,W_E212,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,nonzero suppresses the timer redraw
+DS:E234,var,A_E234,U6_3CD7,array[0..3] of Word,PROV,S20:tools/prove_u4c.py,,per-character counter indexed by B_E42C (extent guessed)
+DS:E42C,var,B_E42C,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,selected character (portrait face index)
+DS:E450,var,B_E450,U6_3CD7,Byte,PROV,S20:tools/prove_u4c.py,,portrait state: face loaded or effect countdown above F1h
+DS:E452,var,I_E452,U6_3CD7,Integer,PROV,S20:tools/prove_u4c.py,,portrait rows loaded so far (26 = complete)
+DS:E45A,var,W_E45A,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,last drawn value of I_E1C6
+DS:E45C,var,L_E45C,U6_3CD7,Longint,PROV,S20:tools/prove_u4c.py,,displayed score
+DS:E460,var,W_E460,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,last drawn value of I_3E4A
+1:3C1B,proc,SaveScreenshot,U1B,; far,IMPL,S20:tools/prove_u1b.py,,"writes SCREEN-n.LBM (IFF PBM: header DS:076E, CMAP from BIOS palette int 10h/1017h shifted left 2, BODY 320x200 read plane by plane from VGA); increments the digit DS:1498; unit map role CMAP loader is wrong (a writer)"
+1:3BEE,proc,GetPix,U1B,(Ofs: Word; Plane: Byte): Byte; near; assembler; nested in SaveScreenshot (static link),IMPL,S20:tools/prove_u1b.py,,selects read plane via GC index 4 and reads A000:Ofs
+DS:076E,tconst,LbmHeader,U1B,array[0..39] of Byte,PROV,S20:tools/prove_u1b.py,,IFF FORM+PBM header with BMHD 320x200
+DS:8E52,var,W_8E52,U6_3CD7,Word,PROV,S20:tools/prove_u1b.py,,start offset of the visible screen read by the screenshot
+DS:C544,var,W_C544,U6_3CD7,Word,PROV,S20:tools/prove_u1b.py,,low 2 bits = first plane of the visible screen

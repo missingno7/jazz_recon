@@ -1,0 +1,328 @@
+{
+ "comment": "Jazz unit U4C placed at 4:2BFF (typed const DS:0768, vars 3B86-3B8B). Real units U6_2CB1 (calls), U6_3CD7 (state vars, worker copy with split vars); stubs U1C (DS:3E48/3E4A) and U6B (DS:0A52/789A) stand for unreconstructed owners (harness only). Crt/System stock.",
+ "unit": "U4C",
+ "sources": [
+  "src/U4C.PAS",
+  "src/U6_2CB1.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 4,
+  "start": "0x2BFF",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6B",
+   "routines": [],
+   "types": [
+    "const",
+    "B_0A54: Boolean = False;"
+   ]
+  },
+  {
+   "unit": "MASI",
+   "routines": [
+    {
+     "declaration": "procedure DrvFn04",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "U1C",
+   "routines": []
+  },
+  {
+   "unit": "U6_3CD7",
+   "routines": [
+    {
+     "declaration": "procedure ReadBlock(var F: File; var Buf; Count: Word)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure SeekPos(var F: File; Pos: Longint)",
+     "body": ""
+    }
+   ],
+   "types": [
+    "var",
+    "W_78D4: Word;",
+    "B_E1FE: Byte;"
+   ]
+  }
+ ],
+ "ds_order": [
+  "U4C",
+  "U1C",
+  "U6_2CB1",
+  "U6B",
+  "U6_3CD7",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U4C",
+   "name": "C_0768",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x768",
+   "size": 2,
+   "value": 213
+  },
+  {
+   "unit": "U4C",
+   "name": "W_3B86",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3b86",
+   "size": 2
+  },
+  {
+   "unit": "U4C",
+   "name": "W_3B88",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3b88",
+   "size": 2
+  },
+  {
+   "unit": "U4C",
+   "name": "W_3B8A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3b8a",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E48",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3e48",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3e4a",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_789A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x789a",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "P_8DF8",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x8df8",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E18A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe18a",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "L_E18C",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0xe18c",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1C4",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1c4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1C6",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1c6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E1C8",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe1c8",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1D6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1d6",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1DA",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1da",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E1DC",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe1dc",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E200",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe200",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E212",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe212",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "A_E234",
+   "storage": "var",
+   "type": "array[0..3] of Word",
+   "offset": "0xe234",
+   "size": 8
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E42C",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe42c",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E41C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe41c",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E450",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe450",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "I_E452",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xe452",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E45A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe45a",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "L_E45C",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0xe45c",
+   "size": 4
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_E460",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xe460",
+   "size": 2
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A52",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA52",
+   "size": 1
+  }
+ ],
+ "retain": [
+  "U4C.DrawWord",
+  "U4C.LoadPortrait",
+  "U4C.LoadPortraitRows",
+  "U4C.UpdateStatus",
+  "U4C.InitStatus"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

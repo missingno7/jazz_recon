@@ -42,3 +42,24 @@ loc,routine,form,label,evidence
 4:00A9,U4A.CompileSpriteA,asm statement,PROVEN,"hard: loop, stosw"
 4:0283,U4A.CompileSpriteB,asm statement,PROVEN,frameless; hard: stosw
 4:03D0,U4A.CompileBitmap,assembler,STRONG,"failed Pascal trial (w4_u4a trials.jsonl line 6): CompileBitmap in plain Pascal (Mem[] writes, Src^ read): expect no lds/push ds/add di,2 forms, size differs"
+1:3DF7,U1C.TimerInt,asm statement,PROVEN,hard: pushf
+1:3E82,U1C.StartTimer,asm statement,PROVEN,"hard: cli, sti"
+1:3F02,U1C.StopTimer,asm statement,PROVEN,"hard: cli, sti"
+7:329E,U7_3530.KeyInt,asm statement,PROVEN,"hard: cli, pushf, sti"
+7:32F5,U7_3530.MacroKeyInt,asm statement,STRONG,failed Pascal trial (d_u7_3530 trials.jsonl line 1): MacroKeyInt Pascal first try
+4:0513,U4.ScalePlanet,asm statement,PROVEN,"hard: stosw, BP as data"
+4:05DC,U4.ScaleBanner,asm statement,PROVEN,"hard: rep stosw, stosw, BP as data"
+4:08B1,U4.PlotStar,assembler,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 4): PlotStar as plain Pascal: O:=Y*320+X; Inc(Mem[SegA000:O], Mem[SegA000:O] shr 7): oracle keeps es/di across statements (sub di,140h)"
+4:0A37,U4.UnplotStar,assembler,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 4): PlotStar as plain Pascal: O:=Y*320+X; Inc(Mem[SegA000:O], Mem[SegA000:O] shr 7): oracle keeps es/di across statements (sub di,140h)"
+4:0DB1,U4.FixBannerPalette,asm statement,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 5): FixBannerPalette as plain Pascal (P: ^Word, Lo/Hi tests): oracle uses and cx,cx / and cl,cl / redundant xor cx,cx hand idioms"
+4:0DE9,U4.ShowApproach,asm statement,PROVEN,"frameless; hard: loop, rep stosw"
+4:2BFF,U4C.DrawGlyph,assembler,PROVEN,hard: movsb
+4:2D14,U4C.BlankIcon,assembler,STRONG,"failed Pascal trial (w4_u4c trials.jsonl line 2): BlankIcon as Pascal: PortW[3C4]:=0F02; W:=Mem[SegA000:51]; MemW[SegA000:Dst+k]:=W. Predict: les/frame reloads per access, not ES/DI held"
+4:2D50,U4C.BarEasy,assembler,PROVEN,"hard: js, rep stosw"
+4:2E6B,U4C.BarNormal,assembler,PROVEN,"hard: js, rep stosw"
+4:2F79,U4C.BarHard,assembler,PROVEN,"hard: js, rep stosw"
+4:307A,U4C.SparkleFill,assembler,STRONG,"failed Pascal trial (w4_u4c trials.jsonl line 3): SparkleFill as Pascal loops with PortW/MemW/Step rotate. Predict: frame locals, per-access seg reload, no DS switch, no unrolled adds"
+4:3133,U4C.LoadPortrait,assembler,PROVEN,hard: movsb
+4:31CF,U4C.LoadPortraitRows,assembler,PROVEN,hard: movsb
+1:3BEE,U1B.GetPix,assembler,STRONG,failed Pascal trial (d_u1b trials.jsonl line 8): GetPix in Pascal: PortW[3CE] := Plane shl 8 or 4; Mem[SegA000:Ofs]
+1:3C1B,U1B.SaveScreenshot,asm statement,PROVEN,hard: int

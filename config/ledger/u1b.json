@@ -1,0 +1,25 @@
+{
+  "area": "u1b",
+  "proof": [
+    "python",
+    "tools/prove_u1b.py"
+  ],
+  "entries": [
+    {
+      "name": "U1B.SaveScreenshot.GetPix",
+      "oracle": "1:3BEE",
+      "length": 27,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U1B.PAS"
+    },
+    {
+      "name": "U1B.SaveScreenshot",
+      "oracle": "1:3C09",
+      "length": 494,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U1B.PAS"
+    }
+  ]
+}

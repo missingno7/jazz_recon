@@ -1,0 +1,33 @@
+{
+  "area": "u1c",
+  "proof": [
+    "python",
+    "tools/prove_u1c.py"
+  ],
+  "entries": [
+    {
+      "name": "U1C.TimerInt",
+      "oracle": "1:3DF7",
+      "length": 139,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U1C.PAS"
+    },
+    {
+      "name": "U1C.StartTimer",
+      "oracle": "1:3E82",
+      "length": 128,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U1C.PAS"
+    },
+    {
+      "name": "U1C.StopTimer",
+      "oracle": "1:3F02",
+      "length": 46,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U1C.PAS"
+    }
+  ]
+}

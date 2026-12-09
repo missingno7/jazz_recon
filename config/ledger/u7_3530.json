@@ -1,0 +1,89 @@
+{
+  "area": "u7_3530",
+  "proof": [
+    "python",
+    "tools/prove_u7_3530.py"
+  ],
+  "entries": [
+    {
+      "name": "U7_3530.WaitKey",
+      "oracle": "7:3250",
+      "length": 78,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.KeyInt",
+      "oracle": "7:329E",
+      "length": 87,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.MacroKeyInt",
+      "oracle": "7:32F5",
+      "length": 57,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.HookMacroKey",
+      "oracle": "7:332E",
+      "length": 20,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.HookKeys",
+      "oracle": "7:3342",
+      "length": 34,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.InstallKeys",
+      "oracle": "7:3364",
+      "length": 58,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.RemoveKeys",
+      "oracle": "7:339E",
+      "length": 32,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.VolumeKeys",
+      "oracle": "7:33BE",
+      "length": 325,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.SetDefaultKeys",
+      "oracle": "7:3503",
+      "length": 45,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    },
+    {
+      "name": "U7_3530.UnitInit",
+      "oracle": "7:3530",
+      "length": 15,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_3530.PAS"
+    }
+  ]
+}

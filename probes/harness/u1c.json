@@ -1,0 +1,198 @@
+{
+ "comment": "Jazz unit U1C placed at 1:3DF7 (built in seg 2). Stubs U6B, U6_3CD7, MASI stand for owners not reconstructed or not split (harness only). Dos/System are stock.",
+ "unit": "U1C",
+ "sources": [
+  "src/U1C.PAS",
+  "probes/lib/DOSUSE.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 1,
+  "start": "0x3DF7",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Dos",
+   "oracle_segments": [
+    7
+   ]
+  },
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6B",
+   "routines": []
+  },
+  {
+   "unit": "MASI",
+   "routines": [
+    {
+     "declaration": "procedure DrvFn04",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "U6_3CD7",
+   "routines": []
+  }
+ ],
+ "ds_order": [
+  "U1C",
+  "U6B",
+  "U6_3CD7",
+  "Dos",
+  "DosUse",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U1C",
+   "name": "TimerOn",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x79A",
+   "size": 1
+  },
+  {
+   "unit": "U1C",
+   "name": "Ticks",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E42",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "ChainCount",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3E46",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E48",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E48",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4A",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4C",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4C",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "I_3E4E",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E4E",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "Accum",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E50",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "Period",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E54",
+   "size": 4
+  },
+  {
+   "unit": "U1C",
+   "name": "OldInt8",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x3E58",
+   "size": 4
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xA54",
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1FE",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE1FE",
+   "size": 1
+  },
+  {
+   "unit": "Dos",
+   "name": "DosError",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0xF46E",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  }
+ ],
+ "retain": [
+  "U1C.TimerInt",
+  "U1C.StartTimer",
+  "U1C.StopTimer"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "DosUse.Exercise;",
+  "LibUse.Exercise;"
+ ]
+}
