@@ -67,11 +67,13 @@ compiler probes and harness specs · `kb/` semantic knowledge base · `research/
   backs up, copies, merges KB rows, writes the ledger, runs the gate, rolls back on failure), records findings in
   the numbered docs, next work in docs/QUEUE.md and dead ends in docs/PARKED.md (each with REOPEN IF).
 
-- Model per task (PROVISIONAL until the Jazz pilot, QUEUE item 5; evidence docs/notes/workflow_review.md):
-  scripts first (zero tokens) for anything mechanical; Haiku 5.5 only for mechanical text/CSV chores a script
-  cannot do; Sonnet 5.5 at effort medium for ordinary unit matching and evidence; Opus 5.5 for what Sonnet leaves
-  DIFF, routines over ~1.5 KB, linker/layout puzzles and proof-mechanism review (escalate with the handoff
-  packets and trials.jsonl, never from scratch); Fable 5.2 only for a blocker with a recorded Opus attempt.
+- Model per task (PROVISIONAL, one-unit pilot 2026-12-09, docs/notes/readiness_review.md §1): scripts first (zero
+  tokens) for anything mechanical; GPT-6 Luna at effort high or xhigh (never lower; Codex via
+  `python ~/.codex-dashboard/cx.py run -m gpt-6-luna -e high`, skill codex-workers) for bounded chores a script
+  cannot do; Sonnet 5.5 at effort medium for ordinary unit matching and evidence; Opus 5.5 (not effort low for
+  proofs) for what Sonnet leaves DIFF, routines over ~1.5 KB, linker/layout puzzles and proof-mechanism review
+  (escalate with the handoff packets and trials.jsonl, never from scratch); Fable 5.2 only for a blocker with a
+  recorded Opus attempt. Haiku is not used. GPT-6.1/6.2 Sol: not yet evaluated.
   Always set the model explicitly when launching a worker. Give a finished worker's slot the next unit at once.
 - Briefs are short: scope, the capsule files (`capsule.py --out`), the relevant docs/COMPILER.md rows and known
   blockers — not a retelling of the docs. Worker facts land in docs/COMPILER.md, dead ends in its "Do not try".

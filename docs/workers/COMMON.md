@@ -31,10 +31,25 @@ over long reading, and never print more than you need.
   bytes — do not explore around it. Never dump whole disassemblies of built and oracle side by side.
 - Before compiling, write the hypothesis and its predicted effect in `--change`. Follow the triage order of
   docs/COMPILER.md: layout/neighbour, binding, callee declaration, then the body.
-- Effort per routine: at least 15 logged hypotheses before calling it `blocked`; at most ~8 trials in one family
-  (one kind of change) without new evidence, then switch family or stop with the packet below. No permutation grids.
+- Effort per routine: a **body** mismatch needs at least 15 logged hypotheses before you call it `blocked`; at most
+  ~8 trials in one family (one kind of change) without new evidence, then switch family or stop with the packet
+  below. No permutation grids. A blocker **outside the body** that you can show (call target is a harness stub or
+  an unreconstructed unit, neighbour/layout cut, DS placement, toolchain limit) is reported at once with its
+  evidence: no trials are owed for it.
 - Compiler facts you prove (what Pascal/TASM form gives which bytes, by a contrast of two builds) are the most
   valuable output: report them exactly.
+
+## Declarations shared with other units
+- Owner = the unit research/data/unitmap.csv assigns the address to (code range or DS const/var block). A foreign
+  symbol is declared only by its owner: in `src/` once the owner is reconstructed, before that in a harness-only
+  stub named exactly after the owner unit id (`probes/stub/U6_3CD7.PAS` or a spec `stubs` entry), never in an
+  ad-hoc unit. Your `uses` clause then stays valid when the owner lands.
+- Names, types and signatures of foreign symbols come from `kb/` (`kb.py loc`). If kb/ has none, propose a PROV row
+  in your kb_symbols.csv: neutral address names (`W_E44A`, `P_1234`, `Proc6_3B3B`) unless behaviour is proven;
+  your reading goes in `note`/`alt`. The first landed name wins; renames are the integrator's, done across src/
+  and probes/ in one change. Never invent a shared "types" unit: a type is declared by the unit that owns the first
+  code/data using it (PROV until evidence), file-format records kept apart from runtime records.
+- Near/far, parameter sizes and calling form are byte evidence at every call site: record them as the signature.
 
 ## Delivery (in build/workers/NAME/)
 - `deliver.json`:
