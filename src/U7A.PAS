@@ -16,7 +16,7 @@ type
     Dest, Interval, LoopPos, ImagePos: Word;
     Active: Byte;
     Stamp: Word;
-    Pad: Byte;
+    Pad: Byte; { unused, keeps the frame layout }
   end;
 
 var
@@ -653,7 +653,7 @@ end;
 { Draws a glyph (width, height, pixels; 0 transparent) in the single colour Color (text shadow). }
 procedure DrawGlyphColor(X, Y: Integer; Color: Byte; var Src); assembler;
 var
-  Unused: Word;
+  Unused: Word; { unused, keeps the frame layout }
 asm
   push ds
   mov ax, DrawSeg
@@ -693,7 +693,7 @@ end;
 { Draws a glyph with its own colours, colour 0 transparent. }
 procedure DrawGlyphKey(X, Y: Integer; var Src); assembler;
 var
-  Unused: Word;
+  Unused: Word; { unused, keeps the frame layout }
 asm
   push ds
   mov ax, DrawSeg
@@ -732,7 +732,7 @@ end;
 { As DrawGlyphKey with the value Add added to every non-zero pixel (palette shift for highlighted text). }
 procedure DrawGlyphAdd(X, Y: Integer; Add: Word; var Src); assembler;
 var
-  Unused: Word;
+  Unused: Word; { unused, keeps the frame layout }
 asm
   push ds
   mov ax, DrawSeg
@@ -894,7 +894,7 @@ var
   I: Integer;
   Idx: Byte;
   Res: string;
-  Spare: array[0..3] of Integer;
+  Spare: array[0..3] of Integer; { unused, keeps the frame layout }
 begin
   Res[0] := #0;
   for I := 1 to Length(S) do
@@ -1297,6 +1297,13 @@ begin
 end;
 
 const
+  SceneTablePtrPos = 19; { .0SC header: after the 19 byte signature come TablePos (Longint), PageCount (Word) }
+  ScenePageOffsets = 25; { and PageCount page offsets (Longint each) }
+  TransFadeIn = 0; { CmdTransition values: entering a page 0 and 3 fade in, 1 dissolve, 2 circle wipe, 4 cut; }
+  TransDissolve = 1; { leaving it 3 scrolls the page away, 4 leaves it, anything else fades out }
+  TransCircle = 2;
+  TransScroll = 3;
+  TransCut = 4;
   CmdPalette: Char = 'P';
   CmdEnd: Char = 'E';
   CmdSprite: Char = 'L';
@@ -1355,8 +1362,8 @@ var
   procedure LeavePage;
   begin
     case Transition of
-      3: ScrollClear;
-      4: ;
+      TransScroll: ScrollClear;
+      TransCut: ;
     else
       FadeOut(15);
     end;
@@ -1386,7 +1393,7 @@ var
         ModeNeeded := False;
       end;
       case Transition of
-        1:
+        TransDissolve:
           begin
             asm
               mov ax, SegA000
@@ -1402,7 +1409,7 @@ var
             Dissolve(DrawSeg, 8);
             DrawSeg := SegA000;
           end;
-        2:
+        TransCircle:
           begin
             asm
               mov ax, SegA000
@@ -1418,7 +1425,7 @@ var
             CircleWipe(DrawSeg);
             DrawSeg := SegA000;
           end;
-        4:
+        TransCut:
           begin
             Palette(LevelPal);
             Move(LevelPal, CurPal, $300);
@@ -1486,7 +1493,7 @@ var
     end;
     if (Page < 1) or (Page > PageCount) then
       Fatal(2, Name);
-    SeekPos(SceneFile, Page * 4 + 25 - 4);
+    SeekPos(SceneFile, Page * 4 + ScenePageOffsets - 4);
     ReadBlock(SceneFile, PagePos, 4);
     SeekPos(SceneFile, PagePos);
     while True do
@@ -1731,19 +1738,19 @@ var
         begin
           PollJoystick;
           if JoyDirX = -1 then
-            Keys[$15] := 1;
+            Keys[ScanY] := 1;
           if JoyDirX = 1 then
-            Keys[$31] := 1;
+            Keys[ScanN] := 1;
         end;
-        if (Keys[$01] <> 0) or (Keys[$31] <> 0) then
+        if (Keys[ScanEsc] <> 0) or (Keys[ScanN] <> 0) then
         begin
           Done := True;
           SceneDone := True;
-          Keys[$01] := 0;
-          Keys[$31] := 0;
+          Keys[ScanEsc] := 0;
+          Keys[ScanN] := 0;
           YesAnswer := False;
         end;
-        if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then
+        if (Keys[ScanY] <> 0) or (Keys[ScanZ] <> 0) then
         begin
           Inc(CurPage);
           if CurPage > PageCount then
@@ -1752,8 +1759,8 @@ var
             Quit := True;
           end;
           Done := True;
-          Keys[$15] := 0;
-          Keys[$2C] := 0;
+          Keys[ScanY] := 0;
+          Keys[ScanZ] := 0;
           YesAnswer := True;
         end;
       end
@@ -1763,18 +1770,18 @@ var
         begin
           PollJoystick;
           if (JoyDirX = -1) or (JoyDirY = -1) then
-            Keys[$48] := 1;
+            Keys[ScanUp] := 1;
           if (JoyDirX = 1) or (JoyDirY = 1) or ButtonsChanged then
-            Keys[$50] := 1;
+            Keys[ScanDown] := 1;
         end;
-        if Keys[$01] <> 0 then
+        if Keys[ScanEsc] <> 0 then
         begin
           Quit := True;
           Done := True;
         end
         else if KeysAdvance then
         begin
-          if (Keys[$48] <> 0) or (Keys[$4B] <> 0) or (Keys[$49] <> 0) then
+          if (Keys[ScanUp] <> 0) or (Keys[ScanLeft] <> 0) or (Keys[ScanPgUp] <> 0) then
           begin
             if CurPage > 1 then
             begin
@@ -1782,14 +1789,14 @@ var
               Done := True;
               SceneDone := False;
             end;
-            Keys[$48] := 0;
-            Keys[$49] := 0;
-            Keys[$4B] := 0;
+            Keys[ScanUp] := 0;
+            Keys[ScanPgUp] := 0;
+            Keys[ScanLeft] := 0;
             KeyPressed := False;
             Hold := False;
           end
-          else if (Keys[$39] <> 0) or (Keys[$50] <> 0) or (Keys[$4D] <> 0) or (Keys[$51] <> 0) or
-            (Keys[$1C] <> 0) then
+          else if (Keys[ScanSpace] <> 0) or (Keys[ScanDown] <> 0) or (Keys[ScanRight] <> 0) or (Keys[ScanPgDn] <> 0) or
+            (Keys[ScanEnter] <> 0) then
           begin
             Inc(CurPage);
             if CurPage > PageCount then
@@ -1800,11 +1807,11 @@ var
             Done := True;
             Hold := False;
             KeyPressed := False;
-            Keys[$4D] := 0;
-            Keys[$1C] := 0;
-            Keys[$50] := 0;
-            Keys[$39] := 0;
-            Keys[$51] := 0;
+            Keys[ScanRight] := 0;
+            Keys[ScanEnter] := 0;
+            Keys[ScanDown] := 0;
+            Keys[ScanSpace] := 0;
+            Keys[ScanPgDn] := 0;
           end;
         end;
         if ((PageTicks = 0) and not Anim and not KeysAdvance) or ((PageTicks <> 0) and (ChainCount > PageTicks)) then
@@ -1844,7 +1851,7 @@ begin
   ShadowOn := False;
   LineSpacing := 0;
   TextAlign := 0;
-  Transition := 0;
+  Transition := TransFadeIn;
   TextAdd := 0;
   CurPage := 1;
   FontIdx := $FF;
@@ -1865,7 +1872,7 @@ begin
     SceneOpened := False
   else
   begin
-    SeekPos(SceneFile, 19);
+    SeekPos(SceneFile, SceneTablePtrPos);
     ReadBlock(SceneFile, TablePos, 4);
     ReadBlock(SceneFile, PageCount, 2);
     SeekPos(SceneFile, TablePos);

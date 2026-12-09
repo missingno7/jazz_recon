@@ -128,6 +128,25 @@ are drawn (PROVEN against PLANET.050: 4300 bytes). 512 stars exist twice (draw a
 64, the first line sinking to row 187); from 0 the planet grows from 2 to 64 pixels wide; above 350 it accelerates
 to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at the first planet growth step.
 
+## Episode menu (EpisodeMenu, U2)
+Eleven entries: episodes 0..9 and BONUS LEVELS (entry 10, `EpisodeNo` is then set to 999). Direct keys: 1-6 = entries 0-5,
+A, B, C, X, Z = 6, 7, 8, 9, 10 (`EpisodeChars`, scan codes in `U7_3530`); Home and End act like 1 and C. A direct pick
+returns the action code $AF with `Dir - 1` as the entry; arrows move by one with wrap-around. `EpisodeAvailable` maps the
+episode to `WorldNo` 0, 3, 6, 9, 12, 15, 30, 33, 36, 50 and `BonusMapNo` 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, and the entry is
+available only if LEVEL0.<world> and SPRITES.<world> exist (BONUS.000 for entry 10); others are drawn dim and refused with
+the "episode not available" box. The picture changes with a cross-fade through a grey palette (`Blend`: output pixel =
+`XlatTab[a] + ScratchTab[b]` for the pixels a, b of the old and new picture, tables of grey level * weight / 128 with weights
+growing 0..$7E and falling $80..2, offset $10 for the first); a key or button during the fade cuts it short. Quirk: after the Z key
+the code clears `Keys[$0B]` (the 0 key) instead of `Keys[$2C]`; harmless because the pick ends the loop. PROVEN (code).
+
+## Units U2 and U7A
+Both are one original unit each: one oversized code segment with a single near-call block and a single initialisation
+(unitmap rows), U2 interface = `MainMenuLoop` plus the menu types, U7A = text and scene player. U2 reads as several themes
+(title effect and snow, level flow, menus, configuration, save slots, difficulty and episode screens) because it is the
+program's menu unit; the `Bevel`/`FillRect` helpers it shares in name with U4B are separate implementations of one
+idea (different forms, different segments). STRONG (structure), not provable from the bytes. `B_1D58` and `B_1D5A`
+(set to $1F and $FF by `MoveCursor` and `RunMenu`) are written and never read anywhere in the binary: dead stores.
+
 ## Open for runtime checks
 - How long are 700 idle `RunMenu` loops in real time? Each loop waits in `DrawTitleFx` for `SubSecond` to change; measure
   the period in DOSBox (relevant for the attract delay).

@@ -161,7 +161,7 @@ loc,routine,form,label,evidence
 5:18C3,U5.DrawEntry,asm statement,PROVEN,"hard: js, BP as data"
 2:051B,U2.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
 2:0634,U2.DrawTitleFx,asm statement,PROVEN,hard: BP as data
-2:09EB,U2.ScrollTextIn,assembler,PROVEN,"frameless; hard: int, js, loop"
+2:09EB,U2.SweepTextHighlight,assembler,PROVEN,"frameless; hard: int, js, loop"
 2:0A90,U2.ExitScreen,asm statement,PROVEN,hard: loop
 2:0DF8,U2.ShowLevelTitle,asm statement,PROVEN,hard: rep stosw
 2:1BEF,U2.Bevel,assembler,PROVEN,"hard: js, rep stosb, rep stosw"

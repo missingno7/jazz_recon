@@ -46,7 +46,11 @@
   },
   {
    "unit": "U7_3530",
-   "routines": []
+   "routines": [],
+   "types": [
+    "const",
+    "ScanEsc = $01;"
+   ]
   },
   {
    "unit": "U1C",

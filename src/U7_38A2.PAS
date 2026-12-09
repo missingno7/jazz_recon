@@ -5,6 +5,9 @@ unit U7_38A2;
 
 interface
 
+{ MACRO.n (demo recording), read and written field by field: the Integers BonusMapNo, LevelNo, WorldNo and
+  DifficultyLevel (a Byte variable: the high byte lands in the next variable), then 1024 input bytes, one per
+  fourth game tick. }
 procedure LoadMacro(var N: Integer);
 procedure SaveMacro(N: Integer);
 { Reads the analog joystick at port $201: triggers the one-shots and counts loops until both axis bits drop, with

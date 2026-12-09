@@ -10,6 +10,14 @@ type
     Name: string[7];
     Score: Longint;
   end;
+  { CONFIG.000, 32 bytes, written and read field by field (SaveConfig, LoadConfig):
+      JoyOn, GravisPad                        Byte each
+      keys left, right, up, down, jump, fire, special, extra = KeyCfg[2, 3, 0, 1, 6, 4, 5, 7]   Byte each
+      JoyMinX, JoyMaxX, JoyMinY, JoyMaxY      Integer each
+      ColorAnimMode, ColorAnimOn, ColorAnimSlow, MusicVolume, SfxVolume   Byte each
+      SpeakerSfxOn, DetailLevel               Integer each
+      Test8086                                Byte
+      offset of this field (28)               Longint; LoadConfig accepts a file only if its size is this + 4 }
   { Menu or dialog box: frame rectangle, selected item Cur (Prev = item last drawn highlighted), index of the
     last item, item height in pixels and Style ($FF main menu with idle time-out, 1 options menu with value
     column, 0 dialog); Unk35 and Unk240 are never accessed. }
@@ -27,7 +35,7 @@ const
   TitleFxOn: Boolean = True;
   AttractStep: Word = 1;
   EpisodeChars: array[0..10] of Char = '123456ABCXZ';
-  B_001F: Byte = 0;
+  B_001F: Byte = 0; { unreferenced DS:001F }
   DefaultNames: array[0..9] of string[7] = ('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES');
   EpisodeName: array[0..10] of string[20] = ('TURTLE TERROR',
    'BALLISTIC BUNNY',
@@ -48,15 +56,15 @@ var
   MainMenu: TMenu;
   OptMenu: TMenu;
   Dlg: TMenu;
-  HG_1D4E: array[1..2] of Byte;
+  U_1D4E: array[1..2] of Byte; { unreferenced DS:1D4E }
   MenuPicReload: Boolean;
   MenuDrawn: Boolean;
-  HG_1D52: Byte;
+  U_1D52: Byte; { unreferenced DS:1D52 }
   AskEscaped: Byte;
   ColorAnimMode: Byte;
   PrevMenuJoyY: Integer;
   B_1D58: Byte;
-  HG_1D59: Byte;
+  U_1D59: Byte; { unreferenced DS:1D59 }
   B_1D5A: Byte;
   CheatEpisode: Integer;
   CheatSceneName: string[5];
@@ -71,12 +79,12 @@ var
   ScrollColSave: array[0..24] of Word;
   ScrollColOfs: Word;
   MenuIdx: Integer;
-  HG_281E: array[1..2] of Byte;
-  HG_2820: Byte;
+  U_281E: array[1..2] of Byte; { unreferenced DS:281E }
+  U_2820: Byte; { unreferenced DS:2820 }
   SaveMarker: Byte;
   BufSeg: array[0..6] of Word;
   SliceNo: Integer;
-  HG_2832: array[1..2] of Byte;
+  U_2832: array[1..2] of Byte; { unreferenced DS:2832 }
   PointAX: Word;
   PointBX: Word;
   PointAVal: Word;
@@ -89,7 +97,7 @@ var
   ScanOfsB: Word;
   ScanStateA: Integer;
   ScanStateB: Integer;
-  HG_284C: array[1..2] of Byte;
+  U_284C: array[1..2] of Byte; { unreferenced DS:284C }
   ScanSeg: Word;
 procedure MainMenuLoop;
 
@@ -101,8 +109,27 @@ const
   EvSelect = $457; { menu events returned by RunMenu and the dialogs: select (Enter, Space, button) }
   EvBack = -111; { Esc }
   EvIdle = $BBE; { idle time-out of the main menu, starts the attract cycle }
+  MmNewGame = 0; { main menu items (MainMenu.Cur) }
+  MmLoadGame = 1;
+  MmInstructions = 2;
+  MmOptions = 3;
+  MmOrder = 4;
+  MmQuit = 5;
+  OptMusic = 0; { options menu items (OptMenu.Cur) }
+  OptSfx = 1;
+  OptJoystick = 2;
+  OptKeys = 3;
+  OptDetail = 4;
+  OptColors = 5;
+  OptDone = 6;
+  EpisodeBonus = 10; { episode menu entry BONUS LEVELS }
+  BonusEpisodeNo = 999; { EpisodeNo of the bonus-level run ($3E7) }
+  ActDirect = $AF; { episode menu: an entry was picked by its letter or digit; Dir - 1 is the entry }
+  CheatBase = $FF; { CheatEpisode = EpisodeNo + CheatBase requests the ending of that episode }
 
 procedure BonusStats; forward;
+
+{ ======== Holiday snow: 512 flakes falling over the menu picture ======== }
 
 { Holiday-season snow: gives flake I a random start. Flakes 0..255 are the slow layer (1 pixel per step), 256..511 the
   fast layer (2 pixels per step). DropBaseX is the base column (x + x div 4 gives 0..318), DropState the wobble state:
@@ -144,12 +171,12 @@ var
   Pos: Word;
   Phase: Word;
   Amp: Integer;
-  Unused1: Integer;
+  Unused1: Integer; { unused, keeps the frame layout }
   XS: Integer;
   XN: Integer;
   X: Integer;
   Y: Integer;
-  Unused2, Unused3, Unused4, Unused5: Integer;
+  Unused2, Unused3, Unused4, Unused5: Integer; { unused, keeps the frame layout }
 begin
   if HolidaySeason then
     for I := 0 to 511 do
@@ -213,12 +240,12 @@ var
   Pos: Word;
   Phase: Word;
   Amp: Integer;
-  Unused1: Integer;
+  Unused1: Integer; { unused, keeps the frame layout }
   XS: Integer;
   XN: Integer;
   X: Integer;
   Y: Integer;
-  Unused2, Unused3, Unused4, Unused5: Integer;
+  Unused2, Unused3, Unused4, Unused5: Integer; { unused, keeps the frame layout }
 begin
   if HolidaySeason then
   begin
@@ -311,6 +338,8 @@ begin
     end;
   end;
 end;
+
+{ ======== Title effect: plasma colour animation of the menu picture ======== }
 
 { Builds the 256 x 256 sine-sum texture of the title effect in the segment Page, restarts the effect and, in the
   holiday season, the snow. }
@@ -511,12 +540,14 @@ begin
   end;
 end;
 
+{ ======== Idle loops and the text-mode exit screen ======== }
+
 { Erases settled snow ($F7 pixels) above row 68 of every column, on the visible page and page 6. }
 procedure ClearSnowCols;
 var
-  Unused1: Integer;
+  Unused1: Integer; { unused, keeps the frame layout }
   I: Integer;
-  Unused2, Unused3: Integer;
+  Unused2, Unused3: Integer; { unused, keeps the frame layout }
   Pos: Word;
   Zero: Byte;
   Cnt: Integer;
@@ -535,7 +566,9 @@ begin
   end;
 end;
 
-{ Runs the title effect until a key or a joystick button is pressed. }
+{ Runs the title effect until a key or a joystick button is pressed. The key test is one table entry per loop pass:
+  Keys[LoopIdx] with LoopIdx cycling through 0..88 (the title effect runs once per cycle), so a press is noticed within
+  one cycle. }
 procedure AnimUntilKey;
 begin
   FillChar(Keys, SizeOf(Keys), 0);
@@ -585,7 +618,7 @@ end;
 { Exit effect on the DOS text screen: a one-column highlight (foreground colour 15 on the old attribute) sweeps from
   left to right, one column per vertical retrace; the previous column is restored from ScrollColSave. Ends at the right
   edge or at a key press. }
-procedure ScrollTextIn; assembler;
+procedure SweepTextHighlight; assembler;
 asm
   mov KeyPressed,0
   mov es,SegB800
@@ -652,7 +685,7 @@ end;
 procedure ExitScreen;
 var
   I, J: Word;
-  Unused1, Unused2, Unused3: Integer;
+  Unused1, Unused2, Unused3: Integer; { unused, keeps the frame layout }
   Prompt: string;
   S1, S2, S3: string;
   Y: Integer;
@@ -719,7 +752,7 @@ begin
     end;
   Write(Prompt);
   RemoveKeys;
-  ScrollTextIn;
+  SweepTextHighlight;
   GotoXY(1, WhereY - 1);
   Halt;
 end;
@@ -734,6 +767,8 @@ begin
       S[I] := Chr(Ord(S[I]) + 32);
 end;
 
+{ ======== Level flow: loading banner, menu music, LevelEndFlow ======== }
+
 { Draws the loading banner in the top bar of the split screen and programs its palette ($F0.. gradient). Kind: 0 normal
   level ("loading <planet> level <n>"; the planet name is the first string of PLANET.nnn; worlds $32..$34 are the three
   Holiday Hare worlds, world $32 also holds the secret level), 1 secret level, 2 bonus level (adds "collect all gems",
@@ -742,7 +777,7 @@ procedure ShowLevelTitle(Kind: Integer);
 var
   I: Integer;
   X: Integer;
-  Unused1: Longint;
+  Unused1: Longint; { unused, keeps the frame layout }
   Unused2: Byte;
   Title: string[30];
   Num: string[5];
@@ -949,7 +984,7 @@ end;
   EpisodeNo 999 (bonus-only mode) goes to BonusStats; BonusStart plays one bonus level and halts. }
 procedure LevelEndFlow;
 var
-  Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer;
+  Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer; { unused, keeps the frame layout }
 begin
   if EpisodeNo = 999 then
   begin
@@ -1094,6 +1129,8 @@ begin
     BonusLevel;
 end;
 
+{ ======== Options labels, menu state and page/drawing primitives ======== }
+
 { Fills a bar of Width x 12 pixels at offset Ofs of DrawSeg (volume sliders of the options menu). }
 procedure FillBar(Ofs, Width, Color: Word); assembler;
 asm
@@ -1119,26 +1156,26 @@ var
   I, J: Integer;
 begin
   if (MusicVolume = 0) and not SpeakerOnly then
-    OptMenu.Items[0] := 'MUSIC OFF'
+    OptMenu.Items[OptMusic] := 'MUSIC OFF'
   else
-    OptMenu.Items[0] := 'MUSIC VOLUME ';
+    OptMenu.Items[OptMusic] := 'MUSIC VOLUME ';
   if (SfxVolume = 0) and not SpeakerOnly then
-    OptMenu.Items[1] := 'SOUND FX OFF'
+    OptMenu.Items[OptSfx] := 'SOUND FX OFF'
   else
-    OptMenu.Items[1] := 'SOUND FX VOLUME ';
+    OptMenu.Items[OptSfx] := 'SOUND FX VOLUME ';
 end;
 
 { Sets the graphics detail label: DetailLevel 0 low, 1 medium, 2 high (other values reset to 0). }
 procedure UpdateDetailLabel;
 begin
-  OptMenu.Items[4] := 'GRAPHICS DETAIL ';
+  OptMenu.Items[OptDetail] := 'GRAPHICS DETAIL ';
   case DetailLevel of
-    1: OptMenu.Items[4] := OptMenu.Items[4] + 'MEDIUM';
-    2: OptMenu.Items[4] := OptMenu.Items[4] + 'HIGH';
+    1: OptMenu.Items[OptDetail] := OptMenu.Items[OptDetail] + 'MEDIUM';
+    2: OptMenu.Items[OptDetail] := OptMenu.Items[OptDetail] + 'HIGH';
   else
     begin
       DetailLevel := 0;
-      OptMenu.Items[4] := OptMenu.Items[4] + 'LOW';
+      OptMenu.Items[OptDetail] := OptMenu.Items[OptDetail] + 'LOW';
     end;
   end;
 end;
@@ -1150,20 +1187,20 @@ begin
   case ColorAnimMode of
     1:
       begin
-        OptMenu.Items[5] := 'SLOW COLOR ANIMATION';
+        OptMenu.Items[OptColors] := 'SLOW COLOR ANIMATION';
         ColorAnimOn := 1;
         ColorAnimSlow := 1;
       end;
     2:
       begin
-        OptMenu.Items[5] := 'NO COLOR ANIMATION';
+        OptMenu.Items[OptColors] := 'NO COLOR ANIMATION';
         ColorAnimOn := 0;
         ColorAnimSlow := 1;
       end;
   else
     begin
       ColorAnimMode := 0;
-      OptMenu.Items[5] := '[DEFAULT] FAST COLORS';
+      OptMenu.Items[OptColors] := '[DEFAULT] FAST COLORS';
       ColorAnimOn := 1;
       ColorAnimSlow := 0;
     end;
@@ -1179,7 +1216,7 @@ begin
   MainMenu.Cur := 0;
   MainMenu.Prev := 0;
   MainMenu.Style := $FF;
-  MainMenu.Last := 5;
+  MainMenu.Last := MmQuit;
   OptMenu.Left := 50;
   OptMenu.Top := 70;
   OptMenu.Right := 270;
@@ -1188,14 +1225,14 @@ begin
   OptMenu.Style := 1;
   OptMenu.Cur := 0;
   OptMenu.Prev := 0;
-  OptMenu.Last := 6;
+  OptMenu.Last := OptDone;
   OptMenu.Title := 'gameplay options';
   UpdateSoundLabels;
-  OptMenu.Items[2] := 'SETUP JOYSTICK';
-  OptMenu.Items[3] := 'CHANGE KEYS';
+  OptMenu.Items[OptJoystick] := 'SETUP JOYSTICK';
+  OptMenu.Items[OptKeys] := 'CHANGE KEYS';
   UpdateDetailLabel;
   UpdateColorLabel;
-  OptMenu.Items[6] := 'DONE';
+  OptMenu.Items[OptDone] := 'DONE';
 end;
 
 { Copies a 64000-byte 320 x 200 page from segment Src to segment Dst. }
@@ -1338,6 +1375,8 @@ begin
     jne @1
   end;
 end;
+
+{ ======== Menu screen: MENU.000 picture, panels and item boxes ======== }
 
 { Reads MENU.000, five RLE chunks per variant: the file holds the palette and two pictures of the normal main menu
   (normal and highlighted, pages 7 and 8) followed by the same three chunks for the holiday variant (HolidaySeason
@@ -1613,6 +1652,8 @@ begin
   MenuDrawn := True;
 end;
 
+{ ======== Bonus level statistics screen ======== }
+
 { Bonus-only mode (episode BONUS LEVELS, EpisodeNo 999): plays the BONUSMAP.0nn files in order (missing numbers are
   skipped, up to $3C) until LevelResult is 8 (quit), then shows stages finished, total gems and the average time left. }
 procedure BonusStats;
@@ -1700,6 +1741,8 @@ begin
   FadeOut(15);
 end;
 
+{ ======== Dialog input: cursor, yes/no box, RunMenu, info box ======== }
+
 { Moves the highlight of dialog M from item Prev to item Cur by redrawing both texts on the screen. }
 procedure MoveCursor(var M: TMenu);
 var
@@ -1710,7 +1753,7 @@ begin
     DrawSeg := SegA000;
     TextAdd := 0;
     DrawText(M.Left + $14, M.Top + $18 + M.Prev * M.ItemH, M.Items[M.Prev]);
-    B_1D5A := $FF;
+    B_1D5A := $FF; { dead stores: B_1D58 and B_1D5A are written (here and in RunMenu), no code reads them }
     B_1D58 := $1F;
     TextAdd := 8;
     DrawText(M.Left + $14, M.Top + $18 + M.Cur * M.ItemH, M.Items[M.Cur]);
@@ -1783,33 +1826,33 @@ begin
     end
     else
       JoyDirX := 0;
-    if (Keys[$4B] <> 0) or (JoyDirX = -1) then
+    if (Keys[ScanLeft] <> 0) or (JoyDirX = -1) then
     begin
       Sel := 1;
-      Keys[$4B] := 0;
+      Keys[ScanLeft] := 0;
     end
-    else if (Keys[$4D] <> 0) or (JoyDirX = 1) then
+    else if (Keys[ScanRight] <> 0) or (JoyDirX = 1) then
     begin
       Sel := 0;
-      Keys[$4D] := 0;
+      Keys[ScanRight] := 0;
     end
-    else if Keys[1] <> 0 then
+    else if Keys[ScanEsc] <> 0 then
     begin
       AskEscaped := 1;
       Sel := -1;
       Break;
     end
-    else if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then
+    else if (Keys[ScanY] <> 0) or (Keys[ScanZ] <> 0) then
     begin
       Sel := 1;
       Break;
     end
-    else if Keys[$31] <> 0 then
+    else if Keys[ScanN] <> 0 then
     begin
       Sel := 0;
       Break;
     end
-    else if Keys[$1C] <> 0 then
+    else if Keys[ScanEnter] <> 0 then
       Break;
     DrawTitleFx(SegA000);
   end;
@@ -1878,15 +1921,15 @@ begin
         if JoyDirY = 0 then
         begin
           if JoyDirX = -1 then
-            Keys[$4B] := 1
+            Keys[ScanLeft] := 1
           else if JoyDirX = 1 then
-            Keys[$4D] := 1;
+            Keys[ScanRight] := 1;
         end;
         if ButtonsChanged then
           Key := EvSelect;
       end;
     end;
-    if Keys[$50] <> 0 then
+    if Keys[ScanDown] <> 0 then
     begin
       Inc(M.Cur);
       if M.Cur > M.Last then
@@ -1894,9 +1937,9 @@ begin
       PlayMenuSfx(1);
       RetraceBlip;
       Idle := 0;
-      Keys[$50] := 0;
+      Keys[ScanDown] := 0;
     end
-    else if Keys[$48] <> 0 then
+    else if Keys[ScanUp] <> 0 then
     begin
       Dec(M.Cur);
       if M.Cur < 0 then
@@ -1904,40 +1947,40 @@ begin
       PlayMenuSfx(1);
       RetraceBlip;
       Idle := 0;
-      Keys[$48] := 0;
+      Keys[ScanUp] := 0;
     end
-    else if Keys[$4B] <> 0 then
+    else if Keys[ScanLeft] <> 0 then
     begin
       Key := -11;
-      Keys[$4B] := 0;
+      Keys[ScanLeft] := 0;
     end
-    else if Keys[$4D] <> 0 then
+    else if Keys[ScanRight] <> 0 then
     begin
       Key := 11;
-      Keys[$4D] := 0;
+      Keys[ScanRight] := 0;
     end
-    else if Keys[$47] <> 0 then
+    else if Keys[ScanHome] <> 0 then
     begin
       Idle := 0;
       M.Cur := 0;
-      Keys[$47] := 0;
+      Keys[ScanHome] := 0;
     end
-    else if Keys[$4F] <> 0 then
+    else if Keys[ScanEnd] <> 0 then
     begin
       Idle := 0;
       M.Cur := M.Last;
-      Keys[$4F] := 0;
+      Keys[ScanEnd] := 0;
     end
-    else if Keys[1] <> 0 then
+    else if Keys[ScanEsc] <> 0 then
     begin
       Key := EvBack;
-      Keys[1] := 0;
+      Keys[ScanEsc] := 0;
     end
-    else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+    else if (Keys[ScanSpace] <> 0) or (Keys[ScanEnter] <> 0) then
     begin
       Key := EvSelect;
-      Keys[$39] := 0;
-      Keys[$1C] := 0;
+      Keys[ScanSpace] := 0;
+      Keys[ScanEnter] := 0;
     end;
     if (Idle > $2BC) and (M.Style = $FF) then
     begin
@@ -2067,10 +2110,12 @@ begin
   KeyName := S;
 end;
 
+{ ======== Hi-score table (HISCORES file, display and name entry) ======== }
+
 { Reads HISCORES (10 records of Name: string[7] and Score: Longint, 120 bytes); on any error resets the table. }
 procedure LoadHiScores;
 var
-  Unused: Integer;
+  Unused: Integer; { unused, keeps the frame layout }
   F: file;
   
   procedure ResetHiScores;
@@ -2170,7 +2215,7 @@ end;
   (up to 7 characters of A-Z, 0-9, space; Enter accepts, Esc keeps PlayerName) and saves it; otherwise shows the table. }
 procedure EnterHiScore;
 var
-  Unused: Integer;
+  Unused: Integer; { unused, keeps the frame layout }
   Higher, Enter, Esc: Boolean;
   Name: string[7];
   E, Blink, X, Y: Integer;
@@ -2289,6 +2334,8 @@ begin
 end;
 
 {$I-}
+
+{ ======== Joystick calibration ======== }
 
 { Joystick setup: the player circles the stick; the largest X and Y readings (readings with JoyCount >= 1000 are
   timeouts and ignored) become MaxX/MaxY, and the dead zone is the middle third: JoyMin = Max div 3, JoyMax = Max * 2 div 3.
@@ -2425,7 +2472,7 @@ begin
       Done := EvSelect;
     DrawTitleFx(SegA000);
   until Done = EvSelect;
-  if Keys[1] <> 0 then
+  if Keys[ScanEsc] <> 0 then
     JoyOn := False
   else
   begin
@@ -2445,6 +2492,8 @@ begin
   LoadPage(2);
 end;
 
+{ ======== Configuration file CONFIG.000 ======== }
+
 { Reads CONFIG.000 (layout in the engine notes). False means defaults were set: SetupRequested, no file, size not equal
   to the trailer value, or wrong CPU check byte; the caller then runs the first-time setup. }
 function LoadConfig: Boolean;
@@ -2452,7 +2501,7 @@ var
   F: file;
   Size: Longint;
   Check: Byte;
-  Unused: Real;
+  Unused: Real; { unused, keeps the frame layout }
   Sig: string;
 
   procedure SetDefaultConfig;
@@ -2585,19 +2634,21 @@ begin
     InfoBox('error', 'ERROR WHILE SAVING CONFIGURATION', '');
 end;
 
+{ ======== Key assignment dialog ======== }
+
 { Key assignment dialog: LEFT, RIGHT, UP, DOWN, JUMP, FIRE, SPECIAL each read one key press into KeyCfg[2,3,0,1,6,4,5]
   (Esc and left Shift are not accepted); DONE refuses duplicates among those seven. KeyCfg[7] is not offered. }
 procedure KeySetupMenu;
 var
   Done: Boolean;
-  Pad1: Integer;
+  Pad1: Integer; { unused, keeps the frame layout }
   Ev: Integer;
-  Pad2: array[0..7] of Byte;
+  Pad2: array[0..7] of Byte; { unused, keeps the frame layout }
 
   procedure DrawKeyNames;
   var
     Y: Integer;
-    Pad3: Word;
+    Pad3: Word; { unused, keeps the frame layout }
   begin
     DrawSeg := segscr[6];
     Y := Dlg.Top + 4 + $14 + Dlg.ItemH;
@@ -2724,6 +2775,8 @@ begin
   LoadPage(1);
 end;
 
+{ ======== Saved game slot list ======== }
+
 { Load-game dialog over SAVE.0..3 (title = first 16 bytes, byte 17 must be $1A). Returns the slot or -1. }
 function SelectSavedGame: Integer;
 var
@@ -2733,7 +2786,7 @@ var
   F: File;
   Edit: string;
   Ev: Integer;
-  Pad: Integer;
+  Pad: Integer; { unused, keeps the frame layout }
   Done: Boolean;
 begin
   FindFirst(ConfigDir + 'SAVE.?', Archive, SR);
@@ -2807,6 +2860,8 @@ begin
   SelectSavedGame := Dlg.Cur;
 end;
 
+{ ======== Difficulty screen with the portrait transition effect (TransitionEffect, nested) ======== }
+
 { Dialog panel in the colours of the difficulty screen (palette indices $15..$38). }
 procedure DrawMenuBox(X1, Y1, X2, Y2: Integer);
 begin
@@ -2829,10 +2884,10 @@ procedure SelectDifficulty;
 var
   Dir: Integer;
   Act: Integer;
-  Pad1: array[0..1] of Word;
+  Pad1: array[0..1] of Word; { unused, keeps the frame layout }
   Done: Boolean;
   Prev: Word;
-  Pad2: array[0..2] of Word;
+  Pad2: array[0..2] of Word; { unused, keeps the frame layout }
   A, B, T: Integer;
 
   procedure TransitionEffect(Mode, Ofs, X, Y: Word);
@@ -3566,9 +3621,9 @@ begin
             PrevMenuJoyY := 0;
           if JoyDirY = 0 then
             if JoyDirX = -1 then
-              Keys[$4B] := 1
+              Keys[ScanLeft] := 1
             else if JoyDirX = 1 then
-              Keys[$4D] := 1;
+              Keys[ScanRight] := 1;
         end;
         if ButtonsChanged then
         begin
@@ -3576,32 +3631,32 @@ begin
           Act := EvSelect;
         end;
       end;
-      if (Keys[$50] <> 0) or (Keys[$4D] <> 0) then
+      if (Keys[ScanDown] <> 0) or (Keys[ScanRight] <> 0) then
       begin
         Dir := 1;
-        Keys[$50] := 0;
-        Keys[$4D] := 0;
+        Keys[ScanDown] := 0;
+        Keys[ScanRight] := 0;
       end
-      else if (Keys[$48] <> 0) or (Keys[$4B] <> 0) then
+      else if (Keys[ScanUp] <> 0) or (Keys[ScanLeft] <> 0) then
       begin
         Dir := -1;
-        Keys[$48] := 0;
-        Keys[$4B] := 0;
+        Keys[ScanUp] := 0;
+        Keys[ScanLeft] := 0;
       end
-      else if Keys[1] <> 0 then
+      else if Keys[ScanEsc] <> 0 then
       begin
         Done := True;
         DifficultyLevel := $FF;
         Dir := 0;
         Act := EvBack;
-        Keys[1] := 0;
+        Keys[ScanEsc] := 0;
       end
-      else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+      else if (Keys[ScanSpace] <> 0) or (Keys[ScanEnter] <> 0) then
       begin
         Act := EvSelect;
         Done := True;
-        Keys[$39] := 0;
-        Keys[$1C] := 0;
+        Keys[ScanSpace] := 0;
+        Keys[ScanEnter] := 0;
       end;
     until (Dir <> 0) or (Act <> 0);
     if Dir <> 0 then
@@ -3644,14 +3699,16 @@ begin
   MenuDrawn := False;
 end;
 
+{ ======== Options menu ======== }
+
 { Options: music volume, sound effect volume (steps of 8, up to $F0), joystick setup, key setup, graphics detail,
   colour animation, DONE. Left/right change the value, Enter opens the sub-dialogs. }
 procedure OptionsMenu;
 var
   Done: Boolean;
-  Pad1: Integer;
+  Pad1: Integer; { unused, keeps the frame layout }
   Ev: Integer;
-  Pad2: array[0..13] of Byte;
+  Pad2: array[0..13] of Byte; { unused, keeps the frame layout }
 begin
   UpdateSoundLabels;
   UpdateColorLabel;
@@ -3668,7 +3725,7 @@ begin
       Done := True
     else
       case OptMenu.Cur of
-        0:
+        OptMusic:
           if SoundReady and not SpeakerOnly then
           begin
             if Ev < 0 then
@@ -3684,7 +3741,7 @@ begin
             if MenuSongOn then
               if MusicVolume <= 0 then SetMusicVolume(1) else SetMusicVolume(MusicVolume);
           end;
-        1:
+        OptSfx:
           if SoundReady and not SpeakerOnly then
           begin
             if Ev < 0 then
@@ -3699,9 +3756,9 @@ begin
             UpdateSoundLabels;
             if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SfxVolume);
           end;
-        2: if Ev = EvSelect then CalibrateJoystick;
-        3: if Ev = EvSelect then KeySetupMenu;
-        4:
+        OptJoystick: if Ev = EvSelect then CalibrateJoystick;
+        OptKeys: if Ev = EvSelect then KeySetupMenu;
+        OptDetail:
           begin
             if Ev < 0 then
             begin
@@ -3713,7 +3770,7 @@ begin
             end;
             UpdateDetailLabel;
           end;
-        5:
+        OptColors:
           begin
             if Ev < 0 then
             begin
@@ -3725,7 +3782,7 @@ begin
             end;
             UpdateColorLabel;
           end;
-        6: if Ev = EvSelect then Done := True;
+        OptDone: if Ev = EvSelect then Done := True;
       end;
     if not Done then
     begin
@@ -3736,6 +3793,8 @@ begin
   MenuDrawn := False;
   ShowMenu;
 end;
+
+{ ======== Sound card initialisation and start-up ======== }
 
 { Prepares empty menu pages for dialogs that run before a main menu exists (first-run setup, sound failure). }
 procedure ResetMenuPages;
@@ -3823,6 +3882,8 @@ begin
   TitleFxOn := True;
 end;
 
+{ ======== Episode selection ======== }
+
 { Episode selection with 11 entries (10 episodes and BONUS LEVELS). Up/down or the letters 1-6, A, B, C, X, Z select,
   Enter accepts; unavailable episodes are drawn dim and refused with the order message. BONUS LEVELS sets EpisodeNo to
   999. Holding F10, F11 and F12 together plays that episode's ending scene instead (CheatEpisode = EpisodeNo + $FF).
@@ -3830,9 +3891,9 @@ end;
 procedure EpisodeMenu;
 var
   F: File;
-  Unused1, Unused2: Integer;
+  Unused1, Unused2: Integer; { unused, keeps the frame layout }
   I: Integer;
-  Unused3: Byte;
+  Unused3: Byte; { unused, keeps the frame layout }
   Done: Boolean;
   Sel: Integer;
   Y: Integer;
@@ -3930,6 +3991,7 @@ var
   procedure MessageBox(const L1, L2, L3, L4: string);
   var
     TextY, Top, Bottom, Left, Right, Spare, W2, W1, SavedPage: Integer;
+    { Top and Bottom first hold line widths, then the box rows }
   begin
     CopyPage(segscr[6], segscr[7]);
     CopyPage(SegA000, segscr[6]);
@@ -3974,6 +4036,9 @@ var
     DrawSeg := SavedPage;
   end;
 
+  { Sets WorldNo (first world of the episode's files LEVEL0.nnn / SPRITES.nnn) and BonusMapNo for EpisodeNo (clamped to
+    0..9, the entry 10 maps to WorldNo -1) and tells whether the episode's files exist: world 0, 3, 6, 9, 12, 15 for
+    episodes 1-6, then 30, 33, 36 and 50 for the extra ones; BonusMapNo 0, 3, 6, 9, 12, 15, 18, 21, 24, 27. }
   function EpisodeAvailable: Boolean;
   var
     S: string[3];
@@ -4214,9 +4279,9 @@ begin
           if JoyDirY = 0 then
           begin
             if JoyDirX = -1 then
-              Keys[$4B] := 1
+              Keys[ScanLeft] := 1
             else if JoyDirX = 1 then
-              Keys[$4D] := 1;
+              Keys[ScanRight] := 1;
           end;
         end;
         if ButtonsChanged then
@@ -4225,110 +4290,110 @@ begin
           Action := EvSelect;
         end;
       end;
-      if (Keys[$50] <> 0) or (Keys[$4D] <> 0) then
+      if (Keys[ScanDown] <> 0) or (Keys[ScanRight] <> 0) then
       begin
         Dir := 1;
-        Keys[$50] := 0;
-        Keys[$4D] := 0;
+        Keys[ScanDown] := 0;
+        Keys[ScanRight] := 0;
       end
-      else if (Keys[$48] <> 0) or (Keys[$4B] <> 0) then
+      else if (Keys[ScanUp] <> 0) or (Keys[ScanLeft] <> 0) then
       begin
         Dir := -1;
-        Keys[$48] := 0;
-        Keys[$4B] := 0;
+        Keys[ScanUp] := 0;
+        Keys[ScanLeft] := 0;
       end
-      else if Keys[1] <> 0 then
+      else if Keys[ScanEsc] <> 0 then
       begin
         Dir := 0;
         DifficultyLevel := $FF;
         Done := True;
         Action := EvBack;
-        Keys[1] := 0;
+        Keys[ScanEsc] := 0;
       end
-      else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+      else if (Keys[ScanSpace] <> 0) or (Keys[ScanEnter] <> 0) then
       begin
         Action := EvSelect;
         Done := True;
-        Keys[$39] := 0;
-        Keys[$1C] := 0;
+        Keys[ScanSpace] := 0;
+        Keys[ScanEnter] := 0;
       end
-      else if (Keys[2] <> 0) or (Keys[$47] <> 0) then
+      else if (Keys[Scan1] <> 0) or (Keys[ScanHome] <> 0) then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 1;
-        Keys[2] := 0;
-        Keys[$47] := 0;
+        Keys[Scan1] := 0;
+        Keys[ScanHome] := 0;
       end
-      else if Keys[3] <> 0 then
+      else if Keys[Scan2] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 2;
-        Keys[3] := 0;
+        Keys[Scan2] := 0;
       end
-      else if Keys[4] <> 0 then
+      else if Keys[Scan3] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 3;
-        Keys[4] := 0;
+        Keys[Scan3] := 0;
       end
-      else if Keys[5] <> 0 then
+      else if Keys[Scan4] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 4;
-        Keys[5] := 0;
+        Keys[Scan4] := 0;
       end
-      else if Keys[6] <> 0 then
+      else if Keys[Scan5] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 5;
-        Keys[6] := 0;
+        Keys[Scan5] := 0;
       end
-      else if Keys[7] <> 0 then
+      else if Keys[Scan6] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 6;
-        Keys[7] := 0;
+        Keys[Scan6] := 0;
       end
-      else if Keys[$1E] <> 0 then
+      else if Keys[ScanA] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 7;
-        Keys[$1E] := 0;
+        Keys[ScanA] := 0;
       end
-      else if Keys[$30] <> 0 then
+      else if Keys[ScanB] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 8;
-        Keys[$30] := 0;
+        Keys[ScanB] := 0;
       end
-      else if Keys[$2D] <> 0 then
+      else if Keys[ScanX] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := $A;
-        Keys[$2D] := 0;
+        Keys[ScanX] := 0;
       end
-      else if Keys[$2C] <> 0 then
+      else if Keys[ScanZ] <> 0 then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := $B;
-        Keys[$B] := 0;
+        Keys[Scan0] := 0;
       end
-      else if (Keys[$2E] <> 0) or (Keys[$4F] <> 0) then
+      else if (Keys[ScanC] <> 0) or (Keys[ScanEnd] <> 0) then
       begin
-        Action := $AF;
+        Action := ActDirect;
         Dir := 9;
-        Keys[$2E] := 0;
-        Keys[$4F] := 0;
+        Keys[ScanC] := 0;
+        Keys[ScanEnd] := 0;
       end
-      else if (Keys[$58] <> 0) and (Keys[$57] <> 0) and (Keys[$44] <> 0) then
+      else if (Keys[ScanF12] <> 0) and (Keys[ScanF11] <> 0) and (Keys[ScanF10] <> 0) then
       begin
         Write(#7);
         Action := EvSelect;
         if Avail[EpisodeNo] then
-          CheatEpisode := EpisodeNo + $FF;
-        Keys[$58] := 0;
-        Keys[$57] := 0;
-        Keys[$44] := 0;
+          CheatEpisode := EpisodeNo + CheatBase;
+        Keys[ScanF12] := 0;
+        Keys[ScanF11] := 0;
+        Keys[ScanF10] := 0;
       end;
     until (Dir <> 0) or (Action <> 0);
     if CheatEpisode > 0 then
@@ -4343,7 +4408,7 @@ begin
       RetraceBlip;
       Img := Ptr(segscr[EpisodeNo div 4 + 2], (EpisodeNo and 3) * $3E80);
       PutPicture(Img^, segscr[8]);
-      if Action <> $AF then
+      if Action <> ActDirect then
       begin
         Inc(EpisodeNo, Dir);
         if EpisodeNo > 10 then
@@ -4403,8 +4468,8 @@ begin
     end;
     if (DifficultyLevel <> $FF) and Done then
     begin
-      if EpisodeNo = 10 then
-        EpisodeNo := $3E7
+      if EpisodeNo = EpisodeBonus then
+        EpisodeNo := BonusEpisodeNo
       else if not EpisodeAvailable then
       begin
         PlayMenuSfx(2);
@@ -4422,6 +4487,8 @@ begin
   MenuPicReload := True;
   MenuDrawn := False;
 end;
+
+{ ======== Main menu loop and attract cycle ======== }
 
 { Main program after InitJazz: setup, optional demo given on the command line (MacroMark), STARTUP.0SC, then the menu:
   NEW GAME (difficulty, episode, LevelEndFlow, hi-score entry), LOAD GAME, INSTRUCTIONS (INSTRUCT.0SC), OPTIONS, ORDER
@@ -4521,7 +4588,7 @@ begin
     else if Evt = EvSelect then
     begin
       case MainMenu.Cur of
-        0:
+        MmNewGame:
           begin
             if not DebugMode then
             begin
@@ -4534,9 +4601,9 @@ begin
               EpisodeMenu;
               if CheatEpisode > 0 then
               begin
-                if CheatEpisode - $FF = 9 then
+                if CheatEpisode - CheatBase = 9 then
                   CheatSceneName := 'ENDEX'
-                else if CheatEpisode - $FF = 10 then
+                else if CheatEpisode - CheatBase = EpisodeBonus then
                   CheatSceneName := 'BONUS'
                 else
                 begin
@@ -4568,7 +4635,7 @@ begin
               else
                 LevelEndFlow;
               MenuPicReload := True;
-              if (LevelResult <> 1) and (EpisodeNo <> $3E7) then
+              if (LevelResult <> 1) and (EpisodeNo <> BonusEpisodeNo) then
               begin
                 MenuDrawn := False;
                 ShowMenu;
@@ -4579,7 +4646,7 @@ begin
                 MenuDrawn := False;
             end;
           end;
-        1:
+        MmLoadGame:
           begin
             ResetPlayer;
             MenuIdx := SelectSavedGame;
@@ -4602,20 +4669,20 @@ begin
             end;
             MenuDrawn := False;
           end;
-        2:
+        MmInstructions:
           begin
             PlayScene('INSTRUCT.0SC', segscr[4], segscr[3], segscr[2]);
             MenuDrawn := False;
             MenuPicReload := True;
           end;
-        3:
+        MmOptions:
           begin
             OptionsMenu;
             SaveConfig;
             if HolidaySeason then
               ClearSnowCols;
           end;
-        4:
+        MmOrder:
           begin
             PlayScene('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
             MenuDrawn := False;

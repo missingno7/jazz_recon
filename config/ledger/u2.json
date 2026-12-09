@@ -326,7 +326,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.ScrollTextIn",
+      "name": "U2.SweepTextHighlight",
       "oracle": "2:09EB",
       "length": 139,
       "class": "STRICT EXACT",

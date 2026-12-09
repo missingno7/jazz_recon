@@ -7,6 +7,44 @@ unit U7_3530;
 interface
 
 const
+  { Keyboard scan codes (index into Keys); the grey-block cursor keys report the code of the keypad key. }
+  ScanEsc = $01;
+  Scan1 = $02;
+  Scan2 = $03;
+  Scan3 = $04;
+  Scan4 = $05;
+  Scan5 = $06;
+  Scan6 = $07;
+  Scan0 = $0B;
+  ScanMinus = $0C;
+  ScanEquals = $0D;
+  ScanY = $15;
+  ScanLBracket = $1A;
+  ScanRBracket = $1B;
+  ScanEnter = $1C;
+  ScanCtrl = $1D;
+  ScanA = $1E;
+  ScanZ = $2C;
+  ScanX = $2D;
+  ScanC = $2E;
+  ScanB = $30;
+  ScanN = $31;
+  ScanM = $32;
+  ScanRShift = $36;
+  ScanAlt = $38;
+  ScanSpace = $39;
+  ScanF10 = $44;
+  ScanHome = $47;
+  ScanUp = $48;
+  ScanPgUp = $49;
+  ScanLeft = $4B;
+  ScanRight = $4D;
+  ScanEnd = $4F;
+  ScanDown = $50;
+  ScanPgDn = $51;
+  ScanF11 = $57;
+  ScanF12 = $58;
+
   KeyPressed: Boolean = False;
   B_0797: Boolean = False; { unreferenced DS:0797 }
   ChainOld: Boolean = False;
@@ -142,7 +180,7 @@ procedure VolumeKeys;
 begin
   if SoundReady and not SpeakerOnly then
   begin
-    if Keys[$0C] <> 0 then
+    if Keys[ScanMinus] <> 0 then
     begin
       if MusicVolume > 3 then
       begin
@@ -156,30 +194,30 @@ begin
         if Info^.Unknown00[0] = 0 then StopSound;
       end;
     end
-    else if (Keys[$0D] <> 0) and (MusicVolume < $F0) then
+    else if (Keys[ScanEquals] <> 0) and (MusicVolume < $F0) then
     begin
       if Info^.Unknown00[0] <> 0 then StartSong;
       Inc(MusicVolume, 4);
       SavedMusicVolume := MusicVolume;
       if MusicVolume <= 1 then SetMusicVolume(1) else SetMusicVolume(SavedMusicVolume);
     end
-    else if (Keys[$1A] <> 0) and (SfxVolume > 3) then
+    else if (Keys[ScanLBracket] <> 0) and (SfxVolume > 3) then
     begin
       Dec(SfxVolume, 4);
       SavedSfxVolume := SfxVolume;
       if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SavedSfxVolume);
     end
-    else if (Keys[$1B] <> 0) and (SfxVolume < $F0) then
+    else if (Keys[ScanRBracket] <> 0) and (SfxVolume < $F0) then
     begin
       Inc(SfxVolume, 4);
       SavedSfxVolume := SfxVolume;
       if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SavedSfxVolume);
     end;
   end;
-  if SoundReady and SongLoaded and (Keys[$32] <> 0) then
+  if SoundReady and SongLoaded and (Keys[ScanM] <> 0) then
   begin
     if Info^.Unknown00[0] = 0 then StopSound else StartSong;
-    Keys[$32] := 0;
+    Keys[ScanM] := 0;
   end;
 end;
 
@@ -187,14 +225,14 @@ end;
   Space $39, Ctrl $1D, Alt $38, right Shift $36. }
 procedure SetDefaultKeys;
 begin
-  KeyCfg[0] := $48;
-  KeyCfg[1] := $50;
-  KeyCfg[2] := $4B;
-  KeyCfg[3] := $4D;
-  KeyCfg[4] := $39;
-  KeyCfg[5] := $1D;
-  KeyCfg[6] := $38;
-  KeyCfg[7] := $36;
+  KeyCfg[0] := ScanUp;
+  KeyCfg[1] := ScanDown;
+  KeyCfg[2] := ScanLeft;
+  KeyCfg[3] := ScanRight;
+  KeyCfg[4] := ScanSpace;
+  KeyCfg[5] := ScanCtrl;
+  KeyCfg[6] := ScanAlt;
+  KeyCfg[7] := ScanRShift;
 end;
 
 begin

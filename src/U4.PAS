@@ -159,7 +159,7 @@ end;
   lagging behind). }
 procedure InitStar(I: Integer);
 var
-  Spare: Integer;
+  Spare: Integer; { unused, keeps the frame layout }
 begin
   case Random(5) of
     0:
@@ -538,7 +538,7 @@ end;
 procedure ShowApproach(N: Integer);
 var
   Cnt, Pos: Integer;
-  Spare: array[0..7] of Byte;
+  Spare: array[0..7] of Byte; { unused, keeps the frame layout }
   Dt: Integer;
   S: string[3];
   Pic: Pointer;
@@ -664,7 +664,7 @@ begin
     else
       UpdateStars;
     Inc(Y);
-  until (Keys[1] <> 0) or (Y > 900);
+  until (Keys[ScanEsc] <> 0) or (Y > 900);
   asm
     mov dx, $3DA
   @1:
@@ -697,7 +697,7 @@ begin
     db 66h
     rep stosw
   end;
-  Keys[1] := 0;
+  Keys[ScanEsc] := 0;
   if SoundReady and not SpeakerOnly then
     Longint(Sfx[9].PlayRate) := Saved;
   NoSound;

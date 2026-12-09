@@ -23,6 +23,19 @@ implementation
 uses Crt, Dos, U1C, U4E, U6_2CB1, U6_3CD7, U6B, U7_38A2, U7_3530, U5;
 
 const
+  SaveTitleLen = 16; { SAVE.n: title bytes, then SaveMark, then the writer's RandSeed (at SaveSeedPos) }
+  SaveMark = $1A;
+  SaveSeedPos = $11;
+  SaveFillerMax1 = 2000; { Random() bound of the filler between the seed and the second seed }
+  SaveFillerMax2 = 1000; { and of the filler after the nine masked words }
+  GmContinue = 0; { GameMenu items }
+  GmSave = 1;
+  GmLoad = 2;
+  GmMusic = 3;
+  GmSfx = 4;
+  GmSlow = 5;
+  GmDetail = 6;
+  GmQuit = 7;
   ActSelect = 1111; { MenuInput results besides +-1 (down/up) and +-11 (right/left) }
   ActBack = -1111;
 
@@ -42,13 +55,13 @@ begin
   Str(Slot:1, S);
   Assign(F, ConfigDir + 'SAVE.' + S);
   Rewrite(F, 1);
-  for I := Length(Title) + 1 to 16 do Title[I] := ' ';
-  BlockWrite(F, Title[1], 16);
-  S := #26;
+  for I := Length(Title) + 1 to SaveTitleLen do Title[I] := ' ';
+  BlockWrite(F, Title[1], SaveTitleLen);
+  S := Chr(SaveMark);
   BlockWrite(F, S[1], 1);
   Randomize;
   BlockWrite(F, RandSeed, 4);
-  N := Random(2000);
+  N := Random(SaveFillerMax1);
   for I := 1 to N do
   begin
     B := Random(256);
@@ -73,13 +86,13 @@ begin
   BlockWrite(F, I, 2);
   I := CheatUsed;
   BlockWrite(F, I, 2);
-  N := Random(1000);
+  N := Random(SaveFillerMax2);
   for I := 1 to N do
   begin
     B := Random(256);
     BlockWrite(F, B, 1);
   end;
-  BlockWrite(F, Greeting[1], 34);
+  BlockWrite(F, Greeting[1], SizeOf(Greeting) - 1);
   Close(F);
   if IOResult <> 0 then
     WriteSaveFile := -1
@@ -95,32 +108,32 @@ var
   S: string[1];
   T: string[3];
   F: File;
-  A, B: Integer;
+  NewLevel, NewWorld: Integer;
   Unused1, Unused2, Unused3, Unused4: Integer; { keeps frame layout }
-  V1, V2, V3, V4, V5, V6, V7, V8, V9: Integer;
+  RawLevel, RawWorld, RawDifficulty, RawStartX, RawStartY, RawEpisode, RawWorldCount, RawBonusMap, RawCheat: Integer;
   Unused5: Integer; { keeps frame layout }
 begin
   ReadSaveFile := 0;
   Str(Slot:1, S);
   Assign(F, ConfigDir + 'SAVE.' + S);
   Reset(F, 1);
-  Seek(F, $11);
+  Seek(F, SaveSeedPos);
   BlockRead(F, RandSeed, 4);
-  Seek(F, FilePos(F) + Random(2000));
+  Seek(F, FilePos(F) + Random(SaveFillerMax1));
   BlockRead(F, RandSeed, 4);
-  BlockRead(F, V1, 2);
-  BlockRead(F, V2, 2);
-  BlockRead(F, V3, 2);
-  BlockRead(F, V4, 2);
-  BlockRead(F, V5, 2);
-  BlockRead(F, V6, 2);
-  BlockRead(F, V7, 2);
-  BlockRead(F, V8, 2);
-  BlockRead(F, V9, 2);
+  BlockRead(F, RawLevel, 2);
+  BlockRead(F, RawWorld, 2);
+  BlockRead(F, RawDifficulty, 2);
+  BlockRead(F, RawStartX, 2);
+  BlockRead(F, RawStartY, 2);
+  BlockRead(F, RawEpisode, 2);
+  BlockRead(F, RawWorldCount, 2);
+  BlockRead(F, RawBonusMap, 2);
+  BlockRead(F, RawCheat, 2);
   Close(F);
-  A := V1 xor Random(256);
-  B := V2 xor Random(256);
-  Str(B:0, T);
+  NewLevel := RawLevel xor Random(256);
+  NewWorld := RawWorld xor Random(256);
+  Str(NewWorld:0, T);
   if Length(T) = 1 then
     T := '00' + T
   else if Length(T) = 2 then
@@ -130,15 +143,15 @@ begin
     ReadSaveFile := -1;
     Exit;
   end;
-  DifficultyLevel := V3 xor Random(256);
-  PlayerStartX := V4 xor Random(256);
-  PlayerStartY := V5 xor Random(256);
-  EpisodeNo := V6 xor Random(256);
-  WorldCount := V7 xor Random(256);
-  BonusMapNo := V8 xor Random(256);
-  CheatUsed := Byte(V9);
-  WorldNo := B;
-  LevelNo := A;
+  DifficultyLevel := RawDifficulty xor Random(256);
+  PlayerStartX := RawStartX xor Random(256);
+  PlayerStartY := RawStartY xor Random(256);
+  EpisodeNo := RawEpisode xor Random(256);
+  WorldCount := RawWorldCount xor Random(256);
+  BonusMapNo := RawBonusMap xor Random(256);
+  CheatUsed := Byte(RawCheat);
+  WorldNo := NewWorld;
+  LevelNo := NewLevel;
   LivesLeft := 3;
   BirdState := 0;
   ShieldOneHit := 0;
@@ -461,36 +474,36 @@ begin
         PrevJoyX := 0;
       if ButtonsChanged then Dir := ActSelect;
     end;
-    if Keys[$4D] <> 0 then
+    if Keys[ScanRight] <> 0 then
     begin
       Dir := 11;
-      Keys[$4D] := 0;
+      Keys[ScanRight] := 0;
     end
-    else if Keys[$4B] <> 0 then
+    else if Keys[ScanLeft] <> 0 then
     begin
       Dir := -11;
-      Keys[$4B] := 0;
+      Keys[ScanLeft] := 0;
     end
-    else if Keys[$50] <> 0 then
+    else if Keys[ScanDown] <> 0 then
     begin
       Dir := 1;
-      Keys[$50] := 0;
+      Keys[ScanDown] := 0;
     end
-    else if Keys[$48] <> 0 then
+    else if Keys[ScanUp] <> 0 then
     begin
       Dir := -1;
-      Keys[$48] := 0;
+      Keys[ScanUp] := 0;
     end
-    else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
+    else if (Keys[ScanSpace] <> 0) or (Keys[ScanEnter] <> 0) then
     begin
       Dir := ActSelect;
-      Keys[$39] := 0;
-      Keys[$1C] := 0;
+      Keys[ScanSpace] := 0;
+      Keys[ScanEnter] := 0;
     end;
-    if Keys[$01] <> 0 then
+    if Keys[ScanEsc] <> 0 then
     begin
       Dir := ActBack;
-      Keys[$01] := 0;
+      Keys[ScanEsc] := 0;
     end;
   until Dir <> 0;
   MenuInput := Dir;
@@ -596,16 +609,16 @@ begin
   SavedTimeLeft := TimeLeft;
   OpenBox(20, 20, 168, 146);
   DrawText(30, 21, 0, 'esc pressed');
-  Sel := 0;
+  Sel := GmContinue;
   while True do
   begin
-    Hi := Byte(Sel = 0);
+    Hi := Byte(Sel = GmContinue);
     DrawText(30, 45, Hi, 'CONTINUE GAME');
-    Hi := Byte(Sel = 1);
+    Hi := Byte(Sel = GmSave);
     DrawText(30, 57, Hi, 'SAVE GAME');
-    Hi := Byte(Sel = 2);
+    Hi := Byte(Sel = GmLoad);
     DrawText(30, 69, Hi, 'LOAD GAME');
-    Hi := Byte(Sel = 5);
+    Hi := Byte(Sel = GmSlow);
     if SlowMotion then
     begin
       FillRect(130, 105, 166, 117, 31);
@@ -616,7 +629,7 @@ begin
       FillRect(130, 105, 166, 117, 31);
       DrawText(30, 105, Hi, 'SLOW MOTION OFF');
     end;
-    Hi := Byte(Sel = 6);
+    Hi := Byte(Sel = GmDetail);
     FillRect(30, 117, 144, 129, 31);
     case DetailLevel of
       1: DrawText(30, 117, Hi, 'MEDIUM DETAIL');
@@ -627,13 +640,13 @@ begin
         DrawText(30, 117, Hi, 'LOW DETAIL');
       end;
     end;
-    Hi := Byte(Sel = 7);
+    Hi := Byte(Sel = GmQuit);
     DrawText(30, 129, Hi, 'QUIT GAME');
     if SpeakerOnly then
     begin
-      Hi := Byte(Sel = 3);
+      Hi := Byte(Sel = GmMusic);
       DrawText(30, 81, Hi, 'MUSIC');
-      Hi := Byte(Sel = 4);
+      Hi := Byte(Sel = GmSfx);
       FillRect(110, 93, 144, 105, 31);
       if SpeakerSfxOn > 0 then
         DrawText(30, 93, Hi, 'SOUND FX ON')
@@ -642,102 +655,102 @@ begin
     end
     else if SoundReady then
     begin
-      Hi := Byte(Sel = 3);
+      Hi := Byte(Sel = GmMusic);
       DrawText(30, 81, Hi, 'MUSIC');
       VolumeBar($1B08, SavedMusicVolume shr 3);
-      Hi := Byte(Sel = 4);
+      Hi := Byte(Sel = GmSfx);
       DrawText(30, 93, Hi, 'SOUND FX');
       VolumeBar($1EF8, SavedSfxVolume shr 3);
     end
     else
     begin
-      Hi := Byte(Sel = 3);
+      Hi := Byte(Sel = GmMusic);
       DrawText(30, 81, Hi, 'MUSIC OFF');
       VolumeBar($1B08, SavedMusicVolume shr 3);
-      Hi := Byte(Sel = 4);
+      Hi := Byte(Sel = GmSfx);
       DrawText(30, 93, Hi, 'SOUND FX OFF');
     end;
     Key := MenuInput;
     RetraceBlip;
-    if (Key = ActSelect) and (Sel in [0..2, 7]) then
+    if (Key = ActSelect) and (Sel in [GmContinue..GmLoad, GmQuit]) then
       Break
     else if Key = ActBack then
     begin
       PlaySfx(10);
       RetraceBlip;
-      Sel := 0;
+      Sel := GmContinue;
       Break;
     end
     else if Key <= -11 then
     begin
-      if Sel = 5 then SlowMotion := not SlowMotion;
-      if Sel = 6 then
+      if Sel = GmSlow then SlowMotion := not SlowMotion;
+      if Sel = GmDetail then
       begin
         if DetailLevel = 0 then
           DetailLevel := 2
         else
           Dec(DetailLevel);
       end;
-      if SpeakerOnly and (Sel = 4) then
+      if SpeakerOnly and (Sel = GmSfx) then
       begin
         if SpeakerSfxOn = 0 then
           SpeakerSfxOn := 1
         else
           SpeakerSfxOn := 0;
       end
-      else if SoundReady and not SpeakerOnly and (Sel in [3..4]) then
+      else if SoundReady and not SpeakerOnly and (Sel in [GmMusic..GmSfx]) then
       begin
         PlaySfx($1B);
-        if Sel = 3 then
+        if Sel = GmMusic then
         begin
-          Keys[$0C] := 1;
+          Keys[ScanMinus] := 1;
           VolumeKeys;
           VolumeKeys;
-          Keys[$0C] := 0;
+          Keys[ScanMinus] := 0;
           VolumeBar($1B08, SavedMusicVolume shr 3);
         end
-        else if Sel = 4 then
+        else if Sel = GmSfx then
         begin
-          Keys[$1A] := 1;
+          Keys[ScanLBracket] := 1;
           VolumeKeys;
           VolumeKeys;
-          Keys[$1A] := 0;
+          Keys[ScanLBracket] := 0;
           VolumeBar($1EF8, SavedSfxVolume shr 3);
         end;
       end;
     end
     else if Key >= 11 then
     begin
-      if Sel = 5 then SlowMotion := not SlowMotion;
-      if Sel = 6 then
+      if Sel = GmSlow then SlowMotion := not SlowMotion;
+      if Sel = GmDetail then
       begin
         Inc(DetailLevel);
         if DetailLevel > 2 then DetailLevel := 0;
       end;
-      if SpeakerOnly and (Sel = 4) then
+      if SpeakerOnly and (Sel = GmSfx) then
       begin
         if SpeakerSfxOn = 0 then
           SpeakerSfxOn := 1
         else
           SpeakerSfxOn := 0;
       end
-      else if SoundReady and not SpeakerOnly and (Sel in [3..4]) then
+      else if SoundReady and not SpeakerOnly and (Sel in [GmMusic..GmSfx]) then
       begin
         PlaySfx($1B);
-        if Sel = 3 then
+        if Sel = GmMusic then
         begin
-          Keys[$0D] := 1;
+          Keys[ScanEquals] := 1;
           VolumeKeys;
           VolumeKeys;
-          Keys[$0D] := 0;
+          Keys[ScanEquals] := 0;
           VolumeBar($1B08, SavedMusicVolume shr 3);
         end
-        else if Sel = 4 then
+        else if Sel = GmSfx then
         begin
-          Keys[$1B] := 1;
+          Keys[ScanRBracket] := 1;
           VolumeKeys;
           VolumeKeys;
-          Keys[$1B] := 0;
+          Keys[ScanRBracket] := 0;
           VolumeBar($1EF8, SavedSfxVolume shr 3);
         end;
       end;
@@ -748,9 +761,9 @@ begin
       RetraceBlip;
       Inc(Sel, Key);
       if Sel < 0 then
-        Sel := 7
-      else if Sel > 7 then
-        Sel := 0;
+        Sel := GmQuit
+      else if Sel > GmQuit then
+        Sel := GmContinue;
     end;
   end;
   RestoreStrip;

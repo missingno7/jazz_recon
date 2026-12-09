@@ -223,8 +223,8 @@
    "decl": "procedure DrawTitleFx(Page: Word)"
   },
   "2:09EB": {
-   "name": "ScrollTextIn",
-   "decl": "procedure ScrollTextIn"
+   "name": "SweepTextHighlight",
+   "decl": "procedure SweepTextHighlight"
   },
   "2:0A90": {
    "name": "ExitScreen",
