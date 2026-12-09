@@ -37,6 +37,11 @@ facts `D:\Prog\ai_decomp\skills\matching-decompilation\references\compilers\borl
 | BP-DEAD | Code after `Exit` is still emitted (LoadPsm's dead `LoadPsm := Res`) | src/MASI.PAS (matched) | STRONG |
 | BP-OBS | Seen in matched code, not contrasted: loaded ES:DI reused across statements for var-parameter access but not for a local pointer's `P^`; `Seg(VarParam)` as value argument pushes ES; Word compared with `-1` as 32-bit; `F(x)^`/`F^.Field` on function results need no temp | src/MASI.PAS | OBSERVED |
 | BP-DIR-MASI | MASI unit directives `{$A+,B-,G+,I-,S-,R-,Q-}` (typed-const `$A+` gap byte before PsmIds at DS:0AB8) | tools/prove_masi.py | PROVEN |
+| BP-BOOLEQ | `if B = True then` (Boolean global) emits `cmp byte [B],1; je`; `if B then` emits `cmp byte [B],0; jne`. Long bodies: short `je +3` over a near `jmp` | contrast builds, 3 pilot workers on 7:37B6 | PROVEN |
+| BP-ASMFN | `function F(M: Byte): Boolean; far; assembler;` gets `push bp; mov bp,sp ... leave; retf 2` from BPC and no result copy (do not write the frame yourself: it doubles); a Pascal function with `begin asm .. end end` gets `enter 2,0` and `mov al,[bp-1]` instead. A parameterless `assembler` procedure gets no frame at all (a body's own `push bp`/`pop bp` stays) | contrast, pilot on 7:379B / 7:3702 | PROVEN |
+| BP-BASMJMP | In BASM a forward `jmp @label` beyond 127 bytes is emitted as near `E9`; conditional jumps are not lengthened (a `je +3; jmp` pair over a long body is Pascal output, not asm) | 7:3702, 7:37B6 | STRONG |
+| BP-LITPOOL | A string literal used in a routine (`'MACRO.' + S[1]`) is emitted as a literal pool directly before that routine and duplicated per routine using it; `Str(N, S)` on Integer goes through the Longint path (`cwd`/`cdq` then Str) | 7:353F, 7:3636 | STRONG |
+| BP-PUSHIMM | Integer argument `-128` is pushed as `6A 80` (imm8); `$80` as `68 80 00`; an Integer parameter rejects `$FF80` (Error 76) | contrast, pilot_haiku | PROVEN |
 
 ## TASM (objects linked with `{$L}`)
 | ID | Fact | Evidence | Status |
@@ -54,6 +59,9 @@ facts `D:\Prog\ai_decomp\skills\matching-decompilation\references\compilers\borl
 | H-ATTR | Set `main_attributes`/`pad_attributes` to `discardable` when the target unit is not FIXED: FIXED harness units pack into System's segment and shift it | PROVEN (library harness) |
 | H-ORDER | `ds_order` must follow the visitation order; a helper unit used by the harness main lands before the target if visited first — make its variables local | PROVEN |
 | H-DGROUP | Bind the built auto-DS to oracle seg 11 (`--seg B=11` in rdiff, auto binding in proofkit) or DGROUP selectors show as differences | PROVEN |
+| H-SYSANCHOR | System (and Crt) bind as a whole only when their DS data sits at the oracle offsets: anchor `System.HInstance` const 0x1626, `System.Input` var 0xF484, `Crt.CheckBreak` var 0xF470 (else 36 DS displacements differ and the binding is rejected). LibUse needs `"statements": ["LibUse.Exercise;"]` or System is too small | PROVEN (prove_masi, pilots) |
+| H-PEERS | Calls between routines of the unit under proof are "identity unproven" unless the proof passes the other ranges as `peers=` to `proofkit.check` (tools/prove_u7_38a2.py) | PROVEN (comparator rule) |
+| H-RETAIN | A harness spec unit whose routines are not referenced (statements / `retain`) is smart-linked away | STRONG (pilot_haiku) |
 
 ## Do not try (measured dead ends)
 - Permutation grids over statement/declaration orders: other projects measured ~1 win per thousands of compiles
