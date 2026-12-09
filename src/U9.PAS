@@ -49,9 +49,6 @@ const
   FxHold = 4;           { ballistic, first animation frame only }
   AnimNoMask = $7F;     { SparkAnim entry: animation number }
   AnimLate = $80;       { SparkAnim entry / QueueAnim attribute: drawn after the other sprites }
-  MaxShot = 15;         { last slot of ShotTab }
-  MaxSpark = 15;        { last entry of the SparkAnim list }
-  MaxFx = 7;            { last slot of FxSlots }
   MaxBirdTrail = $1F;   { the bird companion's position trail has 32 entries (segscr[1]:$F000, 4 bytes each) }
 
 { True when the 4 x 4 pixel cell at column X, row Y of the level is free. The tile of TileMapRaw (8 columns x 32 rows,
@@ -153,10 +150,10 @@ begin
     repeat
       Inc(I);
       if I > MaxActor then Break;
-    until ActorUsed[I] = 0;
+    until not ActorUsed[I];
     if I <= MaxActor then
     begin
-      ActorUsed[I] := 1;
+      ActorUsed[I] := True;
       MoveBytes(EventDefs[Kind], ActorTab[I], 32);
       with ActorTab[I] do
       begin
@@ -809,7 +806,7 @@ begin
             or (SX > ScrollCol + ViewCols - FrameWidth[Spr]) then
             Spr := 0;
           repeat
-            if (ActorUsed[J] <> 0) and (ActorTab[J].Hitpoints > 0) then
+            if ActorUsed[J] and (ActorTab[J].Hitpoints > 0) then
               with ActorTab[J] do
               begin
                 if BlastSpr > 0 then
@@ -831,7 +828,7 @@ begin
                   { Modifier 8 is a boss: a hit only re-arms BossDeathTimer; BossHitGuard absorbs one hit }
                   if Modifier = mdBoss then
                   begin
-                    if BossHitGuard <> 0 then BossHitGuard := 0 else BossDeathTimer := $7E;
+                    if BossHitGuard then BossHitGuard := False else BossDeathTimer := $7E;
                   end
                   else if Hitpoints = 0 then
                   begin
@@ -843,7 +840,7 @@ begin
                       else
                         SpawnFxOnce(ActX, ActY, -1, 0, Par19);
                       Dec(Par17);
-                      ActorUsed[J] := 1;
+                      ActorUsed[J] := True;
                       Hitpoints := EventDefs[EventNo].Hitpoints;
                     end
                     else
@@ -859,7 +856,7 @@ begin
                           SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
                         if IntelType <> itScenery then Inc(EnemiesKilled);
                         Inc(PlayerScore, Score);
-                        ActorUsed[J] := 0;
+                        ActorUsed[J] := False;
                       end
                       else
                         SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
@@ -871,7 +868,7 @@ begin
                       LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                       if IntelType = itScenery then
                       begin
-                        SavedBlockUsed[Par1B] := 0;
+                        SavedBlockUsed[Par1B] := False;
                         LevelTiles^[StartX, StartY] := Par16 + (LevelTiles^[StartX, StartY] and $FF00);
                         BlockPtrs[Par1A] := SavedBlockPtr[Par1B];
                         with DrawQueue[DrawQueueLen] do
@@ -886,7 +883,7 @@ begin
                       else if (IntelType = itRoller) and (Par1B = 1) then
                       begin
                         Par1B := 0;
-                        ActorUsed[J] := 1;
+                        ActorUsed[J] := True;
                         Hitpoints := 1;
                       end;
                     end;

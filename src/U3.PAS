@@ -385,7 +385,7 @@ begin
   OpenFile(Name, F);
   VidOfs := $A900;
   VideoSpriteBytes := 0;
-  W_C53E := 0;
+  UnusedSpriteCount := 0;
   SpriteBytes := 0;
   SegNo := 6;
   DstSeg := segscr[SegNo];

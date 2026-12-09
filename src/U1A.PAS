@@ -22,7 +22,7 @@ const
 
 var
   LevelFile: File;
-  W_2FE8: Word; { unreferenced DS:2FE8 }
+  Unused2FE8: Word; { unreferenced DS:2FE8 }
   ExitIdx: Word;
   SaveExit: Pointer;
 
@@ -40,7 +40,6 @@ const
   FirstSpriteSeg = 7;
   LastSpriteSeg = 15;
   SpriteSegLimit = $FA00;    { a block must end below it }
-  MaxFrame = 292;
   FontFrames = $100;         { frames 256.. are the glyphs of FONTS.000 }
   SavedBytes = 20000;        { per plane: sprites, panel glyphs and, past 64K, the first 928h bytes of the }
                              { status panel }
@@ -256,7 +255,7 @@ begin
   VOfs := SpriteVideo;
   VTotal := VOfs;
   VideoSpriteBytes := 0;
-  W_C53E := 0;
+  UnusedSpriteCount := 0;
   SpriteBytes := 0;
   LoadSegIdx := FirstSpriteSeg;
   LoadSegSel := segscr[LoadSegIdx];
@@ -745,9 +744,9 @@ begin
     seges lodsb
     mov BossBarAnim, al
     seges lodsb
-    mov B_E411, al
+    mov Explosion2Anim, al
     seges lodsb
-    mov B_E412, al
+    mov Explosion3Anim, al
   end;
   SparkFirstFrame := AnimDefs^[LevelSparkAnim].Frames[0];
   ReadRleChunk(LevelFile, ShotTypes, $280);
@@ -772,7 +771,7 @@ begin
     seges lodsb
     mov SfxBored, al
     seges lodsb
-    mov B_E43F, al
+    mov SfxBored2, al
     seges lodsb
     mov SfxPush, al
     seges lodsb
@@ -780,15 +779,15 @@ begin
     seges lodsb
     mov SfxLevelDone, al
     seges lodsb
-    mov B_E443, al
+    mov SfxUnused1, al
     seges lodsb
     mov SfxShieldBreak, al
     seges lodsb
     mov SfxBonusWarp, al
     seges lodsb
-    mov B_E446, al
+    mov SfxUnused2, al
     seges lodsb
-    mov B_E447, al
+    mov SfxUnused3, al
     seges lodsb
     mov Weapon4Shot, al
     seges lodsb
@@ -802,14 +801,14 @@ begin
     seges lodsb
     mov BirdAnimRight, al
     seges lodsb
-    mov B_E474, al
+    mov UnusedLevelAnim, al
     seges lodsb
     mov SlideMode, al
     seges lodsb
     mov ShieldOneHitAnim, al
   end;
   if LevelCheat and (LevelKind = 2) then LevelKind := 0;
-  ReadRleChunk(LevelFile, B_E47E, $20);
+  ReadRleChunk(LevelFile, EditorData, $20);
   ReadBlock(LevelFile, Mem[ScratchSeg:0], $13);
   asm
     mov ax, ScratchSeg
@@ -817,9 +816,9 @@ begin
     xor si, si
     cld
     seges lodsw
-    mov W_E5EE, ax
+    mov word ptr LevelSpare, ax
     seges lodsb
-    mov B_E5F0, al
+    mov byte ptr LevelSpare[2], al
     seges lodsw
     mov Check, ax
     seges lodsw
@@ -1616,7 +1615,7 @@ begin
     I := BlitToPlanes(sseg, J * 8, $28, J * 8 + 8, $2F, J * 16 + PanelGlyphVideo);
   for J := 0 to 11 do
     I := BlitToPlanes(sseg, J * 8 + 8, $30, J * 8 + $10, $36, J * 16 + (PanelGlyphVideo + 40 * 16));
-  C_1486 := 0;
+  UnusedGameWord := 0;
   ShieldOneHit := 0;
   ScrollCol := PlayerStartX;
   ScrollX := PlayerStartX * 4;

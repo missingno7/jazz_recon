@@ -35,3 +35,11 @@
 | 114, 122 | MacroState Integer -> Word, Word(MacroState) cast | RESOLVED | `MacroState: Word` in src/U7_38A2.PAS:25 and no cast at any use (U3 5503, U5 4759) |
 | 127 | PhaseTab harness-only spec row | RESOLVED (scaffolding) | PhaseTab/CircleTab are regular typed consts in src/U5.PAS:50-66 |
 | 140 | MsgX/MsgY Word with Integer() casts | RESOLVED | `MsgX, MsgY: Integer`, negative literals (U5 2928, 3497, 3916-3928) after w10_types |
+| - | NEW. 30 unreferenced fillers that must stay: U_8DF4(4 B) U_9D10(256 B) U_9E50(4 B) U_C539 B_C53B U_E197 B_E1FF... | RESOLVED | 23 were padding before a new var section (BP-VARSEC); the rest are named or Unused1..5 |
+| - | NEW. 40 referenced variables still carry neutral names (B_E1F0 B_E1F2 B_E410 LevelKind SkyOrbBlock B_E470-E474... | RESOLVED | all named; the remaining ones are Unused*/Unread* (no reader in any version) |
+| - | non-removable unreferenced fillers B_39D3, U_39EB, U_39EE (128 B), U_3AF9 (#52, #130)... | RESOLVED | three were padding before a var section; the 128 bytes are an unused File variable |
+| - | HG_ gap variables still present: U2 HG_1D4E 1D52 1D59 281E 2820 2832 284C, U5 HG_3616 361C 361F 3624 3641 3648... | RESOLVED | padding rows replaced by var sections; the rest renamed Unused<offset> |
+| - | U_E41D filler byte after DifficultyLevel (now Byte): LoadMacro/SaveMacro still read/write the 2-byte macro hea... | RESOLVED | padding before a var section |
+| - | GravisPad and CheatUsed kept Byte although all stored values are 0/1 and tests are boolean: both are written t... | RESOLVED | GravisPad is Boolean; CheatUsed has its own row |
+| - | Color $35 of DrawEntry (hurt blink, speed boost, bird flash) sets the graphics controller to XOR with set/rese... | RESOLVED | recolours into palette bank $20 (shots.md) |
+| - | one-byte fillers at odd addresses in front of an even one (U2 U_1D59; U5 Unused361F Unused3641 Unused364F Unus... | RESOLVED | done: replaced by var sections in U2, U5, U7A |

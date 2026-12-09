@@ -68,7 +68,10 @@ def size_of(t):
             return None
         n = 1
         for dim in m.group(1).split(','):
-            lo, hi = (int(x.strip().replace('$', '0x'), 0) for x in dim.split('..'))
+            try:
+                lo, hi = (int(x.strip().replace('$', '0x'), 0) for x in dim.split('..'))
+            except ValueError:             # a bound named by a constant the harness does not declare
+                return None
             n *= hi - lo + 1
         return n * el
     return None

@@ -35,12 +35,11 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 ### Running (wave 12, base a6487ba; wave 13)
 | Worker | Scope | Model |
 |---|---|---|
-| `w12_core` | U6_3CD7 shared declarations; fillers and placeholders; unit name proposals | Opus |
-| `w13_run` | small runtime experiments with scripted macros (frame rate, determinism, jump arc, bonus sprites) | Opus |
+| `w14_fix` | review findings: comment corrections, original-bug remarks, rules an implementer could not decide | Sonnet |
 
 ### Next
-1. Land wave 12 (three-way merge on a6487ba; rename lists last); act on the
-   findings of `w12_review`.
+1. Land wave 12 (three-way merge on a6487ba; rename lists last); act on the remaining
+   review findings (`w14_fix`).
 2. ~~KB checker~~ installed: `tools/kbcheck_src.py`, part of the gate.
 3. Apply the unit names (marked as ours) once no source-editing worker is running.
 5. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?

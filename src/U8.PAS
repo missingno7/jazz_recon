@@ -65,7 +65,7 @@ begin
   TallyTicks := 0;
   EnemyPctShown := 0;
   ItemPctShown := 0;
-  I_E1A0 := 0;
+  UnusedPctShown := 0;
   EnemyPct := 0;
   if EnemiesKilled > 0 then
     case DifficultyLevel of
@@ -1047,7 +1047,7 @@ begin
           if GameTick mod 5 = 0 then Inc(AnimFrame);
         end;
     end;
-    if EggsLeft > 0 then BossHitGuard := 1;
+    if EggsLeft > 0 then BossHitGuard := True;
     if ShakeTime > 0 then
     begin
       Dec(ShakeTime);
@@ -1474,10 +1474,10 @@ begin
     repeat
       Inc(I);
       if I > MaxActor then Break;
-    until ActorUsed[I] = 0;
+    until not ActorUsed[I];
     if I <= MaxActor then
     begin
-      ActorUsed[I] := 1;
+      ActorUsed[I] := True;
       MoveBytes(EventDefs[Ev], ActorTab[I], 32);
       with ActorTab[I] do
       begin
@@ -1563,7 +1563,7 @@ begin
     begin
       Homers := 0;
       for J := 0 to MaxActor do
-        if (ActorUsed[J] <> 0) and (ActorTab[J].IntelType = itHomer) then
+        if ActorUsed[J] and (ActorTab[J].IntelType = itHomer) then
         begin
           Inc(Homers);
           Break;
@@ -1856,11 +1856,11 @@ var
   I: Integer;
 begin
   for I := 0 to MaxActor do
-    if ActorUsed[I] <> 0 then
+    if ActorUsed[I] then
       with ActorTab[I] do
         if IntelType = itScenery then
         begin
-          SavedBlockUsed[BlockSlot] := 0;
+          SavedBlockUsed[BlockSlot] := False;
           BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
           LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
         end
@@ -1891,7 +1891,7 @@ var
   Ammo, Foot, Spr: Integer;
   Kind: Word;
 begin
-  BossHitGuard := 0;
+  BossHitGuard := False;
   BossEnergy := 0;
   EnemyInRange := False;
   OnBridge := False;
@@ -1899,7 +1899,7 @@ begin
   PlatformDX := 0;
   PlatformDY := 0;
   for I := 0 to MaxActor do
-    if ActorUsed[I] <> 0 then
+    if ActorUsed[I] then
       with ActorTab[I] do
       begin
         PlatformPhaseDX := 0;
@@ -1969,7 +1969,7 @@ begin
               Inc(PlayerScore, Score);
               PlaySfxPan(Sample, ActX - ScrollCol);
               StartLevelEnd(ScrollY, ScrollX);
-              ActorUsed[I] := 0;
+              ActorUsed[I] := False;
               EventSpawned^[StartX][StartY] := 2;
             end;
           end;
@@ -2009,7 +2009,7 @@ begin
                 Inc(PlayerScore, Score);
                 PlaySfxPan(Sample, ActX - ScrollCol);
                 StartLevelEnd(ActY - $64, ActX shl 2 - $94);
-                ActorUsed[I] := 0;
+                ActorUsed[I] := False;
                 EventSpawned^[StartX][StartY] := 2;
               end;
             end;
@@ -2428,7 +2428,7 @@ begin
           Inc(ActX, Facing);
           if (ActX > ScrollCol + $9F) or (ActX + $50 < ScrollCol) then
           begin
-            ActorUsed[I] := 0;
+            ActorUsed[I] := False;
             EventSpawned^[StartX][StartY] := 0;
           end;
           MoveTimer := 0;
@@ -2696,12 +2696,12 @@ begin
           if CellFree(ActX - AnimDefs^[WalkL].OffX[Spr] - 1, ActY) then
             Dec(ActX)
           else
-            ActorUsed[I] := 0;
+            ActorUsed[I] := False;
         end
         else if CellFree(FrameWidth[Spr] + ActX + 1, ActY) then
           Inc(ActX)
         else
-          ActorUsed[I] := 0;
+          ActorUsed[I] := False;
         if CellFree(ActX, ActY + Foot + 4) then
         begin
           Inc(ActY, 4);
@@ -2739,7 +2739,7 @@ begin
           if not CellFree(ActX, ActY - $14) then
           begin
             BallShakeX := 2;
-            ActorUsed[I] := 0;
+            ActorUsed[I] := False;
             SpawnSpark(ActX, ActY, DeathSparkL, 0);
           end;
         end
@@ -2749,7 +2749,7 @@ begin
           if not CellFree(ActX + 6, ActY - $14) then
           begin
             BallShakeX := 2;
-            ActorUsed[I] := 0;
+            ActorUsed[I] := False;
             SpawnSpark(ActX, ActY, DeathSparkL, 0);
           end;
         end;
@@ -2950,11 +2950,11 @@ begin
           Dec(ActY);
         end
         else
-          ActorUsed[I] := 0;
+          ActorUsed[I] := False;
         Px := OrgX + SinMul(8, GameTick shl 4 + I shl 7 + ActY);
         ActX := Px shr 2;
         ActorShift := Px and 3;
-        if ActY < WaterLevel then ActorUsed[I] := 0;
+        if ActY < WaterLevel then ActorUsed[I] := False;
         goto Drawn;
       DoGunnerBoss:
         MoveGunnerBoss(I);
@@ -2987,11 +2987,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end
@@ -3006,11 +3006,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end
@@ -3025,11 +3025,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end
@@ -3044,11 +3044,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end
@@ -3063,11 +3063,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end
@@ -3083,11 +3083,11 @@ begin
                 (ActY > LevelMax) or (ActX > LevelMax) then
                 with ActorTab[I] do
                 begin
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   EventSpawned^[StartX][StartY] := 0;
                   if IntelType = itScenery then
                   begin
-                    SavedBlockUsed[BlockSlot] := 0;
+                    SavedBlockUsed[BlockSlot] := False;
                     BlockPtrs[OwnTile] := SavedBlockPtr[BlockSlot];
                     LevelTiles^[StartX][StartY] := OwnTile + (LevelTiles^[StartX][StartY] and $FF00);
                   end

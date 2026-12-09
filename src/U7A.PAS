@@ -29,7 +29,7 @@ var
   FontFree: Pointer;
   DrawSeg: Word;
   ShadowOn: Boolean;
-  B_39D3: Byte;
+var
   ShadowColor: Byte;
   TextAdd: Word;
   FontIdx: Integer;
@@ -41,9 +41,9 @@ var
   TextCurY: Integer;
   FontLoaded: array[0..3] of Byte;
   SceneOpened: Boolean;
-  U_39EB: Byte; { unreferenced DS:39EB }
+var
   YesAnswer: Boolean;
-  U_39EE: array[$39EE..$3A6D] of Byte;
+  UnusedFile: File;  { not referenced; its 128 bytes are the size of a file variable }
   SceneFile: File;
   PageCount: Integer;
   CurPage: Integer;
@@ -51,7 +51,7 @@ var
   ChunkIdx: Word;
   PageTicks: Word;
   KeysAdvance: Boolean;
-  U_3AF9: Byte; { unreferenced DS:3AF9 }
+var
   SceneDone: Boolean;
   LineSpacing: Integer;
   TextAlign: Byte;

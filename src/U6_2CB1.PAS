@@ -82,8 +82,8 @@ var
   FadePalPtr: Pointer;
   FadePal: array[0..1] of PaletteType;    { [0]: black, white or the like, at the other end of a fade }
   FadeOn: Boolean;
-  W_690A: Word;
-  W_690C: Word;
+  Unread690A: Word;
+  Unused690C: Word;
   FadeStep: Integer;
   FadeSteps: Word;
 
@@ -725,7 +725,7 @@ begin
   if Steps < 0 then
   begin
     WaitRetrace;
-    W_690A := 0;
+    Unread690A := 0;
     FadeSteps := -Steps;
   end
   else

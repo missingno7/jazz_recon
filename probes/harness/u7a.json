@@ -128,14 +128,6 @@
   },
   {
    "unit": "U7A",
-   "name": "B_39D3",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x39d3",
-   "size": 1
-  },
-  {
-   "unit": "U7A",
    "name": "ShadowColor",
    "storage": "var",
    "type": "Byte",
@@ -856,7 +848,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "W_690A",
+   "name": "Unread690A",
    "storage": "var",
    "type": "Word",
    "offset": "0x690a",
@@ -1001,6 +993,13 @@
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
+  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
+  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
+  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
+  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
+  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
+  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
+  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
   "DosUse.Exercise;",
   "LibUse.Exercise;",
   "if Ofs(U6B.DriverLoaded)=0 then;",

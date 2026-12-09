@@ -615,8 +615,8 @@ DS:3DCE,var,BoxT,U4D,Integer,PROV,S20:tools/prove_u4d.py,,top edge
 DS:3DD0,var,BoxR,U4D,Integer,PROV,S20:tools/prove_u4d.py,,right edge
 DS:3DD2,var,BoxB,U4D,Integer,PROV,S20:tools/prove_u4d.py,,bottom edge
 DS:78DC,var,AnimDefs,U6_3CD7,^array[0..128] of AnimDef,IMPL,S20:tools/prove_u4d.py ; S20:src/U1A.PAS LoadLevel reads $2000 bytes of AnimDef records into it,P_78DC(PROV S20:tools/rename.py),far pointer to the animation definition table (64-byte records: Next +2 DX +3 DY +4 Count +6 Frames +7 OffX +1A OffY +2D)
-DS:A09E,var,FrameWidth,U6_3CD7,array[0..292] of Byte,IMPL,S20:tools/prove_u4d.py ; S20:src/U1A.PAS LoadSprites / src/U5.PAS W := B_A09E[SprNo],B_A09E(PROV S20:tools/rename.py),sprite width table indexed by frame number
-DS:A1C4,var,FrameHeight,U6_3CD7,array[0..292] of Byte,IMPL,S20:tools/prove_u4d.py ; S20:src/U1A.PAS LoadSprites / src/U5.PAS H := B_A1C4[SprNo],B_A1C4(PROV S20:tools/rename.py),sprite height table indexed by frame number
+DS:A09E,var,FrameWidth,U6_3CD7,array[0..MaxFrame] of Byte,IMPL,S20:tools/prove_u4d.py ; S20:src/U1A.PAS LoadSprites / src/U5.PAS W := B_A09E[SprNo],B_A09E(PROV S20:tools/rename.py),sprite width table indexed by frame number
+DS:A1C4,var,FrameHeight,U6_3CD7,array[0..MaxFrame] of Byte,IMPL,S20:tools/prove_u4d.py ; S20:src/U1A.PAS LoadSprites / src/U5.PAS H := B_A1C4[SprNo],B_A1C4(PROV S20:tools/rename.py),sprite height table indexed by frame number
 DS:C536,var,PlayerFrame,U6_3CD7,Word,IMPL,S20:tools/prove_u4d.py ; S20:src/U5.PAS QueueAnim(B_E253 hero anim ... W_C536) / incremented by speed,W_C536(PROV S20:tools/rename.py),hero animation frame counter used by SetAnimBox and the hero draw
 DS:E186,var,PlayerCol,U6_3CD7,Integer,IMPL,S20:tools/prove_u4d.py ; S20:src/U5.PAS I_E186 := I_E184 shr 2 and QueueAnim x argument / src/U4D.PAS SetAnimBox adds it,I_E186(PROV S20:tools/rename.py),hero X in 4-pixel columns (PlayerX shr 2); x offset added by SetAnimBox
 DS:E188,var,PlayerY,U6_3CD7,Integer,IMPL,S20:tools/prove_u4d.py ; S20:src/U5.PAS tile row I_E188 shr 5 / QueueAnim y / src/U4D.PAS SetAnimBox,I_E188(PROV S20:tools/rename.py),hero Y in pixels; y offset added by SetAnimBox
@@ -643,15 +643,14 @@ DS:0AF0,tconst,SinTab,U6_3CD7,SinArr,IMPL,S20:tools/prove_u6_3cd7.py,,1024 Integ
 DS:12F0,tconst,SinPtr,U6_3CD7,^SinArr,IMPL,S20:tools/prove_u6_3cd7.py,,= @SinTab (DS relocation to DS:0AF0); read by SinMul/CosMul
 DS:12F4,tconst,Mul84,U6_3CD7,array[0..199] of Word,IMPL,S20:tools/prove_u6_3cd7.py,,i*84 for i = 0..199; indexed by U3/U4/U5
 DS:1484,tconst,DeathSparkAnim,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U5.PAS SpawnSpark(.. C_1484 ..) on actor kill / event sets it to B16,C_1484(PROV S20:tools/rename.py),"animation number of the spark spawned when an actor is destroyed ($79 default, changed by an event)"
-DS:1486,tconst,C_1486,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,initial 0; written by 1:3B69 and 2:7940
+DS:1486,tconst,UnusedGameWord,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U1A.PAS StartLevel and src/U2.PAS MainMenuLoop clear it and nothing reads it in HH94 v1.1 v1.0 v0.9 PROVEN,C_1486(PROV S20:tools/rename.py),write-only word cleared at the start of a game and of a level
 DS:1488,tconst,FatalHalt,U6_3CD7,Boolean,IMPL,S20:tools/prove_u6_3cd7.py,,set by Fatal before Halt(1); tested by 1:1D18
 DS:148A,tconst,DetailLevel,U6_3CD7,Word,IMPL,S20:tools/prove_u6_3cd7.py ; S20:src/U2.PAS UpdateDetailLabel LOW/MEDIUM/HIGH / CONFIG.000,C_148A(PROV S20:tools/rename.py),"graphics detail 0 low 1 medium 2 high, saved in CONFIG.000"
 DS:148C,tconst,LastLevel,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U2.PAS := W_E1D6 when a level starts or continues,C_148C(PROV S20:tools/rename.py),level number of the last started level
 DS:148E,tconst,LastWorld,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U2.PAS := I_E1D4 on start / src/U1A.PAS shows the approach screen when it differs,C_148E(PROV S20:tools/rename.py),world of the last started level; a different world shows the approach screen
 DS:1490,tconst,ScreenName,U6_3CD7,string[12],IMPL,S20:tools/prove_u6_3cd7.py,,'SCREEN-0.LBM'; 1:3C1B patches the digit at DS:1498
 DS:149E,tconst,Company,U6_3CD7,string[19],IMPL,S20:tools/prove_u6_3cd7.py,,'Digital Dimensions'#26; used by 7:1EA5
-DS:14B2,tconst,Package,U6_3CD7,string[18],IMPL,S20:tools/prove_u6_3cd7.py,,'gamepackage v 3.00'; used by 1:1370
-DS:14C6,tconst,U_14C6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,unreferenced placeholder (value 0) after Package; could instead be a longer Package string
+DS:14B2,tconst,Package,U6_3CD7,string[20],IMPL,S20:tools/prove_u6_3cd7.py,,'gamepackage v 3.00'; used by 1:1370 | IMPL: Package (S20:src/U1A.PAS LoadLevel reads 20 bytes into LevelSignature and compares it with this constant / string[20] explains the two bytes to DS:14C8 PROVEN layout)
 DS:14C8,tconst,MaxSpeedX,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U5.PAS difficulty sets 8/$A/$C / clamps I_E46C and I_3612,C_14C8(PROV S20:tools/rename.py),horizontal speed limit by difficulty
 DS:14CA,tconst,MaxSpeedY,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U5.PAS difficulty sets 7/8/8 / clamps I_3614,C_14CA(PROV S20:tools/rename.py),vertical speed limit by difficulty
 DS:14CC,tconst,ErrorMsgs,U6_3CD7,array[0..12] of string[25],IMPL,S20:tools/prove_u6_3cd7.py,,"Fatal error texts indexed by code: 0 sprite mem, 1 File not found:, 2 script, 3 font, 4 sprite, 5 file format, 6 heap, 7 video mem, 8 read error, 9 writing error, 10 gamelogic, 11 PSM load error, 12 empty"
@@ -662,7 +661,7 @@ DS:78E0,var,EventSpawned,U6_3CD7,^TileFlags,IMPL,S20:tools/prove_u6_3cd7.py ; S2
 DS:80E6,var,BlockMask,U6_3CD7,array[0..255] of array[0..7] of Byte,IMPL,"S20:src/U9.PAS CellFree, src/U1A.PAS LoadLevel",B_80E6(PROV S20:tools/rename.py),"collision mask of a block: 8 rows of 8 cells of 4x4 pixels, bit 0 = left, 1 = solid; entries 240..255 belong to the destructible-block slots"
 DS:8DF0,var,TileMapRaw,U6_3CD7,Pointer,IMPL,S20:tools/prove_u6_3cd7.py ; S20:src/U1A.PAS init asm clears bit 15 of the words at P_8DF0^ / = @LevelTiles^,P_8DF0(PROV S20:tools/rename.py),untyped far alias of LevelTiles read with lgs/les by the sprite object and U9
 DS:8DFC,var,BlockMaskOfs,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U6_3CD7.PAS init sets Ofs(A_80E6) / 9:002C reads it,W_8DFC(PROV S20:tools/rename.py),= Ofs(BlockMask) in the init; read by 9:002C
-DS:C542,var,B_C542,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py,,cleared by the init
+DS:C542,var,UnusedByte,U6_3CD7,Byte,IMPL,S20:src/U6_3CD7.PAS unit init clears it / nothing reads it in HH94 v1.1 v1.0 v0.9 PROVEN,B_C542(PROV S20),cleared by the init
 DS:E1B6,var,MemAllocated,U6_3CD7,Longint,IMPL,S20:tools/prove_u6_3cd7.py ; S20:src/U1A.PAS Inc by $10000/$FA00 per buffer / Writeln(div 1024 Kb memory alloc= OK),L_E1B6(PROV S20:tools/rename.py),bytes of memory allocated at startup (= $A000 in the init; 1:2DA9 adds 65536 / $FA00 to it)
 DS:E2AC,var,HeroAnimSets,U6_3CD7,"array[0..3, 0..43] of Word",PROV,S20:tools/prove_u6_3cd7.py ; S20:src/U1A.PAS ReadRleChunk $160 from level / U5 events 22-25 copy row n,B_E2AC(PROV S20:tools/rename.py),4 rows of 44 hero animation indices from the level file; events pick the active row
 6:2222,proc,SkipRleChunk,U6A,(var F: File; Size: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,reads a word length from F and seeks over that many bytes; Size unused (callers pass the expected chunk size); calls U6_3CD7 6:3B77 (block read) and 6:3BD3 (seek)
@@ -704,15 +703,15 @@ DS:62FC,var,FadeTarget,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py ; S20:src
 DS:6300,var,FadeStart,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py ; S20:src/U6_2CB1.PAS data flow,FadeTo(IMPL S20:tools/rename.py),palette a running fade starts from
 DS:6304,var,FadePalPtr,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py ; S20:src/U6_2CB1.PAS init,Ptr6304(IMPL S20:tools/rename.py),@FadePal
 DS:6908,var,FadeOn,U6_2CB1,Boolean,IMPL,S20:tools/prove_u6_2cb1.py,,a non-blocking fade is running (StartFade/StepFade)
-DS:690A,var,W_690A,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,cleared by StartFade when Steps<0; no other user in this unit
+DS:690A,var,Unread690A,U6_2CB1,Word,PROV,S20:tools/prove_u6_2cb1.py ; S20:src/U6_2CB1.PAS StartFade clears it when Steps < 0 / no reader PROVEN,W_690A(IMPL S20:tools/rename.py),write-only fade word
 DS:690E,var,FadeStep,U6_2CB1,Integer,IMPL,S20:tools/prove_u6_2cb1.py,,current fade step
 DS:6910,var,FadeSteps,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,number of fade steps
 4:0002,proc,ScaleBitmap,U4A,"(var Src, Dest; SrcW, SrcH: Byte; DstW, DstH: Word); far",IMPL,S20:w11_shots engine_shots.md PROVEN,,"nearest-neighbour scaling, 16.16 steps, source rows 320 bytes, destination rows zero-padded to 128 bytes"
 4:00A9,func,CompileLatchSprite,U4A,"(Frame, DestSeg, DestOfs: Word): Word; far",IMPL,"S20:tools/prove_u4a.py ; S20:w11_shots engine_shots.md emitted opcodes mov si/inc ax/out dx,al/movsb PROVEN / latch-copy intent STRONG (GC mode $59 in SetWriteMode0)",CompileSpriteA(PROV S20:tools/rename.py),compiles a video-memory sprite (FrameInfo >= $BB08) into code that sets the map mask per plane-mask value 1..15 and copies 4-pixel groups with MOVSB; returns the code size
 4:0284,func,CompileStoreSprite,U4A,"(Frame, DestSeg, DestOfs: Word): Word; far",IMPL,"S20:tools/prove_u4a.py ; S20:w11_shots engine_shots.md emitted opcodes mov [si+d],imm / rol al,1 / adc di,0 / out PROVEN",CompileSpriteB(PROV S20:tools/rename.py),"compiles a FrameInfo 1 or 3 sprite or font glyph (four plane lanes, $FE transparent) into code storing the opaque pixels as immediates; fatal error 4 for zero width/height; returns the code size"
 4:03D0,func,CompileBitmap,U4A,"(var Src; W, H, Key: Byte; Skip, DstSeg: Word): Word; far; assembler",IMPL,S20:w11_shots engine_shots.md PROVEN,,"compiles a chunky W x H bitmap (Key transparent) into per-plane immediate stores at DstSeg:0 (font glyphs, scaled bonus bitmaps); two neighbouring pixels of a lane become one word store; returns the code size"
-DS:92E8,var,FrameData,U6_3CD7,array[0..292] of Pointer,PROV,S20:tools/prove_u4a.py ; S20:src/U1A.PAS LoadSprites reads per-frame sprite data to it / src/U4A.PAS CompileSprite reads,P_92E8(PROV S20:tools/rename.py),per-frame sprite data pointer table read by U4A.CompileLatchSprite/B and the sprite blitters
-DS:9E54,var,FrameInfo,U6_3CD7,array[0..292] of Word,PROV,S20:tools/prove_u4a.py ; S20:src/U1A.PAS LoadSprites sets 1/3/video offset / src/U5.PAS case Lo(W_9E54[SprNo]),W_9E54(PROV S20:tools/rename.py),"per-frame storage kind (1/3) or video memory offset of the planes, read by CompileLatchSprite and the blitters"
+DS:92E8,var,FrameData,U6_3CD7,array[0..MaxFrame] of Pointer,PROV,S20:tools/prove_u4a.py ; S20:src/U1A.PAS LoadSprites reads per-frame sprite data to it / src/U4A.PAS CompileSprite reads,P_92E8(PROV S20:tools/rename.py),per-frame sprite data pointer table read by U4A.CompileLatchSprite/B and the sprite blitters
+DS:9E54,var,FrameInfo,U6_3CD7,array[0..MaxFrame] of Word,PROV,S20:tools/prove_u4a.py ; S20:src/U1A.PAS LoadSprites sets 1/3/video offset / src/U5.PAS case Lo(W_9E54[SprNo]),W_9E54(PROV S20:tools/rename.py),"per-frame storage kind (1/3) or video memory offset of the planes, read by CompileLatchSprite and the blitters"
 1:3DF7,proc,TimerInt,U1C,; interrupt,IMPL,S20:tools/prove_u1c.py,,"INT 8 handler: counts Ticks, calls MASI PollMusic when sound+DS:E1FE set, 69-step countdown DS:3E48/3E4A, chains the old INT 8 at the original rate via a 1000-per-tick accumulator"
 1:3E82,proc,StartTimer,U1C,(Rate: Word); far,IMPL,S20:tools/prove_u1c.py,,"saves INT 8, programs PIT channel 0 to 1193180 div Rate, installs TimerInt; once (DS:079A)"
 1:3F02,proc,StopTimer,U1C,; far,IMPL,S20:tools/prove_u1c.py,,restores INT 8 and PIT divisor 0 (18.2 Hz)
@@ -889,7 +888,7 @@ DS:E418,var,SpeedBoostTime,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py ; S20:src/U5
 DS:E448,var,BonusWarp,U6_3CD7,Boolean,PROV,"S20:tools/prove_u4b.py ; S20:src/U5.PAS set by warp pickup/cheat HOOKER / at exit B_E41A := 9 ; S20:tools/prove_u4b.py ; S20:src/U5.PAS set by warp pickup/cheat HOOKER / at exit B_E41A := 9 ; S20:build/workers/w10_types (type revised, bytes unchanged)",B_E448(PROV S20:tools/rename.py),"bonus warp collected: level exit goes to the bonus level; cleared by ReadSaveFile | PROV: BonusWarp (S20:tools/prove_u4b.py ; S20:src/U5.PAS set by warp pickup/cheat HOOKER / at exit B_E41A := 9 ; S20:build/workers/w10_types (type revised, bytes unchanged))"
 DS:E454,var,ShieldAnim,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py ; S20:w10_nm4 src/U5.PAS shield overlay uses Anim := B_E454 while ShieldHits > 0 STRONG,B_E454(PROV S20:tools/rename.py),level header animation id of the hero shield overlay (shield with hits left)
 DS:E456,var,ShieldHits,U6_3CD7,Integer,PROV,S20:tools/prove_u4b.py ; S20:w10_nm4 src/U5.PAS pickup sets 4 each hit decrements and the overlay shows stages 4 3 2 STRONG,W_E456(PROV S20:tools/rename.py),hero shield hits left (0..4); absorbs hits in HurtHero
-DS:9C10,var,GlyphCode,U6_3CD7,array[0..63] of Pointer,PROV,S20:tools/prove_u4b.py ; S20:src/U1A.PAS LoadFonts stores compiled glyph routines / src/U4B.PAS draws Glyph := P_9C10[Idx],P_9C10(PROV S20:tools/rename.py),glyph draw routine per character index (A-Z a-z 0-9); entry 0 = no glyph
+DS:9C10,var,GlyphCode,U6_3CD7,array[0..127] of Pointer,IMPL,S20:v0.9 and v1.0 hold exactly 512 bytes between it and the next variable and HH94 inserted 512 bytes between FrameCode and GlyphWidth / GlyphOfs of U7A has 128 entries per font too STRONG,P_9C10(PROV S20:tools/rename.py),far pointers to the compiled glyphs of the in-game font; only 0..62 are used
 DS:9E10,var,GlyphWidth,U6_3CD7,array[0..63] of Byte,PROV,S20:tools/prove_u4b.py ; S20:src/U1A.PAS LoadFonts sets BmpW+1 / src/U4B.PAS advances PX by it,B_9E10(PROV S20:tools/rename.py),glyph advance width per character index
 6:0002,proc,AnimateLevelPalette,U6_0994,(); far,IMPL,S20:tools/prove_u6_0994.py ; S20:src/U6_0994.PAS body loads PalA ranges to DAC by B_E428,P6_0002(PROV S20:tools/rename.py),level palette animation by theme byte LevelTheme (loads colour ranges of CurPal into the DAC unless FadeOn); called by the strip routines and from U1/U5
 6:05DD,proc,DrawBackgroundWater,U6_0994,(PalBefore: Boolean); near,IMPL,S20:tools/prove_u6_0994.py ; S20:src/U6_0994.PAS P6_0974 picks it when I_C548 >= W_E17C ; S20:src/U6_0994.PAS,P6_05DD(PROV S20:tools/rename.py); DrawBackgroundFlat(PROV S20:tools/rename.py),full background redraw used when water is in the window: rows at or below WaterLevel get colour + 80h
@@ -961,16 +960,16 @@ DS:547C,var,CyclePal,U6_2CB1,PaletteType,IMPL,S20:tools/prove_u6_0994.py ; S20:s
 9:0D72,proc,FireShot,U9,"(X, Y, Dir: Integer; Kind, Owner: Byte); far",IMPL,S20:w11_shots engine_shots.md FireShot PROVEN,,"fires shot type Kind (Owner 1 hero, 0 enemy) by ShotType.Pattern (0 directed, 1 any direction, 2-3 debris, 4 bouncing carried by the shooter); Mode 4 entries start an actor; Tag = Mode + (Owner shl 5) + Kind; Timer always 0; plays FireSfx at pan $14"
 9:0A13,proc,FindFreeShot,U9,; near; nested in ShotAim (static link),IMPL,S20:tools/prove_u9.py,,"first free slot of the 16-entry shot list DS:DDAC (B8 = 0), $FF when full; result in the parent local Slot"
 9:0D3D,proc,FindFreeShot,U9,; near; nested in FireShot (static link),IMPL,S20:tools/prove_u9.py,,"first free slot of the 16-entry shot list DS:DDAC (B8 = 0), $FF when full; result in the parent local Slot"
-DS:E0CC,var,FxSlots,U6_3CD7,array[0..7] of FxRec,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS NewFx0..4 search B6 = 0 / UpdateFx updates,A_E0CC(PROV S20:tools/rename.py),effect slots (9 bytes: X Y velocity B4/B5 B6 life/animation (0 = free) B7 frame B8 kind 0..4)
+DS:E0CC,var,FxSlots,U6_3CD7,array[0..MaxFx] of FxRec,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS NewFx0..4 search B6 = 0 / UpdateFx updates,A_E0CC(PROV S20:tools/rename.py),effect slots (9 bytes: X Y velocity B4/B5 B6 life/animation (0 = free) B7 frame B8 kind 0..4)
 DS:C54C,var,EventDefs,U6_3CD7,array[0..126] of EventRec,IMPL,S20:tools/prove_u9.py ; S20:src/U1A.PAS LoadLevel reads $FE0 bytes as EventRec / src/U5.PAS SpawnEvent copies 32 bytes to an actor,A_C54C(PROV S20:tools/rename.py),"level event definitions (32 bytes each, EventRec), copied by SpawnEvent into actors"
-DS:D52C,var,ActorUsed,U6_3CD7,array[0..47] of Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U5.PAS SpawnEvent searches for 0 and sets 1 / kill clears,B_D52C(PROV S20:tools/rename.py),actor in-use flags
-DS:D55C,var,ActorTab,U6_3CD7,array[0..47] of ActRec,IMPL,"S20:tools/prove_u9.py ; S20:src/U5.PAS with A_D55C[I] per-frame actor update / MoveBytes(A_C54C[Ev], A_D55C[I], 32)",A_D55C(PROV S20:tools/rename.py),actor records (42 bytes)
-DS:DDAC,var,ShotTab,U6_3CD7,array[0..15] of ShotRec,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS FireShot/UpdateShots use A_DDAC[Slot].Kind = 0 as free,A_DDAC(PROV S20:tools/rename.py),shot list (10 bytes: X Y velocity Timer State Kind = 0 free Tag)
+DS:D52C,var,ActorUsed,U6_3CD7,array[0..MaxActor] of Boolean,IMPL,S20:tools/prove_u9.py ; S20:src/U5.PAS SpawnEvent searches for 0 and sets 1 / kill clears,B_D52C(PROV S20:tools/rename.py),actor in-use flags
+DS:D55C,var,ActorTab,U6_3CD7,array[0..MaxActor] of ActRec,IMPL,"S20:tools/prove_u9.py ; S20:src/U5.PAS with A_D55C[I] per-frame actor update / MoveBytes(A_C54C[Ev], A_D55C[I], 32)",A_D55C(PROV S20:tools/rename.py),actor records (42 bytes)
+DS:DDAC,var,ShotTab,U6_3CD7,array[0..MaxShot] of ShotRec,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS FireShot/UpdateShots use A_DDAC[Slot].Kind = 0 as free,A_DDAC(PROV S20:tools/rename.py),shot list (10 bytes: X Y velocity Timer State Kind = 0 free Tag)
 DS:DE4C,var,ShotTypes,U6_3CD7,array[0..31] of ShotType,IMPL,S20:tools/prove_u9.py ; S20:src/U1A.PAS LoadLevel reads $280 bytes / src/U9.PAS FireShot reads speeds and flags,A_DE4C(PROV S20:tools/rename.py),shot types (20 bytes: four sets of shot kinds B0..B3 speeds S4..S7 S8..SB flags BC..BF; B12 mode; B13 sound)
-DS:E114,var,SparkX,U6_3CD7,array[0..15] of Integer,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark/UpdateSparks,A_E114(PROV S20:tools/rename.py),animation list (sparks) x
-DS:E134,var,SparkY,U6_3CD7,array[0..15] of Integer,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark/UpdateSparks,A_E134(PROV S20:tools/rename.py),animation list (sparks) y
-DS:E154,var,SparkAnim,U6_3CD7,array[0..15] of Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark stores (P4 and $80) + P3 / 0 = free,B_E154(PROV S20:tools/rename.py),"animation list (sparks) animation number (+ $80 flag), 0 = free"
-DS:E164,var,SparkFrame,U6_3CD7,array[0..15] of Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS UpdateSparks Inc until Count,B_E164(PROV S20:tools/rename.py),animation list (sparks) frame
+DS:E114,var,SparkX,U6_3CD7,array[0..MaxSpark] of Integer,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark/UpdateSparks,A_E114(PROV S20:tools/rename.py),animation list (sparks) x
+DS:E134,var,SparkY,U6_3CD7,array[0..MaxSpark] of Integer,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark/UpdateSparks,A_E134(PROV S20:tools/rename.py),animation list (sparks) y
+DS:E154,var,SparkAnim,U6_3CD7,array[0..MaxSpark] of Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS SpawnSpark stores (P4 and $80) + P3 / 0 = free,B_E154(PROV S20:tools/rename.py),"animation list (sparks) animation number (+ $80 flag), 0 = free"
+DS:E164,var,SparkFrame,U6_3CD7,array[0..MaxSpark] of Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U9.PAS UpdateSparks Inc until Count,B_E164(PROV S20:tools/rename.py),animation list (sparks) frame
 DS:E1EA,var,GravityTick,U6_3CD7,Byte,IMPL,S20:tools/prove_u9.py ; S20:src/U5.PAS B_E1EA := Byte((W_E18A and 3) = 0) / added to velocities,B_E1EA(PROV S20:tools/rename.py),1 on every fourth GameTick; gravity step added to the vertical velocity of the hero and effects
 DS:E1E2,var,PlatformActor,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py ; S20:src/U5.PAS I_E1E2 := I of the BA = 6 actor / src/U8.PAS compares,W_E1E2(PROV S20:tools/rename.py); I_E1E2(PROV S20:tools/rename.py),index of the last platform actor found under the hero
 DS:E1EC,var,IdleTimer,U6_3CD7,Word,PROV,S20:tools/prove_u9.py ; S20:src/U5.PAS reset on every action / tested against W_E40C in the idle pose,W_E1EC(PROV S20:tools/rename.py),frames since the last hero action (idle animation starts at IdleLimit)
@@ -1067,7 +1066,7 @@ DS:0020,tconst,DefaultNames,U2,array[0..9] of string[7],PROV,S20:tools/prove_u2.
 DS:1B08,var,Dlg,U2,TMenu,PROV,S20:tools/prove_u2.py,,"dialog/joystick/save-game menu record (TMenu, 581 B: OptMenu at 18C2 ends 1B07, $A+ aligns it to 1B08); formerly TDialog (128 B, 352 B in slice views)"
 DS:1D66,var,PlayerName,U2,string[7],PROV,S20:tools/prove_u2.py,,name typed for the high score entry | PROV: B_1D66 (S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton))
 DS:1D6E,var,HiScores,U2,array[0..9] of THiScore,PROV,S20:tools/prove_u2.py,,high score table of the current episode (file HISCORES.)
-DS:C53A,var,GravisPad,U6_3CD7,Byte,IMPL,S20:tools/prove_u2.py ; S20:src/U2.PAS config question sets 1/0 / CONFIG.000 read and write,B_C53A(PROV S20:tools/rename.py),"configuration byte: Gravis gamepad (1) / not (0), saved in CONFIG.000"
+DS:C53A,var,GravisPad,U6_3CD7,Boolean,IMPL,S20:tools/prove_u2.py ; S20:src/U2.PAS config question sets 1/0 / CONFIG.000 read and write,B_C53A(PROV S20:tools/rename.py),"configuration byte: Gravis gamepad (1) / not (0), saved in CONFIG.000"
 DS:C53C,var,SetupRequested,U6_3CD7,Boolean,PROV,S20:tools/prove_u2.py ; S20:src/U1A.PAS command line CONFIG/SETUP/C sets it / src/U2.PAS P2_4473 tests it,B_C53C(PROV S20:tools/rename.py),set by the CONFIG/SETUP/C command line switch; LoadConfig then skips CONFIG.000 and uses the defaults
 DS:1650,var,Test8086,,Byte,ORIG,S09:System ; S20:tools/prove_u2.py,,System.Test8086; CONFIG.000 stores it as check byte
 DS:1652,var,FileMode,,Byte,ORIG,S09:System ; S20:tools/prove_u2.py,,System.FileMode; set to 0 before Reset in LoadConfig
@@ -1508,12 +1507,12 @@ DS:364A,var,OrbitPhase,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u
 DS:E1AA,var,TallyPhase,U6_3CD7,Word,IMPL,"S20:tools/prove_u5.py (build/workers/w8_u5d) ; S20:src/U5.PAS result tally Inc, reset when > 2",W_E1AA(PROV S20:tools/rename.py),tick counter of the result tally UpdateResultTally (reset every third call)
 DS:427C,var,LevelPal,U6_2CB1,PaletteType,IMPL,S20:build/workers/w9_pal (docs/DEBT.md palette layout),Pal427C(PROV S20:src/U6_2CB1.PAS); BasePal(PROV S20:src/U2.PAS); PalMenu(PROV S20:src/U2.PAS); ScenePal(PROV S20:src/U7A.PAS),"level/menu/scene working palette (768 bytes; 256 RGB triples); entries 128.. were the former Pal43FC and entries 240.. the former Gap1b; Move(LevelPal, FadePal, SizeOf(PaletteType)) in U3 and StartLevel's index $FF - I confirm 256 entries"
 DS:6308,var,FadePal,U6_2CB1,array[0..1] of PaletteType,IMPL,S20:build/workers/w9_pal (docs/DEBT.md palette layout),Buf6308(IMPL S20:tools/prove_u6_2cb1.py); Buf6308(IMPL S20:tools/prove_u6_2cb1.py),[0] = palette at the other end of a fade; [1] = work palette of fades whose target is [0]
-DS:8E00,var,SavedBlockUsed,U6_3CD7,array[0..15] of Byte,PROV,S20:src/U5.PAS SpawnEvent marks a slot for event kind $15 tiles and stores the block,,in-use flag of the 16 saved tile-block slots of kind $15 events
+DS:8E00,var,SavedBlockUsed,U6_3CD7,array[0..15] of Boolean,PROV,S20:src/U5.PAS SpawnEvent marks a slot for event kind $15 tiles and stores the block,,in-use flag of the 16 saved tile-block slots of kind $15 events
 DS:8E10,var,SavedBlockPtr,U6_3CD7,array[0..15] of Pointer,PROV,"S20:src/U5.PAS SpawnEvent saves A_89E6[tile] here / U8 restores it ; S20:src/U5.PAS SpawnEvent saves A_89E6[tile] here / U8 restores it ; S20:build/workers/w10_types (type revised, bytes unchanged)",,"original block pointer saved for each slot of SavedBlockUsed (restored into BlockPtrs) | PROV: SavedBlockPtr (S20:src/U5.PAS SpawnEvent saves A_89E6[tile] here / U8 restores it ; S20:build/workers/w10_types (type revised, bytes unchanged))"
-DS:977C,var,FrameCode,U6_3CD7,array[0..292] of Pointer,PROV,S20:src/U1A.PAS stores the compiled routine of each frame / src/U5.PAS calls Code := P_977C[Spr],,per-frame pointer to the compiled sprite draw routine
-DS:A2EA,var,FrameOffX,U6_3CD7,array[0..292] of Byte,PROV,S20:src/U1A.PAS reads it from SPRITES.nnn / LoadWorld adds it to AnimDef.OffX,,per-frame X offset read from the SPRITES file ($FF with FrameOffY = frame absent)
-DS:A410,var,FrameOffY,U6_3CD7,array[0..292] of Byte,PROV,S20:src/U1A.PAS reads it from SPRITES.nnn / LoadWorld adds it to AnimDef.OffY,,per-frame Y offset read from the SPRITES file ($FF with FrameOffX = frame absent)
-DS:DD3C,var,ActorHitTimer,U6_3CD7,array[0..47] of Byte,PROV,S20:src/U5.PAS sets 4 on hit or kill / tests > 1 for the hit state,,per-actor hit flash counter (set to 4 when the actor is hit)
+DS:977C,var,FrameCode,U6_3CD7,array[0..MaxFrame] of Pointer,PROV,S20:src/U1A.PAS stores the compiled routine of each frame / src/U5.PAS calls Code := P_977C[Spr],,per-frame pointer to the compiled sprite draw routine
+DS:A2EA,var,FrameOffX,U6_3CD7,array[0..MaxFrame] of Byte,PROV,S20:src/U1A.PAS reads it from SPRITES.nnn / LoadWorld adds it to AnimDef.OffX,,per-frame X offset read from the SPRITES file ($FF with FrameOffY = frame absent)
+DS:A410,var,FrameOffY,U6_3CD7,array[0..MaxFrame] of Byte,PROV,S20:src/U1A.PAS reads it from SPRITES.nnn / LoadWorld adds it to AnimDef.OffY,,per-frame Y offset read from the SPRITES file ($FF with FrameOffX = frame absent)
+DS:DD3C,var,ActorHitTimer,U6_3CD7,array[0..MaxActor] of Byte,PROV,S20:src/U5.PAS sets 4 on hit or kill / tests > 1 for the hit state,,per-actor hit flash counter (set to 4 when the actor is hit)
 DS:E174,var,FrameOffCount,U6_3CD7,Word,PROV,S20:src/U1A.PAS LoadSprites reads it as count of FrameOffX/FrameOffY entries / Fatal when > $FE,,entry count of the FrameOffX/FrameOffY tables read from SPRITES.nnn
 DS:E176,var,BonusFontBase,U6_3CD7,Word,PROV,S20:src/U3.PAS Frame := Tabs.FirstFrame[W_E176 + C] / U1A sets $100,,first frame number of the bonus font (a..z 0..9 : ! / .)
 DS:E17A,var,TimeLimit,U6_3CD7,Word,IMPL,S20:src/U5.PAS I_3E4A := W_E17A at level start / difficulty sets $258/$1E0,,level time limit in seconds (loaded from the level header; difficulty overrides it)
@@ -1532,7 +1531,7 @@ DS:E1CC,var,ItemsTotal,U6_3CD7,Integer,PROV,S20:src/U1A.PAS LoadLevel reads it f
 DS:E1CE,var,EnemiesTotal0,U6_3CD7,Integer,PROV,S20:src/U8.PAS case difficulty 0: W_E178*100 div I_E1CE,,enemy total of the level for difficulty 0 (level header; negative = 100)
 DS:E1D0,var,EnemiesTotal1,U6_3CD7,Integer,PROV,S20:src/U8.PAS case difficulty 1,,enemy total of the level for difficulty 1 (level header; negative = 100)
 DS:E1D2,var,EnemiesTotal2,U6_3CD7,Integer,PROV,S20:src/U8.PAS case else (difficulty 2),,enemy total of the level for the highest difficulty (level header; negative = 100)
-DS:E22E,var,JumpPower,U6_3CD7,Word,IMPL,S20:src/U5.PAS jump sets I_E1FC := W_E22E / pickup 5 and cheat TIM Dec it,,initial jump strength copied to PlayerVy at take-off (level header word; SavedJumpPower copy)
+DS:E22E,var,JumpPower,U6_3CD7,Integer,IMPL,S20:src/U5.PAS jump sets I_E1FC := W_E22E / pickup 5 and cheat TIM Dec it,,initial jump strength copied to PlayerVy at take-off (level header word; SavedJumpPower copy)
 DS:E248,var,DebugMode,U6_3CD7,Boolean,IMPL,"S20:src/U1A.PAS set when the debug code word is on the command line / U2 skips screens ; S20:src/U1A.PAS set when the debug code word is on the command line / U2 skips screens ; S20:build/workers/w10_types (type revised, bytes unchanged)",,"debug command line given: skips planet approach and level screens | IMPL: DebugMode (S20:src/U1A.PAS set when the debug code word is on the command line / U2 skips screens ; S20:build/workers/w10_types (type revised, bytes unchanged))"
 DS:E24C,var,LoadSegIdx,U6_3CD7,Word,PROV,S20:src/U1A.PAS segscr[W_E24C] advances when a segment is full,,index of the segscr segment being filled by the loaders
 DS:E24E,var,LoadSegOfs,U6_3CD7,Word,PROV,S20:src/U1A.PAS Ptr(W_E250 /W_E24E) advances by Size,,write offset inside the current load segment
@@ -1554,7 +1553,7 @@ DS:E46E,var,HeroSpeedY,U6_3CD7,Integer,IMPL,S20:src/U5.PAS integrated into I_E18
 DS:E476,var,Weapon4Shot,U6_3CD7,Byte,PROV,S20:src/U5.PAS if Shot = 4 then Shot := B_E476 / level header byte,,shot kind fired by weapon 4 (level header byte)
 DS:E5D2,var,LevelSongName,U6_3CD7,string[12],IMPL,S20:src/U1A.PAS LoadSong(S_E5D2) / level file field,,music file name of the level (13 bytes from the level file)
 DS:E646,var,TileSetNo,U6_3CD7,string[5],IMPL,S20:src/U1A.PAS 'BLOCKS.'+S_E646 unless '999',,tile set number (BLOCKS.nnn; '9.999' read as '999'); from the level file
-DS:E64C,var,LevelSignature,U6_3CD7,string[21],PROV,S20:src/U1A.PAS 20 bytes read / length forced to 18 / compared with Package else Fatal(5),,level file signature string compared with Package
+DS:E64C,var,LevelSignature,U6_3CD7,string[20],IMPL,S20:src/U1A.PAS 20 bytes read / length forced to 18 / compared with Package else Fatal(5),,signature of the level file
 DS:E662,var,SparkFirstFrame,U6_3CD7,Byte,PROV,S20:src/U1A.PAS := P_78DC^[B_E40E].Frames[0] / U5 SprNo := B_E662 + B1 shr 2,,first frame of the spark animation (invincibility trail)
 DS:577C,var,Pal577C,U6_2CB1,PaletteType,PROV,S20:build/workers/w9_gaps,,"seventh palette-sized block of the run LevelPal 427C, Pal457C, SkyPal 487C..517B, BasePal, CyclePal, Pal577C; DS:577C-5A7B (768 bytes) has no code reference in any segment (STRONG by layout: Screens[1] starts exactly at 5A7C); replaces the former Gap1c filler"
 DS:5A7C,var,Screens,U6_2CB1,array[1..20] of Pointer,PROV,S20:build/workers/w9_gaps ; S05:LBM 0206:1B5C ; S20:docs/notes/vga_names.md,screen(XBIN S05),"element 1 at 5A7C (code addresses [di+5A78] after the (i-1)*4 index fold); 80 bytes to 5ACB, so the former U_5AC8 word is Screens[20]'s offset half; loops run 1..17 | also listed at DS:5A78 (origin-shifted array base)"
@@ -1591,7 +1590,7 @@ DS:A536,var,RowDistance,U3,array[0..83] of Word,PROV,S20:w10_nm4 src/U3.PAS comm
 DS:C540,var,VideoSpriteBytes,U6_3CD7,Word,PROV,S20:w10_nm4 src/U1A.PAS LoadSprites and U3 LoadSprites add each plane size read into video memory HYPOTHESIS on the exact meaning,,running total of plane bytes of sprites loaded into video memory (cleared at the start of LoadSprites)
 DS:E21E,var,GlyphBytes,U6_3CD7,Longint,PROV,S20:w10_nm4 src/U1A.PAS font loader adds the size of each compiled glyph routine STRONG,,total bytes of compiled glyph code moved by LoadFont
 DS:E1E4,var,PlatformPhaseDX,U6_3CD7,Integer,PROV,S20:w10_nm4 src/U8.PAS move routines store B7-B1C (change of the quarter pixel phase) and UpdateActors adds it to PlatformDX STRONG,,"quarter-pixel phase change of the moving platform actor, added to PlatformDX"
-DS:E198,var,BossHitGuard,U6_3CD7,Byte,PROV,S20:w10_nm4 src/U8.PAS MoveWalkActor sets it while W_3DB8 > 0 and src/U9.PAS UpdateShots consumes it before a boss hit kills HYPOTHESIS on the purpose,,1 while the walker boss still has spawns left: the next hit on a boss is absorbed (clears it) otherwise BossDeathTimer starts
+DS:E198,var,BossHitGuard,U6_3CD7,Boolean,PROV,S20:w10_nm4 src/U8.PAS MoveWalkActor sets it while W_3DB8 > 0 and src/U9.PAS UpdateShots consumes it before a boss hit kills HYPOTHESIS on the purpose,,1 while the walker boss still has spawns left: the next hit on a boss is absorbed (clears it) otherwise BossDeathTimer starts
 DS:E252,var,BirdShotKind,U6_3CD7,Byte,IMPL,S20:w10_nm4 src/U1A.PAS level header byte after IdleLimit and src/U5.PAS passes it to FireShot as the kind of the extra shot STRONG ; S20:w11_player STRONG,ExtraShotKind(PROV S20:tools/rename.py),level header byte: shot type (ShotTypes index) fired by the bird companion
 DS:E410,var,BossBarAnim,U6_3CD7,Byte,PROV,S20:w10_nm4 src/U5.PAS boss energy bar QueueAnim(B_E410 ...) and its Count test STRONG,,level header animation id of the boss energy bar
 DS:E20E,var,ShieldOneHitAnim,U6_3CD7,Byte,PROV,S20:w10_nm4 src/U5.PAS shield overlay uses Anim := B_E20E when only ShieldOneHit is set STRONG,,level header animation id of the single-hit shield overlay
@@ -1611,34 +1610,28 @@ DS:3B8D,var,ActorShift,U8,Byte,PROV,S20:w10_nm4 src/U8.PAS UpdateActors passes i
 DS:6990,var,MenuMoveSmp,U6B,TMasiSample,IMPL,"S20:src/U6B.PAS LoadMenuSfx JUMPA11, U2 PlayVoice(1) at cursor movement (w11_sound) ; S20:w11_sound engine_sound.md",VoiceA(PROV S20:tools/prove_u6b.py),"JUMPA11, PlayMenuSfx(1)"
 DS:69F0,var,MenuSelectSmp,U6B,TMasiSample,IMPL,"S20:src/U6B.PAS LoadMenuSfx ORB10S, U2 PlayVoice(2) on selection (w11_sound)",,sample played when a menu item is chosen; was Sfx[0]
 DS:6A50,var,Sfx,U6B,array[1..32] of TMasiSample,IMPL,S20:src/U6B.PAS LoadSfx (w11_sound),,the level effects 1..32 (the Sfx[0] of the old array[0..32] declaration is MenuSelectSmp; bytes identical)
-DS:8E54,var,FrameRowTab,U6_3CD7,array[0..292] of Pointer,IMPL,S20:src/U1A.PAS LoadSprites / U6A,,"per frame: table of the first latch group of each row (latch-copied sprites), else nil"
+DS:8E54,var,FrameRowTab,U6_3CD7,array[0..MaxFrame] of Pointer,IMPL,S20:src/U1A.PAS LoadSprites / U6A,,"per frame: table of the first latch group of each row (latch-copied sprites), else nil"
 DS:E214,var,DebugLevel,U6_3CD7,Byte,PROV,S20:src/U1A.PAS InitJazz,,set to 2 by the debug command line; never read
 DS:E429,var,LevelKind,U6_3CD7,Byte,PROV,S20:all 54 level files + U5/U8 readers,,"level file byte: 0 ordinary, 1 sky orb, 3 boss level (hero 30 rows lower in the window, bosses stay active off screen)"
 DS:E42A,var,SkyOrbBlock,U6_3CD7,Byte,IMPL,S20:U5 RenderFrame and U8 readers + level files,,first of four blocks with the sky orb shifted by 0..3 pixels
-DS:2FE8,var,W_2FE8,U1A,Word,PROV,S20:src/U1A.PAS,,
+DS:2FE8,var,Unused2FE8,U1A,Word,PROV,S20:src/U1A.PAS ; S20:src/U1A.PAS no reference PROVEN,W_2FE8(PROV S20:tools/rename.py),unreferenced word
 DS:001F,tconst,B_001F,U2,Byte,PROV,S20:src/U2.PAS,,
 DS:2822,var,BufSeg,U2,array[0..6] of Word,PROV,S20:src/U2.PAS,,
 DS:5AF8,var,XlatTab,U6_2CB1,array[0..255] of Byte,PROV,S20:src/U6_2CB1.PAS,,
 DS:5FF8,var,FadeWork,U6_2CB1,PaletteType,PROV,S20:src/U6_2CB1.PAS,,
-DS:690C,var,W_690C,U6_2CB1,Word,PROV,S20:src/U6_2CB1.PAS,,
-DS:C53B,var,B_C53B,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:C53E,var,W_C53E,U6_3CD7,Word,PROV,S20:src/U6_3CD7.PAS,,
-DS:E1A0,var,I_E1A0,U6_3CD7,Integer,PROV,S20:src/U6_3CD7.PAS,,
-DS:E1FF,var,B_E1FF,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E219,var,B_E219,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E411,var,B_E411,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E412,var,B_E412,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E43F,var,B_E43F,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E443,var,B_E443,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E446,var,B_E446,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E447,var,B_E447,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E474,var,B_E474,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E47E,var,B_E47E,U6_3CD7,array[0..$1F] of Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E5EE,var,W_E5EE,U6_3CD7,Word,PROV,S20:src/U6_3CD7.PAS,,
-DS:E5F0,var,B_E5F0,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
-DS:E667,var,B_E667,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS,,
+DS:690C,var,Unused690C,U6_2CB1,Word,PROV,S20:src/U6_2CB1.PAS ; S20:src/U6_2CB1.PAS no reference PROVEN,W_690C(PROV S20:tools/rename.py),unreferenced word
+DS:C53E,var,UnusedSpriteCount,U6_3CD7,Word,PROV,S20:src/U6_3CD7.PAS ; S20:src/U1A.PAS and src/U3.PAS LoadSprites clear it next to VideoSpriteBytes and SpriteBytes / nothing reads it in HH94 v1.1 v1.0 v0.9 PROVEN,W_C53E(PROV S20:tools/rename.py),write-only word cleared with the byte counters of the sprite loaders
+DS:E1A0,var,UnusedPctShown,U6_3CD7,Integer,PROV,S20:src/U6_3CD7.PAS ; S20:src/U8.PAS StartLevelEnd clears it after EnemyPctShown and ItemPctShown / nothing reads it in HH94 v1.1 v1.0 v0.9 PROVEN,I_E1A0(PROV S20:tools/rename.py),write-only word of the level results (a third counter of that kind HYPOTHESIS)
+DS:E411,var,Explosion2Anim,U6_3CD7,Byte,IMPL,S20:src/U6_3CD7.PAS ; S20:level files: the byte is 09h in all 129 and animation 9 is named explosion 2 in the 20 that keep the editor's names  / S15:MA_EXPLOSION1,B_E411(PROV S20:tools/rename.py),animation number from the level file that nothing reads
+DS:E412,var,Explosion3Anim,U6_3CD7,Byte,IMPL,S20:src/U6_3CD7.PAS ; S20:level files: the byte is 0Ah in all 129 and animation 10 is named explosion 3 in the 20 that keep the editor's names  / S15:MA_EXPLOSION2,B_E412(PROV S20:tools/rename.py),animation number from the level file that nothing reads
+DS:E43F,var,SfxBored2,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS ; S20:level files: the byte equals SfxBored (0Eh) in all 129 and lies between SfxBored and SfxPush  / S15:LSND_BORED2,B_E43F(PROV S20:tools/rename.py),sound number from the level file that nothing reads
+DS:E443,var,SfxUnused1,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS ; S20:src/U1A.PAS LoadLevel among the sound numbers / 0 in all 129 level files / never read,B_E443(PROV S20:tools/rename.py),sound number (by its place) from the level file that nothing reads
+DS:E446,var,SfxUnused2,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS ; S20:src/U1A.PAS LoadLevel among the sound numbers / 0 in all 129 level files / never read,B_E446(PROV S20:tools/rename.py),sound number (by its place) from the level file that nothing reads
+DS:E447,var,SfxUnused3,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS ; S20:src/U1A.PAS LoadLevel among the sound numbers / 0 in all 129 level files / never read,B_E447(PROV S20:tools/rename.py),sound number (by its place) from the level file that nothing reads
+DS:E474,var,UnusedLevelAnim,U6_3CD7,Byte,PROV,S20:src/U6_3CD7.PAS ; S20:src/U1A.PAS LoadLevel after BirdAnimRight / 1Fh in all 129 level files / never read,B_E474(PROV S20:tools/rename.py),animation number (by its place) from the level file that nothing reads
+DS:E47E,var,EditorData,U6_3CD7,array[0..$1F] of Byte,PROV,S20:src/U6_3CD7.PAS ; S20:level files: 32 bytes that are 0 in 109 and the same four records in exactly the 20 that keep the editor's file names / never read,B_E47E(PROV S20:tools/rename.py),data of the level editor that the game loads and never reads
+DS:E5EE,var,LevelSpare,U6_3CD7,array[0..13] of Byte,IMPL,S20:src/U1A.PAS LoadLevel stores three bytes of the level file (0 in all 129 files checked) / nothing reads them / the 14 bytes are the size of one string[12] like both neighbours HYPOTHESIS,W_E5EE(PROV S20),three loaded bytes and eleven unreferenced ones between LevelScreenName and EndScreenName
 DS:0797,tconst,B_0797,U7_3530,Boolean,PROV,S20:src/U7_3530.PAS,,
-DS:39D3,var,B_39D3,U7A,Byte,PROV,S20:src/U7A.PAS,,
 DS:0704,tconst,Tag_11,U7A,string[2],PROV,S20:src/U7A.PAS,,offset derived from declaration order (not a map symbol)
 DS:0708,tconst,Tag_1L,U7A,string[2],PROV,S20:src/U7A.PAS,,offset derived from declaration order (not a map symbol)
 DS:070C,tconst,Tag_00,U7A,string[2],PROV,S20:src/U7A.PAS,,offset derived from declaration order (not a map symbol)
@@ -1660,3 +1653,11 @@ DS:0744,tconst,Tag_SL,U7A,string[2],PROV,S20:src/U7A.PAS,,offset derived from de
 3:376D,proc,SkyRows,U3,; near; assembler,PROV,S20:src/U3.PAS,,
 -,proc,CopyPlane,U6A,; near; nested in BlitToPlanes (static link),PROV,S20:src/U6A.PAS,,
 9:1442,proc,UpdateShots,U9,; far,PROV,S20:src/U9.PAS,,
+DS:8DF4,var,Unused1,U6_3CD7,Longint,PROV,S20:no reference in HH94 v1.1 v1.0 v0.9 PROVEN,,four unused bytes after TileMapRaw; the type is not known
+DS:9E50,var,Unused2,U6_3CD7,Longint,PROV,S20:no reference in HH94 v1.1 v1.0 v0.9 PROVEN,,four unused bytes after GlyphWidth; a GlyphWidth of 68 entries fits too
+DS:E420,var,Unused3,U6_3CD7,Word,PROV,S20:no reference in HH94 v1.1 v1.0 v0.9 PROVEN,,two unused bytes after Crouching
+DS:E458,var,Unused4,U6_3CD7,Word,PROV,S20:no reference in HH94 v1.1 v1.0 v0.9 PROVEN,,two unused bytes after ShieldHits
+DS:E664,var,Unused5,U6_3CD7,Word,PROV,S20:no reference in HH94 v1.1 v1.0 v0.9 PROVEN,,two unused bytes after SparkFirstFrame
+DS:1D52,var,Unused1D52,U2,Byte,PROV,S20:src/U2.PAS no reference PROVEN,,unreferenced byte
+DS:39EE,var,UnusedFile,U7A,file,PROV,S20:src/U7A.PAS,,
+-,proc,CopyPlane,U6A,; near; nested in BlitToPlanes (static link),PROV,S20:src/U6A.PAS,,

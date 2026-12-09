@@ -206,7 +206,7 @@ var
   NoFloorFar: Boolean;
   Unused361C: array[1..2] of Byte;
   NoFloorNear: Boolean;
-  Unused361F: Byte;
+var
   LedgeLeft: Boolean;
   LedgeRight: Boolean;
   { Warp pickup or cheat: tile target (pixels) used when the fade-out ends (CheatFadeTimer). }
@@ -229,7 +229,7 @@ var
   WaterTarget: Integer;
   IdleAnimNo: Word;
   HeroQueueIdx: Byte;
-  Unused3641: Byte;
+var
   InOneWayTile: Boolean;
   JumpFromPad: Boolean;
   Unread3644: Byte;
@@ -240,9 +240,9 @@ var
   ShotThisFrame: Boolean;
   Swimming: Boolean;
   Unread364E: Byte;
-  Unused364F: Byte;
+var
   Unread3650: Boolean;
-  Unused3651: Byte;
+var
   FireHeld: Boolean;
   PauseRequest: Word;
   LookCounter: Integer;
@@ -2988,7 +2988,7 @@ begin
   ShakeFrames := $A;
   I := 0;
   repeat
-    if (ActorUsed[I] <> 0) and (ActorTab[I].Hitpoints > 0) then
+    if ActorUsed[I] and (ActorTab[I].Hitpoints > 0) then
       with ActorTab[I] do
       begin
         ActorHitTimer[I] := 4;
@@ -3000,7 +3000,7 @@ begin
           begin
             SpawnFxOnce(ActX, ActY, 1, 0, Par19);
             Dec(Par17);
-            ActorUsed[I] := 1;
+            ActorUsed[I] := True;
             Hitpoints := EventDefs[EventNo].Hitpoints;
           end
           else
@@ -3015,7 +3015,7 @@ begin
                 SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
               if IntelType <> itScenery then Inc(EnemiesKilled);
               Inc(PlayerScore, Score);
-              ActorUsed[I] := 0;
+              ActorUsed[I] := False;
             end
             else
               SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
@@ -3026,7 +3026,7 @@ begin
             LevelTiles^[StartX][StartY] := LevelTiles^[StartX][StartY] and $80FF;
             if IntelType = itScenery then
             begin
-              SavedBlockUsed[Par1B] := 0;
+              SavedBlockUsed[Par1B] := False;
               LevelTiles^[StartX][StartY] := Par16 + (LevelTiles^[StartX][StartY] and $FF00);
               BlockPtrs[Par1A] := SavedBlockPtr[Par1B];
               with DrawQueue[DrawQueueLen] do
@@ -3041,7 +3041,7 @@ begin
             else if (IntelType = itRoller) and (Par1B = 1) then
             begin
               Par1B := 0;
-              ActorUsed[I] := 1;
+              ActorUsed[I] := True;
               Hitpoints := 1;
             end;
           end;
@@ -3405,7 +3405,7 @@ begin
   OnPlatform := False;
   SetAnimBox;
   for I := 0 to 47 do
-    if ActorUsed[I] <> 0 then
+    if ActorUsed[I] then
       with ActorTab[I] do
         if Modifier = mdPlatform then
         begin
@@ -3450,7 +3450,7 @@ begin
               begin
                 ActorHitTimer[I] := 4;
                 Inc(PlayerScore, Score);
-                ActorUsed[I] := 0;
+                ActorUsed[I] := False;
                 Inc(EnemiesKilled);
                 Hitpoints := -99;
                 AnimTimer := 0;
@@ -3504,7 +3504,7 @@ begin
                     begin
                       LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                       Hitpoints := -99;
-                      ActorUsed[I] := 0;
+                      ActorUsed[I] := False;
                     end;
                   end;
                 mdBounce:
@@ -3522,14 +3522,14 @@ begin
                   if Hitpoints < 0 then
                   begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
-                    ActorUsed[I] := 0;
+                    ActorUsed[I] := False;
                   end;
                 mdWaterValve:
                   if WaterBase < $7FF then
                   begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                     Hitpoints := -99;
-                    ActorUsed[I] := 0;
+                    ActorUsed[I] := False;
                     if (Facing < 0) and (DeathSparkL <> 0) then
                       SpawnSpark(ActX, ActY, DeathSparkL, 0)
                     else if (Facing >= 0) and (DeathSparkR <> 0) then
@@ -3543,7 +3543,7 @@ begin
                 begin
                   LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                   Hitpoints := -99;
-                  ActorUsed[I] := 0;
+                  ActorUsed[I] := False;
                   if (Facing < 0) and (DeathSparkL <> 0) then
                     SpawnSpark(ActX, ActY, DeathSparkL, 0)
                   else if (Facing >= 0) and (DeathSparkR <> 0) then
@@ -3610,7 +3610,7 @@ begin
     repeat
       Inc(K);
       if K > 47 then Break;
-    until ActorUsed[K] = 0;
+    until not ActorUsed[K];
     if K <= 47 then
     begin
       K := PlayerCol - SinMul(8, GameTick shl 4 + K shl 7 + PlayerY - $1E) div 4;
@@ -3835,10 +3835,10 @@ begin
   repeat
     Inc(I);
     if I > $2F then Break;
-  until ActorUsed[I] = 0;
+  until not ActorUsed[I];
   if I > $2F then Exit;
   EventSpawned^[X][Y] := 1;
-  ActorUsed[I] := 1;
+  ActorUsed[I] := True;
   MoveBytes(EventDefs[Ev], ActorTab[I], 32);
   with ActorTab[I] do
     if IntelType = itScenery then
@@ -3846,14 +3846,14 @@ begin
       I := -1;
       repeat
         Inc(I);
-      until (SavedBlockUsed[I] = 0) or (I > $F);
+      until not SavedBlockUsed[I] or (I > $F);
       if I > $F then
       begin
         EventSpawned^[X][Y] := 0;
-        ActorUsed[I] := 0;
+        ActorUsed[I] := False;
         Exit;
       end;
-      SavedBlockUsed[I] := 1;
+      SavedBlockUsed[I] := True;
       Par1A := LevelTiles^[X][Y] and $FF;
       SavedBlockPtr[I] := BlockPtrs[Par1A];
       BlockPtrs[I + $F0] := BlockPtrs[Par1A];
@@ -4791,7 +4791,7 @@ begin
         DrawWord($404, 5, ActorsPrevFrame);
         Count := 0;
         for I := 0 to 15 do
-          if SavedBlockUsed[I] <> 0 then Inc(Count);
+          if SavedBlockUsed[I] then Inc(Count);
         DrawWord($7E0, 5, Count);
         SetCpuWriteMode;
       end;
@@ -5081,7 +5081,7 @@ begin
             Button2 := False;
             JumpPressed := False;
           end;
-          if ((GravisPad = 0) and FirePressed and (JoyDirY = -1)) or ButtonDown($40) then
+          if (not GravisPad and FirePressed and (JoyDirY = -1)) or ButtonDown($40) then
           begin
             LookCounter := 0;
             LookOffset := 0;

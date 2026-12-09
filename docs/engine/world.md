@@ -137,5 +137,8 @@ palette animation writes only `CurPal`, which shows through when `CurPal` is the
 ## Open
 - (experiment) Themes 8..10, quirk 2: world 1 level 0, colour 7Fh is dark blue (0,0,33). Open and close the in-game menu where
   bit-15 blocks show sky and watch whether their sky turns black, and turns back after scrolling away and back.
-- Unidentified level bytes: the 99h and 27h byte gaps (zero in all files), `B_E411`, `B_E412`, `B_E443`, `B_E446`, `B_E447`,
-  `B_E474`, `B_E47E`, `W_E5EE`/`B_E5F0` are loaded and never read.
+- Level bytes that the game never reads: the 99h gap before the SFX rates (editor file names: 4 + 12 + 1 string[8]), the
+  27h gap (three string[12] editor picture names) and the 20h byte chunk `EditorData`; nonzero only in the 20 early
+  files that keep editor names, zero in the others. Also loaded and unread: the spare sounds and animations
+  (`Explosion2Anim`, `Explosion3Anim`, `SfxBored2`, `SfxUnused1..3`, `UnusedLevelAnim`) and the first 3 bytes of
+  `LevelSpare` (0 in all files).

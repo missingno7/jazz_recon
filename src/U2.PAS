@@ -59,12 +59,12 @@ var
   U_1D4E: array[1..2] of Byte; { unreferenced DS:1D4E }
   MenuPicReload: Boolean;
   MenuDrawn: Boolean;
-  U_1D52: Byte; { unreferenced DS:1D52 }
+  Unused1D52: Byte; { unreferenced DS:1D52 }
   AskEscaped: Byte;
   ColorAnimMode: Byte;
   PrevMenuJoyY: Integer;
   B_1D58: Byte;
-  U_1D59: Byte; { unreferenced DS:1D59 }
+var
   B_1D5A: Byte;
   CheatEpisode: Integer;
   CheatSceneName: string[5];
@@ -2483,9 +2483,9 @@ begin
     LoadPage(2);
     Done := AskYesNo('do you have a gravis gamepad ?');
     if Done = 1 then
-      GravisPad := 1
+      GravisPad := True
     else
-      GravisPad := 0;
+      GravisPad := False;
   end;
   FillBytes(Keys, 96, 0);
   U7_3530.KeyPressed := False;
@@ -2511,7 +2511,7 @@ var
     MusicVolume := $8C;
     SfxVolume := $B4;
     JoyOn := False;
-    GravisPad := 0;
+    GravisPad := False;
     DetailLevel := 2;
     ColorAnimMode := 0;
     ColorAnimOn := 0;
@@ -4620,7 +4620,7 @@ begin
               end;
             end;
             LevelEndTimer := 0;
-            C_1486 := 0;
+            UnusedGameWord := 0;
             ResetPlayer;
             if DifficultyLevel = $FF then
               MenuDrawn := False
