@@ -763,9 +763,9 @@ DS:2FF4,var,StarY,U4,^StarArr,PROV,S20:tools/prove_u4.py,,
 DS:2FF8,var,StarZ,U4,^StarArr,PROV,S20:tools/prove_u4.py,,-1 = unused
 DS:2FFC,var,StarCap,U4,Integer,PROV,S20:tools/prove_u4.py,,target number of live stars
 DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot index
-7:1D5A,proc,P7_1D5A,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,,called with 1 after SetMode13 (font/text setup)
+7:1D5A,proc,P7_1D5A,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,,called with 1 after SetMode13 (font/text setup) | PROV: ClearFont (S20:tools/prove_u7a.py)
 7:1EA5,proc,P7_1EA5,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,,"called with (FONTMN1, 1): load font"
-7:13DB,func,F7_13DB,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,,width of a text string (used to scale the banners)
+7:13DB,func,F7_13DB,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,,width of a text string (used to scale the banners) | PROV: TextWidth (S20:tools/prove_u7a.py)
 7:1893,proc,P7_1893,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,,"draw S at X,Y into ScrPtr"
 6:2CFD,proc,SetVoicesGame,U6B,; far,IMPL,S20:tools/prove_u6b.py,P6_2CFD(PROV S20),"W_7794 := 8 and DrvFn05($10,$C0) when MasiMode is 2, else 4 and DrvFn05(8,$C0)"
 6:3364,proc,PlaySfx,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,P6_3364(PROV S20),play digitized effect N (1..32) on the next of 4 voices (W_7796) via DrvFn15/DrvFn12; PC speaker when B_0A52
@@ -1013,3 +1013,24 @@ DS:1D50,var,B_1D50,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
 DS:1D51,var,B_1D51,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
 DS:1D54,var,B_1D54,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
 DS:164A,const,SegA000,System,Word,ORIG,S20:build/workers/skel_opus (harness anchor measured at DS:164A),,BP 7 System typed constant
+7:0002,proc,Unpack_0002,U7A,,PROV,S20:tools/prove_u7a.py,,decode RLE picture (variant A) from SrcSeg to Dest
+7:007E,proc,Unpack_007E,U7A,,PROV,S20:tools/prove_u7a.py,,decode RLE picture (variant B)
+7:00E2,proc,Unpack_00E2,U7A,,PROV,S20:tools/prove_u7a.py,,decode run block to planar memory
+7:0117,proc,Unpack_0117,U7A,,PROV,S20:tools/prove_u7a.py,,decode picture SrcSeg to DestSeg
+7:019D,proc,StartDriver,U7A,,PROV,S20:tools/prove_u7a.py,,load song by name and start it
+7:01E2,proc,StopDriver,U7A,,PROV,S20:tools/prove_u7a.py,,stop sound and free song
+7:0202,proc,LoadPage,U7A,,PROV,S20:tools/prove_u7a.py,,"read one page/chunk record of a picture file into memory (tags MX, SL, NPAGE...)"
+7:0585,proc,PlaySlot,U7A,,PROV,S20:tools/prove_u7a.py,,play/restore a slot chunk from the picture file
+7:08EC,func,ScanSlots,U7A,,PROV,S20:tools/prove_u7a.py,,true when a slot of the page is stale against Ticks
+7:09B0,proc,DrawSprite_09B0,U7A,,PROV,S20:tools/prove_u7a.py,,blit sprite
+7:0A5A,proc,DrawSpriteColor_0A5A,U7A,,PROV,S20:tools/prove_u7a.py,,blit sprite in one color
+7:0AA4,proc,DrawSpriteKey_0AA4,U7A,,PROV,S20:tools/prove_u7a.py,,blit sprite color-keyed
+7:0AEB,proc,DrawSpriteAdd_0AEB,U7A,,PROV,S20:tools/prove_u7a.py,,blit sprite adding a palette offset
+7:0B37,proc,DecodeMacros,U7A,,PROV,S20:tools/prove_u7a.py,,replace NPAGE/CPAGE/SCORE/PICK1-4 style names by replacement chars
+7:1089,proc,EncodeText,U7A,,PROV,S20:tools/prove_u7a.py,,map characters to font indices
+7:1493,proc,ExpandText,U7A,,PROV,S20:tools/prove_u7a.py,,expand control chars to numbers and strings
+7:1659,proc,DrawText,U7A,,PROV,S20:tools/prove_u7a.py,,"draw string at X,Y"
+7:1893,func,DrawTextKey,U7A,,PROV,S20:tools/prove_u7a.py,,"draw string, returns end x"
+7:196C,proc,DrawTextAligned,U7A,,PROV,S20:tools/prove_u7a.py,,draw string aligned by mode B_3AFE
+7:1D11,proc,NextTextLine,U7A,,PROV,S20:tools/prove_u7a.py,,advance cursor one line
+7:1D8D,proc,ShiftFont,U7A,,PROV,S20:tools/prove_u7a.py,,shift font data

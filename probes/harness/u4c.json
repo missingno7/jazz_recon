@@ -220,9 +220,9 @@
    "unit": "U6_3CD7",
    "name": "A_E234",
    "storage": "var",
-   "type": "array[0..3] of Word",
+   "type": "array[0..7] of Word",
    "offset": "0xe234",
-   "size": 8
+   "size": 16
   },
   {
    "unit": "U6_3CD7",

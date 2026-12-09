@@ -1,0 +1,193 @@
+{
+  "area": "u7a",
+  "proof": [
+    "python",
+    "tools/prove_u7a.py"
+  ],
+  "entries": [
+    {
+      "name": "U7A.Unpack_0002",
+      "oracle": "7:0002",
+      "length": 124,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.Unpack_007E",
+      "oracle": "7:007E",
+      "length": 100,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.Unpack_00E2",
+      "oracle": "7:00E2",
+      "length": 53,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.Unpack_0117",
+      "oracle": "7:0117",
+      "length": 134,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.StartDriver",
+      "oracle": "7:019D",
+      "length": 69,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.StopDriver",
+      "oracle": "7:01E2",
+      "length": 32,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.LoadPage",
+      "oracle": "7:0202",
+      "length": 899,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.PlaySlot",
+      "oracle": "7:0585",
+      "length": 871,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.ScanSlots",
+      "oracle": "7:08EC",
+      "length": 196,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawSprite_09B0",
+      "oracle": "7:09B0",
+      "length": 170,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawSpriteColor_0A5A",
+      "oracle": "7:0A5A",
+      "length": 74,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawSpriteKey_0AA4",
+      "oracle": "7:0AA4",
+      "length": 71,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawSpriteAdd_0AEB",
+      "oracle": "7:0AEB",
+      "length": 76,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DecodeMacros",
+      "oracle": "7:0B37",
+      "length": 1362,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.EncodeText",
+      "oracle": "7:1089",
+      "length": 850,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.TextWidth",
+      "oracle": "7:13DB",
+      "length": 184,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.ExpandText",
+      "oracle": "7:1493",
+      "length": 454,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawText",
+      "oracle": "7:1659",
+      "length": 570,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawTextKey",
+      "oracle": "7:1893",
+      "length": 217,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.DrawTextAligned",
+      "oracle": "7:196C",
+      "length": 933,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.NextTextLine",
+      "oracle": "7:1D11",
+      "length": 73,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.ClearFont",
+      "oracle": "7:1D5A",
+      "length": 51,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.ShiftFont",
+      "oracle": "7:1D8D",
+      "length": 273,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    }
+  ]
+}

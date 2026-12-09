@@ -104,3 +104,11 @@ loc,routine,form,label,evidence
 2:1B8C,U2.ClearPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
 2:1870,U2.FillBar,assembler,PROVEN,hard: rep stosb
 6:225B,U6A.ReadRleChunk,asm statement,PROVEN,"hard: jcxz, movsb, rep stosb"
+7:0002,U7A.Unpack_0002,assembler,PROVEN,"hard: jcxz, lodsw, rep stosb"
+7:007E,U7A.Unpack_007E,assembler,PROVEN,"hard: jcxz, lodsw, rep stosb"
+7:00E2,U7A.Unpack_00E2,assembler,PROVEN,"hard: jcxz, movsb, rep stosb"
+7:0117,U7A.Unpack_0117,assembler,PROVEN,"hard: jcxz, js, loop, rep stosb, rep stosw, stosw"
+7:09B0,U7A.DrawSprite_09B0,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 72): DrawSprite_09B0: Pascal attempt: nested for loops with Mem[] store, no assembler"
+7:0A5A,U7A.DrawSpriteColor_0A5A,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 71): DrawSpriteColor_0A5A: Pascal attempt: nested for loops with Mem[] store, no assembler"
+7:0AA4,U7A.DrawSpriteKey_0AA4,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 73): DrawSpriteKey_0AA4: Pascal attempt: nested for loops with Mem[] store, no assembler"
+7:0AEB,U7A.DrawSpriteAdd_0AEB,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 74): DrawSpriteAdd_0AEB: Pascal attempt: nested for loops with Mem[] store, no assembler"

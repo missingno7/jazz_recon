@@ -58,3 +58,10 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 | U9 | CellFree written as BASM assembler | src/U9.PAS CellFree | trial 1: Pascal Mem[] form did not match (w4_u9) | low |
 | U9 | literal 'SX + 0 < W_C546' kept | src/U9.PAS UpdateShots | oracle emits the add of 0 (w4_u9) | low |
 | U9 | shared U6_3CD7 type edits: W_78D6->I_78D6, W_E1DC->I_E1DC Integer, AnimDef.Unk5 ShortInt, P_78D8 ^TileMap, B_80E6 -> A_80E6 record array | src/U6_3CD7.PAS | signed compares/cwde in oracle (w4_u9) | shared-layout |
+| U7A | unreferenced locals (U1, U5, Spare, Pal 768 B PaletteType) keep frame sizes | LoadPage, PlaySlot, EncodeText, ShiftFont | frames enter 0x318/0x316 in oracle (w4_u7a) | low |
+| U7A | B_39D3/B_39D5 single-byte fillers and U_xxxx gap arrays in the var block | src/U7A.PAS var block | oracle DS layout 369C-3B85 (w4_u7a) | shared-layout |
+| U7A | {$V-} so string[n] locals pass to var S: string | unit header | Error 26 otherwise (w4_u7a) | low |
+| U7A | DEV block in unit initialization (if Ofs(X)=0) with harness option -DDEV keeps unreferenced routines linked until the unreconstructed callers (LoadFont, 301E) land | unit init and probes/harness/u7a.json | smart linking (w4_u7a) | low |
+| U7A | typed-const bytes 0748-0766 not yet reconstructed (used by 223D) | U7A consts | unwritten routine (w4_u7a) | shared-layout |
+| U7A | {$IFDEF DEV} block in the unit init referencing near routines (harness compiled with -DDEV) so smart linking keeps EncodeText/ShiftFont and others before their callers exist | src/U7A.PAS init | harness-only scaffolding; no code without DEV; remove with the -DDEV option when LoadFont, 7:223D and 7:301E land (w4_u7a) | low |
+| U7A | A_E234 widened to array[0..7] of Word | src/U6_3CD7.PAS DS E234-E243 | U7A ExpandText indexes word 4; U4B ReadSaveFile clears 16 bytes at E234; upper bound unproven (w4_u7a) | shared-layout |

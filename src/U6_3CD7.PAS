@@ -317,8 +317,8 @@ var
   W_E22A: Word;
   W_E22C: Word;
   U_E22E: array[$E22E..$E233] of Byte;
-  A_E234: array[0..3] of Word;
-  U_E23C: array[$E23C..$E252] of Byte;
+  A_E234: array[0..7] of Word;
+  U_E244: array[$E244..$E252] of Byte;
   B_E253: Byte;
   U_E254: array[$E254..$E2AB] of Byte;
   B_E2AC: array[0..3, 0..87] of Byte;
