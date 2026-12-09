@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U7A (JAZZ.EXE 7:0002-324F: text/page renderer, RLE picture decoders, sprite blits, fonts,
+"""Proof for the Jazz unit Scenes (JAZZ.EXE 7:0002-324F: text/page renderer, RLE picture decoders, sprite blits, fonts,
 .0SC scene player).
 
-Builds probes/harness/u7a.json (src/U7A.PAS at 7:0002, typed consts at DS:0702-0767, variables at DS:36B2-3B85;
+Builds probes/harness/u7a.json (src/SCENES.PAS at 7:0002, typed consts at DS:0702-0767, variables at DS:36B2-3B85;
 owners not yet landed are harness-only stubs) and compares every routine strictly (tools/compare.py). System is
 bound as a whole.
 
@@ -75,7 +75,7 @@ def main():
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, n, oseg, ooff))
     ranges = [(f'7:{off:04X}', f'7:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U7A.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Scenes.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)
                if only is None or name in only]

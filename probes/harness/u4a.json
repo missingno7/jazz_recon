@@ -1,10 +1,10 @@
 {
- "comment": "Jazz unit U4A placed at 4:0002.",
- "unit": "U4A",
+ "comment": "Jazz unit SprComp placed at 4:0002.",
+ "unit": "SprComp",
  "sources": [
-  "src/U4A.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/SPRCOMP.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -21,16 +21,16 @@
   }
  ],
  "ds_order": [
-  "U4A",
-  "U6_3CD7",
-  "U7B",
+  "SprComp",
+  "Globals",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinTab",
    "storage": "const",
    "type": "SinArr",
@@ -38,7 +38,7 @@
    "size": 2048
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinPtr",
    "storage": "const",
    "type": "Pointer",
@@ -46,7 +46,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DeathSparkAnim",
    "storage": "const",
    "type": "Word",
@@ -54,7 +54,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "UnusedGameWord",
    "storage": "const",
    "type": "Word",
@@ -62,7 +62,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FatalHalt",
    "storage": "const",
    "type": "Boolean",
@@ -70,7 +70,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DetailLevel",
    "storage": "const",
    "type": "Word",
@@ -78,7 +78,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LastLevel",
    "storage": "const",
    "type": "Byte",
@@ -86,7 +86,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LastWorld",
    "storage": "const",
    "type": "Byte",
@@ -94,7 +94,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MaxSpeedX",
    "storage": "const",
    "type": "Integer",
@@ -102,7 +102,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MaxSpeedY",
    "storage": "const",
    "type": "Integer",
@@ -110,7 +110,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
@@ -118,7 +118,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LoopIdx",
    "storage": "var",
    "type": "Integer",
@@ -126,7 +126,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelTiles",
    "storage": "var",
    "type": "Pointer",
@@ -134,7 +134,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "AnimDefs",
    "storage": "var",
    "type": "Pointer",
@@ -142,7 +142,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "EventSpawned",
    "storage": "var",
    "type": "Pointer",
@@ -150,7 +150,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "TileMapRaw",
    "storage": "var",
    "type": "Pointer",
@@ -158,7 +158,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BlockMaskOfs",
    "storage": "var",
    "type": "Word",
@@ -166,7 +166,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerFrame",
    "storage": "var",
    "type": "Word",
@@ -174,7 +174,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "UnusedByte",
    "storage": "var",
    "type": "Byte",
@@ -182,7 +182,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerCol",
    "storage": "var",
    "type": "Integer",
@@ -190,7 +190,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerY",
    "storage": "var",
    "type": "Integer",
@@ -198,7 +198,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MemAllocated",
    "storage": "var",
    "type": "Longint",
@@ -206,7 +206,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WorldNo",
    "storage": "var",
    "type": "Integer",
@@ -214,7 +214,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelNo",
    "storage": "var",
    "type": "Integer",
@@ -222,7 +222,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DrawQueueLen",
    "storage": "var",
    "type": "Word",
@@ -230,7 +230,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "HeroAnim",
    "storage": "var",
    "type": "Byte",
@@ -238,7 +238,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DifficultyLevel",
    "storage": "var",
    "type": "Byte",
@@ -246,7 +246,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
@@ -254,7 +254,7 @@
    "size": 2
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "TextActive",
    "storage": "const",
    "type": "Boolean",
@@ -286,7 +286,7 @@
    "size": 256
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FrameData",
    "storage": "var",
    "type": "array[0..292] of Pointer",
@@ -294,7 +294,7 @@
    "size": 1172
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FrameInfo",
    "storage": "var",
    "type": "array[0..292] of Word",
@@ -302,7 +302,7 @@
    "size": 586
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FrameWidth",
    "storage": "var",
    "type": "array[0..292] of Byte",
@@ -310,7 +310,7 @@
    "size": 293
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FrameHeight",
    "storage": "var",
    "type": "array[0..292] of Byte",
@@ -318,7 +318,7 @@
    "size": 293
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DrawQueue",
    "storage": "var",
    "type": "array[0..127] of DrawRec",
@@ -327,23 +327,23 @@
   }
  ],
  "retain": [
-  "U4A.ScaleBitmap",
-  "U4A.CompileLatchSprite",
-  "U4A.CompileStoreSprite",
-  "U4A.CompileBitmap"
+  "SprComp.ScaleBitmap",
+  "SprComp.CompileLatchSprite",
+  "SprComp.CompileStoreSprite",
+  "SprComp.CompileBitmap"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
-  "U6_3CD7.LastLevel := 0;",
-  "U6_3CD7.LastWorld := 0;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
+  "Globals.LastLevel := 0;",
+  "Globals.LastWorld := 0;",
   "LibUse.Exercise;"
  ]
 }

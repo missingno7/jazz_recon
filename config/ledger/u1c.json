@@ -6,28 +6,28 @@
   ],
   "entries": [
     {
-      "name": "U1C.TimerInt",
+      "name": "Clock.TimerInt",
       "oracle": "1:3DF7",
       "length": 139,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1C.PAS"
+      "source": "src/CLOCK.PAS"
     },
     {
-      "name": "U1C.StartTimer",
+      "name": "Clock.StartTimer",
       "oracle": "1:3E82",
       "length": 128,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1C.PAS"
+      "source": "src/CLOCK.PAS"
     },
     {
-      "name": "U1C.StopTimer",
+      "name": "Clock.StopTimer",
       "oracle": "1:3F02",
       "length": 46,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1C.PAS"
+      "source": "src/CLOCK.PAS"
     }
   ]
 }

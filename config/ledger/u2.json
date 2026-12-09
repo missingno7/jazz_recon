@@ -6,724 +6,724 @@
   ],
   "entries": [
     {
-      "name": "U2.FillBar",
+      "name": "Menus.FillBar",
       "oracle": "2:1870",
       "length": 38,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.CopyPage",
+      "name": "Menus.CopyPage",
       "oracle": "2:1B6C",
       "length": 32,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ClearPage",
+      "name": "Menus.ClearPage",
       "oracle": "2:1B8C",
       "length": 24,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StorePage",
+      "name": "Menus.StorePage",
       "oracle": "2:1BA4",
       "length": 26,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LoadPage",
+      "name": "Menus.LoadPage",
       "oracle": "2:1BBE",
       "length": 26,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ShowScreen",
+      "name": "Menus.ShowScreen",
       "oracle": "2:1BD8",
       "length": 23,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ResetMenuPages",
+      "name": "Menus.ResetMenuPages",
       "oracle": "2:6438",
       "length": 62,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SoundSetupFailed",
+      "name": "Menus.SoundSetupFailed",
       "oracle": "2:6476",
       "length": 92,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.InitSoundCard",
+      "name": "Menus.InitSoundCard",
       "oracle": "2:64D2",
       "length": 227,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StartupSetup",
+      "name": "Menus.StartupSetup",
       "oracle": "2:65B5",
       "length": 38,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.InfoBox",
+      "name": "Menus.InfoBox",
       "oracle": "2:2F58",
       "length": 363,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.KeyName",
+      "name": "Menus.KeyName",
       "oracle": "2:30C3",
       "length": 1825,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ResetHiScores",
+      "name": "Menus.ResetHiScores",
       "oracle": "2:37E4",
       "length": 76,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LoadHiScores",
+      "name": "Menus.LoadHiScores",
       "oracle": "2:3830",
       "length": 112,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SaveHiScores",
+      "name": "Menus.SaveHiScores",
       "oracle": "2:38A0",
       "length": 191,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawHiScores",
+      "name": "Menus.DrawHiScores",
       "oracle": "2:395F",
       "length": 735,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ShowHiScores",
+      "name": "Menus.ShowHiScores",
       "oracle": "2:3C3E",
       "length": 21,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawField",
+      "name": "Menus.DrawField",
       "oracle": "2:3C53",
       "length": 90,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ClearField",
+      "name": "Menus.ClearField",
       "oracle": "2:3CAD",
       "length": 68,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.BlinkCursor",
+      "name": "Menus.BlinkCursor",
       "oracle": "2:3CF1",
       "length": 126,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.EnterHiScore",
+      "name": "Menus.EnterHiScore",
       "oracle": "2:3D6F",
       "length": 590,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawJoyDialog",
+      "name": "Menus.DrawJoyDialog",
       "oracle": "2:3FBD",
       "length": 132,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.FillRect",
+      "name": "Menus.FillRect",
       "oracle": "2:4041",
       "length": 60,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawJoyGrid",
+      "name": "Menus.DrawJoyGrid",
       "oracle": "2:407D",
       "length": 396,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.CalibrateJoystick",
+      "name": "Menus.CalibrateJoystick",
       "oracle": "2:4209",
       "length": 538,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SetDefaultConfig",
+      "name": "Menus.SetDefaultConfig",
       "oracle": "2:4423",
       "length": 61,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LoadConfig",
+      "name": "Menus.LoadConfig",
       "oracle": "2:4460",
       "length": 867,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SaveConfig",
+      "name": "Menus.SaveConfig",
       "oracle": "2:47C3",
       "length": 732,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SeedDrop",
+      "name": "Menus.SeedDrop",
       "oracle": "2:0002",
       "length": 62,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.InitDrops",
+      "name": "Menus.InitDrops",
       "oracle": "2:0040",
       "length": 34,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.RespawnDrop",
+      "name": "Menus.RespawnDrop",
       "oracle": "2:0062",
       "length": 61,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.RestoreDrops",
+      "name": "Menus.RestoreDrops",
       "oracle": "2:009F",
       "length": 321,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.Splat",
+      "name": "Menus.Splat",
       "oracle": "2:01E0",
       "length": 78,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StepDrops",
+      "name": "Menus.StepDrops",
       "oracle": "2:022E",
       "length": 749,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ISqrt",
+      "name": "Menus.ISqrt",
       "oracle": "2:051B",
       "length": 46,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawPlasma",
+      "name": "Menus.DrawPlasma",
       "oracle": "2:0549",
       "length": 235,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawTitleFx",
+      "name": "Menus.DrawTitleFx",
       "oracle": "2:0634",
       "length": 630,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ClearSnowCols",
+      "name": "Menus.ClearSnowCols",
       "oracle": "2:08AA",
       "length": 99,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.AnimUntilKey",
+      "name": "Menus.AnimUntilKey",
       "oracle": "2:090D",
       "length": 95,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.AnimWait",
+      "name": "Menus.AnimWait",
       "oracle": "2:096C",
       "length": 127,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SweepTextHighlight",
+      "name": "Menus.SweepTextHighlight",
       "oracle": "2:09EB",
       "length": 139,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ExitScreen",
+      "name": "Menus.ExitScreen",
       "oracle": "2:0A76",
       "length": 624,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LowerCase",
+      "name": "Menus.LowerCase",
       "oracle": "2:0CE6",
       "length": 91,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ShowLevelTitle",
+      "name": "Menus.ShowLevelTitle",
       "oracle": "2:0D41",
       "length": 1670,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StartMenuSong",
+      "name": "Menus.StartMenuSong",
       "oracle": "2:13C7",
       "length": 125,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StopMenuSong",
+      "name": "Menus.StopMenuSong",
       "oracle": "2:1444",
       "length": 51,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LevelEndFlow",
+      "name": "Menus.LevelEndFlow",
       "oracle": "2:1477",
       "length": 966,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.EnterGraphics",
+      "name": "Menus.EnterGraphics",
       "oracle": "2:183D",
       "length": 51,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.UpdateSoundLabels",
+      "name": "Menus.UpdateSoundLabels",
       "oracle": "2:1896",
       "length": 160,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.UpdateDetailLabel",
+      "name": "Menus.UpdateDetailLabel",
       "oracle": "2:1936",
       "length": 192,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.UpdateColorLabel",
+      "name": "Menus.UpdateColorLabel",
       "oracle": "2:19F6",
       "length": 168,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.InitMenuState",
+      "name": "Menus.InitMenuState",
       "oracle": "2:1A9E",
       "length": 206,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.Bevel",
+      "name": "Menus.Bevel",
       "oracle": "2:1BEF",
       "length": 121,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.FillRect",
+      "name": "Menus.FillRect",
       "oracle": "2:1C68",
       "length": 92,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LoadMenuPicture",
+      "name": "Menus.LoadMenuPicture",
       "oracle": "2:1CC4",
       "length": 297,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.InitMenuScreen",
+      "name": "Menus.InitMenuScreen",
       "oracle": "2:1DED",
       "length": 214,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.CopyItemBox",
+      "name": "Menus.CopyItemBox",
       "oracle": "2:1EC3",
       "length": 179,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ShowMenu",
+      "name": "Menus.ShowMenu",
       "oracle": "2:1F76",
       "length": 153,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawPanel",
+      "name": "Menus.DrawPanel",
       "oracle": "2:200F",
       "length": 269,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawMenu",
+      "name": "Menus.DrawMenu",
       "oracle": "2:211C",
       "length": 535,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.RedrawMenu",
+      "name": "Menus.RedrawMenu",
       "oracle": "2:2333",
       "length": 516,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.BonusStats",
+      "name": "Menus.BonusStats",
       "oracle": "2:2537",
       "length": 948,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.MoveCursor",
+      "name": "Menus.MoveCursor",
       "oracle": "2:28EB",
       "length": 175,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.AskYesNo",
+      "name": "Menus.AskYesNo",
       "oracle": "2:299A",
       "length": 689,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.RunMenu",
+      "name": "Menus.RunMenu",
       "oracle": "2:2C4B",
       "length": 781,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawKeyNames",
+      "name": "Menus.DrawKeyNames",
       "oracle": "2:4A9F",
       "length": 504,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ReadKeyCode",
+      "name": "Menus.ReadKeyCode",
       "oracle": "2:4C97",
       "length": 114,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.CheckKeys",
+      "name": "Menus.CheckKeys",
       "oracle": "2:4D09",
       "length": 213,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.KeySetupMenu",
+      "name": "Menus.KeySetupMenu",
       "oracle": "2:4DDE",
       "length": 548,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SelectSavedGame",
+      "name": "Menus.SelectSavedGame",
       "oracle": "2:5002",
       "length": 739,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawMenuBox",
+      "name": "Menus.DrawMenuBox",
       "oracle": "2:52E5",
       "length": 282,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.LineGradient",
+      "name": "Menus.LineGradient",
       "oracle": "2:53FF",
       "length": 690,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.StepA",
+      "name": "Menus.StepA",
       "oracle": "2:56B1",
       "length": 48,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ScanA",
+      "name": "Menus.ScanA",
       "oracle": "2:56E1",
       "length": 172,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.ScanB",
+      "name": "Menus.ScanB",
       "oracle": "2:578D",
       "length": 181,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.NextA",
+      "name": "Menus.NextA",
       "oracle": "2:5842",
       "length": 125,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.TransitionEffect",
+      "name": "Menus.TransitionEffect",
       "oracle": "2:58BF",
       "length": 691,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.DrawMasked",
+      "name": "Menus.DrawMasked",
       "oracle": "2:5B72",
       "length": 64,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.SelectDifficulty",
+      "name": "Menus.SelectDifficulty",
       "oracle": "2:5BB2",
       "length": 1693,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.OptionsMenu",
+      "name": "Menus.OptionsMenu",
       "oracle": "2:624F",
       "length": 489,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.Blend",
+      "name": "Menus.Blend",
       "oracle": "2:65DB",
       "length": 222,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.PutPicture",
+      "name": "Menus.PutPicture",
       "oracle": "2:66B9",
       "length": 36,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.MessageBox",
+      "name": "Menus.MessageBox",
       "oracle": "2:66DD",
       "length": 493,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.EpisodeAvailable",
+      "name": "Menus.EpisodeAvailable",
       "oracle": "2:68CA",
       "length": 456,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.GrayPalette",
+      "name": "Menus.GrayPalette",
       "oracle": "2:6A92",
       "length": 151,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.RestorePalette",
+      "name": "Menus.RestorePalette",
       "oracle": "2:6B29",
       "length": 37,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.Highlight",
+      "name": "Menus.Highlight",
       "oracle": "2:6B4E",
       "length": 80,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.EpisodeMenu",
+      "name": "Menus.EpisodeMenu",
       "oracle": "2:6B9E",
       "length": 2794,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.MainMenuLoop",
+      "name": "Menus.MainMenuLoop",
       "oracle": "2:7688",
       "length": 1067,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     },
     {
-      "name": "U2.P2_7AB3",
+      "name": "Menus.P2_7AB3",
       "oracle": "2:7AB3",
       "length": 8,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U2.PAS"
+      "source": "src/MENUS.PAS"
     }
   ]
 }

@@ -566,7 +566,7 @@ def build(srcdir, raw, exe_path=ORACLE_EXE, ledger_dir=None):
                 a.decl = p
                 final.append(a)
                 continue
-            # same-named routines at the same nesting (U2.FillRect twice, ...): keep all, address from kb
+            # same-named routines at the same nesting (Menus.FillRect twice, ...): keep all, address from kb
         final.extend(lst)
     routines = final
 
@@ -820,7 +820,7 @@ def cs_data(m, raw, kb, srcdir):
         if r['kind'] in ('data', 'label') and not r['loc'].startswith('DS:') and parse_loc(r['loc']):
             kbdata[(r['unit'], r['name'])] = parse_loc(r['loc'])
     led = m.ledger
-    for obj, unit, anchor in (('MASIASM.ASM', 'MASI', None), ('U6_0994.ASM', 'U6_0994', None)):
+    for obj, unit, anchor in (('MASIASM.ASM', 'MASI', None), ('BACKGRND.ASM', 'Backgrnd', None)):
         path = Path(srcdir) / obj
         if not path.exists():
             continue

@@ -6,164 +6,164 @@
   ],
   "entries": [
     {
-      "name": "U6B.UnloadDriver",
+      "name": "Audio.UnloadDriver",
       "oracle": "6:2CDD",
       "length": 32,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.SetVoicesGame",
+      "name": "Audio.SetVoicesGame",
       "oracle": "6:2CFD",
       "length": 49,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.SetVoicesMenu",
+      "name": "Audio.SetVoicesMenu",
       "oracle": "6:2D2E",
       "length": 49,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.LoadSfxFile.FindEntry",
+      "name": "Audio.LoadSfxFile.FindEntry",
       "oracle": "6:2D5F",
       "length": 435,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.LoadSfxFile",
+      "name": "Audio.LoadSfxFile",
       "oracle": "6:2F12",
       "length": 692,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.SameSample",
+      "name": "Audio.SameSample",
       "oracle": "6:31C6",
       "length": 209,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.SpeakerSfx",
+      "name": "Audio.SpeakerSfx",
       "oracle": "6:3297",
       "length": 131,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.StepSpeakerSfx",
+      "name": "Audio.StepSpeakerSfx",
       "oracle": "6:331A",
       "length": 74,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.PlaySfx",
+      "name": "Audio.PlaySfx",
       "oracle": "6:3364",
       "length": 107,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.PlaySfxPan",
+      "name": "Audio.PlaySfxPan",
       "oracle": "6:33CF",
       "length": 193,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.FreeSfx",
+      "name": "Audio.FreeSfx",
       "oracle": "6:3490",
       "length": 159,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.FreeSong",
+      "name": "Audio.FreeSong",
       "oracle": "6:352F",
       "length": 39,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.LoadSong",
+      "name": "Audio.LoadSong",
       "oracle": "6:3556",
       "length": 320,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.LoadSfx",
+      "name": "Audio.LoadSfx",
       "oracle": "6:3696",
       "length": 192,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.StartSong",
+      "name": "Audio.StartSong",
       "oracle": "6:3756",
       "length": 183,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.StopSound",
+      "name": "Audio.StopSound",
       "oracle": "6:380D",
       "length": 107,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.ShutdownSound",
+      "name": "Audio.ShutdownSound",
       "oracle": "6:3878",
       "length": 37,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.LoadMenuSfx",
+      "name": "Audio.LoadMenuSfx",
       "oracle": "6:389D",
       "length": 106,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.FreeMenuSfx",
+      "name": "Audio.FreeMenuSfx",
       "oracle": "6:3907",
       "length": 106,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     },
     {
-      "name": "U6B.PlayMenuSfx",
+      "name": "Audio.PlayMenuSfx",
       "oracle": "6:3971",
       "length": 127,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6B.PAS"
+      "source": "src/AUDIO.PAS"
     }
   ]
 }

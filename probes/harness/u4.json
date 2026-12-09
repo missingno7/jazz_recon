@@ -1,11 +1,11 @@
 {
- "comment": "Jazz unit U4 placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs U7A, U7_3530, U1C, U6B stand for unreconstructed owners (harness only); U6_3CD7 copy adds SongPlaying/KeysInstalled.",
- "unit": "U4",
+ "comment": "Jazz unit Approach placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs Scenes, Keyboard, Clock, Audio stand for unreconstructed owners (harness only); Globals copy adds SongPlaying/KeysInstalled.",
+ "unit": "Approach",
  "sources": [
-  "src/U4.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U6_2CB1.PAS",
-  "src/U7B.PAS",
+  "src/APPROACH.PAS",
+  "src/GLOBALS.PAS",
+  "src/VGA.PAS",
+  "src/VMODE.PAS",
   "src/MASI.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
@@ -24,7 +24,7 @@
  ],
  "stubs": [
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "routines": [
     {
      "declaration": "procedure ClearFont(A: Integer)",
@@ -45,7 +45,7 @@
    ]
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "routines": [],
    "types": [
     "const",
@@ -53,11 +53,11 @@
    ]
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "routines": []
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "routines": [
     {
      "declaration": "procedure SetVoicesGame",
@@ -74,22 +74,22 @@
   }
  ],
  "ds_order": [
-  "U4",
-  "U7A",
-  "U7_3530",
-  "U1C",
-  "U6_2CB1",
-  "U6B",
+  "Approach",
+  "Scenes",
+  "Keyboard",
+  "Clock",
+  "Vga",
+  "Audio",
   "MASI",
-  "U6_3CD7",
-  "U7B",
+  "Globals",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "Speed",
    "storage": "const",
    "type": "Integer",
@@ -98,7 +98,7 @@
    "value": 2
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "StarX",
    "storage": "var",
    "type": "Pointer",
@@ -106,7 +106,7 @@
    "size": 4
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "StarY",
    "storage": "var",
    "type": "Pointer",
@@ -114,7 +114,7 @@
    "size": 4
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "StarZ",
    "storage": "var",
    "type": "Pointer",
@@ -122,7 +122,7 @@
    "size": 4
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "StarCap",
    "storage": "var",
    "type": "Integer",
@@ -130,7 +130,7 @@
    "size": 2
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "name": "StarLive",
    "storage": "var",
    "type": "Integer",
@@ -138,7 +138,7 @@
    "size": 2
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "FontFree",
    "storage": "var",
    "type": "Pointer",
@@ -146,7 +146,7 @@
    "size": 4
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "DrawSeg",
    "storage": "var",
    "type": "Word",
@@ -154,7 +154,7 @@
    "size": 2
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "FontIdx",
    "storage": "var",
    "type": "Integer",
@@ -162,7 +162,7 @@
    "size": 2
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "KeyPressed",
    "storage": "const",
    "type": "Boolean",
@@ -170,7 +170,7 @@
    "size": 1
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "Keys",
    "storage": "var",
    "type": "array[0..95] of Byte",
@@ -178,7 +178,7 @@
    "size": 96
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Ticks",
    "storage": "var",
    "type": "Longint",
@@ -186,7 +186,7 @@
    "size": 4
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
@@ -194,7 +194,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
@@ -202,7 +202,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -210,7 +210,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "NextVoice",
    "storage": "var",
    "type": "Word",
@@ -218,7 +218,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
@@ -226,7 +226,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
@@ -234,7 +234,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
@@ -242,7 +242,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "segscr",
    "storage": "var",
    "type": "array[1..20] of Word",
@@ -250,7 +250,7 @@
    "size": 40
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "sseg",
    "storage": "var",
    "type": "Word",
@@ -258,7 +258,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "Page",
    "storage": "var",
    "type": "Byte",
@@ -266,7 +266,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
@@ -274,7 +274,7 @@
    "size": 768
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
@@ -282,7 +282,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
@@ -290,7 +290,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
@@ -298,7 +298,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
@@ -306,7 +306,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadePal",
    "storage": "var",
    "type": "array[0..1] of PaletteType",
@@ -314,7 +314,7 @@
    "size": 1536
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeOn",
    "storage": "var",
    "type": "Boolean",
@@ -322,7 +322,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "Unread690A",
    "storage": "var",
    "type": "Word",
@@ -330,7 +330,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeStep",
    "storage": "var",
    "type": "Integer",
@@ -338,7 +338,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeSteps",
    "storage": "var",
    "type": "Word",
@@ -346,7 +346,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinTab",
    "storage": "const",
    "type": "SinArr",
@@ -354,7 +354,7 @@
    "size": 2048
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinPtr",
    "storage": "const",
    "type": "Pointer",
@@ -362,7 +362,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DeathSparkAnim",
    "storage": "const",
    "type": "Word",
@@ -370,7 +370,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "UnusedGameWord",
    "storage": "const",
    "type": "Word",
@@ -378,7 +378,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FatalHalt",
    "storage": "const",
    "type": "Boolean",
@@ -386,7 +386,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DetailLevel",
    "storage": "const",
    "type": "Word",
@@ -394,7 +394,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MaxSpeedX",
    "storage": "const",
    "type": "Integer",
@@ -402,7 +402,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MaxSpeedY",
    "storage": "const",
    "type": "Integer",
@@ -410,7 +410,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
@@ -418,7 +418,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LoopIdx",
    "storage": "var",
    "type": "Integer",
@@ -426,7 +426,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelTiles",
    "storage": "var",
    "type": "Pointer",
@@ -434,7 +434,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "AnimDefs",
    "storage": "var",
    "type": "Pointer",
@@ -442,7 +442,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "EventSpawned",
    "storage": "var",
    "type": "Pointer",
@@ -450,7 +450,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "TileMapRaw",
    "storage": "var",
    "type": "Pointer",
@@ -458,7 +458,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BlockMaskOfs",
    "storage": "var",
    "type": "Word",
@@ -466,7 +466,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerFrame",
    "storage": "var",
    "type": "Word",
@@ -474,7 +474,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "UnusedByte",
    "storage": "var",
    "type": "Byte",
@@ -482,7 +482,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerCol",
    "storage": "var",
    "type": "Integer",
@@ -490,7 +490,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerY",
    "storage": "var",
    "type": "Integer",
@@ -498,7 +498,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "MemAllocated",
    "storage": "var",
    "type": "Longint",
@@ -506,7 +506,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WorldNo",
    "storage": "var",
    "type": "Integer",
@@ -514,7 +514,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelNo",
    "storage": "var",
    "type": "Integer",
@@ -522,7 +522,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DrawQueueLen",
    "storage": "var",
    "type": "Word",
@@ -530,7 +530,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "HeroAnim",
    "storage": "var",
    "type": "Byte",
@@ -538,7 +538,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DifficultyLevel",
    "storage": "var",
    "type": "Byte",
@@ -546,7 +546,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
@@ -554,7 +554,7 @@
    "size": 2
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "TextActive",
    "storage": "const",
    "type": "Boolean",
@@ -562,7 +562,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SongPlaying",
    "storage": "var",
    "type": "Boolean",
@@ -570,7 +570,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "KeysInstalled",
    "storage": "var",
    "type": "Boolean",
@@ -618,7 +618,7 @@
    "size": 2
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "ModeKind",
    "storage": "const",
    "type": "Byte",
@@ -626,7 +626,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "H_0A4F",
    "storage": "const",
    "type": "Byte",
@@ -634,7 +634,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "H_0A50",
    "storage": "const",
    "type": "Word",
@@ -642,7 +642,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "H_0A53",
    "storage": "const",
    "type": "Byte",
@@ -650,7 +650,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LastLevel",
    "storage": "const",
    "type": "Byte",
@@ -658,7 +658,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LastWorld",
    "storage": "const",
    "type": "Byte",
@@ -674,7 +674,7 @@
    "size": 9
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseUnchain",
    "storage": "const",
    "type": "Boolean",
@@ -682,7 +682,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseAltRegs",
    "storage": "const",
    "type": "Boolean",
@@ -690,7 +690,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MenuSelectSmp",
    "storage": "var",
    "type": "TMasiSample",
@@ -698,7 +698,7 @@
    "size": 96
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Sfx",
    "storage": "var",
    "type": "array[1..32] of TMasiSample",
@@ -707,15 +707,15 @@
   }
  ],
  "retain": [
-  "U4.ShowApproach",
-  "U6_3CD7.SinMul",
-  "U6_3CD7.CosMul",
-  "U6_3CD7.Fatal",
-  "U6_3CD7.WriteBlock",
-  "U6_3CD7.ReadBlock",
-  "U6_3CD7.SeekPos",
-  "U6_3CD7.OpenFile",
-  "U6_3CD7.FileExist",
+  "Approach.ShowApproach",
+  "Globals.SinMul",
+  "Globals.CosMul",
+  "Globals.Fatal",
+  "Globals.WriteBlock",
+  "Globals.ReadBlock",
+  "Globals.SeekPos",
+  "Globals.OpenFile",
+  "Globals.FileExist",
   "MASI.AllocMem",
   "MASI.DisposeMem",
   "MASI.AddPtr",
@@ -727,52 +727,52 @@
   "MASI.LoadPsm",
   "MASI.FreePsm",
   "MASI.FreeSample",
-  "U7B.SetTextMode",
-  "U7B.SetMode13",
-  "U7B.ProgramModeXAlt",
-  "U7B.SetModeX",
-  "U7B.UnchainMode13",
-  "U7B.SetUpVideoMode",
-  "U6_2CB1.WaitRetrace",
-  "U6_2CB1.RetraceBlip",
-  "U6_2CB1.Dissolve",
-  "U6_2CB1.CircleWipe",
-  "U6_2CB1.ScrollClear",
-  "U6_2CB1.SelectAllPlanes",
-  "U6_2CB1.SetLatchCopyMode",
-  "U6_2CB1.SetCpuWriteMode",
-  "U6_2CB1.MoveBytes",
-  "U6_2CB1.FillBytes",
-  "U6_2CB1.SetBorderColor",
-  "U6_2CB1.SetGcRotate",
-  "U6_2CB1.SelectPlane",
-  "U6_2CB1.CopyPlanes",
-  "U6_2CB1.Palette",
-  "U6_2CB1.SetPage",
-  "U6_2CB1.SetStartAddr",
-  "U6_2CB1.SetStartAddrSync",
-  "U6_2CB1.FadeOut",
-  "U6_2CB1.FadeIn",
-  "U6_2CB1.FadeToPalette",
-  "U6_2CB1.StartFade",
-  "U6_2CB1.StepFadeSync",
-  "U6_2CB1.StepFade",
-  "U6_2CB1.SetPaletteBios",
-  "U6_2CB1.MapPalette",
-  "U6_2CB1.RemapRect"
+  "VMode.SetTextMode",
+  "VMode.SetMode13",
+  "VMode.ProgramModeXAlt",
+  "VMode.SetModeX",
+  "VMode.UnchainMode13",
+  "VMode.SetUpVideoMode",
+  "Vga.WaitRetrace",
+  "Vga.RetraceBlip",
+  "Vga.Dissolve",
+  "Vga.CircleWipe",
+  "Vga.ScrollClear",
+  "Vga.SelectAllPlanes",
+  "Vga.SetLatchCopyMode",
+  "Vga.SetCpuWriteMode",
+  "Vga.MoveBytes",
+  "Vga.FillBytes",
+  "Vga.SetBorderColor",
+  "Vga.SetGcRotate",
+  "Vga.SelectPlane",
+  "Vga.CopyPlanes",
+  "Vga.Palette",
+  "Vga.SetPage",
+  "Vga.SetStartAddr",
+  "Vga.SetStartAddrSync",
+  "Vga.FadeOut",
+  "Vga.FadeIn",
+  "Vga.FadeToPalette",
+  "Vga.StartFade",
+  "Vga.StepFadeSync",
+  "Vga.StepFade",
+  "Vga.SetPaletteBios",
+  "Vga.MapPalette",
+  "Vga.RemapRect"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
-  "U6_3CD7.LastLevel := 0;",
-  "U6_3CD7.LastWorld := 0;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
+  "Globals.LastLevel := 0;",
+  "Globals.LastWorld := 0;",
   "LibUse.Exercise;"
  ]
 }

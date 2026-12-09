@@ -1,20 +1,20 @@
 {
- "comment": "Jazz unit U1A placed at 1:0053 (built in seg 2 at the same offset). Real callees: the landed units in \"sources\" (U6_0994 and MASI with their objects, assembled by tools/prove_u1a.py). Stubs (harness only): U7A (its font tables GlyphOfs/FontDataSeg and FontFree anchored as data rows) and U4. Crt/System are stock.",
- "unit": "U1A",
+ "comment": "Jazz unit Loader placed at 1:0053 (built in seg 2 at the same offset). Real callees: the landed units in \"sources\" (Backgrnd and MASI with their objects, assembled by tools/prove_u1a.py). Stubs (harness only): Scenes (its font tables GlyphOfs/FontDataSeg and FontFree anchored as data rows) and Approach. Crt/System are stock.",
+ "unit": "Loader",
  "sources": [
-  "src/U1A.PAS",
-  "src/U4A.PAS",
-  "src/U1C.PAS",
-  "src/U7_38A2.PAS",
+  "src/LOADER.PAS",
+  "src/SPRCOMP.PAS",
+  "src/CLOCK.PAS",
+  "src/MACROJOY.PAS",
   "src/U6A.PAS",
-  "src/U6_2CB1.PAS",
-  "src/U6B.PAS",
-  "src/U4E.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/VGA.PAS",
+  "src/AUDIO.PAS",
+  "src/DRVLOAD.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "src/MASI.PAS",
-  "src/U6_0994.PAS",
-  "src/U7_3530.PAS",
+  "src/BACKGRND.PAS",
+  "src/KEYBOARD.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -38,7 +38,7 @@
  ],
  "stubs": [
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "routines": [
     {
      "declaration": "procedure ClearFont(N: Integer)",
@@ -52,7 +52,7 @@
    "types": []
   },
   {
-   "unit": "U4",
+   "unit": "Approach",
    "routines": [
     {
      "declaration": "procedure ShowApproach(N: Integer)",
@@ -63,21 +63,21 @@
   }
  ],
  "ds_order": [
-  "U1A",
-  "U4A",
-  "U4",
-  "U6_0994",
-  "U7A",
-  "U7_3530",
-  "U1C",
-  "U7_38A2",
+  "Loader",
+  "SprComp",
+  "Approach",
+  "Backgrnd",
+  "Scenes",
+  "Keyboard",
+  "Clock",
+  "MacroJoy",
   "U6A",
-  "U6_2CB1",
-  "U6B",
-  "U4E",
+  "Vga",
+  "Audio",
+  "DrvLoad",
   "MASI",
-  "U6_3CD7",
-  "U7B",
+  "Globals",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
@@ -108,7 +108,7 @@
    "size": 256
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "segscr",
    "storage": "var",
    "type": "array[1..20] of Word",
@@ -116,7 +116,7 @@
    "size": 40
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "GlyphOfs",
    "storage": "var",
    "type": "array[0..2, 0..127] of Word",
@@ -124,7 +124,7 @@
    "size": 768
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "FontDataSeg",
    "storage": "var",
    "type": "array[0..2] of Word",
@@ -132,7 +132,7 @@
    "size": 6
   },
   {
-   "unit": "U7A",
+   "unit": "Scenes",
    "name": "FontFree",
    "storage": "var",
    "type": "Pointer",
@@ -140,7 +140,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
@@ -148,7 +148,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinTab",
    "storage": "const",
    "type": "SinArr",
@@ -156,7 +156,7 @@
    "size": 2048
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FatalHalt",
    "storage": "const",
    "type": "Boolean",
@@ -164,7 +164,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "TextActive",
    "storage": "const",
    "type": "Boolean",
@@ -172,7 +172,7 @@
    "size": 1
   },
   {
-   "unit": "U1A",
+   "unit": "Loader",
    "name": "LevelFile",
    "storage": "var",
    "type": "File",
@@ -180,7 +180,7 @@
    "size": 128
   },
   {
-   "unit": "U1A",
+   "unit": "Loader",
    "name": "ExitIdx",
    "storage": "var",
    "type": "Word",
@@ -188,7 +188,7 @@
    "size": 2
   },
   {
-   "unit": "U1A",
+   "unit": "Loader",
    "name": "SaveExit",
    "storage": "var",
    "type": "Pointer",
@@ -196,7 +196,7 @@
    "size": 4
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -204,7 +204,7 @@
    "size": 1
   },
   {
-   "unit": "U1A",
+   "unit": "Loader",
    "name": "B_01B0",
    "storage": "const",
    "type": "Byte",
@@ -212,7 +212,7 @@
    "size": 1
   },
   {
-   "unit": "U1A",
+   "unit": "Loader",
    "name": "DebugCode",
    "storage": "const",
    "type": "string",
@@ -220,7 +220,7 @@
    "size": 256
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseAltRegs",
    "storage": "const",
    "type": "Boolean",
@@ -228,7 +228,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroMark",
    "storage": "var",
    "type": "Integer",
@@ -236,7 +236,7 @@
    "size": 2
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "ModeKind",
    "storage": "const",
    "type": "Byte",
@@ -244,7 +244,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseUnchain",
    "storage": "const",
    "type": "Boolean",
@@ -252,7 +252,7 @@
    "size": 1
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimerOn",
    "storage": "const",
    "type": "Boolean",
@@ -260,7 +260,7 @@
    "size": 1
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Ticks",
    "storage": "var",
    "type": "Longint",
@@ -268,7 +268,7 @@
    "size": 4
   },
   {
-   "unit": "U6_0994",
+   "unit": "Backgrnd",
    "name": "CycleStep",
    "storage": "var",
    "type": "Byte",
@@ -277,28 +277,28 @@
   }
  ],
  "retain": [
-  "U1A.SetSplitScreen",
-  "U1A.StartLevel",
-  "U1A.ResetPlayer",
-  "U6_3CD7.SinMul",
-  "U6_3CD7.CosMul",
-  "U6_3CD7.WriteBlock",
-  "U6_3CD7.FileExist",
-  "U1A.InitJazz",
-  "U7B.SetUpVideoMode"
+  "Loader.SetSplitScreen",
+  "Loader.StartLevel",
+  "Loader.ResetPlayer",
+  "Globals.SinMul",
+  "Globals.CosMul",
+  "Globals.WriteBlock",
+  "Globals.FileExist",
+  "Loader.InitJazz",
+  "VMode.SetUpVideoMode"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "LibUse.Exercise;",
-  "U6_3CD7.LastLevel := 0;",
-  "U6_3CD7.LastWorld := 0;"
+  "Globals.LastLevel := 0;",
+  "Globals.LastWorld := 0;"
  ]
 }

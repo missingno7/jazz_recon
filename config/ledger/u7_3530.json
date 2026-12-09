@@ -6,84 +6,84 @@
   ],
   "entries": [
     {
-      "name": "U7_3530.WaitKey",
+      "name": "Keyboard.WaitKey",
       "oracle": "7:3250",
       "length": 78,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.KeyInt",
+      "name": "Keyboard.KeyInt",
       "oracle": "7:329E",
       "length": 87,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.MacroKeyInt",
+      "name": "Keyboard.MacroKeyInt",
       "oracle": "7:32F5",
       "length": 57,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.HookMacroKey",
+      "name": "Keyboard.HookMacroKey",
       "oracle": "7:332E",
       "length": 20,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.HookKeys",
+      "name": "Keyboard.HookKeys",
       "oracle": "7:3342",
       "length": 34,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.InstallKeys",
+      "name": "Keyboard.InstallKeys",
       "oracle": "7:3364",
       "length": 58,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.RemoveKeys",
+      "name": "Keyboard.RemoveKeys",
       "oracle": "7:339E",
       "length": 32,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.VolumeKeys",
+      "name": "Keyboard.VolumeKeys",
       "oracle": "7:33BE",
       "length": 325,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.SetDefaultKeys",
+      "name": "Keyboard.SetDefaultKeys",
       "oracle": "7:3503",
       "length": 45,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     },
     {
-      "name": "U7_3530.UnitInit",
+      "name": "Keyboard.UnitInit",
       "oracle": "7:3530",
       "length": 15,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_3530.PAS"
+      "source": "src/KEYBOARD.PAS"
     }
   ]
 }

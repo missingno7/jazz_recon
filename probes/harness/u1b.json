@@ -1,10 +1,10 @@
 {
- "comment": "Jazz unit U1B placed at 1:3BEE (built in seg 2). Real: U6_3CD7 (+U7B). Crt/System stock.",
- "unit": "U1B",
+ "comment": "Jazz unit Snapshot placed at 1:3BEE (built in seg 2). Real: Globals (+VMode). Crt/System stock.",
+ "unit": "Snapshot",
  "sources": [
-  "src/U1B.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/SNAPSHOT.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -21,15 +21,15 @@
   }
  ],
  "ds_order": [
-  "U1B",
-  "U6_3CD7",
+  "Snapshot",
+  "Globals",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U1B",
+   "unit": "Snapshot",
    "name": "LbmHeader",
    "storage": "const",
    "type": "array[0..39] of Byte",
@@ -37,7 +37,7 @@
    "size": 40
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScreenName",
    "storage": "const",
    "type": "string[12]",
@@ -45,7 +45,7 @@
    "size": 13
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "VisPageOfs",
    "storage": "var",
    "type": "Word",
@@ -53,7 +53,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScrollX",
    "storage": "var",
    "type": "Word",
@@ -86,18 +86,18 @@
   }
  ],
  "retain": [
-  "U1B.SaveScreenshot"
+  "Snapshot.SaveScreenshot"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "LibUse.Exercise;"
  ]
 }

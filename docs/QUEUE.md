@@ -22,7 +22,7 @@ load-time transformations, replay); VGA, DPMI and compiled-sprite mechanics matt
 | placeholder data names | 165 | 64 |
 | placeholder routine names | 7 | 1 |
 | U_/HG_/Gap fillers | 83 | 47 |
-| `absolute` | 6 | 5 (all U3) |
+| `absolute` | 6 | 5 (all Bonus) |
 | DEBT.md rows | 149 | 62 (triaged: open or genuine) |
 | assembler forms not PROVEN | ~70 | 68 of 188 (0 of 189 after wave 11) |
 
@@ -38,6 +38,5 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 
 ### Next
 1. Land wave 14.
-2. Apply the unit names (marked as ours) once no source-editing worker is running.
 3. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?
 4. Retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).

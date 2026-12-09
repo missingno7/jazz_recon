@@ -6,76 +6,76 @@
   ],
   "entries": [
     {
-      "name": "U4D.QueueAnim.Step",
+      "name": "Anims.QueueAnim.Step",
       "oracle": "4:3756",
       "length": 316,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.QueueAnim",
+      "name": "Anims.QueueAnim",
       "oracle": "4:3892",
       "length": 17,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsRectA.Step",
+      "name": "Anims.AnimHitsRectA.Step",
       "oracle": "4:38A3",
       "length": 290,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsRectA",
+      "name": "Anims.AnimHitsRectA",
       "oracle": "4:39C5",
       "length": 60,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsRectB.Step",
+      "name": "Anims.AnimHitsRectB.Step",
       "oracle": "4:3A01",
       "length": 284,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsRectB",
+      "name": "Anims.AnimHitsRectB",
       "oracle": "4:3B1D",
       "length": 60,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.SetAnimBox",
+      "name": "Anims.SetAnimBox",
       "oracle": "4:3B59",
       "length": 146,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsBox.Step",
+      "name": "Anims.AnimHitsBox.Step",
       "oracle": "4:3BEB",
       "length": 265,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     },
     {
-      "name": "U4D.AnimHitsBox",
+      "name": "Anims.AnimHitsBox",
       "oracle": "4:3CF4",
       "length": 48,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4D.PAS"
+      "source": "src/ANIMS.PAS"
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
- "comment": "Jazz unit U4C placed at 4:2BFF (typed const DS:0768, vars 3B86-3B8B). Real units U6_2CB1 (calls), U6_3CD7 (state vars, worker copy with split vars); stubs U1C (DS:3E48/3E4A) and U6B (DS:0A52/789A) stand for unreconstructed owners (harness only). Crt/System stock.",
- "unit": "U4C",
+ "comment": "Jazz unit Panel placed at 4:2BFF (typed const DS:0768, vars 3B86-3B8B). Real units Vga (calls), Globals (state vars, worker copy with split vars); stubs Clock (DS:3E48/3E4A) and Audio (DS:0A52/789A) stand for unreconstructed owners (harness only). Crt/System stock.",
+ "unit": "Panel",
  "sources": [
-  "src/U4C.PAS",
-  "src/U6_2CB1.PAS",
+  "src/PANEL.PAS",
+  "src/VGA.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -21,7 +21,7 @@
  ],
  "stubs": [
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "routines": [],
    "types": [
     "const",
@@ -38,11 +38,11 @@
    ]
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "routines": []
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "routines": [
     {
      "declaration": "procedure ReadBlock(var F: File; var Buf; Count: Word)",
@@ -74,18 +74,18 @@
   }
  ],
  "ds_order": [
-  "U4C",
-  "U1C",
-  "U6_2CB1",
-  "U6B",
-  "U6_3CD7",
+  "Panel",
+  "Clock",
+  "Vga",
+  "Audio",
+  "Globals",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U4C",
+   "unit": "Panel",
    "name": "AmmoShown",
    "storage": "const",
    "type": "Word",
@@ -94,7 +94,7 @@
    "value": 213
   },
   {
-   "unit": "U4C",
+   "unit": "Panel",
    "name": "Unread3B86",
    "storage": "var",
    "type": "Word",
@@ -102,7 +102,7 @@
    "size": 2
   },
   {
-   "unit": "U4C",
+   "unit": "Panel",
    "name": "Unread3B88",
    "storage": "var",
    "type": "Word",
@@ -110,7 +110,7 @@
    "size": 2
   },
   {
-   "unit": "U4C",
+   "unit": "Panel",
    "name": "Unused3B8A",
    "storage": "var",
    "type": "Word",
@@ -118,7 +118,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
@@ -126,7 +126,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
@@ -134,7 +134,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
@@ -142,7 +142,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PortraitBank",
    "storage": "var",
    "type": "Pointer",
@@ -150,7 +150,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "GameTick",
    "storage": "var",
    "type": "Word",
@@ -158,7 +158,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerScore",
    "storage": "var",
    "type": "Longint",
@@ -166,7 +166,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "EnergyShown",
    "storage": "var",
    "type": "Integer",
@@ -174,7 +174,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LivesLeft",
    "storage": "var",
    "type": "Integer",
@@ -182,7 +182,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "PlayerEnergy",
    "storage": "var",
    "type": "Integer",
@@ -190,7 +190,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelNo",
    "storage": "var",
    "type": "Integer",
@@ -198,7 +198,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WorldCount",
    "storage": "var",
    "type": "Integer",
@@ -206,7 +206,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "RespawnTimer",
    "storage": "var",
    "type": "Integer",
@@ -214,7 +214,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "FrameParity",
    "storage": "var",
    "type": "Byte",
@@ -222,7 +222,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "CamMode",
    "storage": "var",
    "type": "Integer",
@@ -230,7 +230,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WeaponAmmo",
    "storage": "var",
    "type": "array[0..7] of Word",
@@ -238,7 +238,7 @@
    "size": 16
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "Weapon",
    "storage": "var",
    "type": "Byte",
@@ -246,7 +246,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DifficultyLevel",
    "storage": "var",
    "type": "Byte",
@@ -254,7 +254,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "U_E41D",
    "storage": "var",
    "type": "Byte",
@@ -262,7 +262,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WeaponIconId",
    "storage": "var",
    "type": "Byte",
@@ -270,7 +270,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WeaponIconRows",
    "storage": "var",
    "type": "Integer",
@@ -278,7 +278,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ShownLives",
    "storage": "var",
    "type": "Word",
@@ -286,7 +286,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ShownScore",
    "storage": "var",
    "type": "Longint",
@@ -294,7 +294,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ShownTime",
    "storage": "var",
    "type": "Word",
@@ -326,7 +326,7 @@
    "size": 256
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
@@ -335,11 +335,11 @@
   }
  ],
  "retain": [
-  "U4C.DrawWord",
-  "U4C.LoadPortrait",
-  "U4C.LoadPortraitRows",
-  "U4C.UpdateStatus",
-  "U4C.InitStatus"
+  "Panel.DrawWord",
+  "Panel.LoadPortrait",
+  "Panel.LoadPortraitRows",
+  "Panel.UpdateStatus",
+  "Panel.InitStatus"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

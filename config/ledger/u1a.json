@@ -6,116 +6,116 @@
   ],
   "entries": [
     {
-      "name": "U1A.SaveSpriteVideo",
+      "name": "Loader.SaveSpriteVideo",
       "oracle": "1:0053",
       "length": 102,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.RestoreSpriteVideo",
+      "name": "Loader.RestoreSpriteVideo",
       "oracle": "1:00B9",
       "length": 102,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.SetSplitScreen",
+      "name": "Loader.SetSplitScreen",
       "oracle": "1:011F",
       "length": 109,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.LoadSprites",
+      "name": "Loader.LoadSprites",
       "oracle": "1:018C",
       "length": 4557,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.LoadLevel",
+      "name": "Loader.LoadLevel",
       "oracle": "1:1359",
       "length": 1522,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.LoadPanel",
+      "name": "Loader.LoadPanel",
       "oracle": "1:194B",
       "length": 101,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.LoadBlocks",
+      "name": "Loader.LoadBlocks",
       "oracle": "1:19B0",
       "length": 632,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.IsVGA",
+      "name": "Loader.IsVGA",
       "oracle": "1:1C28",
       "length": 60,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.JazzExit",
+      "name": "Loader.JazzExit",
       "oracle": "1:1C64",
       "length": 250,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.HeapFunc",
+      "name": "Loader.HeapFunc",
       "oracle": "1:1D5E",
       "length": 30,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.LoadWorld",
+      "name": "Loader.LoadWorld",
       "oracle": "1:1D7C",
       "length": 555,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.ResetPlayer",
+      "name": "Loader.ResetPlayer",
       "oracle": "1:1FA7",
       "length": 95,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.InitJazz",
+      "name": "Loader.InitJazz",
       "oracle": "1:2006",
       "length": 3789,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     },
     {
-      "name": "U1A.StartLevel",
+      "name": "Loader.StartLevel",
       "oracle": "1:2ED3",
       "length": 3355,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1A.PAS"
+      "source": "src/LOADER.PAS"
     }
   ]
 }

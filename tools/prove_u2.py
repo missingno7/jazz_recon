@@ -1,6 +1,6 @@
-"""Proof for the matched routines of Jazz unit U2 (JAZZ.EXE seg 2, 0002-7ABA) built in its SKELETON.
+"""Proof for the matched routines of Jazz unit Menus (JAZZ.EXE seg 2, 0002-7ABA) built in its SKELETON.
 
-tools/skeleton.py composes src/U2.PAS (matched routines, oracle order) with size-exact harness-only stubs for
+tools/skeleton.py composes src/MENUS.PAS (matched routines, oracle order) with size-exact harness-only stubs for
 every other routine (probes/skeleton/u2.json), builds it at 2:0002 with tools/harness.py and verifies every stub
 byte for byte at its oracle entry. Each matched routine (with its literal pool) is then compared strictly; the
 other matched routines are peers, System is bound as a whole, landed foreign routines by MAP publics (spec

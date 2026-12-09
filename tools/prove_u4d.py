@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U4D (JAZZ.EXE 4:3756-3D23: animation chain queueing and hit tests).
+"""Proof for the Jazz unit Anims (JAZZ.EXE 4:3756-3D23: animation chain queueing and hit tests).
 
-Builds probes/harness/u4d.json (src/U4D.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the real unit
-src/U6_3CD7.PAS owns the animation table, sprite size tables and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
+Builds probes/harness/u4d.json (src/ANIMS.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the real unit
+src/GLOBALS.PAS owns the animation table, sprite size tables and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4d.py [--work DIR] [--files DIR]
 """
@@ -45,7 +45,7 @@ def main():
     # whole. Crt sits elsewhere than at 9:375F in this build, so its calls bind by content only (NoSound is too short).
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'4:{off:04X}', f'4:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U4D.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Anims.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

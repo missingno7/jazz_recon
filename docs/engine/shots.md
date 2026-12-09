@@ -1,20 +1,20 @@
-# Shots, effects and sprite drawing (U9, U4D, U4A, U6A)
+# Shots, effects and sprite drawing (ShotFx, Anims, SprComp, U6A)
 
 Evidence labels: PROVEN (read in the code or data), STRONG (code plus context), HYPOTHESIS, NEGATIVE.
 Units: X coordinates of sprites, shots, effects and actors are in 4-pixel columns, Y in pixels; the hero's PlayerX is in
 pixels (PlayerCol = PlayerX shr 2). The playfield is 80 columns x $A7 (167) rows; DS:ScrollCol/ScrollY are its origin (PROVEN).
 
 ## Frame order
-`PlayLevel` loop: hero physics, UpdateActors (U8), UpdateTileWindow, UpdateHero (queues the hero), HeroVsActors,
+`PlayLevel` loop: hero physics, UpdateActors (Actors), UpdateTileWindow, UpdateHero (queues the hero), HeroVsActors,
 **UpdateShots, UpdateSparks, UpdateFx**, UpdateStatus, RenderFrame (trail, boss bar, text; draws), then DrawQueueLen := 0 and
 the queue is zeroed. The queue order is the draw order (PROVEN). `GravityTick` = 1 on every 4th game tick; `FrameParity`
 flips every frame (page flip).
 
 ## Shot types (ShotType, the level file's 32 x 20-byte bullet block)
 Per entry k = 0..3: Spr (0 = unused), VelX (columns/frame), VelY (pixels/frame), Mode; then HitAnim, HitSfx, Pattern, FireSfx.
-The level loader (U1A, asm after LoadLevel) rewrites Mode: a value other than 4 becomes `(g and 3) shl 6`, so Tag class
+The level loader (Loader, asm after LoadLevel) rewrites Mode: a value other than 4 becomes `(g and 3) shl 6`, so Tag class
 bits = the file's "gravity" 0..3 (PROVEN). Weapon k (0..3) fires type k, weapon 4 the level-header type Weapon4Shot, the
-bird companion `BirdShotKind`; enemies use their event's FireType (PROVEN, U5 FireShot calls). The four shipped level files
+bird companion `BirdShotKind`; enemies use their event's FireType (PROVEN, Game FireShot calls). The four shipped level files
 carry the same 12 non-empty types: 0 two-way straight (Spr 41, Vx +-1), 1 (42/51, +-2), 2 four diagonal shots, 3 bouncer
 (Pattern 4, Mode 1, Vy -3), 5 three entries (sprites 66, 67, 68; Mode 2 on the first), 6 arcing four-way (Pattern 1, Mode 1, Vy -8/-7), 7 falling debris
 (Pattern 2), 8 (44/45), 29, 30 spread (Mode 1), 31 Mode 3, Vx 20. Designer labels (ORIG, level name block) by index: 0 blaster,
@@ -26,7 +26,7 @@ bit 7 "timed" (see quirks) (PROVEN). A file Mode of 4 spawns actor template Spr[
 a left shot of patterns 0/4 (bit 7 of -1) - never -1 or +1, so kinds that test `Facing = -1` or `= 1` do not move sideways.
 
 ## FireShot (hero Owner = 1, enemies 0)
-Direction Dir: -1 left, 1 right, 0 none (U8 intel type $16 shoots down from the top of the view with 0). Shots start at the hotspot (AnimDef.HotX/HotY +
+Direction Dir: -1 left, 1 right, 0 none (Actors intel type $16 shoots down from the top of the view with 0). Shots start at the hotspot (AnimDef.HotX/HotY +
 actor/hero position). A shot is centred vertically on the hotspot; a left-going one starts a sprite width to the left.
 
 | Pattern | Entries that fire | Notes |
@@ -36,7 +36,7 @@ actor/hero position). A shot is centred vertically on the hotspot; a left-going 
 | 2, 3 | one piece: Spr[random of 4], X - width/2 | Vx = Dir (2) or 0 (3); Vy = -1 - Random(Abs(VelY[0])); Tag + $40; no sound |
 | 4 | like 0 but always direction-filtered | State := 1 (bouncing); Vx += HeroSpeedX div 4 (also for enemies) |
 
-A full list (16) drops the shot silently. Random consumers in U9: the debris sprite (Random 4) and speed, the six spark-burst
+A full list (16) drops the shot silently. Random consumers in ShotFx: the debris sprite (Random 4) and speed, the six spark-burst
 particles (Random 6 each). Both fire branches pass pan $14 (a left/right pair was probably meant; PROVEN as coded).
 Order of one pass: the sprite is queued at the position before the move, then the hit test, then the move; a freed shot is
 still drawn that pass. A hero shot freed for leaving the view is still tested against slot 0 once, as sprite 0.
@@ -54,7 +54,7 @@ Actor kill (Hitpoints 0): intel types and modifiers decide: enemy (Modifier 0), 
 score, count a kill (not $15), spawn the death spark (DeathSparkL/R) and free the slot; Modifier 8 (boss) only re-arms BossDeathTimer
 to $7E and also takes the hit point (BossHitGuard, set by the owl boss while eggs remain, suppresses the re-arming once, not
 the damage); IntelType 7 revives Par17 times with the
-template's Hitpoints; the tile's event number is cleared from LevelTiles so the actor is not restarted (PROVEN, U9). The spark of a
+template's Hitpoints; the tile's event number is cleared from LevelTiles so the actor is not restarted (PROVEN, ShotFx). The spark of a
 hit that does not kill uses `ShotTypes[IntelType and $1F]` of the actor, not the shot's own type (PROVEN: byte 4 of the actor).
 
 ## Effects (FxRec x8) and sparks (SparkAnim x16)
@@ -70,7 +70,7 @@ FrameParity <> 0; frame advance differs by parity. Motion 3 gets gravity only wh
 Sparks (SpawnSpark): fixed world position, 16 entries, one animation each, advance on FrameParity <> 0; with bit 7 of the
 animation (death sparks from events) it is instead a burst of six Motion-0 particles. Foreground-flagged sparks are queued only on odd frames.
 
-## Animation chains and boxes (U4D)
+## Animation chains and boxes (Anims)
 `AnimDef` = up to 19 frames with OffX/OffY and an optional chained animation Next (NextDX/NextDY); QueueAnim and the hit tests follow
 at most 9 links (PROVEN). Tests divide by Count (frames must exist); frame `$FF` is skipped. With L/T = position + OffX/OffY,
 W/H = the frame's size, all in columns x pixels:
@@ -84,9 +84,9 @@ W/H = the frame's size, all in columns x pixels:
 Box = first sprite of HeroAnim at PlayerCol/PlayerY: BoxL = L+1, BoxR = L+W-1, BoxT = T, BoxB = T+H (no shrink vertically).
 The links add NextDX/NextDY cumulatively. Actors use WalkL for Facing < 0, else WalkR, with AnimFrame.
 
-## Sprite drawing (U5 RenderFrame/DrawEntry with U4A, U6A)
+## Sprite drawing (Game RenderFrame/DrawEntry with SprComp, U6A)
 FrameInfo: 0 plain data of Size bytes (not compiled); 1 four lane copies (one per plane, lane = Rows x Cols + 1 bytes); 3 font glyphs; >= $BB08 the sprite is in off-screen
-video memory at that address with a 4-pixel-group plane-mask bitmap in FrameData (PROVEN, U1A). At level load each such frame is compiled
+video memory at that address with a 4-pixel-group plane-mask bitmap in FrameData (PROVEN, Loader). At level load each such frame is compiled
 to a 286 routine: type >= $BB08 by CompileLatchSprite (a table of MOVSB latch copies grouped by plane mask; needs write mode 1), types 1 and 3
 by CompileStoreSprite (immediate `mov [si+d], pixel` stores per plane, rotating the map mask and carrying into DI), glyphs and bonus
 bitmaps by CompileBitmap (same output form from a chunky bitmap, Key = transparent). Code size and structure PROVEN from the emitted
@@ -96,7 +96,7 @@ build spans (clipped sprite boxes), draw entries with Attr bit 7 clear in queue 
 foreground tiles over the bit-7-clear sprites, overlay entries (text) last. Attr bits 0..6 <> 0 draw a silhouette in that colour
 (hit flash); $35 is special for sprites with FrameInfo 1 or 3: colour $20 + (pixel and $0F), a recolouring of every opaque
 pixel into palette bank $20 (GC XOR through a latch byte of $20 at video offset 52h, set by `StartLevel`).
-U6_2CB1 switches the write mode: `SetLatchCopyMode` = GC register 5 := $59 (mode 1), `SetCpuWriteMode` = $40 (mode 0).
+Vga switches the write mode: `SetLatchCopyMode` = GC register 5 := $59 (mode 1), `SetCpuWriteMode` = $40 (mode 0).
 ScaleBitmap: nearest neighbour with 16.16 steps, source rows 320 bytes, destination rows 128 bytes zero-padded. BlitToPlanes: plane p gets
 pixels X1+p, X1+p+4, ... with a packed pitch equal to the plane width. RLE chunks: word stored size, then codes 1..127 literal run,
 128..255 repeat next byte (n - 128) times, 0 end after one literal byte; the data passes through ScratchSeg:0.

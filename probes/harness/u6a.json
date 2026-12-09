@@ -1,11 +1,11 @@
 {
- "comment": "Jazz unit U6A placed at 6:2222 (RLE chunk reader, planar blit). Real units U6_2CB1 (callee SelectPlane/SelectAllPlanes), U6_3CD7 (ReadBlock, SeekPos) and U7B; stubs U6B and MASI stand for the owners of data U6_2CB1 uses. Crt/System are stock.",
+ "comment": "Jazz unit U6A placed at 6:2222 (RLE chunk reader, planar blit). Real units Vga (callee SelectPlane/SelectAllPlanes), Globals (ReadBlock, SeekPos) and VMode; stubs Audio and MASI stand for the owners of data Vga uses. Crt/System are stock.",
  "unit": "U6A",
  "sources": [
   "src/U6A.PAS",
-  "src/U6_2CB1.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/VGA.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -23,7 +23,7 @@
  ],
  "stubs": [
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "routines": [],
    "types": [
     "const",
@@ -43,10 +43,10 @@
  ],
  "ds_order": [
   "U6A",
-  "U6_2CB1",
-  "U6B",
-  "U6_3CD7",
-  "U7B",
+  "Vga",
+  "Audio",
+  "Globals",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
@@ -61,7 +61,7 @@
    "size": 400
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "ColorAnimOn",
    "storage": "var",
    "type": "Byte",
@@ -69,7 +69,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "ColorAnimSlow",
    "storage": "var",
    "type": "Byte",
@@ -77,7 +77,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "segscr",
    "storage": "var",
    "type": "array[1..20] of Word",
@@ -85,7 +85,7 @@
    "size": 40
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "sseg",
    "storage": "var",
    "type": "Word",
@@ -93,7 +93,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "Page",
    "storage": "var",
    "type": "Byte",
@@ -101,7 +101,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
@@ -109,7 +109,7 @@
    "size": 768
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
@@ -117,7 +117,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
@@ -125,7 +125,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
@@ -133,7 +133,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
@@ -141,7 +141,7 @@
    "size": 4
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadePal",
    "storage": "var",
    "type": "array[0..1] of PaletteType",
@@ -149,7 +149,7 @@
    "size": 1536
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeOn",
    "storage": "var",
    "type": "Boolean",
@@ -157,7 +157,7 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "Unread690A",
    "storage": "var",
    "type": "Word",
@@ -165,7 +165,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeStep",
    "storage": "var",
    "type": "Integer",
@@ -173,7 +173,7 @@
    "size": 2
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "Vga",
    "name": "FadeSteps",
    "storage": "var",
    "type": "Word",
@@ -181,7 +181,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -189,7 +189,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
@@ -197,7 +197,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
@@ -205,7 +205,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SongPlaying",
    "storage": "var",
    "type": "Boolean",
@@ -241,44 +241,44 @@
   "U6A.SkipRleChunk",
   "U6A.ReadRleChunk",
   "U6A.BlitToPlanes",
-  "U6_2CB1.WaitRetrace",
-  "U6_2CB1.RetraceBlip",
-  "U6_2CB1.Dissolve",
-  "U6_2CB1.CircleWipe",
-  "U6_2CB1.ScrollClear",
-  "U6_2CB1.SelectAllPlanes",
-  "U6_2CB1.SetLatchCopyMode",
-  "U6_2CB1.SetCpuWriteMode",
-  "U6_2CB1.MoveBytes",
-  "U6_2CB1.FillBytes",
-  "U6_2CB1.SetBorderColor",
-  "U6_2CB1.SetGcRotate",
-  "U6_2CB1.SelectPlane",
-  "U6_2CB1.CopyPlanes",
-  "U6_2CB1.Palette",
-  "U6_2CB1.SetPage",
-  "U6_2CB1.SetStartAddr",
-  "U6_2CB1.SetStartAddrSync",
-  "U6_2CB1.FadeOut",
-  "U6_2CB1.FadeIn",
-  "U6_2CB1.FadeToPalette",
-  "U6_2CB1.StartFade",
-  "U6_2CB1.StepFadeSync",
-  "U6_2CB1.StepFade",
-  "U6_2CB1.SetPaletteBios",
-  "U6_2CB1.MapPalette",
-  "U6_2CB1.RemapRect"
+  "Vga.WaitRetrace",
+  "Vga.RetraceBlip",
+  "Vga.Dissolve",
+  "Vga.CircleWipe",
+  "Vga.ScrollClear",
+  "Vga.SelectAllPlanes",
+  "Vga.SetLatchCopyMode",
+  "Vga.SetCpuWriteMode",
+  "Vga.MoveBytes",
+  "Vga.FillBytes",
+  "Vga.SetBorderColor",
+  "Vga.SetGcRotate",
+  "Vga.SelectPlane",
+  "Vga.CopyPlanes",
+  "Vga.Palette",
+  "Vga.SetPage",
+  "Vga.SetStartAddr",
+  "Vga.SetStartAddrSync",
+  "Vga.FadeOut",
+  "Vga.FadeIn",
+  "Vga.FadeToPalette",
+  "Vga.StartFade",
+  "Vga.StepFadeSync",
+  "Vga.StepFade",
+  "Vga.SetPaletteBios",
+  "Vga.MapPalette",
+  "Vga.RemapRect"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "LibUse.Exercise;"
  ]
 }

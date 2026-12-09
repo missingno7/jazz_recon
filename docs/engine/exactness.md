@@ -13,7 +13,7 @@ BPC), RUN (also seen in the running original: traces, and a model that follows t
 | PIT interrupt | 1193180 / 17045 = 70.0 Hz | `Ticks`, `SubSecond` | `TimeLeft`: one "second" = **69 ticks** (0.986 s, about 58.8 passes); menus, planet approach |
 | BIOS 18.2 Hz | every 3.844 ticks | `ChainCount` | scene page time-outs |
 
-Why 59.7: `SetModeX` (U7B) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keeps mode 13h's 25.175 MHz / 800 dots. The switch `/VGA`
+Why 59.7: `SetModeX` (VMode) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keeps mode 13h's 25.175 MHz / 800 dots. The switch `/VGA`
 (`ProgramModeXAlt`) keeps 449 lines: 70.09 Hz (RUN: 70.0). On Turbo `UnchainMode13` also gives 70 Hz, but only when the mode is set
 by `SetUpVideoMode`; the planet approach always ends in `SetModeX`. So Turbo starts a planet at 59.7 Hz and goes to 70 Hz after the
 next scene screen (RUN: 59.7 in 50/0 and 51/0, which have no scene between; 70.1 in a level without approach). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
@@ -79,21 +79,21 @@ in play; the only use is the title-screen plasma (`DrawTitleFx`).
 
 | Place | What a plain port gets wrong |
 |---|---|
-| U9 `CellFree` (all probes) | x and y are taken `and $7FF`: a probe above row 0 or left of column 0 reads the opposite edge (`PlayerY` may be -1) |
-| U9 `FireShot`, pattern 4 | `Dir := $80 and Dir`: a spawned actor's `Facing` is 0 or -128, so later tests `Facing = -1` fail; `Dir >= 0` always holds (pan) |
-| U9 `ShotAim`, `FireShot` | 16-bit products `HeroDy * VelX`; an aimed entry with VelY 0 divides by zero |
-| U8 `MoveGlider`, `MovePendulum`, chains | rest `3 - (-DX and 3)` and quotient `(DX - 4) div 4` do not match: 1 px hitch at the centre |
-| U8 `MoveDashBoss`, `MoveHomer` | 16-bit products before `div`; `OrgX` / `OrgY` are Word: `OrgY shr 2`, `OrgY div 3` unsigned |
-| U8 `MoveOwlBoss`, `MoveBigBoss` | `OrgY - $64`, `OrgX - $10` are unsigned: a boss placed in the first 3 rows / columns would misbehave |
-| U8 `StartLevelEnd` | `EnemiesKilled * 100` wraps from 656 kills, `ItemsCollected * 100` from 328 items (largest level: 291, so never seen) |
-| U8, U9 hit points | ShortInt; boss bonus + 40 on a template above 87 would become negative = dead |
-| U8, U9 animation frames | `AnimFrame mod Count`: an animation without frames is a division by zero; `AnimFrame` starts at 0..30, not below Count |
-| U5 `PlayLevel` camera | `ScrollReqY div 2` averaging truncates toward 0: up and down differ from a floor |
-| U5 `PlayLevel` jump | `Abs(HeroSpeedX) shr 1`, but `PlayerVy div 3` (swimming stroke: -11 div 3 = -3) |
-| U5 `CheckPlayerTiles` | event $7F reads `EventDefs[127]` = the first bytes of `ActorUsed`: no effect (31 such tiles in LEVEL3.020) |
-| U3 `MovePlayer` | TX / TY are Word, no wrap to 256: one step over the map seam reads the cell of the neighbouring row |
-| U3 `ProjectSprite` | `RelX * CA - RelY * CB` is 16-bit: objects over about 425 quarter texels away wrap and may flash at the screen edge |
-| U3 floor, U2 plasma | `idiv` / `div` of sine values truncate toward 0: symmetric about 0, unlike `SinMul` |
+| ShotFx `CellFree` (all probes) | x and y are taken `and $7FF`: a probe above row 0 or left of column 0 reads the opposite edge (`PlayerY` may be -1) |
+| ShotFx `FireShot`, pattern 4 | `Dir := $80 and Dir`: a spawned actor's `Facing` is 0 or -128, so later tests `Facing = -1` fail; `Dir >= 0` always holds (pan) |
+| ShotFx `ShotAim`, `FireShot` | 16-bit products `HeroDy * VelX`; an aimed entry with VelY 0 divides by zero |
+| Actors `MoveGlider`, `MovePendulum`, chains | rest `3 - (-DX and 3)` and quotient `(DX - 4) div 4` do not match: 1 px hitch at the centre |
+| Actors `MoveDashBoss`, `MoveHomer` | 16-bit products before `div`; `OrgX` / `OrgY` are Word: `OrgY shr 2`, `OrgY div 3` unsigned |
+| Actors `MoveOwlBoss`, `MoveBigBoss` | `OrgY - $64`, `OrgX - $10` are unsigned: a boss placed in the first 3 rows / columns would misbehave |
+| Actors `StartLevelEnd` | `EnemiesKilled * 100` wraps from 656 kills, `ItemsCollected * 100` from 328 items (largest level: 291, so never seen) |
+| Actors, ShotFx hit points | ShortInt; boss bonus + 40 on a template above 87 would become negative = dead |
+| Actors, ShotFx animation frames | `AnimFrame mod Count`: an animation without frames is a division by zero; `AnimFrame` starts at 0..30, not below Count |
+| Game `PlayLevel` camera | `ScrollReqY div 2` averaging truncates toward 0: up and down differ from a floor |
+| Game `PlayLevel` jump | `Abs(HeroSpeedX) shr 1`, but `PlayerVy div 3` (swimming stroke: -11 div 3 = -3) |
+| Game `CheckPlayerTiles` | event $7F reads `EventDefs[127]` = the first bytes of `ActorUsed`: no effect (31 such tiles in LEVEL3.020) |
+| Bonus `MovePlayer` | TX / TY are Word, no wrap to 256: one step over the map seam reads the cell of the neighbouring row |
+| Bonus `ProjectSprite` | `RelX * CA - RelY * CB` is 16-bit: objects over about 425 quarter texels away wrap and may flash at the screen edge |
+| Bonus floor, Menus plasma | `idiv` / `div` of sine values truncate toward 0: symmetric about 0, unlike `SinMul` |
 
 ## 3 Randomness
 

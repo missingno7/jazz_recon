@@ -19,8 +19,8 @@ retf`. Pascal + `asm` statement: the same frame around the asm. Parameterless `a
 
 ## Landed routines
 All 8 asm routines in Jazz units are genuinely asm: 7 frameless, ButtonDown the assembler-function shape; most use
-instructions Pascal never emits. U7_38A2's two are BASM (PROVEN: they sit between Pascal routines, before the unit
-init, where {$L} code cannot be). U7B's six are BASM by precedent (STRONG): the unit has no Pascal code to fix
+instructions Pascal never emits. MacroJoy's two are BASM (PROVEN: they sit between Pascal routines, before the unit
+init, where {$L} code cannot be). VMode's six are BASM by precedent (STRONG): the unit has no Pascal code to fix
 their position against; the same frameless code exists in v0.9, v1.0, v1.1. No landed Pascal routine shows asm
 evidence. MASI (third party): GetLong assembler (PROVEN), DisposeMem Pascal with an asm statement (STRONG),
 PutLong assembler (HYPOTHESIS).
@@ -35,7 +35,7 @@ The question is answered by bytes in two tiers (tools/formcensus.py, research/da
   (mod), cld/lodsb/rep movsb (string value parameters).
 - No hard evidence: the form is decided during matching, Pascal first; asm only after a recorded failed Pascal
   trial. A statistical shape score (naive Bayes on instruction bigrams) was tried and rejected: 98-99% on held-out
-  Turbo Vision units, but it called byte-matched Jazz Pascal (U4D) asm, and with neutral unseen bigrams it missed
+  Turbo Vision units, but it called byte-matched Jazz Pascal (Anims) asm, and with neutral unseen bigrams it missed
   most asm - Jazz idioms differ from Turbo Vision's, so a score is not evidence.
 
 Census of the whole image (bytes; routine extents from research/data/routines.csv):
@@ -52,10 +52,10 @@ Census of the whole image (bytes; routine extents from research/data/routines.cs
 `asm` statements, the VGA29 practice, not assembler routines. The asm objects' 979 B without hard evidence are
 framed TASM procedures - placement (after the unit init) decides those.
 
-Applied to the wave-3 deliveries: 17 U6_2CB1 asm routines have hard evidence; 11 asm routines have none
-(U6_2CB1 Dissolve, CircleWipe, SetBorderColor, SetGcRotate, SelectPlane, SetStartAddr, SetStartAddrSync,
-MapPalette, RemapRect; U6_3CD7 SinMul, CosMul) and go back for Pascal-first matching before landing.
+Applied to the wave-3 deliveries: 17 Vga asm routines have hard evidence; 11 asm routines have none
+(Vga Dissolve, CircleWipe, SetBorderColor, SetGcRotate, SelectPlane, SetStartAddr, SetStartAddrSync,
+MapPalette, RemapRect; Globals SinMul, CosMul) and go back for Pascal-first matching before landing.
 
 ## For future units
 capsule.py prints a `source form` line per routine; workers follow docs/workers/COMMON.md "Source form".
-U6_0994's 386 object (FS prefixes) must be TASM ({$L}): BP7 BASM has no 386 instructions.
+Backgrnd's 386 object (FS prefixes) must be TASM ({$L}): BP7 BASM has no 386 instructions.

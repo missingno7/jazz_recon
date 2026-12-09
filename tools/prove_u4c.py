@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U4C (JAZZ.EXE 4:3756-3D23: animation chain queueing and hit tests).
+"""Proof for the Jazz unit Panel (JAZZ.EXE 4:3756-3D23: animation chain queueing and hit tests).
 
-Builds probes/harness/u4c.json (src/U4C.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the real unit
-src/U6_3CD7.PAS owns the animation table, sprite size tables and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
+Builds probes/harness/u4c.json (src/PANEL.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the real unit
+src/GLOBALS.PAS owns the animation table, sprite size tables and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4c.py [--work DIR] [--files DIR]
 """
@@ -48,13 +48,13 @@ def main():
     # System is the stock BP 7.01 unit, proven identical to oracle 10:0002 (tools/prove_library.py): bind it as a
     # whole. Crt sits elsewhere than at 9:375F in this build, so its calls bind by content only (NoSound is too short).
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
-    # U6_2CB1 routines called by U4C: bind each to its oracle range (proven in tools/prove_u6_2cb1.py)
+    # Vga routines called by Panel: bind each to its oracle range (proven in tools/prove_u6_2cb1.py)
     for pub, ooff in (('SETLATCHCOPYMODE', 0x2673), ('SELECTALLPLANES', 0x266B), ('SETCPUWRITEMODE', 0x267B)):
         if pub in pubs:
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, 8, 6, ooff))
     ranges = [(f'4:{off:04X}', f'4:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U4C.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Panel.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

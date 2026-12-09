@@ -6,204 +6,204 @@
   ],
   "entries": [
     {
-      "name": "U8.StartLevelEnd",
+      "name": "Actors.StartLevelEnd",
       "oracle": "8:0002",
       "length": 306,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.StartBridge",
+      "name": "Actors.StartBridge",
       "oracle": "8:0134",
       "length": 337,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.ReleaseBridge",
+      "name": "Actors.ReleaseBridge",
       "oracle": "8:0285",
       "length": 26,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.UpdateBridge",
+      "name": "Actors.UpdateBridge",
       "oracle": "8:029F",
       "length": 764,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveGlider",
+      "name": "Actors.MoveGlider",
       "oracle": "8:059B",
       "length": 574,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MovePendulum",
+      "name": "Actors.MovePendulum",
       "oracle": "8:07D9",
       "length": 430,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveChainSpinner",
+      "name": "Actors.MoveChainSpinner",
       "oracle": "8:0987",
       "length": 729,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveChainPendulum",
+      "name": "Actors.MoveChainPendulum",
       "oracle": "8:0C60",
       "length": 709,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveSnake",
+      "name": "Actors.MoveSnake",
       "oracle": "8:0F25",
       "length": 614,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveDevonShip",
+      "name": "Actors.MoveDevonShip",
       "oracle": "8:118B",
       "length": 969,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveDashBoss",
+      "name": "Actors.MoveDashBoss",
       "oracle": "8:1554",
       "length": 647,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveBigBoss",
+      "name": "Actors.MoveBigBoss",
       "oracle": "8:17DB",
       "length": 999,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveOwlEgg",
+      "name": "Actors.MoveOwlEgg",
       "oracle": "8:1BC2",
       "length": 877,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveOwlBoss",
+      "name": "Actors.MoveOwlBoss",
       "oracle": "8:1F2F",
       "length": 1077,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveTankBoss",
+      "name": "Actors.MoveTankBoss",
       "oracle": "8:2364",
       "length": 285,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveSlamBoss",
+      "name": "Actors.MoveSlamBoss",
       "oracle": "8:2481",
       "length": 797,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveGunnerBoss",
+      "name": "Actors.MoveGunnerBoss",
       "oracle": "8:279E",
       "length": 1455,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.SetTile",
+      "name": "Actors.SetTile",
       "oracle": "8:2D4D",
       "length": 83,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.SpawnMinion",
+      "name": "Actors.SpawnMinion",
       "oracle": "8:2DA0",
       "length": 238,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveDevanBoss",
+      "name": "Actors.MoveDevanBoss",
       "oracle": "8:2E8E",
       "length": 866,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveHomer",
+      "name": "Actors.MoveHomer",
       "oracle": "8:31F0",
       "length": 657,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveWhirlBoss",
+      "name": "Actors.MoveWhirlBoss",
       "oracle": "8:3481",
       "length": 1467,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.MoveOrbiter",
+      "name": "Actors.MoveOrbiter",
       "oracle": "8:3A3C",
       "length": 501,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.ClearActors",
+      "name": "Actors.ClearActors",
       "oracle": "8:3C31",
       "length": 250,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     },
     {
-      "name": "U8.UpdateActors",
+      "name": "Actors.UpdateActors",
       "oracle": "8:3D2B",
       "length": 12193,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U8.PAS"
+      "source": "src/ACTORS.PAS"
     }
   ]
 }

@@ -6,84 +6,84 @@
   ],
   "entries": [
     {
-      "name": "U4.ScalePlanet",
+      "name": "Approach.ScalePlanet",
       "oracle": "4:0513",
       "length": 201,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.ScaleBanner",
+      "name": "Approach.ScaleBanner",
       "oracle": "4:05DC",
       "length": 253,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.InitStar",
+      "name": "Approach.InitStar",
       "oracle": "4:06D9",
       "length": 429,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.ParkStar",
+      "name": "Approach.ParkStar",
       "oracle": "4:0886",
       "length": 43,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.PlotStar",
+      "name": "Approach.PlotStar",
       "oracle": "4:08B1",
       "length": 390,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.UnplotStar",
+      "name": "Approach.UnplotStar",
       "oracle": "4:0A37",
       "length": 390,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.UpdateStars",
+      "name": "Approach.UpdateStars",
       "oracle": "4:0BBD",
       "length": 500,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.FixBannerPalette",
+      "name": "Approach.FixBannerPalette",
       "oracle": "4:0DB1",
       "length": 56,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.ShowApproach",
+      "name": "Approach.ShowApproach",
       "oracle": "4:0DE9",
       "length": 1203,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     },
     {
-      "name": "U4.Init",
+      "name": "Approach.Init",
       "oracle": "4:129C",
       "length": 50,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4.PAS"
+      "source": "src/APPROACH.PAS"
     }
   ]
 }

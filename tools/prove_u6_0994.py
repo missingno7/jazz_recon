@@ -1,6 +1,6 @@
-"""Proof for the Jazz unit U6_0994 (JAZZ.EXE 6:0002-2221: palette animation, scroll helpers, sprite-strip object).
+"""Proof for the Jazz unit Backgrnd (JAZZ.EXE 6:0002-2221: palette animation, scroll helpers, sprite-strip object).
 
-Assembles src/U6_0994.ASM with the pinned TASM 3.2 (`/ml /m`), builds probes/harness/u6_0994.json (src/U6_0994.PAS at
+Assembles src/BACKGRND.ASM with the pinned TASM 3.2 (`/ml /m`), builds probes/harness/u6_0994.json (src/BACKGRND.PAS at
 6:0002 followed by the object, variables anchored at DS:369C-36B1) and compares every routine strictly
 (tools/compare.py). System is bound as a whole, sibling routines are peers.
 
@@ -43,7 +43,7 @@ def main():
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    asm = base / 'src' / 'U6_0994.ASM'
+    asm = base / 'src' / 'BACKGRND.ASM'
     t = bpc.tasm(asm, options=('/ml', '/m'), out=work / 'tasm')
     if not t.ok:
         raise SystemExit('TASM failed:\n' + t.log)
@@ -53,7 +53,7 @@ def main():
     mods, pubs = mapfile(h.map)
     sysm = next(m for m in mods if m['name'].upper() == 'SYSTEM' and m['kind'] == 'CODE')
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
-    # U6_2CB1 is the landed unit (tools/prove_u6_2cb1.py proves MoveBytes and SetStartAddrSync STRICT EXACT); the
+    # Vga is the landed unit (tools/prove_u6_2cb1.py proves MoveBytes and SetStartAddrSync STRICT EXACT); the
     # smart-linked routines are bound by explicit bindings, verified byte- and relocation-identical in this build.
     def public(name):
         (seg, off), = pubs[name.upper()]
@@ -63,7 +63,7 @@ def main():
             Binding(*public('SetStartAddrSync'), 39, 6, 0x27C8)]
     allr = [(n, o, l) for n, o, l in ROUTINES + OBJ_ROUTINES]
     ranges = [(f'6:{off:04X}', f'6:{off:04X}', n) for _, off, n in allr]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U6_0994.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Backgrnd.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(allr, ranges)]
     emit(results)

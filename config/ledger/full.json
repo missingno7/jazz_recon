@@ -86,7 +86,7 @@
       "source": "src/ (whole program, tools/build_full.py)"
     },
     {
-      "name": "DGROUP typed constants before U6_3CD7",
+      "name": "DGROUP typed constants before Globals",
       "oracle": "11:0000",
       "length": 2800,
       "class": "STRICT EXACT",
@@ -94,7 +94,7 @@
       "source": "src/ (whole program, tools/build_full.py)"
     },
     {
-      "name": "DGROUP typed constants after U6_3CD7",
+      "name": "DGROUP typed constants after Globals",
       "oracle": "11:161E",
       "length": 90,
       "class": "STRICT EXACT",

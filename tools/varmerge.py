@@ -3,7 +3,7 @@
 
     python tools/varmerge.py CURRENT.PAS COPY.PAS [COPY.PAS ...] --out MERGED.PAS
 
-Workers split opaque filler arrays (`U_XXXX: array[$A..$B] of Byte`) of src/U6_3CD7.PAS into typed variables
+Workers split opaque filler arrays (`U_XXXX: array[$A..$B] of Byte`) of src/GLOBALS.PAS into typed variables
 named after their DS offset (`W_8E52: Word`, `P_92E8: array[0..293] of Pointer`, `B_E1FE: Byte`). Parallel
 deliveries conflict textually though they rarely conflict in fact. This takes the union of the typed variables of
 every copy, checks that no two overlap and that copies agree on type, and regenerates the fillers between them:

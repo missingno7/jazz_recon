@@ -1,7 +1,7 @@
 """Proof for the Jazz unit U6A (JAZZ.EXE 6:2222-23DA: RLE chunk reader, chunky-to-planar blit).
 
-Builds probes/harness/u6a.json (src/U6A.PAS at 6:2222, RowOfs at DS:079C) with the real units U6_2CB1, U6_3CD7 and U7B as
-dependencies (stubs only for the owners of data U6_2CB1 reads) and compares every routine strictly (tools/compare.py).
+Builds probes/harness/u6a.json (src/U6A.PAS at 6:2222, RowOfs at DS:079C) with the real units Vga, Globals and VMode as
+dependencies (stubs only for the owners of data Vga reads) and compares every routine strictly (tools/compare.py).
 System is bound as a whole; the callees SelectAllPlanes, SelectPlane, ReadBlock and SeekPos are bound to their
 oracle ranges (each proven by its own ledger area u6_2cb1 / u6_3cd7).
 

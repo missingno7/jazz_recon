@@ -27,7 +27,7 @@ addresses per run. Scan the emulator process's memory for the 16 initialised byt
 32-byte runs in `signature.windows`; the hit minus its offset is DS:0000, and the right copy is the one whose `Ticks` advances. Any
 global is then at base + `off`. The recipe, including scripted input through MACRO.1, is in docs/notes/runtime_experiments.md.
 
-**Dynamic memory (not in the map).** `Screens[1..17]`/`segscr[1..17]` (`U6_2CB1`) hold 17 pages allocated at start:
+**Dynamic memory (not in the map).** `Screens[1..17]`/`segscr[1..17]` (`Vga`) hold 17 pages allocated at start:
 1..2 = `GlobalDosAlloc($10000)`, 3..5 = `GlobalAllocPtr($10000)`, 6..17 = `GlobalAllocPtr($FA00)`; the values are
 selectors valid only in this run, their base addresses are in the LDT. `SegCodeAlias` are code-alias selectors of the
 same pages (compiled sprites). Pointer variables (`BlockPtrs`, `FramePtr`, `FontFree`) hold such

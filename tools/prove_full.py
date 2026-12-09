@@ -4,7 +4,7 @@
 
 Builds JAZZ.EXE from src/ alone (tools/build_full.py, fresh directory) and compares, byte for byte with the oracle:
   - the linker's segment-number word at offset 0 of code segments 1-10 (category header);
-  - the DGROUP initialised image (segment 11) outside the U6_3CD7 typed constants, which its own unit proof
+  - the DGROUP initialised image (segment 11) outside the Globals typed constants, which its own unit proof
     covers: the typed constants of every other unit, laid out by the link (category data).
 Prints {"results": [...]} like every prove_*.py; a range that differs is reported as DIFF.
 """
@@ -20,14 +20,14 @@ import oracle as orc  # noqa: E402
 from ne import NE  # noqa: E402
 
 DGROUP = 11
-U6_3CD7_CONSTS = (0x0AF0, 2862)      # config/ledger/u6_3cd7.json "U6_3CD7 typed constants"
+U6_3CD7_CONSTS = (0x0AF0, 2862)      # config/ledger/u6_3cd7.json "Globals typed constants"
 
 
 def ranges(seg11_len):
     out = [(f'segment-number word {s}', s, 0, 2, 'header') for s in range(1, 11)]
     lo, n = U6_3CD7_CONSTS
-    out.append(('DGROUP typed constants before U6_3CD7', DGROUP, 0, lo, 'data'))
-    out.append(('DGROUP typed constants after U6_3CD7', DGROUP, lo + n, seg11_len - lo - n, 'data'))
+    out.append(('DGROUP typed constants before Globals', DGROUP, 0, lo, 'data'))
+    out.append(('DGROUP typed constants after Globals', DGROUP, lo + n, seg11_len - lo - n, 'data'))
     return out
 
 

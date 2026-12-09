@@ -1,8 +1,8 @@
-"""Proof for the Jazz unit U1A (JAZZ.EXE 1:0053-3BED: startup, loaders, exit/heap-error handlers, level start).
+"""Proof for the Jazz unit Loader (JAZZ.EXE 1:0053-3BED: startup, loaders, exit/heap-error handlers, level start).
 
-Builds probes/harness/u1a.json (src/U1A.PAS at oracle 1:0053, built in segment 2 at the same offset; MASI with its
+Builds probes/harness/u1a.json (src/LOADER.PAS at oracle 1:0053, built in segment 2 at the same offset; MASI with its
 {$L} object, the landed units it uses as real callees, harness-only stubs for unreconstructed owners) and compares
-every routine strictly (tools/compare.py). System is bound as a whole; routines of landed units that U1A calls are
+every routine strictly (tools/compare.py). System is bound as a whole; routines of landed units that Loader calls are
 bound to their oracle ranges (proven by those units' own proofs) when byte- and relocation-shape-identical here.
 
     python tools/prove_u1a.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
@@ -21,7 +21,7 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = 'probes/harness/u1a.json'
 ASM = 'src/MASIASM.ASM'
-ASM2 = 'src/U6_0994.ASM'
+ASM2 = 'src/BACKGRND.ASM'
 ROUTINES = [  # name, oracle offset in seg 1 (literal pool included), length
     ('SaveSpriteVideo', 0x0053, 0x66), ('RestoreSpriteVideo', 0x00B9, 0x66), ('SetSplitScreen', 0x011F, 0x6D),
     ('LoadSprites', 0x018C, 0x11CD), ('LoadLevel', 0x1359, 0x5F2), ('LoadPanel', 0x194B, 0x65),
@@ -83,7 +83,7 @@ def main():
             oseg, ooff = oaddr.split(':')
             bind.append(Binding(bseg, boff - (entry - int(ooff, 16)), n, int(oseg), int(ooff, 16)))
     ranges = [(f'{h.seg}:{off:04X}', f'1:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U1A.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Loader.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

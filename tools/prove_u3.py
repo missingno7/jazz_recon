@@ -1,8 +1,8 @@
-"""Proof for the Jazz unit U3 (JAZZ.EXE 3:0002-550B: bonus level), the whole unit.
+"""Proof for the Jazz unit Bonus (JAZZ.EXE 3:0002-550B: bonus level), the whole unit.
 
-Builds probes/harness/u3.json (src/U3.PAS at 3:0002, unit variables at DS:2850-2F67; the real units
-src/U6_3CD7.PAS, src/U6_2CB1.PAS, src/U6B.PAS, src/U1C.PAS, src/U4A.PAS, src/U7_3530.PAS, src/U7_38A2.PAS,
-src/U7B.PAS and src/MASI.PAS own the foreign data and far routines) and compares every routine strictly
+Builds probes/harness/u3.json (src/BONUS.PAS at 3:0002, unit variables at DS:2850-2F67; the real units
+src/GLOBALS.PAS, src/VGA.PAS, src/AUDIO.PAS, src/CLOCK.PAS, src/SPRCOMP.PAS, src/KEYBOARD.PAS, src/MACROJOY.PAS,
+src/VMODE.PAS and src/MASI.PAS own the foreign data and far routines) and compares every routine strictly
 (tools/compare.py). System is bound as a whole; far callees in landed units are bound to their oracle ranges
 (each proven by its own proof) when byte-identical in this build.
 
@@ -79,7 +79,7 @@ def main():
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff - entry, n, oseg, ooff))
     ranges = [(f'3:{off:04X}', f'3:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U3.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Bonus.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

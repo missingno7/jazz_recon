@@ -1,9 +1,9 @@
-"""Proof for the Jazz unit U7_38A2 (JAZZ.EXE 7:353F-38C5: macro load/save, joystick polling, init).
+"""Proof for the Jazz unit MacroJoy (JAZZ.EXE 7:353F-38C5: macro load/save, joystick polling, init).
 
-Builds probes/harness/u7_38a2.json (src/U7_38A2.PAS at 7:353F, unit variables at DS:3E5C-4279; the real unit
-src/U6_3CD7.PAS owns DS:E1D4/E1D6/E41C/E44A and the far routine WriteBlock, oracle 6:3B3B) and compares every
+Builds probes/harness/u7_38a2.json (src/MACROJOY.PAS at 7:353F, unit variables at DS:3E5C-4279; the real unit
+src/GLOBALS.PAS owns DS:E1D4/E1D6/E41C/E44A and the far routine WriteBlock, oracle 6:3B3B) and compares every
 routine strictly (tools/compare.py). System is bound as a whole; Crt and the stock calls are bound by content.
-SaveMacro's calls to WriteBlock stay unbound: in this harness U6_3CD7 sits at another offset and WriteBlock's
+SaveMacro's calls to WriteBlock stay unbound: in this harness Globals sits at another offset and WriteBlock's
 `mov di, offset ''` literal address differs, so its range cannot be bound (it is proven at 6:3B3A by
 tools/prove_u6_3cd7.py).
 
@@ -47,7 +47,7 @@ def main():
     # whole. Crt sits elsewhere than at 9:375F in this build, so its calls bind by content only (NoSound is too short).
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'7:{off:04X}', f'7:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U7_38A2.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'MacroJoy.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

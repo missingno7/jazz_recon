@@ -1,6 +1,6 @@
-"""Proof for the Jazz unit U4A (JAZZ.EXE 4:0002-0512: bitmap scaling and sprite-to-code compilers).
+"""Proof for the Jazz unit SprComp (JAZZ.EXE 4:0002-0512: bitmap scaling and sprite-to-code compilers).
 
-Builds probes/harness/u4a.json (src/U4A.PAS at 4:0002; the real unit src/U6_3CD7.PAS owns the DS tables read by the
+Builds probes/harness/u4a.json (src/SPRCOMP.PAS at 4:0002; the real unit src/GLOBALS.PAS owns the DS tables read by the
 compilers and Fatal; CompileStoreSprite's two Fatal calls stay unbound: Fatal sits at another CS offset in the harness) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4a.py [--work DIR] [--files DIR]
@@ -42,7 +42,7 @@ def main():
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'4:{off:04X}', f'4:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U4A.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'SprComp.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

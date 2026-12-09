@@ -1,8 +1,8 @@
 {
- "comment": "Jazz unit U1C placed at 1:3DF7 (built in seg 2). Stubs U6B, U6_3CD7, MASI stand for owners not reconstructed or not split (harness only). Dos/System are stock.",
- "unit": "U1C",
+ "comment": "Jazz unit Clock placed at 1:3DF7 (built in seg 2). Stubs Audio, Globals, MASI stand for owners not reconstructed or not split (harness only). Dos/System are stock.",
+ "unit": "Clock",
  "sources": [
-  "src/U1C.PAS",
+  "src/CLOCK.PAS",
   "probes/lib/DOSUSE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
@@ -27,7 +27,7 @@
  ],
  "stubs": [
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "routines": []
   },
   {
@@ -40,14 +40,14 @@
    ]
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "routines": []
   }
  ],
  "ds_order": [
-  "U1C",
-  "U6B",
-  "U6_3CD7",
+  "Clock",
+  "Audio",
+  "Globals",
   "Dos",
   "DosUse",
   "Crt",
@@ -56,7 +56,7 @@
  ],
  "data": [
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimerOn",
    "storage": "const",
    "type": "Boolean",
@@ -64,7 +64,7 @@
    "size": 1
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Ticks",
    "storage": "var",
    "type": "Longint",
@@ -72,7 +72,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "ChainCount",
    "storage": "var",
    "type": "Word",
@@ -80,7 +80,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
@@ -88,7 +88,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
@@ -96,7 +96,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SavedTimeLeft",
    "storage": "var",
    "type": "Integer",
@@ -104,7 +104,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SavedSubSecond",
    "storage": "var",
    "type": "Integer",
@@ -112,7 +112,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Accum",
    "storage": "var",
    "type": "Longint",
@@ -120,7 +120,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Period",
    "storage": "var",
    "type": "Longint",
@@ -128,7 +128,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "OldInt8",
    "storage": "var",
    "type": "Pointer",
@@ -136,7 +136,7 @@
    "size": 4
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -144,7 +144,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SongPlaying",
    "storage": "var",
    "type": "Boolean",
@@ -185,9 +185,9 @@
   }
  ],
  "retain": [
-  "U1C.TimerInt",
-  "U1C.StartTimer",
-  "U1C.StopTimer"
+  "Clock.TimerInt",
+  "Clock.StartTimer",
+  "Clock.StopTimer"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

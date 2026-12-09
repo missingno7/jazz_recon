@@ -1,10 +1,10 @@
 {
- "unit": "U5",
- "unit_id": "U5",
+ "unit": "Game",
+ "unit_id": "Game",
  "seg": 5,
  "end": "0x8FDE",
  "init": "0x8F79",
- "source": "src/U5.PAS",
+ "source": "src/GAME.PAS",
  "attributes": "permanent",
  "routines": {
   "5:0002": {
@@ -196,24 +196,24 @@
  },
  "harness": {
   "sources": [
-   "src/U6_2CB1.PAS",
-   "src/U6B.PAS",
-   "src/U4E.PAS",
+   "src/VGA.PAS",
+   "src/AUDIO.PAS",
+   "src/DRVLOAD.PAS",
    "src/MASI.PAS",
-   "src/U6_3CD7.PAS",
-   "src/U7B.PAS",
+   "src/GLOBALS.PAS",
+   "src/VMODE.PAS",
    "probes/lib/LIBUSE.PAS",
-   "src/U4B.PAS",
-   "src/U9.PAS",
-   "src/U1B.PAS",
-   "src/U4D.PAS",
-   "src/U6_0994.PAS",
-   "src/U4C.PAS",
-   "src/U7_38A2.PAS",
-   "src/U7_3530.PAS",
-   "src/U1C.PAS",
+   "src/INGAME.PAS",
+   "src/SHOTFX.PAS",
+   "src/SNAPSHOT.PAS",
+   "src/ANIMS.PAS",
+   "src/BACKGRND.PAS",
+   "src/PANEL.PAS",
+   "src/MACROJOY.PAS",
+   "src/KEYBOARD.PAS",
+   "src/CLOCK.PAS",
    "src/U6A.PAS",
-   "src/U8.PAS"
+   "src/ACTORS.PAS"
   ],
   "stock": [
    {
@@ -230,24 +230,24 @@
    }
   ],
   "ds_order": [
-   "U4B",
-   "U5",
-   "U6_0994",
-   "U4C",
-   "U8",
-   "U9",
-   "U1B",
-   "U4D",
-   "U7_3530",
-   "U1C",
-   "U7_38A2",
+   "InGame",
+   "Game",
+   "Backgrnd",
+   "Panel",
+   "Actors",
+   "ShotFx",
+   "Snapshot",
+   "Anims",
+   "Keyboard",
+   "Clock",
+   "MacroJoy",
    "U6A",
-   "U6_2CB1",
-   "U6B",
-   "U4E",
+   "Vga",
+   "Audio",
+   "DrvLoad",
    "MASI",
-   "U6_3CD7",
-   "U7B",
+   "Globals",
+   "VMode",
    "Dos",
    "Crt",
    "LibUse",
@@ -260,7 +260,7 @@
     "type": "Integer",
     "offset": "0x3678",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "EdgeMaskL",
@@ -268,7 +268,7 @@
     "type": "array[0..3] of Byte",
     "offset": "0x658",
     "size": 4,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "EdgeMaskR",
@@ -276,7 +276,7 @@
     "type": "array[0..3] of Byte",
     "offset": "0x65C",
     "size": 4,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "ScrollReqX",
@@ -284,7 +284,7 @@
     "type": "Integer",
     "offset": "0x3612",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "ScrollReqY",
@@ -292,7 +292,7 @@
     "type": "Integer",
     "offset": "0x3614",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "Unread3644",
@@ -300,7 +300,7 @@
     "type": "Byte",
     "offset": "0x3644",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "ScrollWrap",
@@ -308,7 +308,7 @@
     "type": "Byte",
     "offset": "0x3658",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WinPrevCol",
@@ -316,7 +316,7 @@
     "type": "Word",
     "offset": "0x3632",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WinPrevRow",
@@ -324,7 +324,7 @@
     "type": "Word",
     "offset": "0x3634",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "Unread364E",
@@ -332,7 +332,7 @@
     "type": "Byte",
     "offset": "0x364e",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "MoveDir",
@@ -340,7 +340,7 @@
     "type": "ShortInt",
     "offset": "0x3660",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "OverlayDrawn",
@@ -348,7 +348,7 @@
     "type": "Boolean",
     "offset": "0x365c",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "HeadFree",
@@ -356,7 +356,7 @@
     "type": "Boolean",
     "offset": "0x3618",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "FeetFree",
@@ -364,7 +364,7 @@
     "type": "Boolean",
     "offset": "0x3619",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "NoFloorFar",
@@ -372,7 +372,7 @@
     "type": "Boolean",
     "offset": "0x361a",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "NoFloorNear",
@@ -380,7 +380,7 @@
     "type": "Boolean",
     "offset": "0x361e",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "LedgeLeft",
@@ -388,7 +388,7 @@
     "type": "Boolean",
     "offset": "0x3620",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "LedgeRight",
@@ -396,7 +396,7 @@
     "type": "Boolean",
     "offset": "0x3621",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "InOneWayTile",
@@ -404,7 +404,7 @@
     "type": "Boolean",
     "offset": "0x3642",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CheatKeys",
@@ -412,7 +412,7 @@
     "type": "array[0..15] of string[7]",
     "offset": "0x682",
     "size": 128,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "MsgText",
@@ -420,7 +420,7 @@
     "type": "string[20]",
     "offset": "0x3662",
     "size": 21,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "MsgRow",
@@ -428,7 +428,7 @@
     "type": "Integer",
     "offset": "0x362c",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "MsgTimer",
@@ -436,7 +436,7 @@
     "type": "Integer",
     "offset": "0x362e",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WarpTargetFound",
@@ -444,7 +444,7 @@
     "type": "Boolean",
     "offset": "0x3622",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WarpTargetX",
@@ -452,7 +452,7 @@
     "type": "Integer",
     "offset": "0x3626",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WarpTargetY",
@@ -460,7 +460,7 @@
     "type": "Integer",
     "offset": "0x3628",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "DeathFrame",
@@ -468,7 +468,7 @@
     "type": "Integer",
     "offset": "0x3630",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CheatFadeTimer",
@@ -476,7 +476,7 @@
     "type": "Integer",
     "offset": "0x363a",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "BobTab",
@@ -484,7 +484,7 @@
     "type": "array[0..255] of ShortInt",
     "offset": "0x3D8",
     "size": 256,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "PhaseTab",
@@ -492,7 +492,7 @@
     "type": "array[0..255] of Byte",
     "offset": "0x4D8",
     "size": 256,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "FrameDivTab",
@@ -500,7 +500,7 @@
     "type": "array[0..16] of Word",
     "offset": "0x660",
     "size": 34,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "SparkTab",
@@ -508,7 +508,7 @@
     "type": "array[0..255] of SparkRec",
     "offset": "0x3006",
     "size": 1536,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "LookOffset",
@@ -516,7 +516,7 @@
     "type": "Integer",
     "offset": "0x362a",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WaterTarget",
@@ -524,7 +524,7 @@
     "type": "Integer",
     "offset": "0x363c",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "HeroQueueIdx",
@@ -532,7 +532,7 @@
     "type": "Byte",
     "offset": "0x3640",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "IdleAnimActive",
@@ -540,7 +540,7 @@
     "type": "Boolean",
     "offset": "0x3645",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "LookCounter",
@@ -548,7 +548,7 @@
     "type": "Integer",
     "offset": "0x3656",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "SavedJumpPower",
@@ -556,7 +556,7 @@
     "type": "Word",
     "offset": "0x365a",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "HeroTrail",
@@ -564,7 +564,7 @@
     "type": "array[0..7] of TrailRec",
     "offset": "0x367a",
     "size": 32,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "HeroTrailIdx",
@@ -572,7 +572,7 @@
     "type": "Word",
     "offset": "0x369a",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CamStepXHist",
@@ -580,7 +580,7 @@
     "type": "array[0..1] of Integer",
     "offset": "0x3608",
     "size": 4,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CamStepYHist",
@@ -588,7 +588,7 @@
     "type": "array[0..1] of Integer",
     "offset": "0x360C",
     "size": 4,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CamHistSlot",
@@ -596,7 +596,7 @@
     "type": "Integer",
     "offset": "0x3610",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WinCol",
@@ -604,7 +604,7 @@
     "type": "Word",
     "offset": "0x3636",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WinRow",
@@ -612,7 +612,7 @@
     "type": "Word",
     "offset": "0x3638",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "IdleAnimNo",
@@ -620,7 +620,7 @@
     "type": "Word",
     "offset": "0x363E",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "JumpFromPad",
@@ -628,7 +628,7 @@
     "type": "Boolean",
     "offset": "0x3643",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "LastJumpFrame",
@@ -636,7 +636,7 @@
     "type": "Word",
     "offset": "0x3646",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "ShotThisFrame",
@@ -644,7 +644,7 @@
     "type": "Boolean",
     "offset": "0x364C",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "Swimming",
@@ -652,7 +652,7 @@
     "type": "Boolean",
     "offset": "0x364D",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "Unread3650",
@@ -660,7 +660,7 @@
     "type": "Boolean",
     "offset": "0x3650",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "FireHeld",
@@ -668,7 +668,7 @@
     "type": "Boolean",
     "offset": "0x3652",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "PauseRequest",
@@ -676,7 +676,7 @@
     "type": "Word",
     "offset": "0x3654",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WallPushTicks",
@@ -684,7 +684,7 @@
     "type": "Word",
     "offset": "0x365E",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "WaveTab",
@@ -692,7 +692,7 @@
     "type": "array[0..255] of ShortInt",
     "offset": "0x2D8",
     "size": 256,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "CircleTab",
@@ -700,7 +700,7 @@
     "type": "array[0..127] of ShortInt",
     "offset": "0x5D8",
     "size": 128,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "SparkHead",
@@ -708,7 +708,7 @@
     "type": "Byte",
     "offset": "0x3606",
     "size": 1,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "name": "OrbitPhase",
@@ -716,7 +716,7 @@
     "type": "Integer",
     "offset": "0x364A",
     "size": 2,
-    "unit": "U5"
+    "unit": "Game"
    },
    {
     "unit": "Crt",
@@ -743,7 +743,7 @@
     "size": 256
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "Mul84",
     "storage": "const",
     "type": "array[0..199] of Word",
@@ -751,7 +751,7 @@
     "size": 400
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameParity",
     "storage": "var",
     "type": "Byte",
@@ -759,7 +759,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ScrollY",
     "storage": "var",
     "type": "Integer",
@@ -767,7 +767,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "WaterLevel",
     "storage": "var",
     "type": "Integer",
@@ -775,7 +775,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SpanPages",
     "storage": "var",
     "type": "array[0..255] of SpanRec",
@@ -783,7 +783,7 @@
     "size": 2560
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "WaterBase",
     "storage": "var",
     "type": "Integer",
@@ -791,7 +791,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "GameTick",
     "storage": "var",
     "type": "Word",
@@ -799,7 +799,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PageBaseOfs",
     "storage": "var",
     "type": "Word",
@@ -807,7 +807,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DrawQueueLen",
     "storage": "var",
     "type": "Word",
@@ -815,7 +815,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ScrollCol",
     "storage": "var",
     "type": "Word",
@@ -823,7 +823,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DrawQueue",
     "storage": "var",
     "type": "array[0..127] of DrawRec",
@@ -831,7 +831,7 @@
     "size": 1024
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameWidth",
     "storage": "var",
     "type": "array[0..292] of Byte",
@@ -839,7 +839,7 @@
     "size": 293
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameHeight",
     "storage": "var",
     "type": "array[0..292] of Byte",
@@ -847,7 +847,7 @@
     "size": 293
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameInfo",
     "storage": "var",
     "type": "array[0..292] of Word",
@@ -855,7 +855,7 @@
     "size": 586
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "VisPageOfs",
     "storage": "var",
     "type": "Word",
@@ -863,7 +863,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ClipRight",
     "storage": "var",
     "type": "Integer",
@@ -871,7 +871,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ClipRightLast",
     "storage": "var",
     "type": "Integer",
@@ -879,7 +879,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BossEnergy",
     "storage": "var",
     "type": "Integer",
@@ -887,7 +887,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BossActorNo",
     "storage": "var",
     "type": "Word",
@@ -895,7 +895,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ScrollX",
     "storage": "var",
     "type": "Word",
@@ -903,7 +903,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ActorHitTimer",
     "storage": "var",
     "type": "array[0..47] of Byte",
@@ -911,7 +911,7 @@
     "size": 48
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BlockPtrs",
     "storage": "var",
     "type": "array[0..255] of Pointer",
@@ -919,7 +919,7 @@
     "size": 1024
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "LastKey",
     "storage": "var",
     "type": "Byte",
@@ -927,7 +927,7 @@
     "size": 1
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "Keys",
     "storage": "var",
     "type": "array[0..95] of Byte",
@@ -935,7 +935,7 @@
     "size": 96
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "SubSecond",
     "storage": "var",
     "type": "Integer",
@@ -943,7 +943,7 @@
     "size": 2
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "TimeLeft",
     "storage": "var",
     "type": "Integer",
@@ -951,7 +951,7 @@
     "size": 2
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "SavedTimeLeft",
     "storage": "var",
     "type": "Integer",
@@ -959,7 +959,7 @@
     "size": 2
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "SavedSubSecond",
     "storage": "var",
     "type": "Integer",
@@ -967,7 +967,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SongLoaded",
     "storage": "const",
     "type": "Boolean",
@@ -975,7 +975,7 @@
     "size": 1
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "FadePal",
     "storage": "var",
     "type": "array[0..1] of PaletteType",
@@ -983,7 +983,7 @@
     "size": 1536
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "CurPal",
     "storage": "var",
     "type": "PaletteType",
@@ -991,7 +991,7 @@
     "size": 768
    },
    {
-    "unit": "U4D",
+    "unit": "Anims",
     "name": "BoxL",
     "storage": "var",
     "type": "Integer",
@@ -999,7 +999,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SpeakerOnly",
     "storage": "const",
     "type": "Boolean",
@@ -1007,7 +1007,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "MusicVolume",
     "storage": "const",
     "type": "Byte",
@@ -1015,7 +1015,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SpeakerSfxOn",
     "storage": "var",
     "type": "Word",
@@ -1023,7 +1023,7 @@
     "size": 2
    },
    {
-    "unit": "U7B",
+    "unit": "VMode",
     "name": "UseUnchain",
     "storage": "const",
     "type": "Boolean",
@@ -1031,7 +1031,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "MaxSpeedX",
     "storage": "const",
     "type": "Integer",
@@ -1039,7 +1039,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyOn",
     "storage": "var",
     "type": "Boolean",
@@ -1047,7 +1047,7 @@
     "size": 1
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "FadeOn",
     "storage": "var",
     "type": "Boolean",
@@ -1055,7 +1055,7 @@
     "size": 1
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "FadePalPtr",
     "storage": "var",
     "type": "Pointer",
@@ -1063,7 +1063,7 @@
     "size": 4
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameCode",
     "storage": "var",
     "type": "array[0..292] of Pointer",
@@ -1071,7 +1071,7 @@
     "size": 1172
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BonusFontBase",
     "storage": "var",
     "type": "Word",
@@ -1079,7 +1079,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "LevelTiles",
     "storage": "var",
     "type": "^TileMap",
@@ -1087,7 +1087,7 @@
     "size": 4
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "EventDefs",
     "storage": "var",
     "type": "array[0..126] of array[0..31] of Byte",
@@ -1095,7 +1095,7 @@
     "size": 4064
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DetailLevel",
     "storage": "const",
     "type": "Word",
@@ -1103,7 +1103,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DeathSparkAnim",
     "storage": "const",
     "type": "Word",
@@ -1111,7 +1111,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ActorTab",
     "storage": "var",
     "type": "array[0..47] of ActRec",
@@ -1119,7 +1119,7 @@
     "size": 2016
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "WeaponAmmo",
     "storage": "var",
     "type": "array[0..7] of Word",
@@ -1127,7 +1127,7 @@
     "size": 16
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "Weapon",
     "storage": "var",
     "type": "Byte",
@@ -1135,7 +1135,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "MaxEnergy",
     "storage": "var",
     "type": "Byte",
@@ -1143,7 +1143,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "LivesLeft",
     "storage": "var",
     "type": "Integer",
@@ -1151,7 +1151,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerEnergy",
     "storage": "var",
     "type": "Integer",
@@ -1159,7 +1159,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ItemsCollected",
     "storage": "var",
     "type": "Integer",
@@ -1167,7 +1167,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdTrailPos",
     "storage": "var",
     "type": "Word",
@@ -1175,7 +1175,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FacingRight",
     "storage": "var",
     "type": "Boolean",
@@ -1183,7 +1183,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerX",
     "storage": "var",
     "type": "Integer",
@@ -1191,7 +1191,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "InvincibleTime",
     "storage": "var",
     "type": "Word",
@@ -1199,7 +1199,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "InvincibleWarnSfx",
     "storage": "var",
     "type": "Word",
@@ -1207,7 +1207,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdState",
     "storage": "var",
     "type": "Integer",
@@ -1215,7 +1215,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FlyMode",
     "storage": "var",
     "type": "Word",
@@ -1223,7 +1223,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ShieldOneHit",
     "storage": "var",
     "type": "Word",
@@ -1231,7 +1231,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "CheckpointX",
     "storage": "var",
     "type": "Integer",
@@ -1239,7 +1239,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "CheckpointY",
     "storage": "var",
     "type": "Integer",
@@ -1247,7 +1247,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "CheckpointCamX",
     "storage": "var",
     "type": "Word",
@@ -1255,7 +1255,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "CheckpointCamY",
     "storage": "var",
     "type": "Integer",
@@ -1263,7 +1263,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "JumpPower",
     "storage": "var",
     "type": "Integer",
@@ -1271,7 +1271,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FastFire",
     "storage": "var",
     "type": "Boolean",
@@ -1279,7 +1279,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FireInterval",
     "storage": "var",
     "type": "Integer",
@@ -1287,7 +1287,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SpeedBoostTime",
     "storage": "var",
     "type": "Word",
@@ -1295,7 +1295,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "LevelResult",
     "storage": "var",
     "type": "Byte",
@@ -1303,7 +1303,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SfxBonusWarp",
     "storage": "var",
     "type": "Byte",
@@ -1311,7 +1311,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BonusWarp",
     "storage": "var",
     "type": "Boolean",
@@ -1319,7 +1319,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ShieldHits",
     "storage": "var",
     "type": "Integer",
@@ -1327,7 +1327,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FlyAnimLeft",
     "storage": "var",
     "type": "Byte",
@@ -1335,7 +1335,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FlyAnimRight",
     "storage": "var",
     "type": "Byte",
@@ -1343,7 +1343,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SongSpeed",
     "storage": "var",
     "type": "array[0..2] of Byte",
@@ -1351,7 +1351,7 @@
     "size": 3
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "LevelEndTimer",
     "storage": "var",
     "type": "Byte",
@@ -1359,7 +1359,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "NextLevel",
     "storage": "var",
     "type": "Byte",
@@ -1367,7 +1367,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "NextPlanet",
     "storage": "var",
     "type": "Byte",
@@ -1375,7 +1375,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "HeroAnimSets",
     "storage": "var",
     "type": "array[0..3, 0..43] of Word",
@@ -1383,7 +1383,7 @@
     "size": 352
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "HeroAnimTab",
     "storage": "var",
     "type": "array[0..43] of Word",
@@ -1391,7 +1391,7 @@
     "size": 88
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "segscr",
     "storage": "var",
     "type": "array[1..20] of Word",
@@ -1399,7 +1399,7 @@
     "size": 40
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "AnimDefs",
     "storage": "var",
     "type": "^AnimArr",
@@ -1407,7 +1407,7 @@
     "size": 4
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "EventSpawned",
     "storage": "var",
     "type": "^TileFlags",
@@ -1415,7 +1415,7 @@
     "size": 4
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ActorUsed",
     "storage": "var",
     "type": "array[0..47] of Byte",
@@ -1423,7 +1423,7 @@
     "size": 48
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SavedBlockUsed",
     "storage": "var",
     "type": "array[0..15] of Boolean",
@@ -1431,7 +1431,7 @@
     "size": 16
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SavedBlockPtr",
     "storage": "var",
     "type": "array[0..15] of Pointer",
@@ -1439,7 +1439,7 @@
     "size": 64
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BlockMask",
     "storage": "var",
     "type": "array[0..255] of array[0..7] of Byte",
@@ -1447,7 +1447,7 @@
     "size": 2048
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlatformActor",
     "storage": "var",
     "type": "Integer",
@@ -1455,7 +1455,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DifficultyLevel",
     "storage": "var",
     "type": "Byte",
@@ -1463,7 +1463,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerY",
     "storage": "var",
     "type": "Integer",
@@ -1471,7 +1471,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ScrollDX",
     "storage": "var",
     "type": "Integer",
@@ -1479,7 +1479,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ScrollDY",
     "storage": "var",
     "type": "Integer",
@@ -1487,7 +1487,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SpritePassLast",
     "storage": "var",
     "type": "Word",
@@ -1495,7 +1495,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerScore",
     "storage": "var",
     "type": "Longint",
@@ -1503,7 +1503,7 @@
     "size": 4
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "EnemyPctShown",
     "storage": "var",
     "type": "Integer",
@@ -1511,7 +1511,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ItemPctShown",
     "storage": "var",
     "type": "Integer",
@@ -1519,7 +1519,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "EnemyPct",
     "storage": "var",
     "type": "Integer",
@@ -1527,7 +1527,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ItemPct",
     "storage": "var",
     "type": "Integer",
@@ -1535,7 +1535,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PerfectBonus",
     "storage": "var",
     "type": "Integer",
@@ -1543,7 +1543,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "TimeBonus",
     "storage": "var",
     "type": "Integer",
@@ -1551,7 +1551,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "CamMode",
     "storage": "var",
     "type": "Integer",
@@ -1559,7 +1559,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SfxLevelDone",
     "storage": "var",
     "type": "Byte",
@@ -1567,7 +1567,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdX",
     "storage": "var",
     "type": "Integer",
@@ -1575,7 +1575,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdY",
     "storage": "var",
     "type": "Integer",
@@ -1583,7 +1583,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "Crouching",
     "storage": "var",
     "type": "Boolean",
@@ -1591,7 +1591,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdAnimLeft",
     "storage": "var",
     "type": "Byte",
@@ -1599,7 +1599,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BirdAnimRight",
     "storage": "var",
     "type": "Byte",
@@ -1607,7 +1607,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerFrame",
     "storage": "var",
     "type": "Word",
@@ -1615,7 +1615,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "TallyTicks",
     "storage": "var",
     "type": "Integer",
@@ -1623,7 +1623,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "TallyPhase",
     "storage": "var",
     "type": "Word",
@@ -1631,7 +1631,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SfxTally",
     "storage": "var",
     "type": "Byte",
@@ -1639,7 +1639,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "HurtTimer",
     "storage": "var",
     "type": "Integer",
@@ -1647,7 +1647,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "PlayerCol",
     "storage": "var",
     "type": "Integer",
@@ -1655,7 +1655,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ShieldOneHitAnim",
     "storage": "var",
     "type": "Byte",
@@ -1663,7 +1663,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "ShieldAnim",
     "storage": "var",
     "type": "Byte",
@@ -1671,7 +1671,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "HeroSpeedX",
     "storage": "var",
     "type": "Integer",
@@ -1679,7 +1679,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "SparkFirstFrame",
     "storage": "var",
     "type": "Byte",
@@ -1687,7 +1687,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameOffX",
     "storage": "var",
     "type": "array[0..292] of Byte",
@@ -1695,7 +1695,7 @@
     "size": 293
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "FrameOffY",
     "storage": "var",
     "type": "array[0..292] of Byte",
@@ -1703,7 +1703,7 @@
     "size": 293
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "MacroNo",
     "storage": "var",
     "type": "Integer",
@@ -1711,7 +1711,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SoundReady",
     "storage": "const",
     "type": "Boolean",
@@ -1722,28 +1722,28 @@
   "main_attributes": "discardable",
   "pad_attributes": "discardable",
   "statements": [
-   "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-   "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-   "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-   "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-   "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-   "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-   "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+   "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+   "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+   "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+   "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+   "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+   "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+   "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
    "LibUse.Exercise;",
-   "U6_3CD7.LastLevel := 80;",
-   "U6_3CD7.LastWorld := 80;",
-   "U6B.DriverLoaded := False;"
+   "Globals.LastLevel := 80;",
+   "Globals.LastWorld := 80;",
+   "Audio.DriverLoaded := False;"
   ],
   "stubs": [
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "routines": []
    }
   ]
  },
  "objects": [
   "src/MASIASM.ASM",
-  "src/U6_0994.ASM"
+  "src/BACKGRND.ASM"
  ],
  "bind": [
   {
@@ -1964,5 +1964,5 @@
    "length": 364
   }
  ],
- "comment": "U5 skeleton Unit types and data are declared in src; the unit data rows are DS anchors in harness.data. Empty stub U7A: the real U6_0994 uses U7A (link order only, no reference)."
+ "comment": "Game skeleton Unit types and data are declared in src; the unit data rows are DS anchors in harness.data. Empty stub Scenes: the real Backgrnd uses Scenes (link order only, no reference)."
 }

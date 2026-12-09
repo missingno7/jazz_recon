@@ -1,4 +1,4 @@
-"""Proof for the Jazz unit U4 (JAZZ.EXE 4:0513-12CD: planet approach screen).
+"""Proof for the Jazz unit Approach (JAZZ.EXE 4:0513-12CD: planet approach screen).
 
     python tools/prove_u4.py [--work DIR] [--files DIR]
 """
@@ -54,7 +54,7 @@ def main():
             else:
                 bind.append(Binding(bseg, boff, n, oseg, ooff))
     ranges = [(f'4:{off:04X}', f'4:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U4.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Approach.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

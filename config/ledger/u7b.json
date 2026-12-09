@@ -6,52 +6,52 @@
   ],
   "entries": [
     {
-      "name": "U7B.SetTextMode",
+      "name": "VMode.SetTextMode",
       "oracle": "7:38C6",
       "length": 83,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     },
     {
-      "name": "U7B.SetMode13",
+      "name": "VMode.SetMode13",
       "oracle": "7:3919",
       "length": 58,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     },
     {
-      "name": "U7B.ProgramModeXAlt",
+      "name": "VMode.ProgramModeXAlt",
       "oracle": "7:3953",
       "length": 37,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     },
     {
-      "name": "U7B.SetModeX",
+      "name": "VMode.SetModeX",
       "oracle": "7:3978",
       "length": 95,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     },
     {
-      "name": "U7B.UnchainMode13",
+      "name": "VMode.UnchainMode13",
       "oracle": "7:39D7",
       "length": 84,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     },
     {
-      "name": "U7B.SetUpVideoMode",
+      "name": "VMode.SetUpVideoMode",
       "oracle": "7:3A2B",
       "length": 77,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7B.PAS"
+      "source": "src/VMODE.PAS"
     }
   ]
 }

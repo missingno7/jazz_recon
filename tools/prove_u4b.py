@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U4B (JAZZ.EXE 4:12CE-2BFE: in-game menu, save/load, greetings).
+"""Proof for the Jazz unit InGame (JAZZ.EXE 4:12CE-2BFE: in-game menu, save/load, greetings).
 
-Builds probes/harness/u4b.json (src/U4B.PAS at 4:12CE, typed const DS:02B4, unit variables at DS:3000-3005; real
-units U6_2CB1, U6_3CD7, U7_38A2, U4E (+MASI), stubs for U6B, U7_3530, U1C) and compares every routine strictly (tools/compare.py). System is bound as a whole.
+Builds probes/harness/u4b.json (src/INGAME.PAS at 4:12CE, typed const DS:02B4, unit variables at DS:3000-3005; real
+units Vga, Globals, MacroJoy, DrvLoad (+MASI), stubs for Audio, Keyboard, Clock) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4b.py [--work DIR] [--files DIR]
 """
@@ -59,7 +59,7 @@ def main():
     dos = next(m for m in mods if m['name'].upper() == 'DOS' and m['kind'] == 'CODE')
     bind.append(Binding(dos['seg'], dos['start'], dos['length'], 7, 0x3AEA))
     ranges = [(f'4:{off:04X}', f'4:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U4B.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'InGame.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

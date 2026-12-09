@@ -1,6 +1,6 @@
-"""Proof for the Jazz unit U9 (JAZZ.EXE 9:0002-21DA: actor/sprite helpers).
+"""Proof for the Jazz unit ShotFx (JAZZ.EXE 9:0002-21DA: actor/sprite helpers).
 
-Builds probes/harness/u9.json (src/U9.PAS at 9:0002; the real units src/U4D.PAS, src/U6_3CD7.PAS and src/U7B.PAS own the
+Builds probes/harness/u9.json (src/SHOTFX.PAS at 9:0002; the real units src/ANIMS.PAS, src/GLOBALS.PAS and src/VMODE.PAS own the
 foreign symbols) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u9.py [--work DIR] [--files DIR]
@@ -43,14 +43,14 @@ def main():
     sysm = next(m for m in mods if m['name'].upper() == 'SYSTEM' and m['kind'] == 'CODE')
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
-    # U4D (landed, proven by tools/prove_u4d.py) is bound as a whole when it is identical in this build
-    u4d = next(m for m in mods if m['name'].upper() == 'U4D' and m['kind'] == 'CODE')
+    # Anims (landed, proven by tools/prove_u4d.py) is bound as a whole when it is identical in this build
+    u4d = next(m for m in mods if m['name'].upper() == 'ANIMS' and m['kind'] == 'CODE')
     bind.append(Binding(u4d['seg'], u4d['start'], u4d['length'], 4, 0x3756))
-    # U6_2CB1.MoveBytes (landed, proven by tools/prove_u6_2cb1.py at 6:2683): bound when identical in this build
+    # Vga.MoveBytes (landed, proven by tools/prove_u6_2cb1.py at 6:2683): bound when identical in this build
     mb = pubs['MOVEBYTES'][0]
     bind.append(Binding(mb[0], mb[1], 28, 6, 0x2683))
     ranges = [(f'9:{off:04X}', f'9:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U9.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'ShotFx.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

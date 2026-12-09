@@ -1,5 +1,35 @@
 # Unit map of HH94 JAZZ.EXE, code segments 1-9
 
+**Unit names.** The original file names are not known. The address-based working names used until 2026-12-09 (and still
+used below, in the numbered docs, and as lowercase proof ids such as `tools/prove_u5.py`) were replaced by names of ours
+that state the responsibility (tier IMPL, never evidence of the original spelling):
+
+| Working name | Unit now | Responsibility |
+|---|---|---|
+| U1A | Loader | program start and exit plus loading of level, blocks, sprites, fonts and panel; StartLevel |
+| U1B | Snapshot | writes the screen as SCREEN-n.LBM; one routine |
+| U1C | Clock | INT 8 handler: tick counters, clock of the level, music polling |
+| U2 | Menus | title and menus, options, high scores, episode flow, demos, endings |
+| U3 | Bonus | the bonus stage, complete and self-contained |
+| U4 | Approach | planet approach screen (ShowApproach) |
+| U4A | SprComp | compilers that turn sprites and glyphs into machine code; bitmap scaler |
+| U4B | InGame | in-game menu and save / load slots |
+| U4C | Panel | status panel: digits, energy bar, weapon picture |
+| U4D | Anims | animation chains: queueing them and overlap tests |
+| U4E | DrvLoad | finds and loads the sound card driver (SOUNDCRD.INF, MDRV*.MUS) |
+| U5 | Game | the level: main loop, hero, pickups, frame drawing, results, cheats |
+| U6A | U6A | RLE chunk reader and planar rectangle copy |
+| U6B | Audio | sound effects and songs, music calls |
+| U6_0994 | Backgrnd | background: palette animation, full redraw, edge strips on scrolling; its .ASM takes the same name |
+| U6_2CB1 | Vga | VGA helpers: retrace, planes, page start, palette, fades |
+| U6_3CD7 | Globals | shared types, constants and variables, checked file access, Fatal |
+| U7A | Scenes | .0SC scene player with the fonts, text and picture decoding it is made of |
+| U7B | VMode | video mode switching |
+| U7_3530 | Keyboard | INT 9 handler, key table, key assignment |
+| U7_38A2 | MacroJoy | MACRO.n demo recording / playback and joystick polling |
+| U8 | Actors | per-frame update of enemies, pickups, platforms, bosses; start of the level end |
+| U9 | ShotFx | shots, hero damage, effects and sparks, actor spawning |
+
 Worker unitmap, 2026-12-09. Data: `research/data/unitmap.csv` (one row per unit or object range, all bytes of
 segs 1-9 including the 2-byte segment headers), `research/data/routines.csv` (492 routines; a routine's start
 includes the string-literal pool BP7 emits in front of it). Tools (in `research/unitmap/`): `analyze.py`

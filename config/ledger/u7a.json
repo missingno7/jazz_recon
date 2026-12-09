@@ -6,228 +6,228 @@
   ],
   "entries": [
     {
-      "name": "U7A.UnpackDeltaAbove",
+      "name": "Scenes.UnpackDeltaAbove",
       "oracle": "7:0002",
       "length": 124,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.UnpackDelta",
+      "name": "Scenes.UnpackDelta",
       "oracle": "7:007E",
       "length": 100,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.UnpackRle",
+      "name": "Scenes.UnpackRle",
       "oracle": "7:00E2",
       "length": 53,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.UnpackRleAbove",
+      "name": "Scenes.UnpackRleAbove",
       "oracle": "7:0117",
       "length": 134,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.StartDriver",
+      "name": "Scenes.StartDriver",
       "oracle": "7:019D",
       "length": 69,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.StopDriver",
+      "name": "Scenes.StopDriver",
       "oracle": "7:01E2",
       "length": 32,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.LoadPage",
+      "name": "Scenes.LoadPage",
       "oracle": "7:0202",
       "length": 899,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.PlaySlot",
+      "name": "Scenes.PlaySlot",
       "oracle": "7:0585",
       "length": 871,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.ScanSlots",
+      "name": "Scenes.ScanSlots",
       "oracle": "7:08EC",
       "length": 196,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.BlitImage",
+      "name": "Scenes.BlitImage",
       "oracle": "7:09B0",
       "length": 170,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawGlyphColor",
+      "name": "Scenes.DrawGlyphColor",
       "oracle": "7:0A5A",
       "length": 74,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawGlyphKey",
+      "name": "Scenes.DrawGlyphKey",
       "oracle": "7:0AA4",
       "length": 71,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawGlyphAdd",
+      "name": "Scenes.DrawGlyphAdd",
       "oracle": "7:0AEB",
       "length": 76,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DecodeMacros",
+      "name": "Scenes.DecodeMacros",
       "oracle": "7:0B37",
       "length": 1362,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.EncodeText",
+      "name": "Scenes.EncodeText",
       "oracle": "7:1089",
       "length": 850,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.TextWidth",
+      "name": "Scenes.TextWidth",
       "oracle": "7:13DB",
       "length": 184,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.ExpandText",
+      "name": "Scenes.ExpandText",
       "oracle": "7:1493",
       "length": 454,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawText",
+      "name": "Scenes.DrawText",
       "oracle": "7:1659",
       "length": 570,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawTextKey",
+      "name": "Scenes.DrawTextKey",
       "oracle": "7:1893",
       "length": 217,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.DrawTextAligned",
+      "name": "Scenes.DrawTextAligned",
       "oracle": "7:196C",
       "length": 933,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.NextTextLine",
+      "name": "Scenes.NextTextLine",
       "oracle": "7:1D11",
       "length": 73,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.ClearFont",
+      "name": "Scenes.ClearFont",
       "oracle": "7:1D5A",
       "length": 51,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.ShiftFont",
+      "name": "Scenes.ShiftFont",
       "oracle": "7:1D8D",
       "length": 273,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.LoadFont",
+      "name": "Scenes.LoadFont",
       "oracle": "7:1E9E",
       "length": 596,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.LeavePage",
+      "name": "Scenes.LeavePage",
       "oracle": "7:20F2",
       "length": 45,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.RevealPage",
+      "name": "Scenes.RevealPage",
       "oracle": "7:211F",
       "length": 285,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.RunPage",
+      "name": "Scenes.RunPage",
       "oracle": "7:223C",
       "length": 3547,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     },
     {
-      "name": "U7A.PlayScene",
+      "name": "Scenes.PlayScene",
       "oracle": "7:3017",
       "length": 569,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7A.PAS"
+      "source": "src/SCENES.PAS"
     }
   ]
 }

@@ -79,7 +79,7 @@ Landed units (real sources, never stub them): {landed} (stock Crt/Dos/System fro
 Foreign symbols: owner from research/data/unitmap.csv, names and types from kb/ (`kb.py loc`). Source form
 (COMMON.md 'Source form', COMPILER.md BP-FORM, BP-HANDASM): match compiled code in Pascal; asm needs hard evidence
 (capsule 'source form' line: frameless, Pascal-never instruction, 66h/67h prefix) or a failed Pascal trial;
-deliver.json 'forms' rows for every routine holding asm. Shared globals (src/U6_3CD7.PAS etc.): edit a copy in
+deliver.json 'forms' rows for every routine holding asm. Shared globals (src/GLOBALS.PAS etc.): edit a copy in
 your directory; name new variables after their DS offset (B_E1FE) or give a real name to an existing offset-named
 one; the integrator merges copies with tools/varmerge.py, so never move or resize other declarations. KB rows: a
 nested routine's name is its plain identifier with "nested in Parent (static link)" in the signature.

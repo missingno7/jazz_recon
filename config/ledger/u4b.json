@@ -6,108 +6,108 @@
   ],
   "entries": [
     {
-      "name": "U4B.WriteSaveFile",
+      "name": "InGame.WriteSaveFile",
       "oracle": "4:12CE",
       "length": 889,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.ReadSaveFile",
+      "name": "InGame.ReadSaveFile",
       "oracle": "4:1647",
       "length": 982,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.RestoreStrip",
+      "name": "InGame.RestoreStrip",
       "oracle": "4:1A1D",
       "length": 139,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.DrawText",
+      "name": "InGame.DrawText",
       "oracle": "4:1AA8",
       "length": 358,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.FillRect",
+      "name": "InGame.FillRect",
       "oracle": "4:1C0E",
       "length": 78,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.Bevel",
+      "name": "InGame.Bevel",
       "oracle": "4:1C5C",
       "length": 261,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.OpenBox",
+      "name": "InGame.OpenBox",
       "oracle": "4:1D61",
       "length": 247,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.MenuInput",
+      "name": "InGame.MenuInput",
       "oracle": "4:1E58",
       "length": 312,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.VolumeBar",
+      "name": "InGame.VolumeBar",
       "oracle": "4:1F90",
       "length": 145,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.ShowGreetings",
+      "name": "InGame.ShowGreetings",
       "oracle": "4:2021",
       "length": 287,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.GameMenu",
+      "name": "InGame.GameMenu",
       "oracle": "4:2140",
       "length": 1345,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.SlotMenu.Blink",
+      "name": "InGame.SlotMenu.Blink",
       "oracle": "4:2681",
       "length": 181,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     },
     {
-      "name": "U4B.SlotMenu",
+      "name": "InGame.SlotMenu",
       "oracle": "4:2736",
       "length": 1225,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4B.PAS"
+      "source": "src/INGAME.PAS"
     }
   ]
 }

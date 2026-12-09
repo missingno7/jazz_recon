@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U7_3530 (JAZZ.EXE 7:3250-353E: keyboard INT 9 handlers, key tables, volume keys).
+"""Proof for the Jazz unit Keyboard (JAZZ.EXE 7:3250-353E: keyboard INT 9 handlers, key tables, volume keys).
 
-Builds probes/harness/u7_3530.json (src/U7_3530.PAS at 7:3250, DS:0796-0798, vars 3DD4-3E41; real units U1C, U7_38A2,
-U6_3CD7; U6B and MASI are harness stubs) and compares every routine strictly. System bound as a whole.
+Builds probes/harness/u7_3530.json (src/KEYBOARD.PAS at 7:3250, DS:0796-0798, vars 3DD4-3E41; real units Clock, MacroJoy,
+Globals; Audio and MASI are harness stubs) and compares every routine strictly. System bound as a whole.
 
     python tools/prove_u7_3530.py [--work DIR] [--files DIR]
 """
@@ -42,7 +42,7 @@ def main():
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'{h.seg}:{off:04X}', f'{OSEG}:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U7_3530.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Keyboard.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

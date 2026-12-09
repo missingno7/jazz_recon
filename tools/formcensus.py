@@ -13,7 +13,7 @@ census only says where asm is certain. Hard evidence, each PROVEN:
     research/formcorpus/PASPROBE.PAS built by the pinned BPC with line numbers (asm-block lines vs Pascal lines).
 Without hard evidence the routine is matched in Pascal first; asm only after a recorded failed Pascal trial
 (tools/integrate.py checks this). A statistical shape score was tried and rejected: naive Bayes over instruction
-bigrams reached 98-99% on held-out TV units but flagged byte-matched Jazz Pascal (U4D) as asm, and missed most
+bigrams reached 98-99% on held-out TV units but flagged byte-matched Jazz Pascal (Anims) as asm, and missed most
 asm once unseen bigrams were made neutral - Jazz idioms differ from Turbo Vision's.
 """
 from __future__ import annotations

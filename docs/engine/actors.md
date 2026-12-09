@@ -1,7 +1,7 @@
 # Actors (enemies, pickups, platforms, bosses)
 
-Source: U8 (`UpdateActors` and the routines it dispatches to), U5 (activation, contact, pickups), U9 (shots, sparks),
-U1A (`LoadLevel`), types in U6_3CD7. PROVEN = read from the matched code; COMM = community name; other labels inline.
+Source: Actors (`UpdateActors` and the routines it dispatches to), Game (activation, contact, pickups), ShotFx (shots, sparks),
+Loader (`LoadLevel`), types in Globals. PROVEN = read from the matched code; COMM = community name; other labels inline.
 
 ## Units
 
@@ -42,7 +42,7 @@ Order of work inside one slot (`UpdateActors`):
 `RandSeed` := 0 at level start: all randomness is a function of the frame history (and of the starting `FrameParity`), which the
 demo macros rely on. Wall clock enters in one place: itRoller slows down on `Ticks and $7F = 0`.
 Consumers here: `Random(31)` per started actor (animation step), itStoneRain, itDevonShip debris, boss shakes and
-explosions, itDevanBoss, itHomer start, itWhirlBoss bubbles, itOrbiter bubbles; in U9 spark bursts and spread shots.
+explosions, itDevanBoss, itHomer start, itWhirlBoss bubbles, itOrbiter bubbles; in ShotFx spark bursts and spread shots.
 
 ## Level event and live actor
 

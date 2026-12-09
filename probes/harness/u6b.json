@@ -1,12 +1,12 @@
 {
- "comment": "Jazz unit U6B placed at 6:2CDD (sound/music; typed consts DS:092C-0A5B, variables 6912-78A7). MASI, U4E and U6_3CD7 (with U7B, Dos) are the real landed units. Crt/System are stock.",
- "unit": "U6B",
+ "comment": "Jazz unit Audio placed at 6:2CDD (sound/music; typed consts DS:092C-0A5B, variables 6912-78A7). MASI, DrvLoad and Globals (with VMode, Dos) are the real landed units. Crt/System are stock.",
+ "unit": "Audio",
  "sources": [
-  "src/U6B.PAS",
-  "src/U4E.PAS",
+  "src/AUDIO.PAS",
+  "src/DRVLOAD.PAS",
   "src/MASI.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -23,18 +23,18 @@
   }
  ],
  "ds_order": [
-  "U6B",
-  "U4E",
+  "Audio",
+  "DrvLoad",
   "MASI",
-  "U6_3CD7",
-  "U7B",
+  "Globals",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkSfx",
    "storage": "const",
    "type": "array[0..287] of Byte",
@@ -42,7 +42,7 @@
    "size": 288
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MusicVolume",
    "storage": "const",
    "type": "Byte",
@@ -50,7 +50,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
@@ -58,7 +58,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "DriverLoaded",
    "storage": "const",
    "type": "Boolean",
@@ -66,7 +66,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
@@ -74,7 +74,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -82,7 +82,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SongLoaded",
    "storage": "const",
    "type": "Boolean",
@@ -90,7 +90,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SfxLoaded",
    "storage": "const",
    "type": "Boolean",
@@ -98,7 +98,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MenuSfxLoaded",
    "storage": "const",
    "type": "Boolean",
@@ -106,7 +106,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Song",
    "storage": "var",
    "type": "array[0..43] of Byte",
@@ -114,7 +114,7 @@
    "size": 44
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Cfg",
    "storage": "var",
    "type": "array[0..67] of Byte",
@@ -122,7 +122,7 @@
    "size": 68
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Info",
    "storage": "var",
    "type": "Pointer",
@@ -130,7 +130,7 @@
    "size": 4
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "CurSong",
    "storage": "var",
    "type": "string[8]",
@@ -138,7 +138,7 @@
    "size": 9
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MenuMoveSmp",
    "storage": "var",
    "type": "array[0..95] of Byte",
@@ -146,7 +146,7 @@
    "size": 96
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MenuSelectSmp",
    "storage": "var",
    "type": "array[0..95] of Byte",
@@ -154,7 +154,7 @@
    "size": 96
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Sfx",
    "storage": "var",
    "type": "array[0..3071] of Byte",
@@ -162,7 +162,7 @@
    "size": 3072
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Handles",
    "storage": "var",
    "type": "array[0..32] of Word",
@@ -170,7 +170,7 @@
    "size": 66
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "LoadResult",
    "storage": "var",
    "type": "Integer",
@@ -178,7 +178,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "NameBuf",
    "storage": "var",
    "type": "string",
@@ -186,7 +186,7 @@
    "size": 256
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "VoiceCount",
    "storage": "var",
    "type": "Integer",
@@ -194,7 +194,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "NextVoice",
    "storage": "var",
    "type": "Word",
@@ -202,7 +202,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MenuSongOn",
    "storage": "var",
    "type": "Boolean",
@@ -210,7 +210,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SongName",
    "storage": "var",
    "type": "string",
@@ -218,7 +218,7 @@
    "size": 256
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
@@ -226,7 +226,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkBase",
    "storage": "var",
    "type": "Word",
@@ -234,7 +234,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkStep",
    "storage": "var",
    "type": "Word",
@@ -242,7 +242,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkPhase",
    "storage": "var",
    "type": "Word",
@@ -250,7 +250,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkShift",
    "storage": "var",
    "type": "Word",
@@ -258,7 +258,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkTicks",
    "storage": "var",
    "type": "Integer",
@@ -266,7 +266,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpkFreq",
    "storage": "var",
    "type": "Word",
@@ -274,7 +274,7 @@
    "size": 2
   },
   {
-   "unit": "U4E",
+   "unit": "DrvLoad",
    "name": "CardName",
    "storage": "var",
    "type": "string[8]",
@@ -282,7 +282,7 @@
    "size": 9
   },
   {
-   "unit": "U4E",
+   "unit": "DrvLoad",
    "name": "CardImage",
    "storage": "var",
    "type": "Pointer",
@@ -290,7 +290,7 @@
    "size": 4
   },
   {
-   "unit": "U4E",
+   "unit": "DrvLoad",
    "name": "CardBlock",
    "storage": "var",
    "type": "Pointer",
@@ -298,7 +298,7 @@
    "size": 4
   },
   {
-   "unit": "U4E",
+   "unit": "DrvLoad",
    "name": "DriverImage",
    "storage": "var",
    "type": "Pointer",
@@ -306,7 +306,7 @@
    "size": 4
   },
   {
-   "unit": "U4E",
+   "unit": "DrvLoad",
    "name": "DriverBlock",
    "storage": "var",
    "type": "Pointer",
@@ -314,7 +314,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SinTab",
    "storage": "const",
    "type": "array[0..1023] of Integer",
@@ -322,7 +322,7 @@
    "size": 2048
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
@@ -330,7 +330,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SfxRate",
    "storage": "var",
    "type": "array[1..32] of Word",
@@ -338,7 +338,7 @@
    "size": 64
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "EpisodeNo",
    "storage": "var",
    "type": "Integer",
@@ -346,7 +346,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SongSpeed",
    "storage": "var",
    "type": "array[0..2] of Byte",
@@ -354,7 +354,7 @@
    "size": 3
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SfxName",
    "storage": "var",
    "type": "array[1..32] of string[8]",
@@ -403,34 +403,34 @@
   }
  ],
  "retain": [
-  "U6B.UnloadDriver",
-  "U6B.SetVoicesGame",
-  "U6B.SetVoicesMenu",
-  "U6B.LoadSfxFile",
-  "U6B.StepSpeakerSfx",
-  "U6B.PlaySfx",
-  "U6B.PlaySfxPan",
-  "U6B.FreeSfx",
-  "U6B.FreeSong",
-  "U6B.LoadSong",
-  "U6B.LoadSfx",
-  "U6B.StartSong",
-  "U6B.StopSound",
-  "U6B.ShutdownSound",
-  "U6B.LoadMenuSfx",
-  "U6B.FreeMenuSfx",
-  "U6B.PlayMenuSfx"
+  "Audio.UnloadDriver",
+  "Audio.SetVoicesGame",
+  "Audio.SetVoicesMenu",
+  "Audio.LoadSfxFile",
+  "Audio.StepSpeakerSfx",
+  "Audio.PlaySfx",
+  "Audio.PlaySfxPan",
+  "Audio.FreeSfx",
+  "Audio.FreeSong",
+  "Audio.LoadSong",
+  "Audio.LoadSfx",
+  "Audio.StartSong",
+  "Audio.StopSound",
+  "Audio.ShutdownSound",
+  "Audio.LoadMenuSfx",
+  "Audio.FreeMenuSfx",
+  "Audio.PlayMenuSfx"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "LibUse.Exercise;"
  ]
 }

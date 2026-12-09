@@ -6,132 +6,132 @@
   ],
   "entries": [
     {
-      "name": "U9.CellFree",
+      "name": "ShotFx.CellFree",
       "oracle": "9:0002",
       "length": 84,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.HurtHero",
+      "name": "ShotFx.HurtHero",
       "oracle": "9:0056",
       "length": 364,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnActor",
+      "name": "ShotFx.SpawnActor",
       "oracle": "9:01C2",
       "length": 226,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnFxRise",
+      "name": "ShotFx.SpawnFxRise",
       "oracle": "9:02A4",
       "length": 79,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnFxSprite",
+      "name": "ShotFx.SpawnFxSprite",
       "oracle": "9:02F3",
       "length": 88,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnFxHold",
+      "name": "ShotFx.SpawnFxHold",
       "oracle": "9:034B",
       "length": 91,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnFxOnce",
+      "name": "ShotFx.SpawnFxOnce",
       "oracle": "9:03A6",
       "length": 91,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnFxLoop",
+      "name": "ShotFx.SpawnFxLoop",
       "oracle": "9:0401",
       "length": 91,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.UpdateFx",
+      "name": "ShotFx.UpdateFx",
       "oracle": "9:045C",
       "length": 1063,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.SpawnSpark",
+      "name": "ShotFx.SpawnSpark",
       "oracle": "9:0883",
       "length": 158,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.UpdateSparks",
+      "name": "ShotFx.UpdateSparks",
       "oracle": "9:0921",
       "length": 242,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.ShotAim.FindFreeShot",
+      "name": "ShotFx.ShotAim.FindFreeShot",
       "oracle": "9:0A13",
       "length": 53,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.ShotAim",
+      "name": "ShotFx.ShotAim",
       "oracle": "9:0A48",
       "length": 757,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.FireShot.FindFreeShot",
+      "name": "ShotFx.FireShot.FindFreeShot",
       "oracle": "9:0D3D",
       "length": 53,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.FireShot",
+      "name": "ShotFx.FireShot",
       "oracle": "9:0D72",
       "length": 1744,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     },
     {
-      "name": "U9.UpdateShots",
+      "name": "ShotFx.UpdateShots",
       "oracle": "9:1442",
       "length": 3481,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U9.PAS"
+      "source": "src/SHOTFX.PAS"
     }
   ]
 }

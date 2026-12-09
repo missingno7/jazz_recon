@@ -52,7 +52,7 @@ type
   { Sample header, 60h bytes: the body of a DSMP chunk as stored in PSM files (STRONG, ProTracker Studio Module notes),
     followed by the 8-bit delta-coded sample data in the file. After loading, Data and PlayRate are runtime fields.
     Data overlays file bytes: a pointer to the sample (MasiMode 0, 1), the card memory handle (mode 2) or -1 (none).
-    Jazz builds its sound effect samples by hand (U6B.LoadSfxFile): Mode 7, Volume 40h, Reserved[2] = FFh. }
+    Jazz builds its sound effect samples by hand (Audio.LoadSfxFile): Mode 7, Volume 40h, Reserved[2] = FFh. }
   TMasiSample = record
     Flags: Byte;                     { bit 4 set: the data is not delta coded (Jazz effects set 10h) }
     FileName: array[0..7] of Char;
@@ -74,7 +74,7 @@ type
 
   PMasiConfig = ^TMasiConfig;
   { Driver configuration, 44h bytes: the parameter block that SETUP.EXE stores in the card driver file (LoadSoundCard
-    copies it from the file, U4E) plus the buffer fields InitDriver adds. Card specific; for the Sound Blaster driver
+    copies it from the file, DrvLoad) plus the buffer fields InitDriver adds. Card specific; for the Sound Blaster driver
     (MDRV004D) STRONG: +18h port (220h), +1Ch IRQ, +28h DMA channel, +30h mixing rate in Hz (SETUP.INT quality rates
     44100, 32100, 20100, 12100), +3Ch DosSize 7000h. The other drivers keep their settings elsewhere (all zero). }
   TMasiConfig = record
@@ -89,7 +89,7 @@ type
   PMasiInfo = ^TMasiInfo;
   { The player state record of the MLPR module (5Ch bytes at MLPR+160h; GetDriverInfo returns it). StartPsm fills +04h
     channel count, +08h song data, +0Ch pattern list, +10h sample table, +14h work block, +18h OPL data; the driver
-    owns the rest. Unknown00[0] is a status byte the song player updates (U7_3530 reads it for the music key). }
+    owns the rest. Unknown00[0] is a status byte the song player updates (Keyboard reads it for the music key). }
   TMasiInfo = record
     Unknown00: array[$00..$4F] of Byte;
     DosBuf1: Pointer;                { 400h-byte DOS buffer allocated by InitDriver }
@@ -304,7 +304,7 @@ begin
   LoadDosFile := P;
 end;
 
-{ Starts the driver pair loaded by U4E (Mlpr = MDRV000D image, Card = card module image): creates a writable alias
+{ Starts the driver pair loaded by DrvLoad (Mlpr = MDRV000D image, Card = card module image): creates a writable alias
   of the object's code segment (CodeAlias) and executable aliases of both images, allocates Cfg.DosSize bytes of DOS
   memory, runs DriverSetup (which returns the card class, stored in MasiMode), then allocates the two DOS buffers of
   the player state record and calls DrvFn21. Returns -2 when DOS memory is exhausted; otherwise the result of

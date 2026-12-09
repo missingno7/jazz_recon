@@ -1,12 +1,12 @@
 {
- "comment": "Jazz unit U7_3530 placed at 7:3250. Real: U1C, U7_38A2, U6_3CD7 (+U7B). Stubs U6B, MASI stand for unreconstructed/object-linked owners (harness only). Dos/Crt/System are stock.",
- "unit": "U7_3530",
+ "comment": "Jazz unit Keyboard placed at 7:3250. Real: Clock, MacroJoy, Globals (+VMode). Stubs Audio, MASI stand for unreconstructed/object-linked owners (harness only). Dos/Crt/System are stock.",
+ "unit": "Keyboard",
  "sources": [
-  "src/U7_3530.PAS",
-  "src/U1C.PAS",
-  "src/U7_38A2.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/KEYBOARD.PAS",
+  "src/CLOCK.PAS",
+  "src/MACROJOY.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/DOSUSE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
@@ -31,7 +31,7 @@
  ],
  "stubs": [
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "routines": [
     {
      "declaration": "procedure StopSound",
@@ -66,11 +66,11 @@
   }
  ],
  "ds_order": [
-  "U7_3530",
-  "U1C",
-  "U7_38A2",
-  "U6B",
-  "U6_3CD7",
+  "Keyboard",
+  "Clock",
+  "MacroJoy",
+  "Audio",
+  "Globals",
   "Dos",
   "DosUse",
   "Crt",
@@ -79,7 +79,7 @@
  ],
  "data": [
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "KeyPressed",
    "storage": "const",
    "type": "Boolean",
@@ -87,7 +87,7 @@
    "size": 1
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "B_0797",
    "storage": "const",
    "type": "Boolean",
@@ -95,7 +95,7 @@
    "size": 1
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "ChainOld",
    "storage": "const",
    "type": "Boolean",
@@ -103,7 +103,7 @@
    "size": 1
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "LastKey",
    "storage": "var",
    "type": "Byte",
@@ -111,7 +111,7 @@
    "size": 1
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "KeyCfg",
    "storage": "var",
    "type": "array[0..7] of Byte",
@@ -119,7 +119,7 @@
    "size": 8
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "Keys",
    "storage": "var",
    "type": "array[0..95] of Byte",
@@ -127,7 +127,7 @@
    "size": 96
   },
   {
-   "unit": "U7_3530",
+   "unit": "Keyboard",
    "name": "OldInt9",
    "storage": "var",
    "type": "Pointer",
@@ -135,7 +135,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimerOn",
    "storage": "const",
    "type": "Boolean",
@@ -143,7 +143,7 @@
    "size": 1
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Ticks",
    "storage": "var",
    "type": "Longint",
@@ -151,7 +151,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "ChainCount",
    "storage": "var",
    "type": "Word",
@@ -159,7 +159,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SubSecond",
    "storage": "var",
    "type": "Integer",
@@ -167,7 +167,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "TimeLeft",
    "storage": "var",
    "type": "Integer",
@@ -175,7 +175,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SavedTimeLeft",
    "storage": "var",
    "type": "Integer",
@@ -183,7 +183,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "SavedSubSecond",
    "storage": "var",
    "type": "Integer",
@@ -191,7 +191,7 @@
    "size": 2
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Accum",
    "storage": "var",
    "type": "Longint",
@@ -199,7 +199,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "Period",
    "storage": "var",
    "type": "Longint",
@@ -207,7 +207,7 @@
    "size": 4
   },
   {
-   "unit": "U1C",
+   "unit": "Clock",
    "name": "OldInt8",
    "storage": "var",
    "type": "Pointer",
@@ -215,7 +215,7 @@
    "size": 4
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyOn",
    "storage": "var",
    "type": "Boolean",
@@ -223,7 +223,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyX",
    "storage": "var",
    "type": "Integer",
@@ -231,7 +231,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyY",
    "storage": "var",
    "type": "Integer",
@@ -239,7 +239,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyDirX",
    "storage": "var",
    "type": "Integer",
@@ -247,7 +247,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyDirY",
    "storage": "var",
    "type": "Integer",
@@ -255,7 +255,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyCount",
    "storage": "var",
    "type": "Integer",
@@ -263,7 +263,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMinX",
    "storage": "var",
    "type": "Integer",
@@ -271,7 +271,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMaxX",
    "storage": "var",
    "type": "Integer",
@@ -279,7 +279,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMinY",
    "storage": "var",
    "type": "Integer",
@@ -287,7 +287,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMaxY",
    "storage": "var",
    "type": "Integer",
@@ -295,7 +295,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button1",
    "storage": "var",
    "type": "Boolean",
@@ -303,7 +303,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button2",
    "storage": "var",
    "type": "Boolean",
@@ -311,7 +311,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button3",
    "storage": "var",
    "type": "Boolean",
@@ -319,7 +319,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button4",
    "storage": "var",
    "type": "Boolean",
@@ -327,7 +327,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroBuf",
    "storage": "var",
    "type": "array[0..1023] of Byte",
@@ -335,7 +335,7 @@
    "size": 1024
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroNo",
    "storage": "var",
    "type": "Integer",
@@ -343,7 +343,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroMark",
    "storage": "var",
    "type": "Integer",
@@ -351,7 +351,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroState",
    "storage": "var",
    "type": "Word",
@@ -359,7 +359,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WorldNo",
    "storage": "var",
    "type": "Integer",
@@ -367,7 +367,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelNo",
    "storage": "var",
    "type": "Integer",
@@ -375,7 +375,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DifficultyLevel",
    "storage": "var",
    "type": "Byte",
@@ -383,7 +383,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
@@ -391,7 +391,7 @@
    "size": 2
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "MusicVolume",
    "storage": "const",
    "type": "Byte",
@@ -399,7 +399,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "B_0A4D",
    "storage": "const",
    "type": "Byte",
@@ -407,7 +407,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
@@ -415,7 +415,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
@@ -423,7 +423,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "B_0A53",
    "storage": "const",
    "type": "Byte",
@@ -431,7 +431,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
@@ -439,7 +439,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "B_0A55",
    "storage": "const",
    "type": "Byte",
@@ -447,7 +447,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "SongLoaded",
    "storage": "const",
    "type": "Boolean",
@@ -455,7 +455,7 @@
    "size": 1
   },
   {
-   "unit": "U6B",
+   "unit": "Audio",
    "name": "Info",
    "storage": "var",
    "type": "^TMasiInfo",
@@ -463,7 +463,7 @@
    "size": 4
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SongPlaying",
    "storage": "var",
    "type": "Boolean",
@@ -471,7 +471,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "KeysInstalled",
    "storage": "var",
    "type": "Boolean",
@@ -479,7 +479,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SavedSfxVolume",
    "storage": "var",
    "type": "Byte",
@@ -487,7 +487,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "SavedMusicVolume",
    "storage": "var",
    "type": "Byte",
@@ -495,7 +495,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelEndTimer",
    "storage": "var",
    "type": "Byte",
@@ -536,33 +536,33 @@
   }
  ],
  "retain": [
-  "U1C.TimerInt",
-  "U1C.StartTimer",
-  "U1C.StopTimer",
-  "U7_38A2.LoadMacro",
-  "U7_38A2.SaveMacro",
-  "U7_38A2.ButtonsChanged",
-  "U7_38A2.InitJoystick",
-  "U7_3530.WaitKey",
-  "U7_3530.KeyInt",
-  "U7_3530.MacroKeyInt",
-  "U7_3530.HookMacroKey",
-  "U7_3530.HookKeys",
-  "U7_3530.InstallKeys",
-  "U7_3530.RemoveKeys",
-  "U7_3530.VolumeKeys",
-  "U7_3530.SetDefaultKeys"
+  "Clock.TimerInt",
+  "Clock.StartTimer",
+  "Clock.StopTimer",
+  "MacroJoy.LoadMacro",
+  "MacroJoy.SaveMacro",
+  "MacroJoy.ButtonsChanged",
+  "MacroJoy.InitJoystick",
+  "Keyboard.WaitKey",
+  "Keyboard.KeyInt",
+  "Keyboard.MacroKeyInt",
+  "Keyboard.HookMacroKey",
+  "Keyboard.HookKeys",
+  "Keyboard.InstallKeys",
+  "Keyboard.RemoveKeys",
+  "Keyboard.VolumeKeys",
+  "Keyboard.SetDefaultKeys"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "DosUse.Exercise;",
   "LibUse.Exercise;"
  ]

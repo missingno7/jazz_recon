@@ -38,7 +38,7 @@ const
 
 implementation
 
-uses U6_3CD7, U6_2CB1;
+uses Globals, Vga;
 
 { Skips one RLE chunk: reads its word length (the stored, compressed size) and seeks over that many bytes. Size (the
   decoded size callers expect) is not used. }

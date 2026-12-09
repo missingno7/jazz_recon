@@ -1,4 +1,4 @@
-# Player, main loop, timing and camera (U5 PlayLevel, U1C, U4C)
+# Player, main loop, timing and camera (Game PlayLevel, Clock, Panel)
 
 Labels: PROVEN = read from the code/data flow of src/ (bytes match); STRONG = consistent code plus a second source;
 HYPOTHESIS = reading not decided by the code. Names in `code font` are identifiers of src/.
@@ -43,7 +43,7 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 1 respawn / warp timers (`RespawnTimer` 31 passes after death; `CheatFadeTimer` = pending warp after a fade)
 2 `WaterBase` eases to `WaterTarget` by 2 px
 3 `CheckPlayerTiles` (flags below, wind) 4 input and speed changes (skipped while `KnockedBack` or dying)
-5 idle timer 6 wind 7 x move 8 y speed and y move 9 `UpdateActors` (U8; platforms set `PlatformDX/DY`)
+5 idle timer 6 wind 7 x move 8 y speed and y move 9 `UpdateActors` (Actors; platforms set `PlatformDX/DY`)
 10 hero animation (every 2nd pass or after a shot) 11 platform carry 12 shake, camera, `ScrollBy`, `GameTick` +1
 13 `UpdateTileWindow` (spikes, new actors at the edge) 14 `UpdateHero` (queues sprites, death logic)
 15 `HeroVsActors` 16 `UpdateShots`, `UpdateSparks`, `UpdateFx`, `UpdateStatus` 17 `RenderFrame` (drawing, but it also counts
@@ -104,7 +104,7 @@ HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur 
   speed set outright; else the speed approaches the wind by 1 per pass; with opposing input it instead grows by 1 in the wind's
   direction every 8th pass, uncapped). Leaving an upward wind sets `HeroSpeedY := WindY * 4`. Vertical tubes centre the hero
   on the 32 px column.
-- Hurt (`HurtHero`, U9): ignored while dying, respawning, `InvincibleTime`, `HeroHurt` or ending. Knockback sets
+- Hurt (`HurtHero`, ShotFx): ignored while dying, respawning, `InvincibleTime`, `HeroHurt` or ending. Knockback sets
   `HeroSpeedX` +-4 and `PlayerVy` -5 with controls off until `HurtTimer` ($79 passes) < $3C or landing; `InvincibleTime` = 120.
   A hit is absorbed by the bird (it leaves), else by the one-hit shield, else by `ShieldHits`, else costs energy; only
   `ShieldHits` >= 1 prevents the knockback (even when another absorber takes the hit).
@@ -136,7 +136,7 @@ HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur 
 Keyboard `Keys[scan]` every pass; defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Demo/record
 macro: one byte per 4th pass (14.9 per s, at most 1024 = 69 s): bits 0-1 x+1, 2-3 y+1, 4 fire, 5 weapon, 6 jump, 7 end. During
 playback the keyboard is not read: any key ends the demo (`MacroKeyInt`). Keys: Esc menu, P pause + cheat entry (Backspace, then a word), T slow motion, F5/L load,
-F6/S save, Backspace+F2 screenshot (U1B writes an LBM), F12 clear keys.
+F6/S save, Backspace+F2 screenshot (Snapshot writes an LBM), F12 clear keys.
 
 ## Camera (PROVEN)
 Horizontal (not smoothed): target `ScrollX + $92`; request = distance +- shake, capped at `MaxSpeedX` per pass, hero's own speed when
@@ -149,7 +149,7 @@ to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading
 moves the zone down by $1E/$32; value 1 draws the sky orb (`SkyOrbBlock`). `ScrollBy` moves 1 px at a time, bounded to ScrollY <= $759, ScrollCol <= $7AB; the video ring is 179
 rows x 84 bytes (`PageBaseOfs` $AD4..$4590, wrap $3ABC); each new column/row calls `OnScroll*` of the level theme.
 
-## Status panel (U4C), random numbers
+## Status panel (Panel), random numbers
 The panel is the first 33 rows of video memory, shown under the split line; counters are digit glyphs (2 bytes x 7 rows) copied by
 latch from a glyph strip, and only digits that changed are redrawn. Clock (tenths `SubSecond div 7`), lives, score (+50 every
 2nd pass up, -10 every pass down; 1 when close), ammo (+-2 per pass; the blaster shows the infinity sign), world and level,
@@ -164,7 +164,7 @@ energy bar, weapon picture. Spaces print as glyph 0 (leading zeros).
 - `Random` users: bubbles of the water planet ($21), random start frame of each spawned event, jump spin choice
   (`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
 
-## Messages and results (U5)
+## Messages and results (Game)
 - Messages (`QueueOverlayMessages`): 'DEMO' while a demo plays; else `MsgText` at `MsgRow` = y position in pixels: GET READY at the
   start (y 83, timer 30), TIME UP, or the countdown seconds on Hard under 60 s (y 10, timer $FF = stays). A timer counts down by
   `FrameParity` (30 = about 60 passes), then goes negative and the text rises faster and faster out of the window. 'PAUSE' (y 30)

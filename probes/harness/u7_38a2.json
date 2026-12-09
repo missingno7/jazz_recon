@@ -1,10 +1,10 @@
 {
- "comment": "Jazz unit U7_38A2 placed at 7:353F. The real unit src/U6_3CD7.PAS (with src/U7B.PAS, which it uses) owns the DS variables used here and the far routine 6:3B3B (WriteBlock). Crt/System are stock.",
- "unit": "U7_38A2",
+ "comment": "Jazz unit MacroJoy placed at 7:353F. The real unit src/GLOBALS.PAS (with src/VMODE.PAS, which it uses) owns the DS variables used here and the far routine 6:3B3B (WriteBlock). Crt/System are stock.",
+ "unit": "MacroJoy",
  "sources": [
-  "src/U7_38A2.PAS",
-  "src/U6_3CD7.PAS",
-  "src/U7B.PAS",
+  "src/MACROJOY.PAS",
+  "src/GLOBALS.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -21,15 +21,15 @@
   }
  ],
  "ds_order": [
-  "U7_38A2",
-  "U6_3CD7",
+  "MacroJoy",
+  "Globals",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyOn",
    "storage": "var",
    "type": "Boolean",
@@ -37,7 +37,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyX",
    "storage": "var",
    "type": "Integer",
@@ -45,7 +45,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyY",
    "storage": "var",
    "type": "Integer",
@@ -53,7 +53,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyDirX",
    "storage": "var",
    "type": "Integer",
@@ -61,7 +61,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyDirY",
    "storage": "var",
    "type": "Integer",
@@ -69,7 +69,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyCount",
    "storage": "var",
    "type": "Integer",
@@ -77,7 +77,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMinX",
    "storage": "var",
    "type": "Integer",
@@ -85,7 +85,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMaxX",
    "storage": "var",
    "type": "Integer",
@@ -93,7 +93,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMinY",
    "storage": "var",
    "type": "Integer",
@@ -101,7 +101,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "JoyMaxY",
    "storage": "var",
    "type": "Integer",
@@ -109,7 +109,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button1",
    "storage": "var",
    "type": "Boolean",
@@ -117,7 +117,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button2",
    "storage": "var",
    "type": "Boolean",
@@ -125,7 +125,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button3",
    "storage": "var",
    "type": "Boolean",
@@ -133,7 +133,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "Button4",
    "storage": "var",
    "type": "Boolean",
@@ -141,7 +141,7 @@
    "size": 1
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroBuf",
    "storage": "var",
    "type": "array[0..1023] of Byte",
@@ -149,7 +149,7 @@
    "size": 1024
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroNo",
    "storage": "var",
    "type": "Integer",
@@ -157,7 +157,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroMark",
    "storage": "var",
    "type": "Integer",
@@ -165,7 +165,7 @@
    "size": 2
   },
   {
-   "unit": "U7_38A2",
+   "unit": "MacroJoy",
    "name": "MacroState",
    "storage": "var",
    "type": "Word",
@@ -173,7 +173,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "WorldNo",
    "storage": "var",
    "type": "Integer",
@@ -181,7 +181,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "LevelNo",
    "storage": "var",
    "type": "Integer",
@@ -189,7 +189,7 @@
    "size": 2
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "DifficultyLevel",
    "storage": "var",
    "type": "Byte",
@@ -197,7 +197,7 @@
    "size": 1
   },
   {
-   "unit": "U6_3CD7",
+   "unit": "Globals",
    "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
@@ -230,21 +230,21 @@
   }
  ],
  "retain": [
-  "U7_38A2.LoadMacro",
-  "U7_38A2.SaveMacro",
-  "U7_38A2.ButtonsChanged",
-  "U7_38A2.InitJoystick"
+  "MacroJoy.LoadMacro",
+  "MacroJoy.SaveMacro",
+  "MacroJoy.ButtonsChanged",
+  "MacroJoy.InitJoystick"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-  "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-  "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-  "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-  "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-  "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-  "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+  "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+  "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+  "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+  "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+  "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+  "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+  "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
   "LibUse.Exercise;"
  ]
 }

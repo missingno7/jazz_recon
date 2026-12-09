@@ -3,7 +3,7 @@
     python tools/build_full.py [--out DIR] [--files DIR] [--json FILE] [--ledger] [--strict]
 
 1. Assemble src/MASIASM.ASM (TASM /ml /m under DOSBox-X with the clock of tools/prove_masiasm.py; the object
-   carries the assembly date) and src/U6_0994.ASM (TASM /ml /m), then compile src/JAZZ.PAS with every src unit
+   carries the assembly date) and src/BACKGRND.ASM (TASM /ml /m), then compile src/JAZZ.PAS with every src unit
    and both objects: BPC -CP -GD (tools/bpc.py, pinned toolchain). OUT (default build/full) is emptied first,
    so no stale executable is ever read. --files DIR reads src/ from DIR instead (a mirror of a delivery).
 2. Compare the built file with the oracle:
@@ -51,7 +51,7 @@ def h(x):
 
 
 def assemble(src: Path, out: Path) -> list[Path]:
-    """MASIASM.OBJ under DOSBox-X with the fixed clock (retried until the stamp is right), U6_0994.OBJ."""
+    """MASIASM.OBJ under DOSBox-X with the fixed clock (retried until the stamp is right), BACKGRND.OBJ."""
     rel = 'TASM/TASM.EXE'
     tasm = bpc.BP / rel
     bpc._check(tasm, bpc.CONFIG['bp70']['files'][rel])
@@ -67,9 +67,9 @@ def assemble(src: Path, out: Path) -> list[Path]:
             break
     else:
         raise SystemExit('MASIASM.ASM: assembly with the fixed clock failed')
-    r = bpc.tasm(src / 'U6_0994.ASM', options=('/ml', '/m'), out=out / 'tasm_u6')
+    r = bpc.tasm(src / 'BACKGRND.ASM', options=('/ml', '/m'), out=out / 'tasm_u6')
     if not r.ok:
-        raise SystemExit('U6_0994.ASM: ' + r.log)
+        raise SystemExit('BACKGRND.ASM: ' + r.log)
     objs.append(r.exe)
     return objs
 

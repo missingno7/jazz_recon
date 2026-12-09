@@ -1,9 +1,9 @@
-"""Proof for the Jazz unit U8 (JAZZ.EXE 8:0002-6CCB: end-of-level statistics, bridges and actor logic).
+"""Proof for the Jazz unit Actors (JAZZ.EXE 8:0002-6CCB: end-of-level statistics, bridges and actor logic).
 
-Builds probes/harness/u8.json (src/U8.PAS at 8:0002, unit variables at DS:3B8C-3DCB; the real units
-src/U4D.PAS, src/U6_3CD7.PAS, src/U6_2CB1.PAS, src/U6B.PAS (with src/U4E.PAS, src/MASI.PAS and the assembled
-src/MASIASM.ASM), src/U9.PAS and src/U7B.PAS own the other data and the callees; U1C is a harness stub for its
-data) and compares every routine strictly (tools/compare.py). Calls into U4D, U6_3CD7, U9 and U6B are bound to
+Builds probes/harness/u8.json (src/ACTORS.PAS at 8:0002, unit variables at DS:3B8C-3DCB; the real units
+src/ANIMS.PAS, src/GLOBALS.PAS, src/VGA.PAS, src/AUDIO.PAS (with src/DRVLOAD.PAS, src/MASI.PAS and the assembled
+src/MASIASM.ASM), src/SHOTFX.PAS and src/VMODE.PAS own the other data and the callees; Clock is a harness stub for its
+data) and compares every routine strictly (tools/compare.py). Calls into Anims, Globals, ShotFx and Audio are bound to
 their oracle ranges (each proven by its own area).
 
     python tools/prove_u8.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
@@ -49,18 +49,18 @@ def main():
     srcs = []
     for x in spec['sources']:
         p = (base / x) if (base / x).is_file() else ROOT / x
-        if x == 'src/U8.PAS':
+        if x == 'src/ACTORS.PAS':
             text = p.read_text(encoding='latin-1')
             tail = 'procedure HarnessKeep;\nbegin\n' + ''.join(f'  {k};\n' for k in KEEP) + 'end;\n\n' if KEEP else ''
             if KEEP:
                 text = text.replace('\nimplementation', '\nprocedure HarnessKeep;\n\nimplementation', 1)
             i = text.rindex('\nend.')
-            p = work / 'U8.PAS'
+            p = work / 'ACTORS.PAS'
             p.write_text(text[:i + 1] + tail + text[i + 1:], encoding='latin-1', newline='')
         srcs.append(str(p))
     spec['sources'] = srcs + [str(a.exe)]
     if KEEP:
-        spec['retain'] = spec['retain'] + ['U8.HarnessKeep']
+        spec['retain'] = spec['retain'] + ['Actors.HarnessKeep']
     h = build_harness(spec, out=work / 'harness')
     mods, pubs = mapfile(h.map)
     sysm = next(m for m in mods if m['name'].upper() == 'SYSTEM' and m['kind'] == 'CODE')
@@ -73,7 +73,7 @@ def main():
             continue
         bseg, boff = pubs[pub][0]
         bind.append(Binding(bseg, boff + delta, n, oseg, ooff))
-    # U9 is a real, separately proven unit (tools/prove_u9.py); its routines sit at the oracle offsets of seg 9 here too,
+    # ShotFx is a real, separately proven unit (tools/prove_u9.py); its routines sit at the oracle offsets of seg 9 here too,
     # but only a binding establishes identity
     for pub, ooff, n in (('CELLFREE', 0x0002, 84), ('SPAWNACTOR', 0x01C2, 226), ('SPAWNFXRISE', 0x02A4, 79),
                          ('SPAWNFXSPRITE', 0x02F3, 88), ('SPAWNFXHOLD', 0x034B, 91), ('SPAWNFXONCE', 0x03A6, 91),
@@ -82,13 +82,13 @@ def main():
         if pub in pubs:
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, n, 9, ooff))
-    # U6B is a real unit too (tools/prove_u6b.py); its sound entry points are bound to their oracle ranges
+    # Audio is a real unit too (tools/prove_u6b.py); its sound entry points are bound to their oracle ranges
     for pub, ooff, n in (('PLAYSFX', 0x3364, 107), ('PLAYSFXPAN', 0x33CF, 193)):
         if pub in pubs:
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, n, 6, ooff))
     ranges = [(f'8:{off:04X}', f'8:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U8.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Actors.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

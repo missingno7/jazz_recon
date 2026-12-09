@@ -1,7 +1,7 @@
 """Per-unit SKELETON harness: matched routines from src/, size-exact harness-only stubs for the rest.
 
-    python tools/skeleton.py probes/skeleton/u2.json [--src src/U2.PAS] [--out build/skel/u2] [--info]
-    python tools/skeleton.py merge probes/skeleton/u2.json src/U2.PAS --delta D.json.. --slice S/U2.PAS.. [--write]
+    python tools/skeleton.py probes/skeleton/u2.json [--src src/MENUS.PAS] [--out build/skel/u2] [--info]
+    python tools/skeleton.py merge probes/skeleton/u2.json src/MENUS.PAS --delta D.json.. --slice S/MENUS.PAS.. [--write]
 
 Every routine of the unit (research/data/routines.csv: start, entry, end) keeps its oracle offset:
   * a routine whose block is in the unit source (top-level `procedure|function NAME` at column 0 after
@@ -395,7 +395,7 @@ def build(spec, src_text, out, extra=(), harness_mod=None):
 
 
 def merge_main(argv):
-    """python tools/skeleton.py merge SPEC SRC --delta D.json... --slice S/U2.PAS... [--write]
+    """python tools/skeleton.py merge SPEC SRC --delta D.json... --slice S/MENUS.PAS... [--write]
     Integrator step: merge slice deltas into SPEC and slice sources into SRC (both rewritten with --write)."""
     ap = argparse.ArgumentParser(prog='skeleton.py merge')
     ap.add_argument('spec')

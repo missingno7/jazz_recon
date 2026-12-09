@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U1C (JAZZ.EXE 1:3DF7-3F2F: timer, INT 8 handler and its install/remove).
+"""Proof for the Jazz unit Clock (JAZZ.EXE 1:3DF7-3F2F: timer, INT 8 handler and its install/remove).
 
-Builds probes/harness/u1c.json (src/U1C.PAS built in segment 2 at offset 3DF7 = oracle 1:3DF7, unit variables at
-DS:3E42-3E5B, typed const DS:079A; U6B, U6_3CD7 and MASI are harness stubs: their code is not reconstructed or
+Builds probes/harness/u1c.json (src/CLOCK.PAS built in segment 2 at offset 3DF7 = oracle 1:3DF7, unit variables at
+DS:3E42-3E5B, typed const DS:079A; Audio, Globals and MASI are harness stubs: their code is not reconstructed or
 their data not yet split) and compares every routine strictly (tools/compare.py). System is bound as a whole;
 Dos (SetIntVec/GetIntVec) is bound by content.
 
@@ -42,7 +42,7 @@ def main():
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'{h.seg}:{off:04X}', f'{OSEG}:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U1C.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Clock.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

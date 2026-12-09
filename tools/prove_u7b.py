@@ -1,6 +1,6 @@
-"""Proof for the Jazz unit U7B (JAZZ.EXE 7:38C6-3A77: video mode switching).
+"""Proof for the Jazz unit VMode (JAZZ.EXE 7:38C6-3A77: video mode switching).
 
-Builds probes/harness/u7b.json (src/U7B.PAS at 7:38C6, typed consts at DS:161E-1625) and compares every routine
+Builds probes/harness/u7b.json (src/VMODE.PAS at 7:38C6, typed consts at DS:161E-1625) and compares every routine
 strictly (tools/compare.py). System is bound as a whole; Crt is bound by content. The unit calls no foreign Jazz code.
 
     python tools/prove_u7b.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
@@ -42,7 +42,7 @@ def main():
     # whole. Crt sits elsewhere than at 9:375F in this build, so its calls bind by content only (NoSound is too short).
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'7:{off:04X}', f'7:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U7B.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'VMode.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

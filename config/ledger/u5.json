@@ -6,388 +6,388 @@
   ],
   "entries": [
     {
-      "name": "U5.ClearWaterRow",
+      "name": "Game.ClearWaterRow",
       "oracle": "5:0002",
       "length": 75,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.SetWaterRow",
+      "name": "Game.SetWaterRow",
       "oracle": "5:004D",
       "length": 75,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.OrLatchRect",
+      "name": "Game.OrLatchRect",
       "oracle": "5:0098",
       "length": 285,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.MarkSpanUnderwater",
+      "name": "Game.MarkSpanUnderwater",
       "oracle": "5:01B5",
       "length": 221,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.UpdateWaterLine",
+      "name": "Game.UpdateWaterLine",
       "oracle": "5:0292",
       "length": 242,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.RestoreSpan",
+      "name": "Game.RestoreSpan",
       "oracle": "5:0384",
       "length": 312,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.BuildSpan",
+      "name": "Game.BuildSpan",
       "oracle": "5:04BC",
       "length": 471,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.BuildFixedElementSpan",
+      "name": "Game.BuildFixedElementSpan",
       "oracle": "5:0693",
       "length": 204,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.FillFixedElement",
+      "name": "Game.FillFixedElement",
       "oracle": "5:075F",
       "length": 178,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawMirrorStrip",
+      "name": "Game.DrawMirrorStrip",
       "oracle": "5:0811",
       "length": 452,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawSkyOrb",
+      "name": "Game.DrawSkyOrb",
       "oracle": "5:09D5",
       "length": 326,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawSkyBlock",
+      "name": "Game.DrawSkyBlock",
       "oracle": "5:0B1B",
       "length": 460,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawBlockKeyed",
+      "name": "Game.DrawBlockKeyed",
       "oracle": "5:0CE7",
       "length": 426,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawBlockPacked",
+      "name": "Game.DrawBlockPacked",
       "oracle": "5:0E91",
       "length": 423,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawTileToPages",
+      "name": "Game.DrawTileToPages",
       "oracle": "5:1038",
       "length": 538,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.FillTileXray",
+      "name": "Game.FillTileXray",
       "oracle": "5:1252",
       "length": 101,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.BlitTileOpaque",
+      "name": "Game.BlitTileOpaque",
       "oracle": "5:12B7",
       "length": 151,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.BlitTileTinted",
+      "name": "Game.BlitTileTinted",
       "oracle": "5:134E",
       "length": 181,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.BlitTileKeyed",
+      "name": "Game.BlitTileKeyed",
       "oracle": "5:1403",
       "length": 150,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.RenderFrame",
+      "name": "Game.RenderFrame",
       "oracle": "5:5988",
       "length": 936,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.CheckPlayerTiles",
+      "name": "Game.CheckPlayerTiles",
       "oracle": "5:5D30",
       "length": 937,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.ScrollBy",
+      "name": "Game.ScrollBy",
       "oracle": "5:60D9",
       "length": 373,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.CheatInput",
+      "name": "Game.CheatInput",
       "oracle": "5:624E",
       "length": 1488,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.P5_8F79",
+      "name": "Game.P5_8F79",
       "oracle": "5:8F79",
       "length": 102,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.PlayLevel",
+      "name": "Game.PlayLevel",
       "oracle": "5:681E",
       "length": 10075,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawEntry",
+      "name": "Game.DrawEntry",
       "oracle": "5:18C3",
       "length": 3185,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.HeroVsActors",
+      "name": "Game.HeroVsActors",
       "oracle": "5:369D",
       "length": 1791,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.UpdateHero",
+      "name": "Game.UpdateHero",
       "oracle": "5:3D9C",
       "length": 2278,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawForegroundTiles",
+      "name": "Game.DrawForegroundTiles",
       "oracle": "5:1499",
       "length": 1066,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.QueueCenteredText",
+      "name": "Game.QueueCenteredText",
       "oracle": "5:2534",
       "length": 465,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.QueueValueRight",
+      "name": "Game.QueueValueRight",
       "oracle": "5:2705",
       "length": 326,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawFontGlyph",
+      "name": "Game.DrawFontGlyph",
       "oracle": "5:284B",
       "length": 184,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawResultLabel",
+      "name": "Game.DrawResultLabel",
       "oracle": "5:2903",
       "length": 295,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawResultValue",
+      "name": "Game.DrawResultValue",
       "oracle": "5:2A2A",
       "length": 298,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.PixelDissolve",
+      "name": "Game.PixelDissolve",
       "oracle": "5:2B54",
       "length": 75,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.LoadLevelMap",
+      "name": "Game.LoadLevelMap",
       "oracle": "5:2B9F",
       "length": 293,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.FadeToColor",
+      "name": "Game.FadeToColor",
       "oracle": "5:2CC4",
       "length": 53,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DetonateAllActors",
+      "name": "Game.DetonateAllActors",
       "oracle": "5:2CF9",
       "length": 1215,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.CollectPickup",
+      "name": "Game.CollectPickup",
       "oracle": "5:31B8",
       "length": 1253,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.ActivateTileEvent",
+      "name": "Game.ActivateTileEvent",
       "oracle": "5:4682",
       "length": 1024,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.InitTileWindow",
+      "name": "Game.InitTileWindow",
       "oracle": "5:4A82",
       "length": 116,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.UpdateTileWindow",
+      "name": "Game.UpdateTileWindow",
       "oracle": "5:4AF6",
       "length": 481,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.UpdateSparkles",
+      "name": "Game.UpdateSparkles",
       "oracle": "5:4CD7",
       "length": 1397,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.QueueBird",
+      "name": "Game.QueueBird",
       "oracle": "5:524C",
       "length": 554,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.UpdateResultTally",
+      "name": "Game.UpdateResultTally",
       "oracle": "5:5476",
       "length": 613,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.QueueOverlayMessages",
+      "name": "Game.QueueOverlayMessages",
       "oracle": "5:56DB",
       "length": 182,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.FinishResultTally",
+      "name": "Game.FinishResultTally",
       "oracle": "5:5791",
       "length": 167,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     },
     {
-      "name": "U5.DrawResultsScreen",
+      "name": "Game.DrawResultsScreen",
       "oracle": "5:5838",
       "length": 336,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U5.PAS"
+      "source": "src/GAME.PAS"
     }
   ]
 }

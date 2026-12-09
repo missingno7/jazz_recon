@@ -6,204 +6,204 @@
   ],
   "entries": [
     {
-      "name": "U3.InitTables",
+      "name": "Bonus.InitTables",
       "oracle": "3:0002",
       "length": 100,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.LoadBonusMap",
+      "name": "Bonus.LoadBonusMap",
       "oracle": "3:0066",
       "length": 824,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.PlaneMasks",
+      "name": "Bonus.PlaneMasks",
       "oracle": "3:039E",
       "length": 5,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.LoadSprites",
+      "name": "Bonus.LoadSprites",
       "oracle": "3:03A3",
       "length": 2077,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawFrame",
+      "name": "Bonus.DrawFrame",
       "oracle": "3:0BC0",
       "length": 105,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawText",
+      "name": "Bonus.DrawText",
       "oracle": "3:0C29",
       "length": 330,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.QueueDraw",
+      "name": "Bonus.QueueDraw",
       "oracle": "3:0D73",
       "length": 66,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawShadow",
+      "name": "Bonus.DrawShadow",
       "oracle": "3:0DB5",
       "length": 471,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.ProjectSprite",
+      "name": "Bonus.ProjectSprite",
       "oracle": "3:0F8C",
       "length": 426,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawSprites",
+      "name": "Bonus.DrawSprites",
       "oracle": "3:1136",
       "length": 622,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.UpdateBonus",
+      "name": "Bonus.UpdateBonus",
       "oracle": "3:13A4",
       "length": 1641,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawFloor",
+      "name": "Bonus.DrawFloor",
       "oracle": "3:1A0D",
       "length": 1082,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawFloorFast",
+      "name": "Bonus.DrawFloorFast",
       "oracle": "3:1E47",
       "length": 2213,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawFloorFull",
+      "name": "Bonus.DrawFloorFull",
       "oracle": "3:26EC",
       "length": 4225,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.SkyRows",
+      "name": "Bonus.SkyRows",
       "oracle": "3:376D",
       "length": 425,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.DrawSky",
+      "name": "Bonus.DrawSky",
       "oracle": "3:3916",
       "length": 277,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.UpdateFloorTexture",
+      "name": "Bonus.UpdateFloorTexture",
       "oracle": "3:3A2B",
       "length": 801,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.ResetFloorTexture",
+      "name": "Bonus.ResetFloorTexture",
       "oracle": "3:3D4C",
       "length": 78,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.Rotate",
+      "name": "Bonus.Rotate",
       "oracle": "3:3D9A",
       "length": 57,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.CyclePalette",
+      "name": "Bonus.CyclePalette",
       "oracle": "3:3DD3",
       "length": 127,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.SetSplitLine",
+      "name": "Bonus.SetSplitLine",
       "oracle": "3:3E52",
       "length": 64,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.SetBonusMode",
+      "name": "Bonus.SetBonusMode",
       "oracle": "3:3E92",
       "length": 61,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.WarpRows",
+      "name": "Bonus.WarpRows",
       "oracle": "3:3ECF",
       "length": 116,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.MovePlayer",
+      "name": "Bonus.MovePlayer",
       "oracle": "3:3F43",
       "length": 1414,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     },
     {
-      "name": "U3.BonusLevel",
+      "name": "Bonus.BonusLevel",
       "oracle": "3:44C9",
       "length": 4163,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U3.PAS"
+      "source": "src/BONUS.PAS"
     }
   ]
 }

@@ -1,6 +1,6 @@
-# Bonus stage (U3)
+# Bonus stage (Bonus)
 
-Source: `src/U3.PAS`. Labels: PROVEN (data flow in the source or the shipped files) / STRONG / HYPOTHESIS.
+Source: `src/BONUS.PAS`. Labels: PROVEN (data flow in the source or the shipped files) / STRONG / HYPOTHESIS.
 Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000` tile set, `BONUS.000`).
 
 ## Entry, frame order, results
@@ -41,7 +41,7 @@ Event table (16 x 16 bytes, identical in all three maps; `BonusEvent`):
 | 5 | 15 | 50 | 5 | 0 | defined, no effect other than vanishing; placed in no shipped map |
 
 Placed counts (event map): 027 time x1, gems x42; 028 gems x51, bumpers x9, exit x1; 029 time x3, gems x38, bumpers x5, exit x1.
-Unnamed bytes: U0, UC, UE, U8[10] are 0 everywhere; U8[8] is 1 for events 1, 2, 5 and 0 for 3, 4; U8[9] is 3 for all. Nothing
+Unnamed bytes: Unused0, UnusedC, UnusedE, Unused8[10] are 0 everywhere; Unused8[8] is 1 for events 1, 2, 5 and 0 for 3, 4; Unused8[9] is 3 for all. Nothing
 in `JAZZ.EXE` reads any of them (PROVEN, whole-unit data flow); their purpose is unknown. Sound numbers are slots 1..4 of the
 map's sound list: JUMPA11, STOP1, GODLIKE, OW; jump uses 1, braking 2, time-up 4 (speaker: +32). The event index is not range
 checked: `Events` has 16 entries and the code would read past it for a map byte above 15 (no shipped map does this).
@@ -112,7 +112,7 @@ formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to fl
 HUD: clock `m:ss` (TimeLeft is decremented by the 70 Hz timer interrupt every 69 ticks, saved/restored around pause and ESC), gems shown
 `!nn/gg` (the displayed value follows BonusGems one step per frame; the goal is a 2-character string, so goals above 99 show their
 first two digits). "GET n GEMS" is wiped by `WarpRows` after 180 frames; pause (P) and ESC are accepted after that. P: PAUSE text
-bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: none (U3 never calls it).
+bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: none (Bonus never calls it).
 
 ## Quirks that matter for a port
 - `DrawSprites` tests `FrameInfo[First]` (compiled frame number) where `FrameInfo` is filled per sprite number: sprites 46, 47 work

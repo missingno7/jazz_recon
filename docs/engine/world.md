@@ -1,8 +1,8 @@
-# Levels, background and rendering (U1A, U6_0994, U6_2CB1; drawing in U5, sprite compiler in U6A)
+# Levels, background and rendering (Loader, Backgrnd, Vga; drawing in Game, sprite compiler in U6A)
 
 Labels: PROVEN = complete data flow, or decoded from every shipped file (54 level files of v0.9, v1.0, v1.3 and HH95, all
 BLOCKS, a sample of 7 SPRITES and 2 MAINCHAR files, read with no bytes left over); STRONG; HYPOTHESIS. File layouts are in the comments of
-`LoadLevel`, `LoadBlocks`, `LoadSprites`, `LoadPanel` (U1A).
+`LoadLevel`, `LoadBlocks`, `LoadSprites`, `LoadPanel` (Loader).
 
 ## Coordinates
 | Unit | Used for |
@@ -89,7 +89,7 @@ a level block number.
 |---|---|---|---|
 | FF | dmSkyOrb | block on sky pixels only (screen colour >= 7Fh, block pixel <> 7Fh), 8 columns x 28 rows, unclipped | RenderFrame |
 | FC | dmTile | packed block into all three ring pages (sky 7Fh becomes black 1Fh, + 80h below the water line): the tile becomes background | SetTile, destroyed scenery |
-| FA, F9 | dmMirrorA, B | 8 x 16 strip made of the screen above, recoloured to palette 20h.. / 30h.. | U8 (mirror floors, IntelType 2Ah, 2Bh) |
+| FA, F9 | dmMirrorA, B | 8 x 16 strip made of the screen above, recoloured to palette 20h.. / 30h.. | Actors (mirror floors, IntelType 2Ah, 2Bh) |
 | FB, FD, FE, F0, 80 | | clipped sky block / raw block / packed block, sprite without restore span, ignored | nothing in the shipped game (PROVEN) |
 
 The mirror strip row k copies the screen row 4k rows above itself (row 0: itself), keeps the colour's low nibble and adds 20h or
@@ -101,7 +101,7 @@ when it is: event 7Dh (raw block, 7Fh transparent) or tube `itTubeOpen`; 7Ch (pa
 detail >= 1 also 7Bh (the two blocks `Par16`/`Par17` of event 7Bh alternate with `FrameParity`), `itXray` (every pixel of the
 rectangle ANDed with 8Fh: the sprite loses colour bits 4..6) and `itMergeTile` (block pixels >= 80h turn the pixel under them into
 80h + its low nibble: a translucent tint). Sprites with Attr bit 7 are never covered. On a 386 (`Test8086` = 2; the game refuses
-anything less, U1A) with detail 0 the pass is skipped.
+anything less, Loader) with detail 0 the pass is skipped.
 
 **Water surface.** `WaterLevel` = `WaterBase` + 16 + 15 sin(8 `GameTick`) (period 128 passes). Rows the surface crosses are
 switched in all three ring pages by one latch read and write per byte: OR 80h when the surface rises (the row is under water, colours

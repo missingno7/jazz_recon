@@ -1,8 +1,8 @@
 {
- "comment": "Jazz unit U7B placed at 7:38C6. Crt/System are stock.",
- "unit": "U7B",
+ "comment": "Jazz unit VMode placed at 7:38C6. Crt/System are stock.",
+ "unit": "VMode",
  "sources": [
-  "src/U7B.PAS",
+  "src/VMODE.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {
@@ -19,14 +19,14 @@
   }
  ],
  "ds_order": [
-  "U7B",
+  "VMode",
   "Crt",
   "LibUse",
   "System"
  ],
  "data": [
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "TextActive",
    "storage": "const",
    "type": "Boolean",
@@ -34,7 +34,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "ModeKind",
    "storage": "const",
    "type": "Byte",
@@ -42,7 +42,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseUnchain",
    "storage": "const",
    "type": "Boolean",
@@ -50,7 +50,7 @@
    "size": 1
   },
   {
-   "unit": "U7B",
+   "unit": "VMode",
    "name": "UseAltRegs",
    "storage": "const",
    "type": "Boolean",
@@ -83,12 +83,12 @@
   }
  ],
  "retain": [
-  "U7B.SetTextMode",
-  "U7B.SetMode13",
-  "U7B.ProgramModeXAlt",
-  "U7B.SetModeX",
-  "U7B.UnchainMode13",
-  "U7B.SetUpVideoMode"
+  "VMode.SetTextMode",
+  "VMode.SetMode13",
+  "VMode.ProgramModeXAlt",
+  "VMode.SetModeX",
+  "VMode.UnchainMode13",
+  "VMode.SetUpVideoMode"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

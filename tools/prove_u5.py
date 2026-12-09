@@ -1,6 +1,6 @@
-"""Proof for the matched routines of Jazz unit U5 (JAZZ.EXE seg 5, 0002-8FDE) built in its SKELETON.
+"""Proof for the matched routines of Jazz unit Game (JAZZ.EXE seg 5, 0002-8FDE) built in its SKELETON.
 
-tools/skeleton.py composes src/U5.PAS (matched routines, oracle order) with size-exact harness-only stubs for
+tools/skeleton.py composes src/GAME.PAS (matched routines, oracle order) with size-exact harness-only stubs for
 every other routine (probes/skeleton/u5.json), builds it at 5:0002 with tools/harness.py and verifies every stub
 byte for byte at its oracle entry. Each matched routine (with its literal pool) is then compared strictly; the
 other matched routines are peers, System is bound as a whole, landed foreign routines by MAP publics (spec

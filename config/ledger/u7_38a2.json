@@ -6,60 +6,60 @@
   ],
   "entries": [
     {
-      "name": "U7_38A2.LoadMacro",
+      "name": "MacroJoy.LoadMacro",
       "oracle": "7:353F",
       "length": 247,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.SaveMacro",
+      "name": "MacroJoy.SaveMacro",
       "oracle": "7:3636",
       "length": 204,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.PollJoystick",
+      "name": "MacroJoy.PollJoystick",
       "oracle": "7:3702",
       "length": 153,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.ButtonDown",
+      "name": "MacroJoy.ButtonDown",
       "oracle": "7:379B",
       "length": 27,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.ButtonsChanged",
+      "name": "MacroJoy.ButtonsChanged",
       "oracle": "7:37B6",
       "length": 185,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.InitJoystick",
+      "name": "MacroJoy.InitJoystick",
       "oracle": "7:386F",
       "length": 51,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     },
     {
-      "name": "U7_38A2.Init",
+      "name": "MacroJoy.Init",
       "oracle": "7:38A2",
       "length": 36,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U7_38A2.PAS"
+      "source": "src/MACROJOY.PAS"
     }
   ]
 }

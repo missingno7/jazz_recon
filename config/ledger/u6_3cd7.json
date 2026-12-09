@@ -6,84 +6,84 @@
   ],
   "entries": [
     {
-      "name": "U6_3CD7.SinMul",
+      "name": "Globals.SinMul",
       "oracle": "6:39F0",
       "length": 32,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.CosMul",
+      "name": "Globals.CosMul",
       "oracle": "6:3A10",
       "length": 36,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.Fatal",
+      "name": "Globals.Fatal",
       "oracle": "6:3A34",
       "length": 262,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.WriteBlock",
+      "name": "Globals.WriteBlock",
       "oracle": "6:3B3A",
       "length": 61,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.ReadBlock",
+      "name": "Globals.ReadBlock",
       "oracle": "6:3B77",
       "length": 92,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.SeekPos",
+      "name": "Globals.SeekPos",
       "oracle": "6:3BD3",
       "length": 77,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.OpenFile",
+      "name": "Globals.OpenFile",
       "oracle": "6:3C20",
       "length": 100,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.FileExist",
+      "name": "Globals.FileExist",
       "oracle": "6:3C84",
       "length": 83,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7.UnitInit",
+      "name": "Globals.UnitInit",
       "oracle": "6:3CD7",
       "length": 88,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     },
     {
-      "name": "U6_3CD7 typed constants",
+      "name": "Globals typed constants",
       "oracle": "11:0AF0",
       "length": 2862,
       "class": "STRICT EXACT",
       "category": "data",
-      "source": "src/U6_3CD7.PAS"
+      "source": "src/GLOBALS.PAS"
     }
   ]
 }

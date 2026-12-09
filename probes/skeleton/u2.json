@@ -1,10 +1,10 @@
 {
- "unit": "U2",
- "unit_id": "U2",
+ "unit": "Menus",
+ "unit_id": "Menus",
  "seg": 2,
  "end": "0x7ABA",
  "init": "0x7AB3",
- "source": "src/U2.PAS",
+ "source": "src/MENUS.PAS",
  "routines": {
   "2:1B6C": {
    "name": "CopyPage",
@@ -354,15 +354,15 @@
  },
  "harness": {
   "sources": [
-   "src/U6_2CB1.PAS",
-   "src/U7_3530.PAS",
-   "src/U6_3CD7.PAS",
-   "src/U7B.PAS",
-   "src/U4E.PAS",
+   "src/VGA.PAS",
+   "src/KEYBOARD.PAS",
+   "src/GLOBALS.PAS",
+   "src/VMODE.PAS",
+   "src/DRVLOAD.PAS",
    "src/MASI.PAS",
    "probes/lib/LIBUSE.PAS",
-   "src/U7_38A2.PAS",
-   "src/U1C.PAS",
+   "src/MACROJOY.PAS",
+   "src/CLOCK.PAS",
    "src/U6A.PAS"
   ],
   "stock": [
@@ -380,18 +380,18 @@
    }
   ],
   "ds_order": [
-   "U2",
-   "U7A",
-   "U7_3530",
-   "U1C",
-   "U7_38A2",
+   "Menus",
+   "Scenes",
+   "Keyboard",
+   "Clock",
+   "MacroJoy",
    "U6A",
-   "U6_2CB1",
-   "U6B",
-   "U4E",
+   "Vga",
+   "Audio",
+   "DrvLoad",
    "MASI",
-   "U6_3CD7",
-   "U7B",
+   "Globals",
+   "VMode",
    "Dos",
    "Crt",
    "LibUse",
@@ -404,7 +404,7 @@
     "storage": "const",
     "offset": "0x0010",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "EpisodeChars",
@@ -412,7 +412,7 @@
     "storage": "const",
     "offset": "0x0014",
     "size": 11,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DefaultNames",
@@ -420,7 +420,7 @@
     "storage": "const",
     "offset": "0x0020",
     "size": 80,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "OptMenu",
@@ -428,7 +428,7 @@
     "storage": "var",
     "offset": "0x18C2",
     "size": 581,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "Dlg",
@@ -436,7 +436,7 @@
     "storage": "var",
     "offset": "0x1B08",
     "size": 581,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MenuPicReload",
@@ -444,7 +444,7 @@
     "storage": "var",
     "offset": "0x1D50",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MenuDrawn",
@@ -452,7 +452,7 @@
     "storage": "var",
     "offset": "0x1D51",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ColorAnimMode",
@@ -460,7 +460,7 @@
     "storage": "var",
     "offset": "0x1D54",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PrevMenuJoyY",
@@ -468,7 +468,7 @@
     "storage": "var",
     "offset": "0x1D56",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "SplatBackPages",
@@ -476,7 +476,7 @@
     "storage": "var",
     "offset": "0x1D64",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PlayerName",
@@ -484,7 +484,7 @@
     "storage": "var",
     "offset": "0x1D66",
     "size": 8,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "HiScores",
@@ -492,7 +492,7 @@
     "storage": "var",
     "offset": "0x1D6E",
     "size": 120,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MenuIdx",
@@ -500,7 +500,7 @@
     "storage": "var",
     "offset": "0x281C",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "SaveMarker",
@@ -508,7 +508,7 @@
     "storage": "var",
     "offset": "0x2821",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "BufSeg",
@@ -516,7 +516,7 @@
     "storage": "var",
     "offset": "0x2822",
     "size": 14,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "SliceNo",
@@ -524,7 +524,7 @@
     "storage": "var",
     "offset": "0x2830",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PointAX",
@@ -532,7 +532,7 @@
     "storage": "var",
     "offset": "0x2834",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PointBX",
@@ -540,7 +540,7 @@
     "storage": "var",
     "offset": "0x2836",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PointAVal",
@@ -548,7 +548,7 @@
     "storage": "var",
     "offset": "0x2838",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "PointBVal",
@@ -556,7 +556,7 @@
     "storage": "var",
     "offset": "0x283a",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanColA",
@@ -564,7 +564,7 @@
     "storage": "var",
     "offset": "0x283c",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanColB",
@@ -572,7 +572,7 @@
     "storage": "var",
     "offset": "0x283e",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanRowA",
@@ -580,7 +580,7 @@
     "storage": "var",
     "offset": "0x2840",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanRowB",
@@ -588,7 +588,7 @@
     "storage": "var",
     "offset": "0x2842",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanOfsA",
@@ -596,7 +596,7 @@
     "storage": "var",
     "offset": "0x2844",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanOfsB",
@@ -604,7 +604,7 @@
     "storage": "var",
     "offset": "0x2846",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanStateA",
@@ -612,7 +612,7 @@
     "storage": "var",
     "offset": "0x2848",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanStateB",
@@ -620,7 +620,7 @@
     "storage": "var",
     "offset": "0x284a",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScanSeg",
@@ -628,7 +628,7 @@
     "storage": "var",
     "offset": "0x284E",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "TitleFxFrame",
@@ -636,7 +636,7 @@
     "storage": "var",
     "offset": "0x1678",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DropStepCount",
@@ -644,7 +644,7 @@
     "storage": "var",
     "offset": "0x1DE6",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DropBaseX",
@@ -652,7 +652,7 @@
     "storage": "var",
     "offset": "0x1DE8",
     "size": 512,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DropY",
@@ -660,7 +660,7 @@
     "storage": "var",
     "offset": "0x1FE8",
     "size": 512,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DropState",
@@ -668,7 +668,7 @@
     "storage": "var",
     "offset": "0x21E8",
     "size": 1024,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "DropSaved",
@@ -676,7 +676,7 @@
     "storage": "var",
     "offset": "0x25E8",
     "size": 512,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScrollColSave",
@@ -684,7 +684,7 @@
     "storage": "var",
     "offset": "0x27E8",
     "size": 50,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "ScrollColOfs",
@@ -692,7 +692,7 @@
     "storage": "var",
     "offset": "0x281A",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "TitleFxTick",
@@ -700,10 +700,10 @@
     "storage": "var",
     "offset": "0x167A",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
-    "unit": "U2",
+    "unit": "Menus",
     "name": "AskEscaped",
     "storage": "var",
     "type": "Byte",
@@ -711,7 +711,7 @@
     "size": 1
    },
    {
-    "unit": "U2",
+    "unit": "Menus",
     "name": "B_1D58",
     "storage": "var",
     "type": "Byte",
@@ -719,7 +719,7 @@
     "size": 1
    },
    {
-    "unit": "U2",
+    "unit": "Menus",
     "name": "B_1D5A",
     "storage": "var",
     "type": "Byte",
@@ -732,7 +732,7 @@
     "storage": "const",
     "offset": "0x0012",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "EpisodeName",
@@ -740,7 +740,7 @@
     "storage": "const",
     "offset": "0x0070",
     "size": 231,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MenuY",
@@ -748,7 +748,7 @@
     "storage": "const",
     "offset": "0x0158",
     "size": 22,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MenuX",
@@ -756,7 +756,7 @@
     "storage": "const",
     "offset": "0x016E",
     "size": 22,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "MainMenu",
@@ -764,7 +764,7 @@
     "storage": "var",
     "offset": "0x167C",
     "size": 581,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "CheatEpisode",
@@ -772,7 +772,7 @@
     "storage": "var",
     "offset": "0x1D5C",
     "size": 2,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "CheatSceneName",
@@ -780,7 +780,7 @@
     "storage": "var",
     "offset": "0x1D5E",
     "size": 6,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "name": "B_001F",
@@ -788,7 +788,7 @@
     "storage": "const",
     "offset": "0x001F",
     "size": 1,
-    "unit": "U2"
+    "unit": "Menus"
    },
    {
     "unit": "System",
@@ -823,7 +823,7 @@
     "size": 256
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SpeakerOnly",
     "storage": "const",
     "type": "Boolean",
@@ -831,7 +831,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SoundReady",
     "storage": "const",
     "type": "Boolean",
@@ -839,7 +839,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SpeakerSfxOn",
     "storage": "var",
     "type": "Word",
@@ -863,7 +863,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A53",
     "storage": "const",
     "type": "Byte",
@@ -871,7 +871,7 @@
     "size": 1
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "DrawSeg",
     "storage": "var",
     "type": "Word",
@@ -879,7 +879,7 @@
     "size": 2
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "segscr",
     "storage": "var",
     "type": "array[1..20] of Word",
@@ -887,7 +887,7 @@
     "size": 40
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "MusicVolume",
     "storage": "const",
     "type": "Byte",
@@ -896,7 +896,7 @@
     "value": "$A0"
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SfxVolume",
     "storage": "const",
     "type": "Byte",
@@ -905,7 +905,7 @@
     "value": "$F0"
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "DriverLoaded",
     "storage": "const",
     "type": "Boolean",
@@ -913,7 +913,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "Cfg",
     "storage": "var",
     "type": "TMasiConfig",
@@ -921,7 +921,7 @@
     "size": 68
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "Info",
     "storage": "var",
     "type": "PMasiInfo",
@@ -929,7 +929,7 @@
     "size": 4
    },
    {
-    "unit": "U4E",
+    "unit": "DrvLoad",
     "name": "CardName",
     "storage": "var",
     "type": "string[8]",
@@ -937,7 +937,7 @@
     "size": 9
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A4D",
     "storage": "const",
     "type": "Byte",
@@ -945,7 +945,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A4F",
     "storage": "const",
     "type": "Byte",
@@ -953,7 +953,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A51",
     "storage": "const",
     "type": "Byte",
@@ -961,7 +961,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A55",
     "storage": "const",
     "type": "Boolean",
@@ -969,7 +969,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SongLoaded",
     "storage": "const",
     "type": "Boolean",
@@ -977,7 +977,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A57",
     "storage": "const",
     "type": "Boolean",
@@ -985,7 +985,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "SfxLoaded",
     "storage": "const",
     "type": "Boolean",
@@ -993,7 +993,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A59",
     "storage": "const",
     "type": "Boolean",
@@ -1001,7 +1001,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "MenuSfxLoaded",
     "storage": "const",
     "type": "Boolean",
@@ -1009,7 +1009,7 @@
     "size": 1
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "B_0A5B",
     "storage": "const",
     "type": "Boolean",
@@ -1017,7 +1017,7 @@
     "size": 1
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "UpCaseText",
     "storage": "const",
     "type": "Boolean",
@@ -1025,7 +1025,7 @@
     "size": 1
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "TextAdd",
     "storage": "var",
     "type": "Word",
@@ -1033,7 +1033,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "FontIdx",
     "storage": "var",
     "type": "Integer",
@@ -1041,7 +1041,7 @@
     "size": 2
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "KeyPressed",
     "storage": "const",
     "type": "Boolean",
@@ -1049,7 +1049,7 @@
     "size": 1
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "B_0797",
     "storage": "const",
     "type": "Boolean",
@@ -1057,7 +1057,7 @@
     "size": 1
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "ChainOld",
     "storage": "const",
     "type": "Boolean",
@@ -1065,7 +1065,7 @@
     "size": 1
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "KeyCfg",
     "storage": "var",
     "type": "array[0..7] of Byte",
@@ -1073,7 +1073,7 @@
     "size": 8
    },
    {
-    "unit": "U7_3530",
+    "unit": "Keyboard",
     "name": "Keys",
     "storage": "var",
     "type": "array[0..95] of Byte",
@@ -1081,7 +1081,7 @@
     "size": 96
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyOn",
     "storage": "var",
     "type": "Boolean",
@@ -1089,7 +1089,7 @@
     "size": 1
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyX",
     "storage": "var",
     "type": "Integer",
@@ -1097,7 +1097,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyY",
     "storage": "var",
     "type": "Integer",
@@ -1105,7 +1105,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyCount",
     "storage": "var",
     "type": "Integer",
@@ -1113,7 +1113,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyMinX",
     "storage": "var",
     "type": "Integer",
@@ -1121,7 +1121,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyMaxX",
     "storage": "var",
     "type": "Integer",
@@ -1129,7 +1129,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyMinY",
     "storage": "var",
     "type": "Integer",
@@ -1137,7 +1137,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyMaxY",
     "storage": "var",
     "type": "Integer",
@@ -1145,7 +1145,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "Button1",
     "storage": "var",
     "type": "Boolean",
@@ -1153,7 +1153,7 @@
     "size": 1
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "Button2",
     "storage": "var",
     "type": "Boolean",
@@ -1161,7 +1161,7 @@
     "size": 1
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "Button3",
     "storage": "var",
     "type": "Boolean",
@@ -1169,7 +1169,7 @@
     "size": 1
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "Button4",
     "storage": "var",
     "type": "Boolean",
@@ -1177,7 +1177,7 @@
     "size": 1
    },
    {
-    "unit": "U4E",
+    "unit": "DrvLoad",
     "name": "ConfigDir",
     "storage": "const",
     "type": "string[80]",
@@ -1193,7 +1193,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "MenuSongOn",
     "storage": "var",
     "type": "Boolean",
@@ -1201,7 +1201,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DetailLevel",
     "storage": "const",
     "type": "Word",
@@ -1210,7 +1210,7 @@
     "value": "2"
    },
    {
-    "unit": "U6_2CB1",
+    "unit": "Vga",
     "name": "ScratchTab",
     "storage": "var",
     "type": "array[0..255] of Byte",
@@ -1218,7 +1218,7 @@
     "size": 256
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "SubSecond",
     "storage": "var",
     "type": "Integer",
@@ -1226,7 +1226,7 @@
     "size": 2
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "SavedTimeLeft",
     "storage": "var",
     "type": "Integer",
@@ -1234,7 +1234,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyDirX",
     "storage": "var",
     "type": "Integer",
@@ -1242,7 +1242,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "JoyDirY",
     "storage": "var",
     "type": "Integer",
@@ -1250,7 +1250,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "DifficultyLevel",
     "storage": "var",
     "type": "Byte",
@@ -1258,7 +1258,7 @@
     "size": 1
    },
    {
-    "unit": "U7B",
+    "unit": "VMode",
     "name": "UseUnchain",
     "storage": "const",
     "type": "Boolean",
@@ -1266,7 +1266,7 @@
     "size": 1
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "TimeLeft",
     "storage": "var",
     "type": "Integer",
@@ -1274,7 +1274,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "VoiceCount",
     "storage": "var",
     "type": "Integer",
@@ -1282,7 +1282,7 @@
     "size": 2
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "name": "Handles",
     "storage": "var",
     "type": "array[0..32] of Word",
@@ -1298,7 +1298,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "FontFree",
     "storage": "var",
     "type": "Pointer",
@@ -1306,7 +1306,7 @@
     "size": 4
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "ShadowOn",
     "storage": "var",
     "type": "Boolean",
@@ -1314,7 +1314,7 @@
     "size": 1
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "SceneOpened",
     "storage": "var",
     "type": "Boolean",
@@ -1322,7 +1322,7 @@
     "size": 1
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "YesAnswer",
     "storage": "var",
     "type": "Boolean",
@@ -1330,7 +1330,7 @@
     "size": 1
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "OldInt8",
     "storage": "var",
     "type": "Pointer",
@@ -1346,7 +1346,7 @@
     "size": 400
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "WinLeft",
     "storage": "var",
     "type": "Integer",
@@ -1354,7 +1354,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "WinTop",
     "storage": "var",
     "type": "Integer",
@@ -1362,7 +1362,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "WinRight",
     "storage": "var",
     "type": "Integer",
@@ -1370,7 +1370,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "WinBottom",
     "storage": "var",
     "type": "Integer",
@@ -1378,7 +1378,7 @@
     "size": 2
    },
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "name": "ShadowColor",
     "storage": "var",
     "type": "Byte",
@@ -1386,7 +1386,7 @@
     "size": 1
    },
    {
-    "unit": "U7B",
+    "unit": "VMode",
     "name": "TextActive",
     "storage": "const",
     "type": "Boolean",
@@ -1394,7 +1394,7 @@
     "size": 1
    },
    {
-    "unit": "U7B",
+    "unit": "VMode",
     "name": "ModeKind",
     "storage": "const",
     "type": "Byte",
@@ -1402,7 +1402,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BonusGems",
     "storage": "var",
     "type": "Word",
@@ -1410,7 +1410,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "EpisodeNo",
     "storage": "var",
     "type": "Integer",
@@ -1418,7 +1418,7 @@
     "size": 2
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "LevelResult",
     "storage": "var",
     "type": "Byte",
@@ -1426,7 +1426,7 @@
     "size": 1
    },
    {
-    "unit": "U6_3CD7",
+    "unit": "Globals",
     "name": "BonusMapNo",
     "storage": "var",
     "type": "Word",
@@ -1434,7 +1434,7 @@
     "size": 2
    },
    {
-    "unit": "U1C",
+    "unit": "Clock",
     "name": "Ticks",
     "type": "Longint",
     "storage": "var",
@@ -1442,7 +1442,7 @@
     "size": 4
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "MacroNo",
     "type": "Integer",
     "storage": "var",
@@ -1450,7 +1450,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "MacroMark",
     "type": "Integer",
     "storage": "var",
@@ -1458,7 +1458,7 @@
     "size": 2
    },
    {
-    "unit": "U7_38A2",
+    "unit": "MacroJoy",
     "name": "MacroState",
     "type": "Word",
     "storage": "var",
@@ -1469,22 +1469,22 @@
   "main_attributes": "discardable",
   "pad_attributes": "discardable",
   "statements": [
-   "U6_3CD7.GravisPad := False; U6_3CD7.SetupRequested := False; U6_3CD7.BossHitGuard := False;",
-   "U6_3CD7.FrameParity := 0; U6_3CD7.DeathTimer := 0; U6_3CD7.SlowMotion := False; U6_3CD7.CheatUsed := 0;",
-   "U6_3CD7.KeysInstalled := False; U6_3CD7.SavedSfxVolume := 0; U6_3CD7.DebugMode := False;",
-   "U6_3CD7.BossBarAnim := 0; U6_3CD7.FastFire := False; U6_3CD7.DifficultyLevel := 0;",
-   "U6_3CD7.Crouching := False; U6_3CD7.LevelTheme := 0; U6_3CD7.Weapon := 0; U6_3CD7.DeathFadeKind := 0;",
-   "U6_3CD7.OnBridge := False; U6_3CD7.LastWeapon := 0; U6_3CD7.WeaponIconId := 0; U6_3CD7.Weapon4Shot := 0;",
-   "U6_3CD7.SlideMode := 0; U6_3CD7.SparkFirstFrame := 0; U6_3CD7.HolidaySeason := False;",
+   "Globals.GravisPad := False; Globals.SetupRequested := False; Globals.BossHitGuard := False;",
+   "Globals.FrameParity := 0; Globals.DeathTimer := 0; Globals.SlowMotion := False; Globals.CheatUsed := 0;",
+   "Globals.KeysInstalled := False; Globals.SavedSfxVolume := 0; Globals.DebugMode := False;",
+   "Globals.BossBarAnim := 0; Globals.FastFire := False; Globals.DifficultyLevel := 0;",
+   "Globals.Crouching := False; Globals.LevelTheme := 0; Globals.Weapon := 0; Globals.DeathFadeKind := 0;",
+   "Globals.OnBridge := False; Globals.LastWeapon := 0; Globals.WeaponIconId := 0; Globals.Weapon4Shot := 0;",
+   "Globals.SlideMode := 0; Globals.SparkFirstFrame := 0; Globals.HolidaySeason := False;",
    "LibUse.Exercise;",
-   "U6B.SpeakerOnly := False;",
+   "Audio.SpeakerOnly := False;",
    "MASI.LoadFlags[0] := True;",
-   "U6B.SpeakerSfxOn := 0;",
+   "Audio.SpeakerSfxOn := 0;",
    "U6A.RowOfs[0] := 0;"
   ],
   "stubs": [
    {
-    "unit": "U7A",
+    "unit": "Scenes",
     "routines": [
      {
       "declaration": "function TextWidth(S: string): Integer",
@@ -1511,7 +1511,7 @@
     "types": []
    },
    {
-    "unit": "U6B",
+    "unit": "Audio",
     "uses": [
      "MASI"
     ],
@@ -1552,7 +1552,7 @@
     "types": []
    },
    {
-    "unit": "U1A",
+    "unit": "Loader",
     "routines": [
      {
       "declaration": "procedure StartLevel",
@@ -1571,7 +1571,7 @@
     "uses": []
    },
    {
-    "unit": "U3",
+    "unit": "Bonus",
     "routines": [
      {
       "declaration": "procedure BonusLevel",
@@ -1582,7 +1582,7 @@
     "uses": []
    },
    {
-    "unit": "U5",
+    "unit": "Game",
     "routines": [
      {
       "declaration": "procedure PlayLevel",
@@ -1592,7 +1592,7 @@
     "types": []
    },
    {
-    "unit": "U4B",
+    "unit": "InGame",
     "routines": [
      {
       "declaration": "function ReadSaveFile(Slot: Byte): Integer",
@@ -1606,7 +1606,7 @@
  "objects": [
   "src/MASIASM.ASM"
  ],
- "comment": "U2 skeleton: matched routines from src/U2.PAS, harness-only stubs elsewhere (tools/skeleton.py). Landed owners U6_2CB1, U6_3CD7, U7B, U4E, MASI (+object) are real; U7A and U6B are harness stubs named after their owners. Unit types and data are declared in src; the unit data rows are DS anchors in harness.data.",
+ "comment": "Menus skeleton: matched routines from src/MENUS.PAS, harness-only stubs elsewhere (tools/skeleton.py). Landed owners Vga, Globals, VMode, DrvLoad, MASI (+object) are real; Scenes and Audio are harness stubs named after their owners. Unit types and data are declared in src; the unit data rows are DS anchors in harness.data.",
  "bind": [
   {
    "public": "FreeSoundImages",

@@ -1,7 +1,7 @@
 # Visual effects, palettes and asset pixels (what is computed, not how VGA does it)
 
-Sources: `src/U2.PAS` (title, menus), `U4.PAS` (approach), `U7A.PAS` (scenes, text), `U6_2CB1.PAS` (fades), `U6_0994.PAS`
-(level palette), `U1A U4A U6A` (asset decoding), `U3.PAS` (bonus sky). Labels: PROVEN (read from the code or parsed from the
+Sources: `src/MENUS.PAS` (title, menus), `APPROACH.PAS` (approach), `SCENES.PAS` (scenes, text), `VGA.PAS` (fades), `BACKGRND.PAS`
+(level palette), `Loader SprComp U6A` (asset decoding), `BONUS.PAS` (bonus sky). Labels: PROVEN (read from the code or parsed from the
 shipped files) / STRONG (derived, not run) / HYPOTHESIS. Nothing here was run in the game; where a look is described it is
 computed, not seen. Commands of the scene files, file layouts and the menu flow are in [ui.md](ui.md), the level palette in
 [world.md](world.md), the bonus stage in [bonus.md](bonus.md); this page adds what those lack.
@@ -20,7 +20,7 @@ computed, not seen. Commands of the scene files, file layouts and the menu flow 
   `$F0..$F7` grey ramp of FONTMN2 and snow (`$F7` white = 63, 63, 63), `$F8..$FF` the dim variant. Approach screen: `$C0 + 2 v` the
   banner (v = glyph pixel), `$F0..$FE` cyan ramp (59 down to 5), `$FF` black (forced), planet colours below `$80`.
 
-## 2. Fades and wipes (U6_2CB1)
+## 2. Fades and wipes (Vga)
 Let `F = (256 div S) * n`. The shipped `S` are 15, 31, 63 and 7 (`2^k - 1`), so the last factor is below 256: 255, 248, 252, 252.
 | routine | what each step does | steps, duration |
 |---|---|---|
@@ -34,7 +34,7 @@ Let `F = (256 div S) * n`. The shipped `S` are 15, 31, 63 and 7 (`2^k - 1`), so 
 | `MapPalette(P, T, k)` | T[i] := index of the colour of P nearest to `P[i] * k >> 8` (sum of absolute component differences, lowest index wins, a distance of 1000 or more gives 0); k = $80 darkens to half | none |
 PROVEN (code). `Palette(P)` loads P in a retrace; `SetPaletteBios` is the same through INT 10h.
 
-## 3. Title and menus (U2)
+## 3. Title and menus (Menus)
 **Plasma** (`DrawPlasma`, `DrawTitleFx`; title screen and every menu backdrop, PROVEN). The texture is 256 x 256 bytes,
 texel(x, y), x and y -128..127 = column and row minus 128, `S` = `SinTab` (`round(32767 sin(2 pi i / 1024))`):
 `(S[(|x|/2 * |y|/2) & 3FF] + S[(16x + 256) & 3FF] + S[16y & 3FF]) div 4096` in 16-bit arithmetic: -8..7 stored as a byte.
@@ -72,7 +72,7 @@ row 116, text (FONTMN2) centred, copied to row 120 (bonus level: 52-row bar at r
 prompt line only for `PROMPT=$P$G` (program directory + `>`); `SweepTextHighlight`: 90 retraces, cell (row r, column s - r) of step s
 gets foreground 15, the previous step restored, any key ends it.
 
-## 4. Scenes (.0SC, U7A)
+## 4. Scenes (.0SC, Scenes)
 Strings in a `@`/`^` command are already **glyph codes** (glyph index + 1; the order is in ui.md, "Fonts"): the scene files are not ASCII;
 `^` expands the macro codes $8A..$90 to decimal numbers. Space is code 127 (no glyph, advance `FontAdvance`).
 **Decoders** (chunks are 4-byte headers: 2 letters + size word + data), all into a 320-byte-per-row picture, PROVEN:
@@ -98,7 +98,7 @@ through `MapPalette(page palette, T, k)`.
 palette and `Dissolve(page, 8)`; 2 the same with `CircleWipe`; 4 copies and loads the palette at once. Leaving: 3 `ScrollClear`, 4 nothing,
 else `FadeOut(15)`.
 
-## 5. Approach screen (U4 `ShowApproach`)
+## 5. Approach screen (Approach `ShowApproach`)
 Y counts passes (-140..900); a pass waits for the next tick when it is faster (and raises `StarCap` by 2), and lowers it by 3 when slower
 (down to 100). Y < -20: stars only. -20..350: banner `Zoom` 2..64 (+1 per pass; both lines drawn `SrcW * Zoom >> 6` wide), the planet-name line
 moves down from row 120 to 187 (+1 per pass), "NOW APPROACHING" up (row 75 - Zoom); from Y > 0 the planet is drawn `Pos` wide (2..64, +1 per pass),
@@ -118,7 +118,7 @@ simulation of this arithmetic gives a field of radial cyan streaks; the real loo
   entries), then four groups: 2 bytes `ok` + 60 chunks of 1024 bytes (a block = 32 rows x 32 pixels, row by row), or 2 other bytes when the group
   is absent; block index = 60 * group + j. Pixel value `$7F` is sky, bit 15 of a map word turns it into `$1F`; `$FF` in `BlockPtrs` data marks
   "same as the first pixel of the group of four" (a preparation of the loader, not in the file).
-- **SPRITES.nnn / MAINCHAR.000** (`LoadSprites`, U1A header): frame = word width in 4-pixel groups, word height, word Size, word RowTabSize
+- **SPRITES.nnn / MAINCHAR.000** (`LoadSprites`, Loader header): frame = word width in 4-pixel groups, word height, word Size, word RowTabSize
   (2 * (height + 1)), word PlaneSize. `$FFFF`: 4 planes of width * height bytes drawn by the CPU, `$FE` transparent, plane p holds pixels x = 4 i + p.
   Otherwise (latch frames): RowTab (word per row = index of the row's first non-empty group), Size mask bytes (one per group of the full width x
   height grid, 0 = transparent, bits 0..3 = which of the 4 pixels of the group are opaque), then 4 planes of PlaneSize bytes holding only the
@@ -129,7 +129,7 @@ simulation of this arithmetic gives a field of radial cyan streaks; the real loo
 - **PANEL.000**: one picture of `$B4C0` bytes, 320 per row; rows 0..$1F status panel, $28..$36 digits and letters, from byte `$44C0` the portraits and weapon pictures.
 - **PLANET.nnn**: word, name string, 768 byte palette, 64 x 55 bitmap (3520 bytes, rows 0..49 non-empty; 51 are drawn).
 
-## 7. Level palette animation (U6_0994 `AnimateLevelPalette`; per frame, only with `ColorAnimOn`)
+## 7. Level palette animation (Backgrnd `AnimateLevelPalette`; per frame, only with `ColorAnimOn`)
 `T = GameTick`. Themes 0, 1, 3..7 have no theme animation (water themes only have the rings below and the water palette built at load).
 | theme | colours | formula |
 |---|---|---|
@@ -145,7 +145,7 @@ each moved one place per phase; since 8 is not a multiple of 3, the ring of 3 ju
 **Water palettes** (colours `$80..$FF` from `BasePal[0..$7F]`, built at level load): blue `(R/2, G/2 + 8, B - B/4)`; negative `($17 - R/4, $2B - G/2, $21 - B/2)`;
 green `(R/4, G/2 + 30, B/2 + 10)`; violet `(3R/4 + $F, 2G/3, 3B/4 + $F)`; yellow `(5R/4, 5G/4, B/4)` each capped at 63 (shift and division
 truncate).
-**Bonus stage** (U3, in addition to bonus.md): sky lines 0..52 are colour 0, line 52 + k is colour `$7F + k`, k = 1..43 (`$80` at line 53 to `$AA` at
+**Bonus stage** (Bonus, in addition to bonus.md): sky lines 0..52 are colour 0, line 52 + k is colour `$7F + k`, k = 1..43 (`$80` at line 53 to `$AA` at
 line 95; in `CDBONUS1` a (1, 0, 0) to (55, 42, 53) gradient). `CyclePalette` every frame rotates the 16-colour ranges `$70`, `$C0`, `$D0`, `$E0`,
 `$F0`: colour k := k + 1 for k = 0..14 and colour 15 := the new colour 0, so colour 0 of a range is lost at the first step and the rest is a ring of
 colours 1..15 (period 15 frames) with colour 15 repeating colour 0. In `CDBONUS1`, `$70` and `$D0` are constant (63, 32, 63); `$C0` is a yellow ramp,

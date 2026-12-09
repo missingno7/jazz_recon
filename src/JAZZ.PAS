@@ -5,7 +5,7 @@ program Jazz;
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
-uses U2, U1A;
+uses Menus, Loader;
 
 begin
   InitJazz;

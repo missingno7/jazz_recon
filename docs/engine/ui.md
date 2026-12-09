@@ -1,15 +1,15 @@
-# Menus, configuration, saves, demos, scenes and input (U2, U4, U4B, U7A, U7_3530, U7_38A2)
+# Menus, configuration, saves, demos, scenes and input (Menus, Approach, InGame, Scenes, Keyboard, MacroJoy)
 
 Labels: PROVEN = parsed against every shipped file or decided by complete data flow; STRONG = consistent code and data,
 no second witness; HYPOTHESIS = open. The source (`src/`) is the authority for flow; this page keeps formats and quirks.
 
 ## Screen flow
-`MainMenuLoop` (U2): `StartupSetup` (config, sound card) -> optional command-line demo (`MacroMark`) -> `STARTUP.0SC` ->
+`MainMenuLoop` (Menus): `StartupSetup` (config, sound card) -> optional command-line demo (`MacroMark`) -> `STARTUP.0SC` ->
 main menu. Items: 0 NEW GAME (`SelectDifficulty`, `EpisodeMenu`, `LevelEndFlow`, `EnterHiScore` unless `LevelResult = 1`
 or bonus-only), 1 LOAD GAME (`SelectSavedGame`, `ReadSaveFile`, `LevelEndFlow`), 2 `INSTRUCT.0SC`, 3 options
 (`OptionsMenu`, `SaveConfig`), 4 `ORDER.0SC`, 5 quit (`END.0SC`, `ExitScreen`). Esc in the main menu also quits.
-Menus return events as integers. RunMenu (U2) moves `Cur` itself and returns -11/11 left/right, 1111 ($457) select,
--111 Esc, 3006 ($BBE) idle time-out; MenuInput (U4B, in-game menus) returns 1/-1 down/up, 11/-11, 1111 select,
+Menus return events as integers. RunMenu (Menus) moves `Cur` itself and returns -11/11 left/right, 1111 ($457) select,
+-111 Esc, 3006 ($BBE) idle time-out; MenuInput (InGame, in-game menus) returns 1/-1 down/up, 11/-11, 1111 select,
 -1111 back. PROVEN.
 Attract cycle (701 idle menu loops, 10.0 s): demo 1, hi-scores + demo 2, demo 3, hi-scores + demo 4, `STARTUP.0SC`, repeat; the
 demos run with `JoyOn` forced on and difficulty 1. v1.3 ships no MACRO.n files, so `LoadMacro` fails (N = -1) and its
@@ -37,7 +37,7 @@ the colours 0..15 of the picture with a sine-sum plasma texture (`DrawPlasma`, `
 parity of scan lines per frame. In the holiday season (`HolidaySeason`: month >= 11 or 1..14 Jan, from the DOS date) 512
 snow flakes fall over the menu (`StepDrops`), settle as colour $F7 and are removed again (`RestoreDrops`) before a page
 is redrawn. `MENU.000` holds both menu variants; the holiday one is chosen by that flag. PROVEN (code), file layout STRONG.
-Dialog text goes through U7A `DrawText` with `TextAdd` 8 as the highlight (palette shift); in-game boxes (U4B) draw
+Dialog text goes through Scenes `DrawText` with `TextAdd` 8 as the highlight (palette shift); in-game boxes (InGame) draw
 glyph routines straight into the mode X page.
 
 ## Files written by the game (all in `ConfigDir`, the directory of CONFIG; default current)
@@ -68,9 +68,9 @@ level's start. `UseUnchain` (the 70 Hz mode of Turbo) is not restored either. Ev
 `JoyDirY + 1`, $10 fire, $20 next weapon, $40 jump, $80 last sample (level ends, demo stops). Recording (`MacroNo < 0`, started by
 the third command-line number after world and level, `MacroMark`) appends one byte per sample and writes
 MACRO.<-MacroNo> when the level ends or `MacroState` reaches $3FF; playback (`MacroNo > 0`) feeds the bytes into the joystick variables, so keys are not
-recorded. `MacroKeyInt` replaces INT 9 during a demo: any key aborts it. PROVEN (U3, U5 reader and writer).
+recorded. `MacroKeyInt` replaces INT 9 during a demo: any key aborts it. PROVEN (Bonus, Game reader and writer).
 
-## Scene files (.0SC), used by PlayScene (U7A)
+## Scene files (.0SC), used by PlayScene (Scenes)
 Decoders, animation timing, text layout and transitions in detail: [visual.md](visual.md).
 Header: `Digital Dimensions` + $1A (19 bytes), Longint `TablePos`, Word `PageCount`, then `PageCount` Longint page
 offsets (from byte 25). At `TablePos`: Word `Count` and `Count + 1` Longint chunk offsets (index 0..Count). A chunk is a
@@ -126,19 +126,19 @@ nothing reads. Hotkeys in `VolumeKeys`: `-` `=` music volume, `[` `]` effects vo
 toggle. Joystick: `PollJoystick` times the RC one-shots of port $201 in a counting loop with interrupts off
 (`JoyX`, `JoyY` = loop counts, `JoyCount` the loop count at the end; > 32767 = no stick). Calibration (circle the stick,
 keep the maxima) puts the dead zone at the middle third. Button bits $10..$80 are active low; with `GravisPad = 0`
-(U5) fire + stick up also means next weapon, since a two-button stick has no third button. A stick is detected when
+(Game) fire + stick up also means next weapon, since a two-button stick has no third button. A stick is detected when
 both axes read above 0. PROVEN.
 
-## Planet approach (PLANET.nnn, U4)
+## Planet approach (PLANET.nnn, Approach)
 Word (50 in PLANET.050; read into a scratch variable and not used), `string` planet name, 768-byte palette, 3520 bytes = 64 x 55 bitmap of which 51 rows
 are drawn (PROVEN against PLANET.050: 4300 bytes). 512 stars exist twice (draw and erase slot, one step apart);
 `StarLive` grows and `StarCap` follows. Phases by the frame counter Y (-140..900): stars only up to -20; from -20 the two banner lines zoom in (zoom 2..64 of
 64, the first line sinking to row 187); from 0 the planet grows from 2 to 64 pixels wide; above 350 it accelerates
 to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at Y = 7 (planet width 8); timeline and star arithmetic in [visual.md](visual.md).
 
-## Episode menu (EpisodeMenu, U2)
+## Episode menu (EpisodeMenu, Menus)
 Eleven entries: episodes 0..9 and BONUS LEVELS (entry 10, `EpisodeNo` is then set to 999). Direct keys: 1-6 = entries 0-5,
-A, B, C, X, Z = 6, 7, 8, 9, 10 (`EpisodeChars`, scan codes in `U7_3530`); Home and End act like 1 and C. A direct pick
+A, B, C, X, Z = 6, 7, 8, 9, 10 (`EpisodeChars`, scan codes in `Keyboard`); Home and End act like 1 and C. A direct pick
 returns the action code $AF with `Dir - 1` as the entry; arrows move by one with wrap-around. `EpisodeAvailable` maps the
 episode to `WorldNo` 0, 3, 6, 9, 12, 15, 30, 33, 36, 50 and `BonusMapNo` 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, and the entry is
 available only if LEVEL0.<world> and SPRITES.<world> exist (BONUS.000 for entry 10); others are drawn dim and refused with
@@ -147,11 +147,11 @@ the "episode not available" box. The picture changes with a cross-fade through a
 and offset $10 for the new picture b, weight $80 - 2I (falling to 2) for the old picture a; details in [visual.md](visual.md)); a key or button during the fade cuts it short. Quirk: after the Z key
 the code clears `Keys[$0B]` (the 0 key) instead of `Keys[$2C]`; harmless because the pick ends the loop. PROVEN (code).
 
-## Units U2 and U7A
+## Units Menus and Scenes
 Both are one original unit each: one oversized code segment with a single near-call block and a single initialisation
-(unitmap rows), U2 interface = `MainMenuLoop` plus the menu types, U7A = text and scene player. U2 reads as several themes
+(unitmap rows), Menus interface = `MainMenuLoop` plus the menu types, Scenes = text and scene player. Menus reads as several themes
 (title effect and snow, level flow, menus, configuration, save slots, difficulty and episode screens) because it is the
-program's menu unit; the `Bevel`/`FillRect` helpers it shares in name with U4B are separate implementations of one
+program's menu unit; the `Bevel`/`FillRect` helpers it shares in name with InGame are separate implementations of one
 idea (different forms, different segments). STRONG (structure), not provable from the bytes. `B_1D58` and `B_1D5A`
 (set to $1F and $FF by `MoveCursor` and `RunMenu`) are written and never read anywhere in the binary: dead stores.
 

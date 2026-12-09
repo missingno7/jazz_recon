@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U6B (JAZZ.EXE 6:2CDD-39EF: sound and music, PC speaker effects, SOUNDS.00x archive, PSM songs).
+"""Proof for the Jazz unit Audio (JAZZ.EXE 6:2CDD-39EF: sound and music, PC speaker effects, SOUNDS.00x archive, PSM songs).
 
-Builds probes/harness/u6b.json (src/U6B.PAS at 6:2CDD, typed consts DS:092C-0A5B, variables 6912-78A7) with the real
-units MASI (+ object), U4E, U6_3CD7 and U7B as dependencies and compares every routine strictly (tools/compare.py).
+Builds probes/harness/u6b.json (src/AUDIO.PAS at 6:2CDD, typed consts DS:092C-0A5B, variables 6912-78A7) with the real
+units MASI (+ object), DrvLoad, Globals and VMode as dependencies and compares every routine strictly (tools/compare.py).
 System is bound as a whole; Crt and the other calls are bound by content.
 
     python tools/prove_u6b.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
@@ -65,7 +65,7 @@ def main():
     bseg, boff = pubs['FATAL'][0]
     bind.append(Binding(bseg, boff - 0x48, 262, 6, 0x3A34))
     ranges = [(f'6:{off:04X}', f'6:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U6B.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Audio.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)

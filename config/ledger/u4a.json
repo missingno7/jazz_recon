@@ -6,36 +6,36 @@
   ],
   "entries": [
     {
-      "name": "U4A.ScaleBitmap",
+      "name": "SprComp.ScaleBitmap",
       "oracle": "4:0002",
       "length": 167,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4A.PAS"
+      "source": "src/SPRCOMP.PAS"
     },
     {
-      "name": "U4A.CompileLatchSprite",
+      "name": "SprComp.CompileLatchSprite",
       "oracle": "4:00A9",
       "length": 474,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4A.PAS"
+      "source": "src/SPRCOMP.PAS"
     },
     {
-      "name": "U4A.CompileStoreSprite",
+      "name": "SprComp.CompileStoreSprite",
       "oracle": "4:0283",
       "length": 333,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4A.PAS"
+      "source": "src/SPRCOMP.PAS"
     },
     {
-      "name": "U4A.CompileBitmap",
+      "name": "SprComp.CompileBitmap",
       "oracle": "4:03D0",
       "length": 323,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4A.PAS"
+      "source": "src/SPRCOMP.PAS"
     }
   ]
 }

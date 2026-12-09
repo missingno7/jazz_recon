@@ -6,100 +6,100 @@
   ],
   "entries": [
     {
-      "name": "U4C.DrawGlyph",
+      "name": "Panel.DrawGlyph",
       "oracle": "4:2BFF",
       "length": 66,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.DrawWord",
+      "name": "Panel.DrawWord",
       "oracle": "4:2C41",
       "length": 106,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.DrawLong",
+      "name": "Panel.DrawLong",
       "oracle": "4:2CAB",
       "length": 105,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.BlankDigit",
+      "name": "Panel.BlankDigit",
       "oracle": "4:2D14",
       "length": 60,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.BarEasy",
+      "name": "Panel.BarEasy",
       "oracle": "4:2D50",
       "length": 283,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.BarNormal",
+      "name": "Panel.BarNormal",
       "oracle": "4:2E6B",
       "length": 270,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.BarHard",
+      "name": "Panel.BarHard",
       "oracle": "4:2F79",
       "length": 257,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.SparkleFill",
+      "name": "Panel.SparkleFill",
       "oracle": "4:307A",
       "length": 185,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.LoadPortrait",
+      "name": "Panel.LoadPortrait",
       "oracle": "4:3133",
       "length": 156,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.LoadPortraitRows",
+      "name": "Panel.LoadPortraitRows",
       "oracle": "4:31CF",
       "length": 206,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.UpdateStatus",
+      "name": "Panel.UpdateStatus",
       "oracle": "4:329D",
       "length": 861,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     },
     {
-      "name": "U4C.InitStatus",
+      "name": "Panel.InitStatus",
       "oracle": "4:35FA",
       "length": 348,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4C.PAS"
+      "source": "src/PANEL.PAS"
     }
   ]
 }

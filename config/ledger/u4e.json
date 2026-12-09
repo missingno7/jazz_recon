@@ -6,28 +6,28 @@
   ],
   "entries": [
     {
-      "name": "U4E.LoadSoundCard",
+      "name": "DrvLoad.LoadSoundCard",
       "oracle": "4:3D24",
       "length": 481,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4E.PAS"
+      "source": "src/DRVLOAD.PAS"
     },
     {
-      "name": "U4E.LoadDriverImage",
+      "name": "DrvLoad.LoadDriverImage",
       "oracle": "4:3F05",
       "length": 94,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4E.PAS"
+      "source": "src/DRVLOAD.PAS"
     },
     {
-      "name": "U4E.FreeSoundImages",
+      "name": "DrvLoad.FreeSoundImages",
       "oracle": "4:3F63",
       "length": 31,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U4E.PAS"
+      "source": "src/DRVLOAD.PAS"
     }
   ]
 }

@@ -6,20 +6,20 @@
   ],
   "entries": [
     {
-      "name": "U1B.SaveScreenshot.GetPix",
+      "name": "Snapshot.SaveScreenshot.GetPix",
       "oracle": "1:3BEE",
       "length": 27,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1B.PAS"
+      "source": "src/SNAPSHOT.PAS"
     },
     {
-      "name": "U1B.SaveScreenshot",
+      "name": "Snapshot.SaveScreenshot",
       "oracle": "1:3C09",
       "length": 494,
       "class": "STRICT EXACT",
       "category": "application",
-      "source": "src/U1B.PAS"
+      "source": "src/SNAPSHOT.PAS"
     }
   ]
 }

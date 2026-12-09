@@ -1,7 +1,7 @@
-"""Proof for the Jazz unit U1B (JAZZ.EXE 1:3BEE-3DF6: screenshot to SCREEN-n.LBM).
+"""Proof for the Jazz unit Snapshot (JAZZ.EXE 1:3BEE-3DF6: screenshot to SCREEN-n.LBM).
 
-Builds probes/harness/u1b.json (src/U1B.PAS built in segment 2 at offset 3BEE = oracle 1:3BEE, typed const DS:076E; real
-unit U6_3CD7) and compares strictly. WriteBlock stays unbound (U6_3CD7 sits elsewhere in the harness).
+Builds probes/harness/u1b.json (src/SNAPSHOT.PAS built in segment 2 at offset 3BEE = oracle 1:3BEE, typed const DS:076E; real
+unit Globals) and compares strictly. WriteBlock stays unbound (Globals sits elsewhere in the harness).
 
     python tools/prove_u1b.py [--work DIR] [--files DIR]
 """
@@ -40,7 +40,7 @@ def main():
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     ranges = [(f'{h.seg}:{off:04X}', f'{OSEG}:{off:04X}', n) for _, off, n in ROUTINES]
-    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'U1B.{name}',
+    results = [check(h.exe, r[0], r[1], r[2], lib=lib, bind=bind, name=f'Snapshot.{name}',
                      peers=[x for x in ranges if x != r])
                for (name, _, _), r in zip(ROUTINES, ranges)]
     emit(results)
