@@ -1,0 +1,285 @@
+{
+ "comment": "Jazz unit U6_2CB1 (incl. the former U6A cut) placed at 6:2222. Stubs U6B, MASI, U6_3CD7 stand for unreconstructed/object-linked owners (harness only). Crt/System are stock.",
+ "unit": "U6_2CB1",
+ "sources": [
+  "src/U6_2CB1.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 6,
+  "start": "0x2222",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "stubs": [
+  {
+   "unit": "U6B",
+   "routines": [],
+   "types": [
+    "const",
+    "B_0A52: Boolean = False;",
+    "HAlign0A52: Byte = 0;"
+   ]
+  },
+  {
+   "unit": "MASI",
+   "routines": [
+    {
+     "declaration": "procedure DrvFn04",
+     "body": ""
+    }
+   ]
+  },
+  {
+   "unit": "U6_3CD7",
+   "routines": [
+    {
+     "declaration": "procedure P6_3B77(var F: File; var Buf; Count: Word)",
+     "body": ""
+    },
+    {
+     "declaration": "procedure P6_3BD3(var F: File; Pos: Longint)",
+     "body": ""
+    }
+   ]
+  }
+ ],
+ "ds_order": [
+  "U6_2CB1",
+  "U6B",
+  "U6_3CD7",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U6_2CB1",
+   "name": "RowOfs",
+   "storage": "const",
+   "type": "array[0..199] of Word",
+   "offset": "0x79c",
+   "size": 400
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "B_427A",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x427a",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "B_427B",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x427b",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "segscr",
+   "storage": "var",
+   "type": "array[0..20] of Word",
+   "offset": "0x5aca",
+   "size": 42
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "sseg",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x5af4",
+   "size": 2
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "Page",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x5af6",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "PalA",
+   "storage": "var",
+   "type": "PaletteType",
+   "offset": "0x5cf8",
+   "size": 768
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "PalPtr",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x62f8",
+   "size": 4
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeFrom",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x62fc",
+   "size": 4
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeTo",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x6300",
+   "size": 4
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "Ptr6304",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x6304",
+   "size": 4
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "Buf6308",
+   "storage": "var",
+   "type": "array[0..1535] of Byte",
+   "offset": "0x6308",
+   "size": 1536
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeOn",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x6908",
+   "size": 1
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "W_690A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x690a",
+   "size": 2
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeStep",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x690e",
+   "size": 2
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "FadeSteps",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x6910",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0xa54",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "W_789A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x789a",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "W_78D4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78d4",
+   "size": 2
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "B_E1FE",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xe1fe",
+   "size": 1
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xf470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xf484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U6_2CB1.SkipRleChunk",
+  "U6_2CB1.ReadRleChunk",
+  "U6_2CB1.BlitToPlanes",
+  "U6_2CB1.WaitRetrace",
+  "U6_2CB1.RetraceBlip",
+  "U6_2CB1.Dissolve",
+  "U6_2CB1.CircleWipe",
+  "U6_2CB1.ScrollClear",
+  "U6_2CB1.SelectAllPlanes",
+  "U6_2CB1.SetWriteMode0",
+  "U6_2CB1.SetWriteMode1",
+  "U6_2CB1.MoveBytes",
+  "U6_2CB1.FillBytes",
+  "U6_2CB1.SetBorderColor",
+  "U6_2CB1.SetGcRotate",
+  "U6_2CB1.SelectPlane",
+  "U6_2CB1.CopyPlanes",
+  "U6_2CB1.Palette",
+  "U6_2CB1.SetPage",
+  "U6_2CB1.SetStartAddr",
+  "U6_2CB1.SetStartAddrSync",
+  "U6_2CB1.FadeOut",
+  "U6_2CB1.FadeIn",
+  "U6_2CB1.FadeToPalette",
+  "U6_2CB1.StartFade",
+  "U6_2CB1.StepFadeSync",
+  "U6_2CB1.StepFade",
+  "U6_2CB1.SetPaletteBios",
+  "U6_2CB1.MapPalette",
+  "U6_2CB1.RemapRect"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

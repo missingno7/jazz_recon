@@ -378,10 +378,27 @@ TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Unknown45,69,4,array[0..3] of Byte,Unknown45,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Padding,77,19,array[0..18] of Byte,Padding,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,,,64,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,InitDriver Cfg; Size := $44 before P9_32BD
+TMasiConfig,,,68,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,InitDriver Cfg; Size := $44 before P9_32BD; size $44 also from U4E LoadSoundCard Move count (pilot u4e_opus)
 TMasiConfig,Size,0,4,Longint,Size,PROV,S20:tools/prove_masi.py,MASI,
+TMasiConfig,Unknown40,64,4,Longint,Unknown40,PROV,S20:tools/prove_masi.py,MASI,last 4 bytes of the $44-byte record; role unknown
 TMasiConfig,DosBlock,52,4,Pointer,DosBlock,PROV,S20:tools/prove_masi.py,MASI,
 TMasiConfig,DosSize,60,4,Longint,DosSize,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,,,88,record,TMasiInfo,PROV,S20:tools/prove_masi.py,MASI,record returned by P9_3393; buffers $400 and $1000 from GlobalDosAlloc
 TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,PROV,S20:tools/prove_masi.py,MASI,
+AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table P_78DC^ (U6_3CD7)
+AnimDef,Hdr,0,2,array[0..1] of Byte,Hdr,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,Next,2,1,Byte,Next,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,DX,3,1,ShortInt,DX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,DY,4,1,ShortInt,DY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,Unk5,5,1,Byte,Unk5,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of A_E66A (U6_3CD7)
+DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+DrawRec,Tag1,6,1,Byte,Tag1,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+DrawRec,Tag2,7,1,Byte,Tag2,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,

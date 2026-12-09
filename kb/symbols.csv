@@ -1,5 +1,5 @@
 loc,kind,name,unit,signature,tier,evidence,alt,note
-6:3CD7,label,Init6_3CD7,,,PROV,S20:doc 07,,unit initialisation #2 in program startup; unit name unknown
+6:3CD7,label,Init6_3CD7,,,PROV,S20:doc 07,,unit initialisation #2 in program startup; unit name unknown | PROV: Init6_3CD7 (S20:doc 07 ; S20:tools/prove_u6_3cd7.py)
 6:2CB1,label,Init6_2CB1,,,PROV,S20:doc 07,,unit initialisation #4 in program startup; unit name unknown
 7:38A2,label,Init7_38A2,,,PROV,S20:doc 07,,unit initialisation #5 in program startup; unit name unknown
 7:3530,label,Init7_3530,,,PROV,S20:doc 07,,unit initialisation #6 in program startup; unit name unknown
@@ -560,7 +560,7 @@ DS:78D2,var,CodeAlias,MASI,Word,IMPL,S20:tools/prove_masi.py,,AllocSelector + Pr
 6:23DB-2CDC,unit,U6_2CB1,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #20; {$C MOVEABLE PRELOAD PERMANENT}; DS const - var 427A-6911; VGA register helpers (3C4/3CE), palette, misc utilities"
 6:2CDD-39EF,unit,U6B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #21; {$C MOVEABLE PRELOAD PERMANENT}; DS const 0A4C-0A5B var 6912-78A7; sound/music: SAMPLES\, SOUNDS.000, PSM songs; calls MASI 36x"
 4:3D24-3F81,unit,U4E,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #22; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0A5C? var 78A8-78C1; sound driver loader (SOUNDCRD.INF, MDRV000D.MUS)"
-6:39F0-3D2E,unit,U6_3CD7,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #24; {$C MOVEABLE PRELOAD PERMANENT}; DS const 0AF0?-161D var 78D4-F46D; global game state; file open/read helpers (6:3B77 x179), Fatal error/HELPME"
+6:39F0-3D2E,unit,U6_3CD7,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #24; {$C MOVEABLE PRELOAD PERMANENT}; DS const 0AF0?-161D var 78D4-F46D; global game state; file open/read helpers (6:3B77 x179), Fatal error/HELPME | PROV: U6_3CD7 (S20:docs/notes/unitmap.md ; S20:tools/prove_u6_3cd7.py)"
 7:38C6-3A77,unit,U7B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #25; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 161E-1625 var -; video mode switch (VGA/text 3), uses Crt vars; parameterless assembler procedures"
 1:3F30-3F65,unit,WinAPI,,,ORIG,S09:RTL/WINAPI.PAS ; S20:unitmap,,"PROVEN; link #26; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; GlobalAllocPtr, GlobalFreePtr (WINAPI.PAS 269/295)"
 7:3A78-3CBA,unit,Dos,,,ORIG,S09:RTL/DOS.PAS ; S20:unitmap rtlobj placement,,PROVEN; link #27; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var F46E-F46F; stock Dos unit: objects TIME FIND VECT SPLT ENVS INTR.OBP
@@ -593,7 +593,7 @@ DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Wor
 DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 DS:E44A,var,W_E44A,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,GameMode(PROV pilot_opus),1st word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
-6:3B3B,proc,WriteBlock,U6_3CD7,(var F: File; var Buf; Count: Word); far,PROV,S20:src/U7_38A2.PAS SaveMacro,BlockOut(PROV pilot_sonnet),"BlockWrite plus Written/IOResult check, then fatal 6:3A7C(9, literal) (pilot_opus reading; unproven)"
+6:3B3B,proc,WriteBlock,U6_3CD7,(var F: File; var Buf; Count: Word); far,IMPL,S20:tools/prove_u6_3cd7.py,BlockOut(PROV pilot_sonnet),"BlockWrite with written count; Fatal(9, '') on short write or IOResult <> 0; literal '' at 6:3B3A"
 7:38C6,proc,SetTextMode,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"video: if not already text, blank DAC, clear A000 page, BIOS mode 3, clear text screen B800 (attr 7), TextActive:=1, ModeKind:=0, DirectVideo:=1"
 7:3919,proc,SetMode13,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"ModeKind:=1, DirectVideo:=False, blank DAC, BIOS mode 13h, blank DAC, CRTC reg 9 := 41h (double scan)"
 7:3953,proc,ProgramModeXAlt,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"unit-private use: SEQ 4:=6, GC 5:=40h, CRTC 14h/17h/12h, map mask 0Fh (unchained setup, alternate path chosen by UseAltRegs)"
@@ -626,3 +626,89 @@ DS:E188,var,I_E188,U6_3CD7,Integer,PROV,S20:tools/prove_u4d.py,,y offset added b
 DS:E21C,var,W_E21C,U6_3CD7,Word,PROV,S20:tools/prove_u4d.py,,number of records in the draw list A_E66A
 DS:E253,var,B_E253,U6_3CD7,Byte,PROV,S20:tools/prove_u4d.py,,anim index used by SetAnimBox
 DS:E66A,var,A_E66A,U6_3CD7,array of DrawRec (8 bytes: X Y Spr Tag1 Tag2),PROV,S20:tools/prove_u4d.py,,draw list filled by QueueAnim
+4:3D24,func,LoadSoundCard,U4E,(var Params: TSoundParams): Integer; far,IMPL,S20:tools/prove_u4e.py,,"reads SOUNDCRD.INF (24-byte signature, 8-char card name, driver file name), loads the driver image and checks the signature; copies 68 parameter bytes; -1 no INF -2 load failed -3 signature mismatch -4 no parameters"
+4:3F05,func,LoadDriverImage,U4E,: Integer; far,IMPL,S20:tools/prove_u4e.py,,loads MDRV000D.MUS from SoundDir into DriverImage; 0 ok / -1 failed
+4:3F63,proc,FreeSoundImages,U4E,; far,IMPL,S20:tools/prove_u4e.py,,FreeDosMem on DriverBlock then CardBlock
+DS:0A5C,const,SoundDir,U4E,string[81] = '.\',PROV,S20:tools/prove_u4e.py,,default directory prefix of SOUNDCRD.INF / driver files
+DS:78A8,var,CardName,U4E,string[8],PROV,S20:tools/prove_u4e.py,,8 bytes from SOUNDCRD.INF header +12
+DS:78B2,var,CardImage,U4E,Pointer,PROV,S20:tools/prove_u4e.py,,driver image named by SOUNDCRD.INF
+DS:78B6,var,CardBlock,U4E,Pointer,PROV,S20:tools/prove_u4e.py,,DOS memory block of CardImage
+DS:78BA,var,DriverImage,U4E,Pointer,PROV,S20:tools/prove_u4e.py,,MDRV000D.MUS image
+DS:78BE,var,DriverBlock,U4E,Pointer,PROV,S20:tools/prove_u4e.py,,DOS memory block of DriverImage
+6:39F0,func,SinMul,U6_3CD7,"(R, Angle: Integer): Integer; far; assembler",IMPL,S20:tools/prove_u6_3cd7.py,,hi word of 2*R*SinTab[Angle and 1023] = R*sin(Angle*2pi/1024); BASM via SinPtr
+6:3A10,func,CosMul,U6_3CD7,"(R, Angle: Integer): Integer; far; assembler",IMPL,S20:tools/prove_u6_3cd7.py,,as SinMul with Angle+255 (a quarter turn minus one step)
+6:3A7C,proc,Fatal,U6_3CD7,(Code: Word; Msg: string); far,IMPL,S20:tools/prove_u6_3cd7.py,,"text mode, ""Fatal error. Game halted."", ErrorMsgs[Code] + "" "" + Msg (Code<=12) or Msg, HELPME.EXE hint; if ExitCode = 0 sets FatalHalt and Halt(1); literal pool 6:3A34"
+6:3B77,proc,ReadBlock,U6_3CD7,(var F: File; var Buf; Count: Word); far,IMPL,S20:tools/prove_u6_3cd7.py,,"BlockRead with read count; Fatal(8, Copy(FileRec(F).Name, 1, 12)) on short read or IOResult <> 0"
+6:3BD3,proc,SeekPos,U6_3CD7,(var F: File; Pos: Longint); far,IMPL,S20:tools/prove_u6_3cd7.py,,"Seek; Fatal(8, Copy(FileRec(F).Name, 1, 12)) if IOResult <> 0"
+6:3C20,proc,OpenFile,U6_3CD7,(Name: string; var F: File); far,IMPL,S20:tools/prove_u6_3cd7.py,,"Assign, FileMode := 0, Reset(F, 1); Fatal(1, Name) if IOResult <> 0 or FileSize = 0"
+6:3C84,func,FileExist,U6_3CD7,(const Name: string): Boolean; far,IMPL,S20:tools/prove_u6_3cd7.py ; S05:LBM 0087:004F,P6_3C84(PROV S20:docs/notes/vga_names.md),"Assign, FileMode := 0, Reset(F, 1), Close; (IOResult = 0) and (Name <> ''); same name as LBM VGA29.FileExist (S05), correspondence not proven"
+DS:0AF0,tconst,SinTab,U6_3CD7,SinArr,IMPL,S20:tools/prove_u6_3cd7.py,,1024 Integers round(32767*sin(2*pi*i/1024)); one const section with SinPtr..C_148A
+DS:12F0,tconst,SinPtr,U6_3CD7,^SinArr,IMPL,S20:tools/prove_u6_3cd7.py,,= @SinTab (DS relocation to DS:0AF0); read by SinMul/CosMul
+DS:12F4,tconst,Mul84,U6_3CD7,array[0..199] of Word,IMPL,S20:tools/prove_u6_3cd7.py,,i*84 for i = 0..199; indexed by U3/U4/U5
+DS:1484,tconst,C_1484,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,initial $79; pushed as argument in U5/U8
+DS:1486,tconst,C_1486,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,initial 0; written by 1:3B69 and 2:7940
+DS:1488,tconst,FatalHalt,U6_3CD7,Boolean,IMPL,S20:tools/prove_u6_3cd7.py,,set by Fatal before Halt(1); tested by 1:1D18
+DS:148A,tconst,C_148A,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py,,"initial 2; counted 0..2 by U2/U4/U5 (inc/dec, compared with 0, 1, 2)"
+DS:148C,tconst,C_148C,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py,,initial 80; written byte-wise by U2; own const section (smart-linked away when unreferenced)
+DS:148E,tconst,C_148E,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py,,"initial 80; written by U2, compared with 18; own const section"
+DS:1490,tconst,ScreenName,U6_3CD7,string[12],IMPL,S20:tools/prove_u6_3cd7.py,,'SCREEN-0.LBM'; 1:3C1B patches the digit at DS:1498
+DS:149E,tconst,Company,U6_3CD7,string[19],IMPL,S20:tools/prove_u6_3cd7.py,,'Digital Dimensions'#26; used by 7:1EA5
+DS:14B2,tconst,Package,U6_3CD7,string[18],IMPL,S20:tools/prove_u6_3cd7.py,,'gamepackage v 3.00'; used by 1:1370
+DS:14C6,tconst,U_14C6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,unreferenced placeholder (value 0) after Package; could instead be a longer Package string
+DS:14C8,tconst,C_14C8,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py,,initial 12; set to 8/10/12 by 5:6B0C
+DS:14CA,tconst,C_14CA,U6_3CD7,Integer,PROV,S20:tools/prove_u6_3cd7.py,,initial 8; set to 7/8 by 5:6B0C
+DS:14CC,tconst,ErrorMsgs,U6_3CD7,array[0..12] of string[25],IMPL,S20:tools/prove_u6_3cd7.py,,"Fatal error texts indexed by code: 0 sprite mem, 1 File not found:, 2 script, 3 font, 4 sprite, 5 file format, 6 heap, 7 video mem, 8 read error, 9 writing error, 10 gamelogic, 11 PSM load error, 12 empty"
+DS:78D4,var,W_78D4,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,loaded into ES/DS by several units (a selector or segment)
+DS:78D6,var,W_78D6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,global loop counter (U2/U5/U8/U9)
+DS:78D8,var,P_78D8,U6_3CD7,^Buf32K,PROV,S20:tools/prove_u6_3cd7.py,,32 KB buffer allocated by the unit init
+DS:78E0,var,P_78E0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,far pointer (les) used by U1/U4/U5/U8
+DS:80E6,var,B_80E6,U6_3CD7,array[$80E6..$8DEF] of Byte,PROV,S20:tools/prove_u6_3cd7.py,,indexed table; W_8DFC := Ofs(B_80E6) in the init; extent to the next known variable is a placeholder
+DS:8DF0,var,P_8DF0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,= @P_78D8^ in the init; read with lgs/les by the sprite object and U9
+DS:8DFC,var,W_8DFC,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,= Ofs(B_80E6) in the init; read by 9:002C
+DS:C542,var,B_C542,U6_3CD7,Byte,PROV,S20:tools/prove_u6_3cd7.py,,cleared by the init
+DS:E1B6,var,L_E1B6,U6_3CD7,Longint,PROV,S20:tools/prove_u6_3cd7.py,,= $A000 in the init; 1:2DA9 adds 65536 / $FA00 to it
+DS:E2AC,var,B_E2AC,U6_3CD7,"array[0..3, 0..87] of Byte",PROV,S20:tools/prove_u6_3cd7.py,,cleared by the init (FillChar $160); rows at E2AC/E304/E35C/E3B4 used by U5
+6:2222,proc,SkipRleChunk,U6_2CB1,(var F: File; Size: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,reads a word length from F and seeks over that many bytes; Size unused (callers pass the expected chunk size); calls U6_3CD7 6:3B77 (block read) and 6:3BD3 (seek)
+6:225B,proc,ReadRleChunk,U6_2CB1,(var F: File; var Dest; Size: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,"reads word length + chunk from F into W_78D4:0, expands RLE (0 end, 1..127 literal run, 128..255 repeat next byte count-128 times) into Dest; Size unused"
+6:22B4,proc,Step,U6_2CB1,; near; nested in BlitToPlanes (static link),IMPL,S20:tools/prove_u6_2cb1.py,,"per plane: SelectPlane, copy rows of every 4th source byte to A000 planar memory"
+6:2382,proc,BlitToPlanes,U6_2CB1,"(SrcSeg, X1, Y1, X2, Y2, DstOfs: Word): Integer; far",IMPL,S20:tools/prove_u6_2cb1.py,,copy chunky rectangle (320-byte pitch rows via RowOfs table) to the 4 VGA planes; returns plane width in bytes
+6:23DB,proc,WaitRetrace,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,wait for end then start of vertical retrace (port 3DAh bit 3)
+6:23E9,proc,RetraceBlip,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,"if sound flag (U6B DS:0A52) and DS:789A>0: Sound(100), WaitRetrace, NoSound"
+6:240D,proc,Dissolve,U6_2CB1,(Src: Word; Delay: Integer); far,IMPL,S20:tools/prove_u6_2cb1.py,,"copies Src segment pixels (64000) to A000 in pseudo-random order (multiplicative generator 35C5h/2B0Fh), retrace every Delay steps"
+6:245B,proc,Plot,U6_2CB1,"(S: Word; X, Y: Integer); near; assembler; nested in Circle (static link)",IMPL,S20:tools/prove_u6_2cb1.py,,bounds-checked (320x200) copy of one word from segment S to A000 at the same offset
+6:249A,proc,Circle,U6_2CB1,"(Seg, CX, CY, R: Integer); near",IMPL,S20:tools/prove_u6_2cb1.py,,midpoint circle; plots 8 symmetric points with Plot
+6:25A0,proc,CircleWipe,U6_2CB1,(Seg: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,"Circle with radius 0..219 (three per retrace) centred (160,100)"
+6:25F6,proc,ScrollClear,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,"clears 80 rows of A000 (4 rows x 50 dwords per step), CRTC start address scroll one retrace per step, then resets the start address"
+6:266B,proc,SelectAllPlanes,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,sequencer map mask := 0Fh
+6:2673,proc,SetWriteMode0,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,graphics controller register 5 := 59h
+6:267B,proc,SetWriteMode1,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,graphics controller register 5 := 40h
+6:2683,proc,MoveBytes,U6_2CB1,"(var Src, Dest; Count: Word); far",IMPL,S20:tools/prove_u6_2cb1.py,,rep movsw/movsb block copy
+6:269F,proc,FillBytes,U6_2CB1,(var Dest; Count: Word; Value: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,rep stosw/stosb fill with the low byte of Value
+6:26B9,proc,SetBorderColor,U6_2CB1,(Color: Byte); far,IMPL,S20:tools/prove_u6_2cb1.py,,attribute controller register 31h := Color (overscan)
+6:26CE,proc,SetGcRotate,U6_2CB1,(Value: Byte); far,IMPL,S20:tools/prove_u6_2cb1.py,,graphics controller register 3 := Value
+6:26DE,proc,SelectPlane,U6_2CB1,(Plane: Byte); far,IMPL,S20:tools/prove_u6_2cb1.py,,sequencer map mask := 1 shl Plane
+6:26F4,proc,CopyPlanes,U6_2CB1,"(DataSeg, SrcOfs, DstOfs, Count: Word); far",IMPL,S20:tools/prove_u6_2cb1.py,,copies Count bytes per plane from 4-byte-interleaved source to the four planes of A000
+6:27B1,proc,SetStartAddr,U6_2CB1,(Ofs: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,CRTC registers 0Ch/0Dh := Ofs
+6:27C8,proc,SetStartAddrSync,U6_2CB1,(Ofs: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,SetStartAddr between two retrace waits
+6:27EF,proc,FadeOut,U6_2CB1,(Steps: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,blocking fade of the shadow palette to black; DrvFn04 poll when sound flags allow; E1FE saved/cleared
+6:28A3,proc,FadeIn,U6_2CB1,(var Target; Steps: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,blocking fade from black to Target; Target copied to the shadow palette
+6:2972,proc,FadeToPalette,U6_2CB1,(var Target; Speed: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,32 steps moving PalA by at most 2 per component towards Target; Speed unused
+6:29E8,proc,StartFade,U6_2CB1,"(PFrom, PTo: Pointer; Steps: Integer); far",IMPL,S20:tools/prove_u6_2cb1.py,,"sets up a non-blocking fade: FadeFrom, FadeTo, FadeStep:=0, FadeSteps:=|Steps|, FadeOn"
+6:2A33,proc,StepFadeSync,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,one fade step; at the end writes FadeFrom directly; interpolates into FadeFrom+300h and loads DAC after a retrace wait
+6:2B11,proc,StepFade,U6_2CB1,; far,IMPL,S20:tools/prove_u6_2cb1.py,,one fade step writing DAC while interpolating (no retrace wait)
+6:2BB3,proc,SetPaletteBios,U6_2CB1,(var P: PaletteType); far,IMPL,S20:tools/prove_u6_2cb1.py,,"INT 10h AX=1012h set 256 DAC registers, then copy P to the shadow palette"
+6:2BD7,proc,MapPalette,U6_2CB1,(var Src: PaletteType; var Dest; Scale: Word); far,IMPL,S20:tools/prove_u6_2cb1.py,,for each of 256 colours scaled by Scale/256 store the index of the nearest Src colour (sum of abs differences) in Dest
+6:2C6C,proc,RemapRect,U6_2CB1,"(DataSeg, X1, Y1, X2, Y2: Word; var Table); far",IMPL,S20:tools/prove_u6_2cb1.py,,remaps the pixels of a rectangle in a 320-wide image through the 256-byte Table
+DS:079C,const,RowOfs,U6_2CB1,array[0..199] of Word,IMPL,S20:tools/prove_u6_2cb1.py,,row start offsets y*320 (typed const)
+DS:427A,var,B_427A,U6_2CB1,Byte,IMPL,S20:tools/prove_u6_2cb1.py,,set to 0 by the unit init; users unknown
+DS:427B,var,B_427B,U6_2CB1,Byte,IMPL,S20:tools/prove_u6_2cb1.py,,set to 0 by the unit init; users unknown
+DS:5CF8,var,PalA,U6_2CB1,PaletteType,IMPL,S20:tools/prove_u6_2cb1.py,,shadow/current palette; PalPtr initialised to its address
+DS:62F8,var,PalPtr,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,pointer to the shadow palette (PalA); target of the palette copies in Palette/Fade*/SetPaletteBios
+DS:62FC,var,FadeFrom,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,fade source palette (scratch interpolation written at +300h of it); becomes the shadow palette at fade end
+DS:6300,var,FadeTo,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,fade target palette
+DS:6304,var,Ptr6304,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,initialised to the address of Buf6308; no user in this unit
+DS:6308,var,Buf6308,U6_2CB1,array[0..1535] of Byte,IMPL,S20:tools/prove_u6_2cb1.py,,"1536-byte buffer, address kept in Ptr6304"
+DS:6908,var,FadeOn,U6_2CB1,Boolean,IMPL,S20:tools/prove_u6_2cb1.py,,a non-blocking fade is running (StartFade/StepFade)
+DS:690A,var,W_690A,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,cleared by StartFade when Steps<0; no other user in this unit
+DS:690E,var,FadeStep,U6_2CB1,Integer,IMPL,S20:tools/prove_u6_2cb1.py,,current fade step
+DS:6910,var,FadeSteps,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,number of fade steps

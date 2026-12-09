@@ -70,7 +70,8 @@ compiler probes and harness specs · `kb/` semantic knowledge base · `research/
 - Model per task (PROVISIONAL, one-unit pilot 2026-12-09, docs/notes/readiness_review.md §1): scripts first (zero
   tokens) for anything mechanical; GPT-6 Luna at effort high or xhigh (never lower; Codex via
   `python ~/.codex-dashboard/cx.py run -m gpt-6-luna -e high`, skill codex-workers) for bounded chores a script
-  cannot do; Sonnet 5.5 at effort medium for ordinary unit matching and evidence; Opus 5.5 (not effort low for
+  cannot do, not unit matching (U4E pilot: Luna $0.17 but 31 of 606 B proven in 25 min, $5.58 per proven KiB, vs Sonnet
+  $1.68, Opus $4.42); Sonnet 5.5 at effort medium for ordinary unit matching and evidence; Opus 5.5 (not effort low for
   proofs) for what Sonnet leaves DIFF, routines over ~1.5 KB, linker/layout puzzles and proof-mechanism review
   (escalate with the handoff packets and trials.jsonl, never from scratch); Fable 5.2 only for a blocker with a
   recorded Opus attempt. Haiku is not used. GPT-6.1/6.2 Sol: not yet evaluated. Compare models by list-price cost per

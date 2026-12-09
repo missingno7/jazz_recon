@@ -23,8 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STOCK = dict(System=[10], Crt=[9])
 ATTRS = {'fixed': 'FIXED PRELOAD PERMANENT',
          'discardable': 'MOVEABLE DEMANDLOAD DISCARDABLE',
-         'preload': 'MOVEABLE PRELOAD DISCARDABLE'}
-FLAGS = {'fixed': 0x0C40, 'discardable': 0x1C10, 'preload': 0x1C50}
+         'preload': 'MOVEABLE PRELOAD DISCARDABLE',
+         'permanent': 'MOVEABLE PRELOAD PERMANENT'}  # U5, U6_* units (oracle seg 5/6 flags 0x0D50)
+FLAGS = {'fixed': 0x0C40, 'discardable': 0x1C10, 'preload': 0x1C50, 'permanent': 0x0C50}
 
 
 def number(value):

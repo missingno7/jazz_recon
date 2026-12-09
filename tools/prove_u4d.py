@@ -1,8 +1,7 @@
 """Proof for the Jazz unit U4D (JAZZ.EXE 4:3756-3D23: animation chain queueing and hit tests).
 
-Builds probes/harness/u4d.json (src/U4D.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the stub unit
-probes/stub/u4d/U6_3CD7.PAS stands for the unreconstructed unit U6_3CD7 owning the animation table, sprite size tables
-and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
+Builds probes/harness/u4d.json (src/U4D.PAS at 4:3756, unit variables at DS:3DCC-3DD3; the real unit
+src/U6_3CD7.PAS owns the animation table, sprite size tables and draw list) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4d.py [--work DIR] [--files DIR]
 """
@@ -11,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'tools' / 'harness.py').is_file())
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'tools' / 'bpc.py').is_file())
 sys.path.insert(0, str(ROOT / 'tools'))
 import bpc  # noqa: E402,F401
 from harness import build_harness, mapfile  # noqa: E402

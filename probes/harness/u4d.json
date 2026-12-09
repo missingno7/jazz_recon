@@ -1,9 +1,10 @@
 {
- "comment": "Jazz unit U4D placed at 4:3756. Stub U6_3CD7 (probes/stub/u4d/U6_3CD7.PAS) stands for the unreconstructed unit U6_3CD7 owning the DS vars used here (anim table 78DC, size tables A09E/A1C4, draw list E66A ...). Crt/System are stock.",
+ "comment": "Jazz unit U4D placed at 4:3756. The real unit src/U6_3CD7.PAS (with src/U7B.PAS, which it uses) owns the DS variables used here. Crt/System are stock.",
  "unit": "U4D",
  "sources": [
   "src/U4D.PAS",
-  "probes/stub/u4d/U6_3CD7.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {

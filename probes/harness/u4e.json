@@ -1,0 +1,132 @@
+{
+ "comment": "Jazz unit U4E placed at 4:3D24 (typed const SoundDir at DS:0A5C, vars 78A8-78C1). MASI (src/MASI.PAS + object) is linked as a dependency; System/Crt stock.",
+ "unit": "U4E",
+ "sources": [
+  "src/U4E.PAS",
+  "src/MASI.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 4,
+  "start": "0x3D24",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "ds_order": [
+  "U4E",
+  "MASI",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U4E",
+   "name": "SoundDir",
+   "storage": "const",
+   "type": "string[81]",
+   "offset": "0x0A5C",
+   "size": 82
+  },
+  {
+   "unit": "U4E",
+   "name": "CardName",
+   "storage": "var",
+   "type": "string[8]",
+   "offset": "0x78A8",
+   "size": 9
+  },
+  {
+   "unit": "U4E",
+   "name": "CardImage",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78B2",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "CardBlock",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78B6",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "DriverImage",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78BA",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "DriverBlock",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78BE",
+   "size": 4
+  },
+  {
+   "unit": "System",
+   "name": "SelectorInc",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1646",
+   "size": 2
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U4E.LoadSoundCard",
+  "U4E.LoadDriverImage",
+  "U4E.FreeSoundImages",
+  "MASI.AllocMem",
+  "MASI.DisposeMem",
+  "MASI.AddPtr",
+  "MASI.LoadDosFile",
+  "MASI.InitDriver",
+  "MASI.DoneDriver",
+  "MASI.FreeDosMem",
+  "MASI.LoadSample",
+  "MASI.LoadPsm",
+  "MASI.FreePsm",
+  "MASI.FreeSample"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

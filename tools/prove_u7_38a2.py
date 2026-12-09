@@ -1,9 +1,11 @@
 """Proof for the Jazz unit U7_38A2 (JAZZ.EXE 7:353F-38C5: macro load/save, joystick polling, init).
 
-Builds probes/harness/u7_38a2.json (src/U7_38A2.PAS at 7:353F, unit variables at DS:3E5C-4279; the stub unit
-probes/stub/U6_3CD7.PAS stands for the unreconstructed unit U6_3CD7 (owner of DS:E1D4/E1D6/E41C/E44A and the far routine
-6:3B3B)) and compares every routine strictly (tools/compare.py). System is bound as a whole; Crt and the
-stock calls are bound by content. Calls into the stub cannot be better than PARTIAL (target identity unproven).
+Builds probes/harness/u7_38a2.json (src/U7_38A2.PAS at 7:353F, unit variables at DS:3E5C-4279; the real unit
+src/U6_3CD7.PAS owns DS:E1D4/E1D6/E41C/E44A and the far routine WriteBlock, oracle 6:3B3B) and compares every
+routine strictly (tools/compare.py). System is bound as a whole; Crt and the stock calls are bound by content.
+SaveMacro's calls to WriteBlock stay unbound: in this harness U6_3CD7 sits at another offset and WriteBlock's
+`mov di, offset ''` literal address differs, so its range cannot be bound (it is proven at 6:3B3A by
+tools/prove_u6_3cd7.py).
 
     python tools/prove_u7_38a2.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
 """
@@ -12,7 +14,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'tools' / 'harness.py').is_file())
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'tools' / 'bpc.py').is_file())
 sys.path.insert(0, str(ROOT / 'tools'))
 import bpc  # noqa: E402,F401
 from harness import build_harness, mapfile  # noqa: E402

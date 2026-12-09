@@ -1,0 +1,33 @@
+{
+  "area": "u4e",
+  "proof": [
+    "python",
+    "tools/prove_u4e.py"
+  ],
+  "entries": [
+    {
+      "name": "U4E.LoadSoundCard",
+      "oracle": "4:3D24",
+      "length": 481,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4E.PAS"
+    },
+    {
+      "name": "U4E.LoadDriverImage",
+      "oracle": "4:3F05",
+      "length": 94,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4E.PAS"
+    },
+    {
+      "name": "U4E.FreeSoundImages",
+      "oracle": "4:3F63",
+      "length": 31,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4E.PAS"
+    }
+  ]
+}

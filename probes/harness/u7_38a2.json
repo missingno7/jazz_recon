@@ -1,9 +1,10 @@
 {
- "comment": "Jazz unit U7_38A2 placed at 7:353F. Stub U6_3CD7 (probes/stub/U6_3CD7.PAS) stands for the unreconstructed unit U6_3CD7 owning DS:E1D4/E1D6/E41C/E44A and the far routine 6:3B3B. Crt/System are stock.",
+ "comment": "Jazz unit U7_38A2 placed at 7:353F. The real unit src/U6_3CD7.PAS (with src/U7B.PAS, which it uses) owns the DS variables used here and the far routine 6:3B3B (WriteBlock). Crt/System are stock.",
  "unit": "U7_38A2",
  "sources": [
   "src/U7_38A2.PAS",
-  "probes/stub/U6_3CD7.PAS",
+  "src/U6_3CD7.PAS",
+  "src/U7B.PAS",
   "probes/lib/LIBUSE.PAS"
  ],
  "placement": {

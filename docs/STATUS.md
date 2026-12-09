@@ -5,17 +5,18 @@ edit by hand. `python tools/verify.py` fails when this file is stale. Byte count
 classes (docs/LEDGER.md); they do not imply whole-program identity, which only `verify.py --full`
 establishes (not yet available: no full source build).
 
-Target: HH94 v1.3 JAZZ.EXE. Code segments 1-10: 204,535 bytes; DGROUP initialised image (seg 11): 5,752 bytes (not yet accounted per variable).
+Target: HH94 v1.3 JAZZ.EXE. Code segments 1-10: 204,535 bytes; DGROUP initialised image (seg 11): 5,752 bytes (own row below; typed constants are proven per unit).
 
 | Owner | Bytes | STRICT EXACT | RELOCATION EQUIVALENT | PARTIAL | RECONSTRUCTED | Unproven |
 |---|---:|---:|---:|---:|---:|---:|
-| Jazz application code | 189,588 | 2,619 (21) | - | 204 (1) | - | 186,765 (1.4% strict) |
+| Jazz application code | 189,588 | 4,865 (52) | 1,369 (10) | 773 (6) | - | 182,581 (2.6% strict) |
 | Third-party code (MASI) | 5,508 | 2,824 (13) | 2,684 (9) | - | - | 0 (51.3% strict) |
 | Stock Borland RTL | 9,419 | 579 (1) | 8,786 (2) | - | - | 54 (6.1% strict) |
 | Linker segment-number words | 20 | - | - | - | - | 20 (0.0% strict) |
+| DGROUP initialised data (seg 11) | 5,752 | - | 2,862 (1) | - | - | 2,890 (0.0% strict) |
 
 Cells: bytes (ledger entries). Header words are produced by the linker and need no source.
 
-Jazz application, STRICT/RELOC EQUIV: 2,619 bytes, of which 7 literal-pool bytes and 2,612 instruction bytes. Harness stubs, padding and stock RTL are never counted as application code.
+Jazz application, STRICT/RELOC EQUIV: 6,234 bytes, of which 106 literal-pool bytes and 6,128 instruction bytes. Harness stubs, padding and stock RTL are never counted as application code.
 
-Ledger areas: library (3), masi (21), masiasm (1), u4d (9), u7_38a2 (7), u7b (6).
+Ledger areas: library (3), masi (21), masiasm (1), u4d (9), u4e (3), u6_2cb1 (34), u6_3cd7 (10), u7_38a2 (7), u7b (6).

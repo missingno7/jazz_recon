@@ -60,6 +60,7 @@ type
     DosBlock: Pointer;
     Unknown38: Longint;
     DosSize: Longint;
+    Unknown40: Longint;
   end;
 
   PMasiInfo = ^TMasiInfo;

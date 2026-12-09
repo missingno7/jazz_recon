@@ -1,0 +1,281 @@
+{
+  "area": "u6_2cb1",
+  "proof": [
+    "python",
+    "tools/prove_u6_2cb1.py"
+  ],
+  "entries": [
+    {
+      "name": "U6_2CB1.SkipRleChunk",
+      "oracle": "6:2222",
+      "length": 57,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.ReadRleChunk",
+      "oracle": "6:225B",
+      "length": 89,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.BlitToPlanes.Step",
+      "oracle": "6:22B4",
+      "length": 206,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.BlitToPlanes",
+      "oracle": "6:2382",
+      "length": 89,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.WaitRetrace",
+      "oracle": "6:23DB",
+      "length": 14,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.RetraceBlip",
+      "oracle": "6:23E9",
+      "length": 36,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.Dissolve",
+      "oracle": "6:240D",
+      "length": 78,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.Circle.Plot",
+      "oracle": "6:245B",
+      "length": 63,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.Circle",
+      "oracle": "6:249A",
+      "length": 262,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.CircleWipe",
+      "oracle": "6:25A0",
+      "length": 86,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.ScrollClear",
+      "oracle": "6:25F6",
+      "length": 117,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SelectAllPlanes",
+      "oracle": "6:266B",
+      "length": 8,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetWriteMode0",
+      "oracle": "6:2673",
+      "length": 8,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetWriteMode1",
+      "oracle": "6:267B",
+      "length": 8,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.MoveBytes",
+      "oracle": "6:2683",
+      "length": 28,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.FillBytes",
+      "oracle": "6:269F",
+      "length": 26,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetBorderColor",
+      "oracle": "6:26B9",
+      "length": 21,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetGcRotate",
+      "oracle": "6:26CE",
+      "length": 16,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SelectPlane",
+      "oracle": "6:26DE",
+      "length": 22,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.CopyPlanes",
+      "oracle": "6:26F4",
+      "length": 114,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.Palette",
+      "oracle": "6:2766",
+      "length": 46,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetPage",
+      "oracle": "6:2794",
+      "length": 29,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetStartAddr",
+      "oracle": "6:27B1",
+      "length": 23,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetStartAddrSync",
+      "oracle": "6:27C8",
+      "length": 39,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.FadeOut",
+      "oracle": "6:27EF",
+      "length": 180,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.FadeIn",
+      "oracle": "6:28A3",
+      "length": 207,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.FadeToPalette",
+      "oracle": "6:2972",
+      "length": 118,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.StartFade",
+      "oracle": "6:29E8",
+      "length": 75,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.StepFadeSync",
+      "oracle": "6:2A33",
+      "length": 222,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.StepFade",
+      "oracle": "6:2B11",
+      "length": 162,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.SetPaletteBios",
+      "oracle": "6:2BB3",
+      "length": 36,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.MapPalette",
+      "oracle": "6:2BD7",
+      "length": 149,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.RemapRect",
+      "oracle": "6:2C6C",
+      "length": 69,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    },
+    {
+      "name": "U6_2CB1.Init",
+      "oracle": "6:2CB1",
+      "length": 44,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6_2CB1.PAS"
+    }
+  ]
+}
