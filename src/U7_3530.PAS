@@ -29,7 +29,7 @@ procedure SetDefaultKeys;
 
 implementation
 
-uses Dos, U1C, U7_38A2, U6B, U6_3CD7, MASI;
+uses Dos, U7_38A2, U1C, U6B, U6_3CD7, MASI;
 
 procedure WaitKey;
 begin

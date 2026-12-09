@@ -9,7 +9,7 @@
       "name": "U6A.SkipRleChunk",
       "oracle": "6:2222",
       "length": 57,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6A.PAS"
     },
@@ -17,7 +17,7 @@
       "name": "U6A.ReadRleChunk",
       "oracle": "6:225B",
       "length": 89,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6A.PAS"
     },
@@ -25,7 +25,7 @@
       "name": "U6A.BlitToPlanes.Step",
       "oracle": "6:22B4",
       "length": 206,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6A.PAS"
     },
@@ -33,7 +33,7 @@
       "name": "U6A.BlitToPlanes",
       "oracle": "6:2382",
       "length": 89,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6A.PAS"
     }

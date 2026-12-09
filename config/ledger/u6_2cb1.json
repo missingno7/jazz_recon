@@ -17,7 +17,7 @@
       "name": "U6_2CB1.RetraceBlip",
       "oracle": "6:23E9",
       "length": 36,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_2CB1.PAS"
     },
@@ -169,7 +169,7 @@
       "name": "U6_2CB1.FadeOut",
       "oracle": "6:27EF",
       "length": 180,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_2CB1.PAS"
     },
@@ -177,7 +177,7 @@
       "name": "U6_2CB1.FadeIn",
       "oracle": "6:28A3",
       "length": 207,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_2CB1.PAS"
     },
@@ -201,7 +201,7 @@
       "name": "U6_2CB1.StepFadeSync",
       "oracle": "6:2A33",
       "length": 222,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_2CB1.PAS",
       "note": "far call into System bound as a whole; the harness segment number of System moved when U6A became its own unit (2026-12-09)"
@@ -210,7 +210,7 @@
       "name": "U6_2CB1.StepFade",
       "oracle": "6:2B11",
       "length": 162,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_2CB1.PAS",
       "note": "far call into System bound as a whole; the harness segment number of System moved when U6A became its own unit (2026-12-09)"

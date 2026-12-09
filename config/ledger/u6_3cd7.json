@@ -25,7 +25,7 @@
       "name": "U6_3CD7.Fatal",
       "oracle": "6:3A34",
       "length": 262,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -33,7 +33,7 @@
       "name": "U6_3CD7.WriteBlock",
       "oracle": "6:3B3A",
       "length": 61,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -41,7 +41,7 @@
       "name": "U6_3CD7.ReadBlock",
       "oracle": "6:3B77",
       "length": 92,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -49,7 +49,7 @@
       "name": "U6_3CD7.SeekPos",
       "oracle": "6:3BD3",
       "length": 77,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -57,7 +57,7 @@
       "name": "U6_3CD7.OpenFile",
       "oracle": "6:3C20",
       "length": 100,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -65,7 +65,7 @@
       "name": "U6_3CD7.FileExist",
       "oracle": "6:3C84",
       "length": 83,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U6_3CD7.UnitInit",
       "oracle": "6:3CD7",
       "length": 88,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_3CD7.PAS"
     },
@@ -81,7 +81,7 @@
       "name": "U6_3CD7 typed constants",
       "oracle": "11:0AF0",
       "length": 2862,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "data",
       "source": "src/U6_3CD7.PAS"
     }

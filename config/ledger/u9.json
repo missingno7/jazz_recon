@@ -17,7 +17,7 @@
       "name": "U9.Proc9_0056",
       "oracle": "9:0056",
       "length": 364,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -25,7 +25,7 @@
       "name": "U9.SpawnActor",
       "oracle": "9:01C2",
       "length": 226,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U9.UpdateFx",
       "oracle": "9:045C",
       "length": 1063,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -81,7 +81,7 @@
       "name": "U9.SpawnSpark",
       "oracle": "9:0883",
       "length": 158,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -89,7 +89,7 @@
       "name": "U9.UpdateSparks",
       "oracle": "9:0921",
       "length": 242,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -121,7 +121,7 @@
       "name": "U9.FireShot",
       "oracle": "9:0D72",
       "length": 1744,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     },
@@ -129,7 +129,7 @@
       "name": "U9.UpdateShots",
       "oracle": "9:1442",
       "length": 3481,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U9.PAS"
     }

@@ -88,7 +88,7 @@ uses Crt, MASI, U1C, U4A, U6A, U6B, U6_2CB1, U6_3CD7, U7B, U7_3530, U7_38A2;
 
 const
   { Collision class of each group of 16 floor tiles (indexed by tile number shr 4). }
-  CellKind: array[0..15] of Byte = (0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 8);
+  CellKind: array[0..15] of Byte = (0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4);
 
 const
   Page2 = $4440;  { start offset of the second screen page (VisPageOfs page flipping) }

@@ -34,7 +34,12 @@ def main(argv=None) -> int:
     ap.add_argument('--out', default=str(ROOT / 'build' / 'srccheck'))
     a = ap.parse_args(argv)
     src = {p.stem.upper(): p for p in (ROOT / 'src').glob('*.PAS')}
-    skel = {p.stem.upper() for p in (ROOT / 'probes' / 'skeleton').glob('*.json')}
+    src = {u: p for u, p in src.items() if not p.read_text('latin-1').lstrip().lower().startswith('program')}
+    skel = set()                                     # skeleton units whose spec still declares harness stubs
+    for p in (ROOT / 'probes' / 'skeleton').glob('*.json'):
+        h = json.loads(p.read_text(encoding='utf-8')).get('harness', {})
+        if any(st.get('routines') for st in h.get('stubs', [])):
+            skel.add(p.stem.upper())
     deps = {u: uses_of(p.read_text('latin-1')) for u, p in src.items()}
     ok = {u for u in src if u not in skel}
     changed = True

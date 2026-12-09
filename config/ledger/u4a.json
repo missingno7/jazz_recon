@@ -9,7 +9,7 @@
       "name": "U4A.ScaleBitmap",
       "oracle": "4:0002",
       "length": 167,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4A.PAS"
     },
@@ -25,7 +25,7 @@
       "name": "U4A.CompileSpriteB",
       "oracle": "4:0283",
       "length": 333,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4A.PAS"
     },

@@ -5,6 +5,90 @@ unit U2;
 
 interface
 
+type
+  THiScore = record
+    Name: string[7];
+    Score: Longint;
+  end;
+  TMenu = record
+    Left, Top, Right, Bottom: Integer;
+    Cur: ShortInt;
+    Prev: ShortInt;
+    Last, ItemH, Flag: Byte;
+    Title: string[39];
+    Unk: array[0..10] of Byte;
+    Items: array[0..15] of string[31];
+    Tail: array[0..4] of Byte;
+  end;
+const
+  C_0010: Boolean = True;
+  C_0012: Word = 1;
+  EpisodeChars: array[0..10] of Char = '123456ABCXZ';
+  B_001F: Byte = 0;
+  DefaultNames: array[0..9] of string[7] = ('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES');
+  EpisodeName: array[0..10] of string[20] = ('TURTLE TERROR',
+   'BALLISTIC BUNNY',
+   'RABBITS REVENGE',
+   'GENE MACHINE',
+   'THE CHASE IS ON',
+   'THE FINAL CLASH',
+   'OUTTA DIS WORLD',
+   'TURTLE SOUP',
+   'WILD WABBIT',
+   'HOLIDAY HARE',
+   'BONUS LEVELS');
+  MenuY: array[0..10] of Integer = (47, 61, 75, 89, 103, 117, 131, 145, 159, 173, 159);
+  MenuX: array[0..10] of Integer = (8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 156);
+var
+  I_1678: Integer;
+  I_167A: Integer;
+  MainMenu: TMenu;
+  OptMenu: TMenu;
+  Dlg: TMenu;
+  HG_1D4D: Byte;
+  HG_1D4E: array[1..2] of Byte;
+  B_1D50: Byte;
+  B_1D51: Byte;
+  HG_1D52: Byte;
+  B_1D53: Byte;
+  B_1D54: Byte;
+  I_1D56: Integer;
+  B_1D58: Byte;
+  HG_1D59: Byte;
+  B_1D5A: Byte;
+  W_1D5C: Integer;
+  S_1D5E: string[5];
+  B_1D64: Byte;
+  PlayerName: string[7];
+  HiScores: array[0..9] of THiScore;
+  W_1DE6: Word;
+  A_1DE8: array[0..511] of Byte;
+  A_1FE8: array[0..511] of Byte;
+  A_21E8: array[0..511] of Word;
+  A_25E8: array[0..511] of Byte;
+  A_27E8: array[0..24] of Word;
+  W_281A: Word;
+  W_281C: Integer;
+  HG_281E: array[1..2] of Byte;
+  HG_2820: Byte;
+  B_2821: Byte;
+  BufSeg: array[0..6] of Word;
+  W_2830: Integer;
+  HG_2832: array[1..2] of Byte;
+  W_2834: Word;
+  W_2836: Word;
+  W_2838: Word;
+  W_283A: Word;
+  W_283C: Integer;
+  W_283E: Integer;
+  W_2840: Integer;
+  W_2842: Integer;
+  W_2844: Word;
+  W_2846: Word;
+  W_2848: Integer;
+  W_284A: Integer;
+  HG_284C: array[1..2] of Byte;
+  W_284E: Word;
 procedure MainMenuLoop;
 
 implementation
@@ -834,8 +918,8 @@ begin
     begin
       Inc(LivesLeft);
       Inc(BonusMapNo);
-      P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
-      if B_39EA <> 0 then
+      PlayScene('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
+      if B_39EA then
         SetUpVideoMode;
     end;
     if SoundReady and SongLoaded then
@@ -845,10 +929,10 @@ begin
     WorldNo := 0;
     Halt;
   end;
-  B_39EC := 0;
+  B_39EC := False;
   repeat
-    P7_301E(LevelScreenName, segscr[4], segscr[3], segscr[2]);
-    if B_39EA <> 0 then
+    PlayScene(LevelScreenName, segscr[4], segscr[3], segscr[2]);
+    if B_39EA then
       SetUpVideoMode;
     if LevelResult = 5 then
       ShowLevelTitle(1)
@@ -856,24 +940,24 @@ begin
       ShowLevelTitle(3)
     else
       ShowLevelTitle(0);
-    P1_2ED3;
+    StartLevel;
     PlayLevel;
     if LivesLeft < 0 then
     begin
       if SoundReady and SongLoaded then
         DrvFn26(0);
-      P7_301E('CONTINUE.0SC', segscr[4], segscr[3], segscr[2]);
-      if B_39EC <> 0 then
+      PlayScene('CONTINUE.0SC', segscr[4], segscr[3], segscr[2]);
+      if B_39EC then
       begin
         ResetPlayer;
         LevelResult := 0;
-        B_39EC := 0;
+        B_39EC := False;
         LastLevel := LevelNo;
         LastWorld := WorldNo;
         NextLevel := LevelNo;
         NextPlanet := WorldNo;
       end;
-      if B_39EA <> 0 then
+      if B_39EA then
         SetUpVideoMode;
     end
     else
@@ -888,8 +972,8 @@ begin
             WorldNo := NextPlanet;
             if LevelResult = 2 then
             begin
-              P7_301E(EndScreenName, segscr[4], segscr[3], segscr[2]);
-              if B_39EA <> 0 then
+              PlayScene(EndScreenName, segscr[4], segscr[3], segscr[2]);
+              if B_39EA then
                 SetUpVideoMode;
             end;
           end;
@@ -907,8 +991,8 @@ begin
         begin
           if SoundReady and SongLoaded then
             DrvFn26(0);
-          P7_301E(EndScreenName, segscr[4], segscr[3], segscr[2]);
-          if B_39EA <> 0 then
+          PlayScene(EndScreenName, segscr[4], segscr[3], segscr[2]);
+          if B_39EA then
             SetUpVideoMode;
           ShowLevelTitle(2);
           BonusLevel;
@@ -916,8 +1000,8 @@ begin
           begin
             Inc(LivesLeft);
             Inc(BonusMapNo);
-            P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
-            if B_39EA <> 0 then
+            PlayScene('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
+            if B_39EA then
               SetUpVideoMode;
           end;
           if SoundReady and SongLoaded then
@@ -932,15 +1016,15 @@ begin
   if (LevelResult = 2) and (LastWorld = $12) and (NextLevel = $63) and (NextPlanet = $63) then
   begin
     if CheatUsed <> 0 then
-      P7_301E('CHEAT.0SC', segscr[4], segscr[3], segscr[2]);
-    P7_301E('ENDE1', segscr[4], segscr[3], segscr[2]);
+      PlayScene('CHEAT.0SC', segscr[4], segscr[3], segscr[2]);
+    PlayScene('ENDE1', segscr[4], segscr[3], segscr[2]);
     if not FileExist('LEVEL0.004') and not FileExist('LEVEL0.010') then
-      P7_301E('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
+      PlayScene('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
   end
   else if LevelResult <> 1 then
   begin
     if LivesLeft < 0 then
-      P7_301E('DEAD.0SC', segscr[4], segscr[3], segscr[2]);
+      PlayScene('DEAD.0SC', segscr[4], segscr[3], segscr[2]);
     LevelNo := 0;
     WorldNo := 0;
   end;
@@ -951,7 +1035,7 @@ begin
   SetUpVideoMode;
   if BonusMapNo = $FFFF then
   begin
-    P1_2ED3;
+    StartLevel;
     StartSong;
     PlayLevel;
     StopSound;
@@ -1152,6 +1236,45 @@ asm
   jns @3
   inc byte ptr es:[di-1]
 @3:
+end;
+
+procedure FillRect(X1, Y1, X2, Y2, Color: Word);
+var
+  I, J: Integer;
+begin
+  W_39DA := X1;
+  W_39DE := X2;
+  W_39DC := Y1;
+  W_39E0 := Y2;
+  asm
+    mov ax,W_39D0
+    mov es,ax
+    mov di,Y1
+    mov ax,di
+    shl ax,8
+    shl di,6
+    add di,ax
+    add di,X1
+    mov bx,Y2
+    sub bx,Y1
+    inc bx
+    mov ax,Color
+    mov ah,al
+    mov dx,X2
+    sub dx,X1
+    inc dx
+    mov si,320
+    sub si,dx
+  @1:
+    mov cx,dx
+    shr cx,1
+    rep stosw
+    adc cx,cx
+    rep stosb
+    add di,si
+    dec bx
+    jne @1
+  end;
 end;
 
 procedure LoadMenuPicture;
@@ -2078,45 +2201,6 @@ begin
 end;
 
 {$I-}
-
-procedure FillRect(X1, Y1, X2, Y2, Color: Word);
-var
-  I, J: Integer;
-begin
-  W_39DA := X1;
-  W_39DE := X2;
-  W_39DC := Y1;
-  W_39E0 := Y2;
-  asm
-    mov ax,W_39D0
-    mov es,ax
-    mov di,Y1
-    mov ax,di
-    shl ax,8
-    shl di,6
-    add di,ax
-    add di,X1
-    mov bx,Y2
-    sub bx,Y1
-    inc bx
-    mov ax,Color
-    mov ah,al
-    mov dx,X2
-    sub dx,X1
-    inc dx
-    mov si,320
-    sub si,dx
-  @1:
-    mov cx,dx
-    shr cx,1
-    rep stosw
-    adc cx,cx
-    rep stosb
-    add di,si
-    dec bx
-    jne @1
-  end;
-end;
 
 procedure CalibrateJoystick;
 var
@@ -3576,16 +3660,16 @@ procedure InitSoundCard;
 
 begin
   SoundReady := True;
-  if (LoadSoundCard(TSoundParams(Cfg_693E)) <> 0) or (LoadDriverImage <> 0) then
+  if (LoadSoundCard(TSoundParams(Cfg)) <> 0) or (LoadDriverImage <> 0) then
     SoundSetupFailed;
-  if InitDriver(DriverImage^, CardImage^, Cfg_693E) = -1 then
+  if InitDriver(DriverImage^, CardImage^, Cfg) = -1 then
   begin
     FreeSoundImages;
     SoundSetupFailed;
   end;
   if SoundReady then
   begin
-    DriverLoaded := 1;
+    DriverLoaded := True;
     Info := P9_3393;
     if CardName = 'NOSNDCRD' then
     begin
@@ -3608,7 +3692,7 @@ begin
       SpeakerOnly := False;
       SpeakerSfxOn := 0;
       SoundReady := True;
-      P6_38AC;
+      LoadVoices;
     end;
   end;
 end;
@@ -4261,7 +4345,7 @@ begin
   StartMenuSong;
   if DebugMode = 0 then
   begin
-    P7_301E('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
+    PlayScene('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
     B_1D51 := 0;
     B_1D50 := 1;
   end;
@@ -4281,7 +4365,7 @@ begin
       begin
         C_0012 := 0;
         FadeOut($F);
-        P7_301E('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
+        PlayScene('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
         B_1D51 := 0;
         B_1D50 := 1;
       end
@@ -4343,7 +4427,7 @@ begin
                   S_1D5E := 'ENDE' + S_1D5E;
                 end;
                 StopMenuSong;
-                P7_301E(S_1D5E, segscr[4], segscr[3], segscr[2]);
+                PlayScene(S_1D5E, segscr[4], segscr[3], segscr[2]);
                 StartMenuSong;
                 B_1D51 := 0;
                 B_1D50 := 1;
@@ -4403,7 +4487,7 @@ begin
           end;
         2:
           begin
-            P7_301E('INSTRUCT.0SC', segscr[4], segscr[3], segscr[2]);
+            PlayScene('INSTRUCT.0SC', segscr[4], segscr[3], segscr[2]);
             B_1D51 := 0;
             B_1D50 := 1;
           end;
@@ -4416,7 +4500,7 @@ begin
           end;
         4:
           begin
-            P7_301E('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
+            PlayScene('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
             B_1D51 := 0;
             B_1D50 := 1;
           end;
@@ -4430,7 +4514,7 @@ begin
   if DebugMode = 0 then
   begin
     FadeOut($1F);
-    P7_301E('END.0SC', segscr[4], segscr[3], segscr[2]);
+    PlayScene('END.0SC', segscr[4], segscr[3], segscr[2]);
   end;
   ExitScreen;
 end;

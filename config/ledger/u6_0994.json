@@ -9,7 +9,7 @@
       "name": "U6_0994.AnimateLevelPalette",
       "oracle": "6:0002",
       "length": 1499,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_0994.PAS"
     },
@@ -17,7 +17,7 @@
       "name": "U6_0994.DrawBackgroundFlat",
       "oracle": "6:05DD",
       "length": 471,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_0994.PAS"
     },
@@ -25,7 +25,7 @@
       "name": "U6_0994.DrawBackgroundGradient",
       "oracle": "6:07B4",
       "length": 448,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U6_0994.PAS"
     },

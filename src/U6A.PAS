@@ -36,7 +36,7 @@ const
 
 implementation
 
-uses U6_2CB1, U6_3CD7;
+uses U6_3CD7, U6_2CB1;
 
 { Reads a word length from F and seeks over that many bytes; Size (the chunk size callers expect) is not used. }
 procedure SkipRleChunk(var F: File; Size: Word);

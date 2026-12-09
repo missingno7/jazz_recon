@@ -194,432 +194,6 @@
    "name": "UpdateHero"
   }
  },
- "types": [
-  "type",
-  "  TrailRec = record",
-  "    TX, TY: Integer;",
-  "  end;",
-  "  SparkRec = record",
-  "    B0, B1: Byte;",
-  "    W2, W4: Word;",
-  "  end;"
- ],
- "data": [
-  {
-   "name": "PrevWaterLine",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3678",
-   "size": 2
-  },
-  {
-   "name": "EdgeMaskL",
-   "storage": "const",
-   "type": "array[0..3] of Byte",
-   "offset": "0x658",
-   "size": 4,
-   "value": "($0F, $0E, $0C, $08)"
-  },
-  {
-   "name": "EdgeMaskR",
-   "storage": "const",
-   "type": "array[0..3] of Byte",
-   "offset": "0x65C",
-   "size": 4,
-   "value": "(0, 1, 3, 7)"
-  },
-  {
-   "name": "ScrollReqX",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3612",
-   "size": 2
-  },
-  {
-   "name": "ScrollReqY",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3614",
-   "size": 2
-  },
-  {
-   "name": "B_3644",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x3644",
-   "size": 1
-  },
-  {
-   "name": "ScrollWrap",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x3658",
-   "size": 1
-  },
-  {
-   "name": "WinPrevCol",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3632",
-   "size": 2
-  },
-  {
-   "name": "WinPrevRow",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3634",
-   "size": 2
-  },
-  {
-   "name": "B_364E",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x364e",
-   "size": 1
-  },
-  {
-   "name": "B_3660",
-   "storage": "var",
-   "type": "ShortInt",
-   "offset": "0x3660",
-   "size": 1
-  },
-  {
-   "name": "OverlayDrawn",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x365c",
-   "size": 1
-  },
-  {
-   "name": "HeadFree",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3618",
-   "size": 1
-  },
-  {
-   "name": "FeetFree",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3619",
-   "size": 1
-  },
-  {
-   "name": "NoFloorFar",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x361a",
-   "size": 1
-  },
-  {
-   "name": "NoFloorNear",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x361e",
-   "size": 1
-  },
-  {
-   "name": "LeftSideFree",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3620",
-   "size": 1
-  },
-  {
-   "name": "RightSideFree",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3621",
-   "size": 1
-  },
-  {
-   "name": "InTile7A",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3642",
-   "size": 1
-  },
-  {
-   "name": "CheatKeys",
-   "storage": "const",
-   "type": "array[0..15] of string[7]",
-   "offset": "0x682",
-   "size": 128,
-   "value": "(\n    #6#34#22#49#35#18#32, #4#48#24#22#33, #5#31#30#48#38#18, #7#46#31#20#19#23#37#18,\n    #5#32#30#19#46#21, #4#32#24#24#50, #3#37#18#49, #6#35#24#24#37#18#19,\n    #4#50#30#19#37, #3#48#30#32, #5#38#30#50#18#19, #5#35#24#46#22#31,\n    #5#46#35#18#46#37, #5#30#19#36#30#49, #6#34#19#18#18#20#44, #3#20#23#50)"
-  },
-  {
-   "name": "MsgText",
-   "storage": "var",
-   "type": "string[20]",
-   "offset": "0x3662",
-   "size": 21
-  },
-  {
-   "name": "MsgX",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x362c",
-   "size": 2
-  },
-  {
-   "name": "MsgY",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x362e",
-   "size": 2
-  },
-  {
-   "name": "WarpTargetFound",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3622",
-   "size": 1
-  },
-  {
-   "name": "WarpTargetX",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3626",
-   "size": 2
-  },
-  {
-   "name": "WarpTargetY",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3628",
-   "size": 2
-  },
-  {
-   "name": "DeathFrame",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3630",
-   "size": 2
-  },
-  {
-   "name": "CheatFadeTimer",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x363a",
-   "size": 2
-  },
-  {
-   "name": "BobTab",
-   "storage": "const",
-   "type": "array[0..255] of ShortInt",
-   "offset": "0x3D8",
-   "size": 256,
-   "value": "(7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7)"
-  },
-  {
-   "name": "PhaseTab",
-   "storage": "const",
-   "type": "array[0..255] of Byte",
-   "offset": "0x4D8",
-   "size": 256,
-   "value": "(3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,\n   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,\n   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,\n   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,\n   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3)"
-  },
-  {
-   "name": "FrameDivTab",
-   "storage": "const",
-   "type": "array[0..16] of Word",
-   "offset": "0x660",
-   "size": 34,
-   "value": "(5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1)"
-  },
-  {
-   "name": "SparkTab",
-   "storage": "var",
-   "type": "array[0..255] of SparkRec",
-   "offset": "0x3006",
-   "size": 1536
-  },
-  {
-   "name": "LookOffset",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x362a",
-   "size": 2
-  },
-  {
-   "name": "WaterTarget",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x363c",
-   "size": 2
-  },
-  {
-   "name": "B_3640",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x3640",
-   "size": 1
-  },
-  {
-   "name": "IdleAnimActive",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3645",
-   "size": 1
-  },
-  {
-   "name": "LookCounter",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3656",
-   "size": 2
-  },
-  {
-   "name": "SavedJumpPower",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x365a",
-   "size": 2
-  },
-  {
-   "name": "HeroTrail",
-   "storage": "var",
-   "type": "array[0..7] of TrailRec",
-   "offset": "0x367a",
-   "size": 32
-  },
-  {
-   "name": "HeroTrailIdx",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x369a",
-   "size": 2
-  },
-  {
-   "name": "CamStepXHist",
-   "storage": "var",
-   "type": "array[0..1] of Integer",
-   "offset": "0x3608",
-   "size": 4
-  },
-  {
-   "name": "CamStepYHist",
-   "storage": "var",
-   "type": "array[0..1] of Integer",
-   "offset": "0x360C",
-   "size": 4
-  },
-  {
-   "name": "CamHistSlot",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x3610",
-   "size": 2
-  },
-  {
-   "name": "WinCol",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3636",
-   "size": 2
-  },
-  {
-   "name": "WinRow",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3638",
-   "size": 2
-  },
-  {
-   "name": "IdleAnimNo",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x363E",
-   "size": 2
-  },
-  {
-   "name": "JumpFromPad",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3643",
-   "size": 1
-  },
-  {
-   "name": "LastJumpFrame",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3646",
-   "size": 2
-  },
-  {
-   "name": "ShotThisFrame",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x364C",
-   "size": 1
-  },
-  {
-   "name": "Swimming",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x364D",
-   "size": 1
-  },
-  {
-   "name": "B_3650",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3650",
-   "size": 1
-  },
-  {
-   "name": "FireHeld",
-   "storage": "var",
-   "type": "Boolean",
-   "offset": "0x3652",
-   "size": 1
-  },
-  {
-   "name": "PauseRequest",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x3654",
-   "size": 2
-  },
-  {
-   "name": "WallPushTicks",
-   "storage": "var",
-   "type": "Word",
-   "offset": "0x365E",
-   "size": 2
-  },
-  {
-   "name": "WaveTab",
-   "storage": "const",
-   "type": "array[0..255] of ShortInt",
-   "offset": "0x2D8",
-   "size": 256,
-   "value": "(15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,\n   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,\n   15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,\n   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,\n   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,\n   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,\n   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,\n   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,\n   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,\n   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,\n   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,\n   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,\n   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,\n   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14,\n   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,\n   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14)"
-  },
-  {
-   "name": "CircleTab",
-   "storage": "const",
-   "type": "array[0..127] of ShortInt",
-   "offset": "0x5D8",
-   "size": 128,
-   "value": "(16, 16, 16, 16, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 12, 12,\n   11, 11, 10, 10, 9, 8, 8, 7, 6, 5, 5, 4, 3, 2, 2, 1,\n   0, -1, -2, -2, -3, -4, -5, -5, -6, -7, -8, -8, -9, -10, -10, -11,\n   -11, -12, -12, -13, -13, -14, -14, -14, -15, -15, -15, -16, -16, -16, -16, -16,\n   -16, -16, -16, -16, -16, -16, -15, -15, -15, -14, -14, -14, -13, -13, -12, -12,\n   -11, -11, -10, -10, -9, -8, -8, -7, -6, -5, -5, -4, -3, -2, -2, -1,\n   0, 1, 2, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 10, 10, 11,\n   11, 12, 12, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 16, 16)"
-  },
-  {
-   "name": "SparkHead",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x3606",
-   "size": 1
-  },
-  {
-   "name": "OrbitPhase",
-   "storage": "var",
-   "type": "Integer",
-   "offset": "0x364A",
-   "size": 2
-  }
- ],
  "harness": {
   "sources": [
    "src/U6_2CB1.PAS",
@@ -680,6 +254,470 @@
    "System"
   ],
   "data": [
+   {
+    "name": "PrevWaterLine",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3678",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "EdgeMaskL",
+    "storage": "const",
+    "type": "array[0..3] of Byte",
+    "offset": "0x658",
+    "size": 4,
+    "unit": "U5"
+   },
+   {
+    "name": "EdgeMaskR",
+    "storage": "const",
+    "type": "array[0..3] of Byte",
+    "offset": "0x65C",
+    "size": 4,
+    "unit": "U5"
+   },
+   {
+    "name": "ScrollReqX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3612",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "ScrollReqY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3614",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "B_3644",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x3644",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "ScrollWrap",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x3658",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "WinPrevCol",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3632",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WinPrevRow",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3634",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "B_364E",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x364e",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "B_3660",
+    "storage": "var",
+    "type": "ShortInt",
+    "offset": "0x3660",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "OverlayDrawn",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x365c",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "HeadFree",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3618",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "FeetFree",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3619",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "NoFloorFar",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x361a",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "NoFloorNear",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x361e",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "LeftSideFree",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3620",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "RightSideFree",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3621",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "InTile7A",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3642",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "CheatKeys",
+    "storage": "const",
+    "type": "array[0..15] of string[7]",
+    "offset": "0x682",
+    "size": 128,
+    "unit": "U5"
+   },
+   {
+    "name": "MsgText",
+    "storage": "var",
+    "type": "string[20]",
+    "offset": "0x3662",
+    "size": 21,
+    "unit": "U5"
+   },
+   {
+    "name": "MsgX",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x362c",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "MsgY",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x362e",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WarpTargetFound",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3622",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "WarpTargetX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3626",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WarpTargetY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3628",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "DeathFrame",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3630",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "CheatFadeTimer",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x363a",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "BobTab",
+    "storage": "const",
+    "type": "array[0..255] of ShortInt",
+    "offset": "0x3D8",
+    "size": 256,
+    "unit": "U5"
+   },
+   {
+    "name": "PhaseTab",
+    "storage": "const",
+    "type": "array[0..255] of Byte",
+    "offset": "0x4D8",
+    "size": 256,
+    "unit": "U5"
+   },
+   {
+    "name": "FrameDivTab",
+    "storage": "const",
+    "type": "array[0..16] of Word",
+    "offset": "0x660",
+    "size": 34,
+    "unit": "U5"
+   },
+   {
+    "name": "SparkTab",
+    "storage": "var",
+    "type": "array[0..255] of SparkRec",
+    "offset": "0x3006",
+    "size": 1536,
+    "unit": "U5"
+   },
+   {
+    "name": "LookOffset",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x362a",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WaterTarget",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x363c",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "B_3640",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x3640",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "IdleAnimActive",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3645",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "LookCounter",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3656",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "SavedJumpPower",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x365a",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "HeroTrail",
+    "storage": "var",
+    "type": "array[0..7] of TrailRec",
+    "offset": "0x367a",
+    "size": 32,
+    "unit": "U5"
+   },
+   {
+    "name": "HeroTrailIdx",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x369a",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "CamStepXHist",
+    "storage": "var",
+    "type": "array[0..1] of Integer",
+    "offset": "0x3608",
+    "size": 4,
+    "unit": "U5"
+   },
+   {
+    "name": "CamStepYHist",
+    "storage": "var",
+    "type": "array[0..1] of Integer",
+    "offset": "0x360C",
+    "size": 4,
+    "unit": "U5"
+   },
+   {
+    "name": "CamHistSlot",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3610",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WinCol",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3636",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WinRow",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3638",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "IdleAnimNo",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x363E",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "JumpFromPad",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3643",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "LastJumpFrame",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3646",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "ShotThisFrame",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x364C",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "Swimming",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x364D",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "B_3650",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3650",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "FireHeld",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3652",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "PauseRequest",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x3654",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WallPushTicks",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x365E",
+    "size": 2,
+    "unit": "U5"
+   },
+   {
+    "name": "WaveTab",
+    "storage": "const",
+    "type": "array[0..255] of ShortInt",
+    "offset": "0x2D8",
+    "size": 256,
+    "unit": "U5"
+   },
+   {
+    "name": "CircleTab",
+    "storage": "const",
+    "type": "array[0..127] of ShortInt",
+    "offset": "0x5D8",
+    "size": 128,
+    "unit": "U5"
+   },
+   {
+    "name": "SparkHead",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x3606",
+    "size": 1,
+    "unit": "U5"
+   },
+   {
+    "name": "OrbitPhase",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x364A",
+    "size": 2,
+    "unit": "U5"
+   },
    {
     "unit": "Crt",
     "name": "CheckBreak",
@@ -1689,7 +1727,12 @@
    "U6_3CD7.LastWorld := 80;",
    "U6B.DriverLoaded := False;"
   ],
-  "stubs": []
+  "stubs": [
+   {
+    "unit": "U7A",
+    "routines": []
+   }
+  ]
  },
  "objects": [
   "src/MASIASM.ASM",
@@ -1914,5 +1957,5 @@
    "length": 364
   }
  ],
- "comment": "U5 skeleton"
+ "comment": "U5 skeleton Unit types and data are declared in src; the unit data rows are DS anchors in harness.data. Empty stub U7A: the real U6_0994 uses U7A (link order only, no reference)."
 }

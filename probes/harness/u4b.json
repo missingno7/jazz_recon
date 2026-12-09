@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U4B placed at 4:12CE (typed const Greeting 02B4, vars 3000-3005). Real units U6_2CB1, U6_3CD7, U7_38A2, U7_3530, U1C, U4E(+MASI); stub U6B for the unreconstructed owner (harness only). Crt/System stock, Dos linked from the toolchain.",
+ "comment": "Jazz unit U4B placed at 4:12CE (typed const Greeting 02B4, vars 3000-3005). Real units U6_2CB1, U6_3CD7, U7_38A2, U7_3530, U1C, U4E(+MASI); stub U6B for the unreconstructed owner (harness only). Crt/System stock, Dos linked from the toolchain. Empty stub U5: U4B uses U5 (link order only, no reference).",
  "unit": "U4B",
  "sources": [
   "src/U4B.PAS",
@@ -53,6 +53,10 @@
     "type",
     "TMasiInfo = record Unknown00: array[$00..$4F] of Byte; DosBuf1, DosBuf2: Pointer; end;"
    ]
+  },
+  {
+   "unit": "U5",
+   "routines": []
   }
  ],
  "ds_order": [
@@ -75,9 +79,9 @@
    "unit": "U4B",
    "name": "Greeting",
    "storage": "const",
-   "type": "string[33]",
+   "type": "string[34]",
    "offset": "0x2b4",
-   "size": 34
+   "size": 35
   },
   {
    "unit": "U4B",

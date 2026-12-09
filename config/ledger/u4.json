@@ -9,7 +9,7 @@
       "name": "U4.ScalePlanet",
       "oracle": "4:0513",
       "length": 201,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4.PAS"
     },
@@ -17,7 +17,7 @@
       "name": "U4.ScaleBanner",
       "oracle": "4:05DC",
       "length": 253,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4.PAS"
     },
@@ -25,7 +25,7 @@
       "name": "U4.InitStar",
       "oracle": "4:06D9",
       "length": 429,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U4.ShowApproach",
       "oracle": "4:0DE9",
       "length": 1203,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4.PAS"
     },
@@ -81,7 +81,7 @@
       "name": "U4.Init",
       "oracle": "4:129C",
       "length": 50,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U4.PAS"
     }

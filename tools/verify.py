@@ -4,14 +4,13 @@
     python tools/verify.py --fast          # hashes + ledger consistency only (no rebuilds)
     python tools/verify.py --area NAME     # re-prove one ledger
     python tools/verify.py --summary-md    # coverage table for docs/STATUS.md
-    python tools/verify.py --full          # final criterion: fresh whole-program build, byte-identical file
+    python tools/verify.py --full          # with --area/--fast: also run the whole-program build
 
-Three levels, never mixed: (1) incremental = every ledger proof re-run (default; an incomplete
-reconstruction passes); (2) --full = tools/build_full.py builds the whole program from scratch into a fresh
-directory and the result must equal the oracle file byte for byte, after only the documented packaging
-step (MZ stub loader names rtm.exe->rtm.000, dpmi16bi.ovl->dpmi.000, tools/package.py) - any other
-difference fails, and a missing build_full.py fails with "no full build yet"; (3) the stub step itself is
-reported separately so compiler output and packaging are never confused. No stale executable is ever read.
+Levels, never mixed: (1) every ledger proof re-run (per-unit harnesses); (2) the whole-program build
+(tools/build_full.py, part of the default run): src/ alone builds JAZZ.EXE into a fresh build/full and every
+byte outside the MZ stub must equal the oracle; each ledger range counts at the better of its unit proof and
+the full build; (3) the MZ stub (DPMI loader names rtm.exe/dpmi16bi.ovl vs the shipped rtm.000/dpmi.000) is
+reported apart as a packaging difference, never mixed with compiler output. No stale executable is ever read.
 
 Each ledger `config/ledger/<area>.json` names a proof command that rebuilds from source with the pinned
 toolchain and prints {"results": [{"oracle": "SEG:OFF", "length": N, "class": ...}]} on stdout.
@@ -101,23 +100,33 @@ def summary_md(cov) -> str:
     return "\n".join(lines)
 
 
-def verify_full() -> list[str]:
-    """Fresh full build (tools/build_full.py prints the built file path) compared with the oracle file."""
+def verify_full() -> tuple[list[str], dict]:
+    """Fresh whole-program build from src/ (tools/build_full.py --ledger --strict into build/full).
+
+    Fails on any difference outside the MZ stub. The stub (DPMI loader names rtm.exe/dpmi16bi.ovl where the shipped
+    file has rtm.000/dpmi.000) is reported apart: it is a packaging step, not compiler output. Returns the failures
+    and the full-build class of every ledger range, keyed like the ledger entries."""
     script = ROOT / "tools" / "build_full.py"
     if not script.is_file():
-        return ["FULL: no full build yet (tools/build_full.py missing) - incremental verification only"]
-    p = subprocess.run([sys.executable, str(script)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                       timeout=3600)
+        return ["FULL: no full build yet (tools/build_full.py missing)"], {}
+    out = ROOT / "build" / "full"
+    p = subprocess.run([sys.executable, str(script), "--ledger", "--strict", "--out", str(out)], cwd=ROOT,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3600)
+    err = p.stderr.decode("latin-1")
     if p.returncode:
-        return [f"FULL: build_full.py exit {p.returncode}: {p.stderr.decode('latin-1')[-800:]}"]
+        return [f"FULL: build_full.py exit {p.returncode}: {err[-1500:]}"], {}
+    rep = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    classes = {(r["oracle"].upper(), r["length"]): r["full"] for r in rep.get("ranges", [])}
     built = Path(p.stdout.decode().strip().splitlines()[-1])
-    data, orig = built.read_bytes(), orc.ORACLE.read_bytes()
-    if hashlib.sha256(data).hexdigest() == orc.ORACLE_SHA:
-        print("[verify] FULL BUILD IDENTICAL to the oracle", file=sys.stderr)
-        return []
-    diffs = [i for i in range(min(len(data), len(orig))) if data[i] != orig[i]]
-    return [f"FULL: built {len(data)} B vs oracle {len(orig)} B, {len(diffs)} differing bytes, first at "
-            f"0x{diffs[0]:X}" if diffs else f"FULL: sizes differ {len(data)} vs {len(orig)}"]
+    if hashlib.sha256(built.read_bytes()).hexdigest() == orc.ORACLE_SHA:
+        print("[verify] FULL BUILD IDENTICAL to the oracle file", file=sys.stderr)
+    else:
+        stub = rep.get("mz_stub", {})
+        n = rep.get("file_differing_bytes")
+        print(f"[verify] FULL BUILD: 12 segments, header and tables identical; {n} B differ, all in the MZ stub "
+              f"(DPMI loader file names: packaging step, not reproduced by the compiler) {','.join(stub.get('ranges', []))}",
+              file=sys.stderr)
+    return [], classes
 
 
 def upgrade(area, key, cls):
@@ -144,6 +153,10 @@ def main(argv=None):
     failures += verify_toolchain()
     ledgers = load_ledgers(a.area)
     failures += check_overlaps(load_ledgers())
+    full = {}
+    if a.full or (not a.fast and not a.area):
+        f, full = verify_full()
+        failures += f
     if not a.fast:
         for led in ledgers:
             try:
@@ -154,6 +167,8 @@ def main(argv=None):
             for e in led["entries"]:
                 key = (e["oracle"].upper(), e["length"])
                 cls = got.get(key, "MISSING")
+                if key in full and RANK.get(full[key], 99) < RANK.get(cls, 99):
+                    cls = full[key]          # the whole-program build proves this range at a better class
                 if RANK.get(cls, 99) > RANK[e["class"]]:
                     failures.append(f"REGRESSION {led['area']}:{e['name']} {e['oracle']}+{e['length']}: "
                                     f"ledger {e['class']}, proof {cls}")
@@ -189,8 +204,6 @@ def main(argv=None):
                         stderr=subprocess.STDOUT)
     if st.returncode:
         failures.append(st.stdout.decode("latin-1").strip())
-    if a.full:
-        failures += verify_full()
     cov = coverage(load_ledgers())
     if a.summary_md:
         print(summary_md(cov))

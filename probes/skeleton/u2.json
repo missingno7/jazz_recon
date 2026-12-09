@@ -352,378 +352,6 @@
    "name": "MainMenuLoop"
   }
  },
- "types": [
-  "type",
-  "  THiScore = record",
-  "    Name: string[7];",
-  "    Score: Longint;",
-  "  end;",
-  "  TMenu = record",
-  "    Left, Top, Right, Bottom: Integer;",
-  "    Cur: ShortInt;",
-  "    Prev: ShortInt;\n    Last, ItemH, Flag: Byte;",
-  "    Title: string[39];",
-  "    Unk: array[0..10] of Byte;",
-  "    Items: array[0..15] of string[31];",
-  "    Tail: array[0..4] of Byte;",
-  "  end;"
- ],
- "data": [
-  {
-   "name": "C_0010",
-   "type": "Boolean",
-   "storage": "const",
-   "offset": "0x0010",
-   "size": 1,
-   "value": "True"
-  },
-  {
-   "name": "EpisodeChars",
-   "type": "array[0..10] of Char",
-   "storage": "const",
-   "offset": "0x0014",
-   "size": 11,
-   "value": "'123456ABCXZ'"
-  },
-  {
-   "name": "DefaultNames",
-   "type": "array[0..9] of string[7]",
-   "storage": "const",
-   "offset": "0x0020",
-   "size": 80,
-   "value": "('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES')"
-  },
-  {
-   "name": "OptMenu",
-   "type": "TMenu",
-   "storage": "var",
-   "offset": "0x18C2",
-   "size": 581
-  },
-  {
-   "name": "Dlg",
-   "type": "TMenu",
-   "storage": "var",
-   "offset": "0x1B08",
-   "size": 581
-  },
-  {
-   "name": "B_1D50",
-   "type": "Byte",
-   "storage": "var",
-   "offset": "0x1D50",
-   "size": 1
-  },
-  {
-   "name": "B_1D51",
-   "type": "Byte",
-   "storage": "var",
-   "offset": "0x1D51",
-   "size": 1
-  },
-  {
-   "name": "B_1D54",
-   "type": "Byte",
-   "storage": "var",
-   "offset": "0x1D54",
-   "size": 1
-  },
-  {
-   "name": "I_1D56",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x1D56",
-   "size": 2
-  },
-  {
-   "name": "B_1D64",
-   "type": "Byte",
-   "storage": "var",
-   "offset": "0x1D64",
-   "size": 1
-  },
-  {
-   "name": "PlayerName",
-   "type": "string[7]",
-   "storage": "var",
-   "offset": "0x1D66",
-   "size": 8
-  },
-  {
-   "name": "HiScores",
-   "type": "array[0..9] of THiScore",
-   "storage": "var",
-   "offset": "0x1D6E",
-   "size": 120
-  },
-  {
-   "name": "W_281C",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x281C",
-   "size": 2
-  },
-  {
-   "name": "B_2821",
-   "type": "Byte",
-   "storage": "var",
-   "offset": "0x2821",
-   "size": 1
-  },
-  {
-   "name": "BufSeg",
-   "type": "array[0..6] of Word",
-   "storage": "var",
-   "offset": "0x2822",
-   "size": 14
-  },
-  {
-   "name": "W_2830",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x2830",
-   "size": 2
-  },
-  {
-   "name": "W_2834",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x2834",
-   "size": 2
-  },
-  {
-   "name": "W_2836",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x2836",
-   "size": 2
-  },
-  {
-   "name": "W_2838",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x2838",
-   "size": 2
-  },
-  {
-   "name": "W_283A",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x283a",
-   "size": 2
-  },
-  {
-   "name": "W_283C",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x283c",
-   "size": 2
-  },
-  {
-   "name": "W_283E",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x283e",
-   "size": 2
-  },
-  {
-   "name": "W_2840",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x2840",
-   "size": 2
-  },
-  {
-   "name": "W_2842",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x2842",
-   "size": 2
-  },
-  {
-   "name": "W_2844",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x2844",
-   "size": 2
-  },
-  {
-   "name": "W_2846",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x2846",
-   "size": 2
-  },
-  {
-   "name": "W_2848",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x2848",
-   "size": 2
-  },
-  {
-   "name": "W_284A",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x284a",
-   "size": 2
-  },
-  {
-   "name": "W_284E",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x284E",
-   "size": 2
-  },
-  {
-   "name": "I_1678",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x1678",
-   "size": 2
-  },
-  {
-   "name": "W_1DE6",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x1DE6",
-   "size": 2
-  },
-  {
-   "name": "A_1DE8",
-   "type": "array[0..511] of Byte",
-   "storage": "var",
-   "offset": "0x1DE8",
-   "size": 512
-  },
-  {
-   "name": "A_1FE8",
-   "type": "array[0..511] of Byte",
-   "storage": "var",
-   "offset": "0x1FE8",
-   "size": 512
-  },
-  {
-   "name": "A_21E8",
-   "type": "array[0..511] of Word",
-   "storage": "var",
-   "offset": "0x21E8",
-   "size": 1024
-  },
-  {
-   "name": "A_25E8",
-   "type": "array[0..511] of Byte",
-   "storage": "var",
-   "offset": "0x25E8",
-   "size": 512
-  },
-  {
-   "name": "A_27E8",
-   "type": "array[0..24] of Word",
-   "storage": "var",
-   "offset": "0x27E8",
-   "size": 50
-  },
-  {
-   "name": "W_281A",
-   "type": "Word",
-   "storage": "var",
-   "offset": "0x281A",
-   "size": 2
-  },
-  {
-   "name": "I_167A",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x167A",
-   "size": 2
-  },
-  {
-   "unit": "U2",
-   "name": "B_1D53",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x1D53",
-   "size": 1
-  },
-  {
-   "unit": "U2",
-   "name": "B_1D58",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x1D58",
-   "size": 1
-  },
-  {
-   "unit": "U2",
-   "name": "B_1D5A",
-   "storage": "var",
-   "type": "Byte",
-   "offset": "0x1D5A",
-   "size": 1
-  },
-  {
-   "name": "C_0012",
-   "type": "Word",
-   "storage": "const",
-   "offset": "0x0012",
-   "size": 2,
-   "value": "1"
-  },
-  {
-   "name": "EpisodeName",
-   "type": "array[0..10] of string[20]",
-   "storage": "const",
-   "offset": "0x0070",
-   "size": 231,
-   "value": "('TURTLE TERROR',\n   'BALLISTIC BUNNY',\n   'RABBITS REVENGE',\n   'GENE MACHINE',\n   'THE CHASE IS ON',\n   'THE FINAL CLASH',\n   'OUTTA DIS WORLD',\n   'TURTLE SOUP',\n   'WILD WABBIT',\n   'HOLIDAY HARE',\n   'BONUS LEVELS')"
-  },
-  {
-   "name": "MenuY",
-   "type": "array[0..10] of Integer",
-   "storage": "const",
-   "offset": "0x0158",
-   "size": 22,
-   "value": "(47, 61, 75, 89, 103, 117, 131, 145, 159, 173, 159)"
-  },
-  {
-   "name": "MenuX",
-   "type": "array[0..10] of Integer",
-   "storage": "const",
-   "offset": "0x016E",
-   "size": 22,
-   "value": "(8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 156)"
-  },
-  {
-   "name": "MainMenu",
-   "type": "TMenu",
-   "storage": "var",
-   "offset": "0x167C",
-   "size": 581
-  },
-  {
-   "name": "W_1D5C",
-   "type": "Integer",
-   "storage": "var",
-   "offset": "0x1D5C",
-   "size": 2
-  },
-  {
-   "name": "S_1D5E",
-   "type": "string[5]",
-   "storage": "var",
-   "offset": "0x1D5E",
-   "size": 6
-  },
-  {
-   "name": "B_001F",
-   "type": "Byte",
-   "storage": "const",
-   "offset": "0x001F",
-   "size": 1,
-   "value": "0"
-  }
- ],
  "harness": {
   "sources": [
    "src/U6_2CB1.PAS",
@@ -770,6 +398,398 @@
    "System"
   ],
   "data": [
+   {
+    "name": "C_0010",
+    "type": "Boolean",
+    "storage": "const",
+    "offset": "0x0010",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "EpisodeChars",
+    "type": "array[0..10] of Char",
+    "storage": "const",
+    "offset": "0x0014",
+    "size": 11,
+    "unit": "U2"
+   },
+   {
+    "name": "DefaultNames",
+    "type": "array[0..9] of string[7]",
+    "storage": "const",
+    "offset": "0x0020",
+    "size": 80,
+    "unit": "U2"
+   },
+   {
+    "name": "OptMenu",
+    "type": "TMenu",
+    "storage": "var",
+    "offset": "0x18C2",
+    "size": 581,
+    "unit": "U2"
+   },
+   {
+    "name": "Dlg",
+    "type": "TMenu",
+    "storage": "var",
+    "offset": "0x1B08",
+    "size": 581,
+    "unit": "U2"
+   },
+   {
+    "name": "B_1D50",
+    "type": "Byte",
+    "storage": "var",
+    "offset": "0x1D50",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "B_1D51",
+    "type": "Byte",
+    "storage": "var",
+    "offset": "0x1D51",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "B_1D54",
+    "type": "Byte",
+    "storage": "var",
+    "offset": "0x1D54",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "I_1D56",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x1D56",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "B_1D64",
+    "type": "Byte",
+    "storage": "var",
+    "offset": "0x1D64",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "PlayerName",
+    "type": "string[7]",
+    "storage": "var",
+    "offset": "0x1D66",
+    "size": 8,
+    "unit": "U2"
+   },
+   {
+    "name": "HiScores",
+    "type": "array[0..9] of THiScore",
+    "storage": "var",
+    "offset": "0x1D6E",
+    "size": 120,
+    "unit": "U2"
+   },
+   {
+    "name": "W_281C",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x281C",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "B_2821",
+    "type": "Byte",
+    "storage": "var",
+    "offset": "0x2821",
+    "size": 1,
+    "unit": "U2"
+   },
+   {
+    "name": "BufSeg",
+    "type": "array[0..6] of Word",
+    "storage": "var",
+    "offset": "0x2822",
+    "size": 14,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2830",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x2830",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2834",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x2834",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2836",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x2836",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2838",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x2838",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_283A",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x283a",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_283C",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x283c",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_283E",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x283e",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2840",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x2840",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2842",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x2842",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2844",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x2844",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2846",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x2846",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_2848",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x2848",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_284A",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x284a",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_284E",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x284E",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "I_1678",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x1678",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "W_1DE6",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x1DE6",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "A_1DE8",
+    "type": "array[0..511] of Byte",
+    "storage": "var",
+    "offset": "0x1DE8",
+    "size": 512,
+    "unit": "U2"
+   },
+   {
+    "name": "A_1FE8",
+    "type": "array[0..511] of Byte",
+    "storage": "var",
+    "offset": "0x1FE8",
+    "size": 512,
+    "unit": "U2"
+   },
+   {
+    "name": "A_21E8",
+    "type": "array[0..511] of Word",
+    "storage": "var",
+    "offset": "0x21E8",
+    "size": 1024,
+    "unit": "U2"
+   },
+   {
+    "name": "A_25E8",
+    "type": "array[0..511] of Byte",
+    "storage": "var",
+    "offset": "0x25E8",
+    "size": 512,
+    "unit": "U2"
+   },
+   {
+    "name": "A_27E8",
+    "type": "array[0..24] of Word",
+    "storage": "var",
+    "offset": "0x27E8",
+    "size": 50,
+    "unit": "U2"
+   },
+   {
+    "name": "W_281A",
+    "type": "Word",
+    "storage": "var",
+    "offset": "0x281A",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "I_167A",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x167A",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "unit": "U2",
+    "name": "B_1D53",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x1D53",
+    "size": 1
+   },
+   {
+    "unit": "U2",
+    "name": "B_1D58",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x1D58",
+    "size": 1
+   },
+   {
+    "unit": "U2",
+    "name": "B_1D5A",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0x1D5A",
+    "size": 1
+   },
+   {
+    "name": "C_0012",
+    "type": "Word",
+    "storage": "const",
+    "offset": "0x0012",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "EpisodeName",
+    "type": "array[0..10] of string[20]",
+    "storage": "const",
+    "offset": "0x0070",
+    "size": 231,
+    "unit": "U2"
+   },
+   {
+    "name": "MenuY",
+    "type": "array[0..10] of Integer",
+    "storage": "const",
+    "offset": "0x0158",
+    "size": 22,
+    "unit": "U2"
+   },
+   {
+    "name": "MenuX",
+    "type": "array[0..10] of Integer",
+    "storage": "const",
+    "offset": "0x016E",
+    "size": 22,
+    "unit": "U2"
+   },
+   {
+    "name": "MainMenu",
+    "type": "TMenu",
+    "storage": "var",
+    "offset": "0x167C",
+    "size": 581,
+    "unit": "U2"
+   },
+   {
+    "name": "W_1D5C",
+    "type": "Integer",
+    "storage": "var",
+    "offset": "0x1D5C",
+    "size": 2,
+    "unit": "U2"
+   },
+   {
+    "name": "S_1D5E",
+    "type": "string[5]",
+    "storage": "var",
+    "offset": "0x1D5E",
+    "size": 6,
+    "unit": "U2"
+   },
+   {
+    "name": "B_001F",
+    "type": "Byte",
+    "storage": "const",
+    "offset": "0x001F",
+    "size": 1,
+    "unit": "U2"
+   },
    {
     "unit": "System",
     "name": "SegA000",
@@ -888,13 +908,13 @@
     "unit": "U6B",
     "name": "DriverLoaded",
     "storage": "const",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0x0A50",
     "size": 1
    },
    {
     "unit": "U6B",
-    "name": "Cfg_693E",
+    "name": "Cfg",
     "storage": "var",
     "type": "TMasiConfig",
     "offset": "0x693E",
@@ -1297,7 +1317,7 @@
     "unit": "U7A",
     "name": "B_39EA",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0x39EA",
     "size": 1
    },
@@ -1305,7 +1325,7 @@
     "unit": "U7A",
     "name": "B_39EC",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0x39EC",
     "size": 1
    },
@@ -1476,7 +1496,7 @@
       "body": ""
      },
      {
-      "declaration": "procedure P7_301E(const S: string; A, B, C: Word)",
+      "declaration": "procedure PlayScene(const S: string; A, B, C: Word)",
       "body": ""
      }
     ],
@@ -1490,7 +1510,7 @@
     ],
     "routines": [
      {
-      "declaration": "procedure P6_38AC",
+      "declaration": "procedure LoadVoices",
       "body": ""
      },
      {
@@ -1528,7 +1548,7 @@
     "unit": "U1A",
     "routines": [
      {
-      "declaration": "procedure P1_2ED3",
+      "declaration": "procedure StartLevel",
       "body": ""
      },
      {
@@ -1579,7 +1599,7 @@
  "objects": [
   "src/MASIASM.ASM"
  ],
- "comment": "U2 skeleton: matched routines from src/U2.PAS, harness-only stubs elsewhere (tools/skeleton.py). Landed owners U6_2CB1, U6_3CD7, U7B, U4E, MASI (+object) are real; U7A and U6B are harness stubs named after their owners.",
+ "comment": "U2 skeleton: matched routines from src/U2.PAS, harness-only stubs elsewhere (tools/skeleton.py). Landed owners U6_2CB1, U6_3CD7, U7B, U4E, MASI (+object) are real; U7A and U6B are harness stubs named after their owners. Unit types and data are declared in src; the unit data rows are DS anchors in harness.data.",
  "bind": [
   {
    "public": "FreeSoundImages",

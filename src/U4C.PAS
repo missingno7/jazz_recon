@@ -14,6 +14,8 @@ procedure InitStatus;
 
 const
   C_0768: Word = 213;
+  C_076A: Word = 213;
+  C_076C: Word = 213;
 
 var
   W_3B86: Word;

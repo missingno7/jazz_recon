@@ -33,7 +33,7 @@ var
 
 implementation
 
-uses U6_2CB1, U6_3CD7;
+uses U6_2CB1, U6_3CD7, U7A;
 
 { Level palette animation, selected by the theme byte LevelTheme: scales or rebuilds the colour ranges of the shadow
   palette PalA from the tables LevelPal/BlockPal/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)

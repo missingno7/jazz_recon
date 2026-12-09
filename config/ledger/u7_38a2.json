@@ -17,7 +17,7 @@
       "name": "U7_38A2.SaveMacro",
       "oracle": "7:3636",
       "length": 204,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7_38A2.PAS"
     },

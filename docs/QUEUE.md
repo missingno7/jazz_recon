@@ -16,15 +16,15 @@ Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git hi
 Naming deliveries are `renames.csv` files applied with `python tools/rename.py FILE --write` (one at a time,
 then `python tools/verify.py`); collisions between workers are settled at landing.
 
-## Full build (w8_full, landing in preparation)
-The whole program built byte-identical to JAZZ.EXE (all 12 NE segments, header, tables, length 239872) from HEAD
-b2b8a18 plus fixes (uses clauses, `{$C}` on U6_2CB1, DS fixes, `{$D}` in JAZZ.PAS). Only difference: the MZ stub
-names rtm.exe/dpmi16bi.ovl where the oracle has rtm.000/dpmi.000 (11 bytes; HYPOTHESIS: a post-link step, decision
-pending). Landing: src/ self-contained (U2/U5 declarations out of the skeleton specs), tools/build_full.py, then
-verify.py --full classifies every ledger range from the full build (expected: all 446 ranges STRICT EXACT).
+## Full build (landed)
+`src/` alone builds JAZZ.EXE (`python tools/build_full.py`, part of `verify.py`): all 12 NE segments, header,
+tables and length identical; every ledger range STRICT EXACT (docs/STATUS.md 100%). Only difference: the MZ
+stub's DPMI loader names, rtm.exe/dpmi16bi.ovl where the shipped file has rtm.000/dpmi.000 (11 bytes, 0BA8-0BB7).
+No pinned toolchain file contains the .000 names and every Jazz release has them: a developers' post-link
+rename (STRONG). Decision pending (owner): documented packaging step outside src/, or a recorded difference.
 
 ## Next
-1. **PARTIAL -> RELOCATION EQUIVALENT (77 KB, 82 entries).** Every PARTIAL has identical bytes; the gap is far
+1. ~~PARTIAL -> RELOCATION EQUIVALENT~~ done by the full build. Every PARTIAL has identical bytes; the gap is far
    calls bound to harness stubs or rejected binds (top targets: DrawText 7:1659 65 sites, Fatal 6:3A7C 50,
    MASI DrvFn04/26/27/28/15/06 ~80, TextWidth, PlayScene, PlaySfx). Route: the whole-program build (w8_full) binds
    every call at its real target; otherwise per-harness rebinding with real units (u1a harness: real U7A/U4).

@@ -17,7 +17,7 @@
       "name": "U3.LoadBonusMap",
       "oracle": "3:0066",
       "length": 824,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -33,7 +33,7 @@
       "name": "U3.LoadSprites",
       "oracle": "3:03A3",
       "length": 2077,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U3.ProjectSprite",
       "oracle": "3:0F8C",
       "length": 426,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -89,7 +89,7 @@
       "name": "U3.UpdateBonus",
       "oracle": "3:13A4",
       "length": 1641,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -137,7 +137,7 @@
       "name": "U3.UpdateFloorTexture",
       "oracle": "3:3A2B",
       "length": 801,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -145,7 +145,7 @@
       "name": "U3.ResetFloorTexture",
       "oracle": "3:3D4C",
       "length": 78,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -177,7 +177,7 @@
       "name": "U3.SetBonusMode",
       "oracle": "3:3E92",
       "length": 61,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -193,7 +193,7 @@
       "name": "U3.MovePlayer",
       "oracle": "3:3F43",
       "length": 1414,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     },
@@ -201,7 +201,7 @@
       "name": "U3.BonusLevel",
       "oracle": "3:44C9",
       "length": 4163,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U3.PAS"
     }

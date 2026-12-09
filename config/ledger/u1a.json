@@ -33,7 +33,7 @@
       "name": "U1A.LoadSprites",
       "oracle": "1:018C",
       "length": 4557,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -41,7 +41,7 @@
       "name": "U1A.LoadLevel",
       "oracle": "1:1359",
       "length": 1522,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -49,7 +49,7 @@
       "name": "U1A.LoadPanel",
       "oracle": "1:194B",
       "length": 101,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -57,7 +57,7 @@
       "name": "U1A.LoadBlocks",
       "oracle": "1:19B0",
       "length": 632,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -65,7 +65,7 @@
       "name": "U1A.IsVGA",
       "oracle": "1:1C28",
       "length": 60,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U1A.JazzExit",
       "oracle": "1:1C64",
       "length": 250,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -81,7 +81,7 @@
       "name": "U1A.HeapFunc",
       "oracle": "1:1D5E",
       "length": 30,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -89,7 +89,7 @@
       "name": "U1A.LoadWorld",
       "oracle": "1:1D7C",
       "length": 555,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -97,7 +97,7 @@
       "name": "U1A.ResetPlayer",
       "oracle": "1:1FA7",
       "length": 95,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -105,7 +105,7 @@
       "name": "U1A.InitJazz",
       "oracle": "1:2006",
       "length": 3789,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     },
@@ -113,7 +113,7 @@
       "name": "U1A.StartLevel",
       "oracle": "1:2ED3",
       "length": 3355,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1A.PAS"
     }

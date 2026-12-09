@@ -1,0 +1,105 @@
+{
+  "area": "full",
+  "proof": [
+    "python",
+    "tools/prove_full.py"
+  ],
+  "entries": [
+    {
+      "name": "segment-number word 1",
+      "oracle": "1:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 2",
+      "oracle": "2:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 3",
+      "oracle": "3:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 4",
+      "oracle": "4:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 5",
+      "oracle": "5:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 6",
+      "oracle": "6:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 7",
+      "oracle": "7:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 8",
+      "oracle": "8:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 9",
+      "oracle": "9:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "segment-number word 10",
+      "oracle": "10:0000",
+      "length": 2,
+      "class": "STRICT EXACT",
+      "category": "header",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "DGROUP typed constants before U6_3CD7",
+      "oracle": "11:0000",
+      "length": 2800,
+      "class": "STRICT EXACT",
+      "category": "data",
+      "source": "src/ (whole program, tools/build_full.py)"
+    },
+    {
+      "name": "DGROUP typed constants after U6_3CD7",
+      "oracle": "11:161E",
+      "length": 90,
+      "class": "STRICT EXACT",
+      "category": "data",
+      "source": "src/ (whole program, tools/build_full.py)"
+    }
+  ]
+}

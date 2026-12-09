@@ -6,11 +6,146 @@ unit U5;
 
 interface
 
+type
+  TrailRec = record
+    TX, TY: Integer;
+  end;
+  SparkRec = record
+    B0, B1: Byte;
+    W2, W4: Word;
+  end;
+const
+  WaveTab: array[0..255] of ShortInt = (15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,
+   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,
+   15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,
+   15, 13, 12, 11, 9, 8, 8, 7, 7, 7, 8, 8, 9, 11, 12, 13,
+   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,
+   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,
+   15, 14, 12, 11, 9, 8, 6, 5, 4, 3, 2, 1, 1, 1, 2, 3,
+   4, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 17, 17, 17, 17, 16,
+   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,
+   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,
+   15, 15, 16, 16, 17, 19, 20, 21, 23, 25, 26, 27, 29, 30, 30, 31,
+   31, 31, 30, 30, 29, 27, 26, 25, 23, 21, 20, 19, 17, 16, 16, 15,
+   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,
+   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14,
+   15, 16, 17, 17, 17, 17, 17, 16, 15, 14, 12, 11, 9, 8, 6, 5,
+   4, 3, 2, 1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 14);
+  BobTab: array[0..255] of ShortInt = (7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,
+    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,
+    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,
+    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,
+    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,
+    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,
+    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,
+    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,
+    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7);
+  PhaseTab: array[0..255] of Byte = (3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,
+   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,
+   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,
+   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,
+   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,
+   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,
+   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,
+   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,
+   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,
+   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,
+   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,
+   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3,
+   3, 3, 3, 2, 2, 1, 0, 3, 2, 1, 0, 3, 1, 0, 2, 1,
+   3, 1, 0, 2, 1, 3, 2, 1, 0, 3, 2, 1, 0, 0, 3, 3,
+   3, 3, 3, 0, 0, 1, 2, 3, 0, 1, 2, 3, 1, 2, 0, 1,
+   3, 1, 2, 0, 1, 3, 0, 1, 2, 3, 0, 1, 2, 2, 3, 3);
+  CircleTab: array[0..127] of ShortInt = (16, 16, 16, 16, 16, 16, 15, 15, 15, 14, 14, 14, 13, 13, 12, 12,
+   11, 11, 10, 10, 9, 8, 8, 7, 6, 5, 5, 4, 3, 2, 2, 1,
+   0, -1, -2, -2, -3, -4, -5, -5, -6, -7, -8, -8, -9, -10, -10, -11,
+   -11, -12, -12, -13, -13, -14, -14, -14, -15, -15, -15, -16, -16, -16, -16, -16,
+   -16, -16, -16, -16, -16, -16, -15, -15, -15, -14, -14, -14, -13, -13, -12, -12,
+   -11, -11, -10, -10, -9, -8, -8, -7, -6, -5, -5, -4, -3, -2, -2, -1,
+   0, 1, 2, 2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 10, 10, 11,
+   11, 12, 12, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 16, 16);
+  EdgeMaskL: array[0..3] of Byte = ($0F, $0E, $0C, $08);
+  EdgeMaskR: array[0..3] of Byte = (0, 1, 3, 7);
+  FrameDivTab: array[0..16] of Word = (5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1);
+  CheatKeys: array[0..15] of string[7] = ( { keyboard scan codes: GUNHED, BOUF, SABLE, CSTRIKE, DARCY, DOOM,
+    KEN, HOOKER, MARK, BAD, LAMER, HOCUS, CHECK, ARJAN, GREETZ, TIM }
+    #34#22#49#35#18#32, #48#24#22#33, #31#30#48#38#18, #46#31#20#19#23#37#18,
+    #32#30#19#46#21, #32#24#24#50, #37#18#49, #35#24#24#37#18#19,
+    #50#30#19#37, #48#30#32, #38#30#50#18#19, #35#24#46#22#31,
+    #46#35#18#46#37, #30#19#36#30#49, #34#19#18#18#20#44, #20#23#50);
+var
+  SparkTab: array[0..255] of SparkRec;
+  SparkHead: Byte;
+  CamStepXHist: array[0..1] of Integer;
+  CamStepYHist: array[0..1] of Integer;
+  CamHistSlot: Integer;
+  ScrollReqX: Integer;
+  ScrollReqY: Integer;
+  HG_3616: array[1..2] of Byte;
+  HeadFree: Boolean;
+  FeetFree: Boolean;
+  NoFloorFar: Boolean;
+  HG_361B: Byte;
+  HG_361C: array[1..2] of Byte;
+  NoFloorNear: Boolean;
+  HG_361F: Byte;
+  LeftSideFree: Boolean;
+  RightSideFree: Boolean;
+  WarpTargetFound: Boolean;
+  HG_3623: Byte;
+  HG_3624: array[1..2] of Byte;
+  WarpTargetX: Integer;
+  WarpTargetY: Integer;
+  LookOffset: Integer;
+  MsgX: Word;
+  MsgY: Word;
+  DeathFrame: Integer;
+  WinPrevCol: Word;
+  WinPrevRow: Word;
+  WinCol: Word;
+  WinRow: Word;
+  CheatFadeTimer: Integer;
+  WaterTarget: Integer;
+  IdleAnimNo: Word;
+  B_3640: Byte;
+  HG_3641: Byte;
+  InTile7A: Boolean;
+  JumpFromPad: Boolean;
+  B_3644: Byte;
+  IdleAnimActive: Boolean;
+  LastJumpFrame: Word;
+  HG_3648: array[1..2] of Byte;
+  OrbitPhase: Integer;
+  ShotThisFrame: Boolean;
+  Swimming: Boolean;
+  B_364E: Byte;
+  HG_364F: Byte;
+  B_3650: Boolean;
+  HG_3651: Byte;
+  FireHeld: Boolean;
+  PauseRequest: Word;
+  LookCounter: Integer;
+  ScrollWrap: Byte;
+  SavedJumpPower: Word;
+  OverlayDrawn: Byte;
+  WallPushTicks: Word;
+  B_3660: ShortInt;
+  MsgText: string[20];
+  PrevWaterLine: Integer;
+  HeroTrail: array[0..7] of TrailRec;
+  HeroTrailIdx: Word;
 procedure PlayLevel;
 
 implementation
 
-uses U6_2CB1, U6B, U6_3CD7, U4B, U4C, U9, U4D, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U1B, U6_0994, U7B, U6A;
+uses U6_2CB1, U6B, U6_3CD7, U4B, U4D, U1B, U9, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U4C, U6_0994, U7B, U6A;
 
 procedure ClearWaterRow(Ofs: Word); assembler;
 asm

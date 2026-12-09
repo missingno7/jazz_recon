@@ -9,7 +9,7 @@
       "name": "Jazz program block",
       "oracle": "1:0002",
       "length": 81,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/JAZZ.PAS"
     },

@@ -3,6 +3,7 @@ unit U6_2CB1;
   (Provisional unit name.) }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
+{$C MOVEABLE PRELOAD PERMANENT}
 
 interface
 

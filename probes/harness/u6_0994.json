@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U6_0994 placed at 6:0002 (Pascal part, then the assembler object U6_0994.OBJ built from src/U6_0994.ASM by tools/prove_u6_0994.py); variables DS:369C-36B1 anchored. U6_2CB1, U6_3CD7 and U7B are the landed units; U6B and MASI stand for unreconstructed/object-linked owners (harness only). Crt/System are stock.",
+ "comment": "Jazz unit U6_0994 placed at 6:0002 (Pascal part, then the assembler object U6_0994.OBJ built from src/U6_0994.ASM by tools/prove_u6_0994.py); variables DS:369C-36B1 anchored. U6_2CB1, U6_3CD7 and U7B are the landed units; U6B and MASI stand for unreconstructed/object-linked owners (harness only). Crt/System are stock. Empty stub U7A: U6_0994 uses U7A (link order only, no reference).",
  "unit": "U6_0994",
  "sources": [
   "src/U6_0994.PAS",
@@ -40,6 +40,10 @@
      "body": ""
     }
    ]
+  },
+  {
+   "unit": "U7A",
+   "routines": []
   }
  ],
  "ds_order": [

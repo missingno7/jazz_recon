@@ -12,7 +12,7 @@ function GameMenu: Integer;
 function SlotMenu(Saving: Integer): Integer;
 
 const
-  Greeting: string[33] = 'try figure diz out! greetz, arjan';
+  Greeting: string[34] = 'try figure diz out! greetz, arjan';
 
 var
   W_3000, W_3002: Integer;
@@ -20,7 +20,7 @@ var
 
 implementation
 
-uses Crt, Dos, U1C, U4E, U6_2CB1, U6_3CD7, U6B, U7_38A2, U7_3530;
+uses Crt, Dos, U1C, U4E, U6_2CB1, U6_3CD7, U6B, U7_38A2, U7_3530, U5;
 
 function WriteSaveFile(Slot: Byte; Title: string): Integer;
 var

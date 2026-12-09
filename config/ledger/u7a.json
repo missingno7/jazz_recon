@@ -41,7 +41,7 @@
       "name": "U7A.StartDriver",
       "oracle": "7:019D",
       "length": 69,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -49,7 +49,7 @@
       "name": "U7A.StopDriver",
       "oracle": "7:01E2",
       "length": 32,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -57,7 +57,7 @@
       "name": "U7A.LoadPage",
       "oracle": "7:0202",
       "length": 899,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -65,7 +65,7 @@
       "name": "U7A.PlaySlot",
       "oracle": "7:0585",
       "length": 871,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -73,7 +73,7 @@
       "name": "U7A.ScanSlots",
       "oracle": "7:08EC",
       "length": 196,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -113,7 +113,7 @@
       "name": "U7A.DecodeMacros",
       "oracle": "7:0B37",
       "length": 1362,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -121,7 +121,7 @@
       "name": "U7A.EncodeText",
       "oracle": "7:1089",
       "length": 850,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -137,7 +137,7 @@
       "name": "U7A.ExpandText",
       "oracle": "7:1493",
       "length": 454,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -161,7 +161,7 @@
       "name": "U7A.DrawTextAligned",
       "oracle": "7:196C",
       "length": 933,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -185,7 +185,7 @@
       "name": "U7A.ShiftFont",
       "oracle": "7:1D8D",
       "length": 273,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -193,7 +193,7 @@
       "name": "U7A.LoadFont",
       "oracle": "7:1E9E",
       "length": 596,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -201,7 +201,7 @@
       "name": "U7A.LeavePage",
       "oracle": "7:20F2",
       "length": 45,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -209,7 +209,7 @@
       "name": "U7A.RevealPage",
       "oracle": "7:211F",
       "length": 285,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -217,7 +217,7 @@
       "name": "U7A.RunPage",
       "oracle": "7:223C",
       "length": 3547,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     },
@@ -225,7 +225,7 @@
       "name": "U7A.PlayScene",
       "oracle": "7:3017",
       "length": 569,
-      "class": "RELOCATION EQUIVALENT",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U7A.PAS"
     }

@@ -17,7 +17,7 @@
       "name": "U1B.SaveScreenshot",
       "oracle": "1:3C09",
       "length": 494,
-      "class": "PARTIAL",
+      "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U1B.PAS"
     }
