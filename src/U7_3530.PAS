@@ -31,6 +31,7 @@ implementation
 
 uses Dos, U7_38A2, U1C, U6B, U6_3CD7, MASI;
 
+{ Waits for a key press or joystick button with a clean key table; the game clock is restored afterwards. }
 procedure WaitKey;
 begin
   FillChar(Keys, SizeOf(Keys), 0);
@@ -43,6 +44,9 @@ begin
   TimeLeft := SavedTimeLeft;
 end;
 
+{ INT 9 handler. Keeps Keys[scan code] = 1 while the key is down, sets KeyPressed and LastKey on a press and ignores the
+  $E0 prefix. With ChainOld set (text entry) the BIOS handler is called so that ReadKey works, otherwise the interrupt is
+  acknowledged here. }
 procedure KeyInt;
 begin
   asm
@@ -78,6 +82,7 @@ begin
   end;
 end;
 
+{ INT 9 handler during a demo: a key press ends the demo (MacroNo := 0) once LevelEndTimer is 0; keys are not stored. }
 procedure MacroKeyInt;
 begin
   asm
@@ -96,17 +101,20 @@ begin
   end;
 end;
 
+{ Installs MacroKeyInt. }
 procedure HookMacroKey;
 begin
   SetIntVec(9, @MacroKeyInt);
 end;
 
+{ Installs KeyInt (without saving the old handler) and clears the key table. }
 procedure HookKeys;
 begin
   SetIntVec(9, @KeyInt);
   FillChar(Keys, SizeOf(Keys), 0);
 end;
 
+{ First installation of KeyInt; remembers the old handler in OldInt9. }
 procedure InstallKeys;
 begin
   if not KeysInstalled then
@@ -118,6 +126,7 @@ begin
   end;
 end;
 
+{ Restores the old INT 9 handler. }
 procedure RemoveKeys;
 begin
   if KeysInstalled then
@@ -127,6 +136,8 @@ begin
   end;
 end;
 
+{ Volume hotkeys: - and = (scan codes $0C, $0D) lower and raise the music volume, [ and ] ($1A, $1B) the effects volume, in
+  steps of 4 up to $F0; M ($32) toggles the music. Music volume 0 stops the song; a value of 0 or 1 goes to the driver as 1. }
 procedure VolumeKeys;
 begin
   if SoundReady and not SpeakerOnly then
@@ -172,6 +183,8 @@ begin
   end;
 end;
 
+{ Default key assignment as scan codes, KeyCfg order up, down, left, right, fire, special, jump, [7]: $48 $50 $4B $4D
+  Space $39, Ctrl $1D, Alt $38, right Shift $36. }
 procedure SetDefaultKeys;
 begin
   KeyCfg[0] := $48;

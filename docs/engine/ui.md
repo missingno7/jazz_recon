@@ -1,0 +1,133 @@
+# Menus, configuration, saves, demos, scenes and input (U2, U4, U4B, U7A, U7_3530, U7_38A2)
+
+Labels: PROVEN = parsed against every shipped file or decided by complete data flow; STRONG = consistent code and data,
+no second witness; HYPOTHESIS = open. The source (`src/`) is the authority for flow; this page keeps formats and quirks.
+
+## Screen flow
+`MainMenuLoop` (U2): `StartupSetup` (config, sound card) -> optional command-line demo (`MacroMark`) -> `STARTUP.0SC` ->
+main menu. Items: 0 NEW GAME (`SelectDifficulty`, `EpisodeMenu`, `LevelEndFlow`, `EnterHiScore` unless `LevelResult = 1`
+or bonus-only), 1 LOAD GAME (`SelectSavedGame`, `ReadSaveFile`, `LevelEndFlow`), 2 `INSTRUCT.0SC`, 3 options
+(`OptionsMenu`, `SaveConfig`), 4 `ORDER.0SC`, 5 quit (`END.0SC`, `ExitScreen`). Esc in the main menu also quits.
+Menus return events as integers. RunMenu (U2) moves `Cur` itself and returns -11/11 left/right, 1111 ($457) select,
+-111 Esc, 3006 ($BBE) idle time-out; MenuInput (U4B, in-game menus) returns 1/-1 down/up, 11/-11, 1111 select,
+-1111 back. PROVEN.
+Attract cycle (700 idle menu loops): demo 1, hi-scores + demo 2, demo 3, hi-scores + demo 4, `STARTUP.0SC`, repeat; the
+demos run with `JoyOn` forced on and difficulty 1. v1.3 ships no MACRO.n files, so `LoadMacro` fails (N = -1) and its
+demo steps do nothing there; v0.9, v1.0 and v1.1 ship MACRO.1..4. PROVEN (MainMenuLoop, asset listing).
+
+`LevelEndFlow` per level: scene `LevelScreenName`, loading banner (`ShowLevelTitle`), `StartLevel`, `PlayLevel`; then by
+`LevelResult`: 1 ESC-menu quit (back to the menu, no hi-score), 2 finished (end scene `EndScreenName`), 5 secret exit,
+6 level skipped (event LAMER), 9 finished by a bonus warp (end scene, bonus level, `BONUS.0SC`, +1 life), 0 lost.
+`LevelResult = 4` is tested but no code sets it (dead branch). Lives < 0: `CONTINUE.0SC`, yes = same level again with
+`ResetPlayer`, no = `DEAD.0SC` and level 0 of world 0. Episode "BONUS LEVELS" is `EpisodeNo` 999 (`BonusStats`).
+PROVEN by grep of all `LevelResult` writers.
+Cheat: F10+F11+F12 held together on the episode menu plays that episode's ending (`ENDE<n>`, `ENDEX`, `BONUS`). PROVEN.
+
+## Menu drawing
+Menus draw into page `segscr[6]` and copy to the screen; `DrawTitleFx` (called by every loop, paced by `SubSecond`) animates
+the colours 0..15 of the picture with a sine-sum plasma texture (`DrawPlasma`, `segscr[5]`): every frame sums two shifted
+256-wide windows of the texture and writes colour (a+b) and 15 into the pixels whose menu picture pixel is below 16; one
+parity of scan lines per frame. In the holiday season (`HolidaySeason`: month >= 11 or 1..14 Jan, from the DOS date) 512
+snow flakes fall over the menu (`StepDrops`), settle as colour $F7 and are removed again (`RestoreDrops`) before a page
+is redrawn. `MENU.000` holds both menu variants; the holiday one is chosen by that flag. PROVEN (code), file layout STRONG.
+Dialog text goes through U7A `DrawText` with `TextAdd` 8 as the highlight (palette shift); in-game boxes (U4B) draw
+glyph routines straight into the mode X page.
+
+## Files written by the game (all in `SoundDir`, the directory of CONFIG; default current)
+**CONFIG.000** (32 bytes, `SaveConfig`): `JoyOn`(1), `GravisPad`(1), keys in the order left, right, up, down, jump, fire,
+special, `KeyCfg[7]` (= KeyCfg[2,3,0,1,6,4,5,7], 1 byte each), `JoyMinX`, `JoyMaxX`, `JoyMinY`, `JoyMaxY` (Integer each),
+`ColorAnimMode`, `ColorAnimOn`, `ColorAnimSlow` (1 each), `MusicVolume`, `SfxVolume` (1 each), `SpeakerSfxOn`(2),
+`DetailLevel`(2), `Test8086`(1; CPU class, 3 = 486, stored so a config from another machine class is discarded), trailer
+Longint = offset of the trailer (28). `LoadConfig` accepts only if file size = trailer + 4 and the check byte matches;
+`SetupRequested` (command line CONFIG/SETUP/C) forces defaults. After defaults the options menu runs once. PROVEN.
+Defaults: music $8C, effects $B4, no joystick, detail 2, fast colour animation.
+**HISCORES** (120 bytes): 10 x (`string[7]` as 8 bytes, Longint score), one per episode 0..9 (PROVEN against the shipped
+file; the shipped table lists CLIFFY for episode 9, the built-in default says JAMES). Default score 10000. The table
+stores `PlayerScore * 10` (the main menu multiplies before `EnterHiScore`). A negative score prints as HACKED.
+**SAVE.0..3**: bytes 0..15 title (space padded, A-Z 0-9 space), byte 16 = $1A (a file without it, or with other
+characters in the title, is listed EMPTY); bytes 17..20 `RandSeed` of the writer (it called `Randomize`), then
+`Random(2000)` filler bytes, then `RandSeed` again, then nine words each XOR `Random(256)` drawn in file order: level,
+world, difficulty, start X, start Y, episode, world count, bonus map (the 9th, the cheat flag, is stored plain),
+then `Random(1000)` more filler bytes and the 34-byte string `try figure diz out! greetz, arjan`. The reader sets the
+seed from byte 17, skips `Random(2000)` bytes, reads the second seed and unmasks with the same stream, so the file
+is only valid if the filler length is reproduced (PROVEN by data flow; no shipped save to test). The fillers and the XOR
+are obfuscation against editing. Restored: level, world, difficulty, player start position, episode, world count,
+bonus map, cheat flag. Everything else is a new game (3 lives, full energy, score 0, no ammunition or shields,
+`EventSpawned` cleared). The slot menu checks that LEVEL0.<world> and SPRITES.<world> exist. PROVEN.
+**MACRO.n** (demo recording; 1032 bytes): four words `BonusMapNo` (= $FFFF in the shipped files, which makes
+`EnterGraphics` play a level instead of a bonus map), `LevelNo`, `WorldNo`, difficulty, then 1024 input bytes, one per
+4th game tick (`GameTick and 3 = 1`): bits 0-1 `JoyDirX + 1`, bits 2-3
+`JoyDirY + 1`, $10 fire, $20 next weapon, $40 jump, $80 last sample (level ends, demo stops). Recording (`MacroNo < 0`, started by
+the third command-line number after world and level, `MacroMark`) appends one byte per sample and writes
+MACRO.<-MacroNo> when the level ends or `MacroState` reaches $3FF; playback (`MacroNo > 0`) feeds the bytes into the joystick variables, so keys are not
+recorded. `MacroKeyInt` replaces INT 9 during a demo: any key aborts it. PROVEN (U3, U5 reader and writer).
+
+## Scene files (.0SC), used by PlayScene (U7A)
+Header: `Digital Dimensions` + $1A (19 bytes), Longint `TablePos`, Word `PageCount`, then `PageCount` Longint page
+offsets (from byte 25). At `TablePos`: Word `Count` and `Count + 1` Longint chunk offsets (index 0..Count). A chunk is a
+Word packed size and an RLE stream (palette 768 bytes, or bitmap = word width, word height, pixels). Each page is a
+command stream ending with `E`; every command letter and argument size below parses all 25 shipped .0SC files of
+v0.9, v1.0 and v1.3 without remainder (PROVEN, script run on the files).
+
+| Cmd | Args | Meaning |
+|---|---|---|
+| P | W page, W chunk | palette from chunk (the page word is stored in `CurPage`) |
+| L | W x, W y, W chunk | blit bitmap chunk (opaque, clipped) |
+| T | W chunk | tile the bitmap over the screen |
+| S | - | reveal the built page (never used in shipped files) |
+| E | - | end of page; reveals the page if not yet shown |
+| Q | - | scene ends after this page |
+| F, X | W font ; W font + string | select a font slot / load a .0FN font into it |
+| R | W font | unload a font and shift the rest (unused) |
+| G, W | W x, W y ; 4 W left, top, right, bottom | text cursor / text window (also moves the cursor) |
+| @ , ^ | string | draw a text line (^ first expands @NPAGE @CPAGE @SCORE @PICKn macros) |
+| A, _ | W value | `TextAdd` (palette shift) / extra line spacing |
+| J, H | B ; B | text alignment 0 left, 1 right, 2 centre / upper-case flag |
+| $DB | B on, B colour | text shadow |
+| ? | B | transition: 0 and 3 fade in, 1 dissolve, 2 circle wipe, 4 cut; leaving: 3 scroll clear, 4 none, else fade out |
+| ] | B time, B keys | page time-out (time x 18 `ChainCount` ticks, 0 = none) / whether keys change pages |
+| > , # | - | hold page / yes-no page (Y or Z yes, N or Esc no) |
+| $A6 | B slot, W x, W y, B rate, W chunk | animation image into `AnimSlots[slot]` (70 / rate ticks per frame) |
+| $A7 | B slot | start that animation |
+| $B1 | W | remap the colours of the window through a table made by `MapPalette` from the parameter |
+| space | B colour | fill the window with a colour |
+| * , ( , - | string ; string ; - | start a song / start a named song / stop the music |
+| \| , " | W chunk ; W x, W y | show a DOS text screen chunk / set its cursor (unused) |
+
+Not used by the shipped files (HYPOTHESIS: leftovers of the tool): S, R, `|`, `"`, `(`, T, H. The `(` handler reads its
+name into `MusicName` but then starts `Text` (stale string): a bug of the original, harmless as unused. Animation
+chunks (tags `11 1L FF RB RC RL RR PB RN ][ _E 00`, plus `MX SL ST AN`, each a 4-byte header of 2-letter tag and 16-bit
+size) are interpreted by `LoadPage`/`PlaySlot`; the tags with fixed meaning are the three image kinds (RLE, RLE with
+copy-from-above, delta with copy-from-above) and `RR` restart; whether RB/RC/RL are replayed or advanced is HYPOTHESIS.
+Pages: Esc ends the scene; forward keys (Space, Enter, Down, Right, PgDn) next page, back keys (Up, Left, PgUp) previous.
+
+## Fonts (.0FN)
+`Digital Dimensions`+$1A, byte advance (width of undefined glyphs), byte height, then per glyph a Word decoded size
+(0 = glyph absent) and a packed RLE chunk; the decoded glyph is word width, word height, pixels (0 transparent),
+drawn width + 1 apart. Glyph index = `DecodeMacros` code - 1: A-Z 0-25, a-z 26-51 (only upper case with `UpCaseText`),
+0-9 52-61, `[ ] < >` 62-65, accented codes $80..$A5 66-99, `, . ? - + = ! # % & ( ) ; : ' "` 100-115, other 126. PROVEN
+(FONTBIG.0FN parsed). Three slots; fonts are packed one after another in the font segment (`FontFree`).
+
+## Input
+Keyboard: `KeyInt` (INT 9) keeps `Keys[scancode]` = 1 while held and `KeyPressed`; the extended prefix $E0 is dropped so
+cursor keys of the grey block act like the numeric keypad. `ChainOld` makes it chain to the BIOS for `ReadKey` text entry.
+`KeyCfg` order: up, down, left, right, fire, next weapon ("SPECIAL"), jump, one more (default right Shift) that
+nothing reads. Hotkeys in `VolumeKeys`: `-` `=` music volume, `[` `]` effects volume (4 per step, 0..$F0), `M` music
+toggle. Joystick: `PollJoystick` times the RC one-shots of port $201 in a counting loop with interrupts off
+(`JoyX`, `JoyY` = loop counts, `JoyCount` the loop count at the end; > 32767 = no stick). Calibration (circle the stick,
+keep the maxima) puts the dead zone at the middle third. Button bits $10..$80 are active low; with `GravisPad = 0`
+(U5) fire + stick up also means next weapon, since a two-button stick has no third button. A stick is detected when
+both axes read above 0. PROVEN.
+
+## Planet approach (PLANET.nnn, U4)
+Word (50 in PLANET.050; read into a scratch variable and not used), `string` planet name, 768-byte palette, 3520 bytes = 64 x 55 bitmap of which 51 rows
+are drawn (PROVEN against PLANET.050: 4300 bytes). 512 stars exist twice (draw and erase slot, one step apart);
+`StarLive` grows and `StarCap` follows. Phases by the frame counter Y (-140..900): stars only up to -20; from -20 the two banner lines zoom in (zoom 2..64 of
+64, the first line sinking to row 187); from 0 the planet grows from 2 to 64 pixels wide; above 350 it accelerates
+to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at the first planet growth step.
+
+## Open for runtime checks
+- How long are 700 idle `RunMenu` loops in real time? Each loop waits in `DrawTitleFx` for `SubSecond` to change; measure
+  the period in DOSBox (relevant for the attract delay).
+- Which chunk tags RB/RC/RL loop and how the STARTUP.0SC animations advance (watch `AnimSlots[].DataPos` per frame).
+- `LevelResult` 3 (U3) and 8 are set in the bonus code only; confirm they never reach `LevelEndFlow`.

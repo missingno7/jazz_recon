@@ -313,7 +313,7 @@ LBM:0206:5340,var,SaveInt75,,,ORIG,S05:TDInfo STATIC,,
 -,const,MaxInt,,,ORIG,S05:TDInfo CONSTANT,,constant
 -,const,False,,,ORIG,S05:TDInfo CONSTANT,,constant
 -,const,MaxLongint,,,ORIG,S05:TDInfo CONSTANT,,constant
--,const,True,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,True,,,ORIG,S05:TDInfo CONSTANT,,constant | IMPL: EvSelect (S20:src/U2.PAS RunMenu returns it for Enter/Space/button; every dialog compares against it; same value as U4B ActSelect) | IMPL: EvBack (S20:src/U2.PAS RunMenu returns it for Esc; SelectDifficulty/EpisodeMenu use the same code (written -$6F in places)) | IMPL: EvIdle (S20:src/U2.PAS RunMenu returns it after 700 idle loops in the Style $FF main menu; MainMenuLoop starts the attract cycle) | IMPL: ActSelect (S20:src/U4B.PAS MenuInput returns it for Space/Enter/joystick button) | IMPL: ActBack (S20:src/U4B.PAS MenuInput returns it for Esc)
 10:0002,data,Int21Vector,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0000; CS-based variables for Ctrl-Break handling
 10:0006,data,CtrlBreakFlag,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0004
 10:0007,proc,InitTurbo,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0005; Initialize runtime library. First instruction in any program is a call to this routine.; 1 far refs from game code

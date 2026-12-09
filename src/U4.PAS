@@ -21,6 +21,8 @@ implementation
 
 uses Crt, U6_3CD7, U6_2CB1, U7B, MASI, U7_3530, U1C, U6B, U7A;
 
+{ Draws the planet bitmap Src (64 pixels wide) stretched to W x H pixels, centred on the screen. Fixed point 16.16 steps,
+  two pixels per store; the source height is 51 rows. }
 procedure ScalePlanet(var Src; W, H: Word);
 var
   Skip: Integer;
@@ -79,6 +81,8 @@ begin
   end;
 end;
 
+{ The same stretch for a banner image of SrcW x SrcH pixels (row stride 320), centred horizontally at row CenterY and
+  framed above and below by a row of colour $FF. }
 procedure ScaleBanner(var Src; CenterY, SrcW, SrcH, W, H: Word);
 var
   Skip: Integer;
@@ -150,6 +154,9 @@ begin
   end;
 end;
 
+{ Star I (0..511) gets a random position in one of the four quadrants (|x| and |y| from 32 up) and depth 150..399.
+  Every star exists twice: slot I is the one being erased, slot I + 512 the one being drawn (same position, depth
+  lagging behind). }
 procedure InitStar(I: Integer);
 var
   Spare: Integer;
@@ -180,12 +187,14 @@ begin
   StarZ^[I + 1 + $1FF] := StarZ^[I];
 end;
 
+{ Puts star I at depth 500, where it is neither moved in nor drawn. }
 procedure ParkStar(I: Integer);
 begin
   StarZ^[I] := 500;
   StarZ^[I + 1 + $1FF] := 500;
 end;
 
+{ Draws a star at screen position X, Y; the depth Z selects its size and brightness. }
 procedure PlotStar(X, Y, Z: Integer); assembler;
 asm
   mov es, SegA000
@@ -310,6 +319,7 @@ asm
 @End:
 end;
 
+{ Undoes PlotStar by the reverse arithmetic on the pixels it changed, so the picture below survives. }
 procedure UnplotStar(X, Y, Z: Integer); assembler;
 asm
   mov es, SegA000
@@ -434,6 +444,8 @@ asm
 @End:
 end;
 
+{ Moves the star field one step towards the viewer (depth minus Speed), projected as x * 256 div z + 160. Stars that
+  leave the screen or pass the viewer are recycled while StarLive <= StarCap, otherwise retired (depth -1). }
 procedure UpdateStars;
 var
   Z, Spare, SX, SY, I, J, Left: Integer;
@@ -486,6 +498,7 @@ begin
   end;
 end;
 
+{ Maps the pixel values of the two banner text bitmaps to palette indices $C0 + 2 * value. }
 procedure FixBannerPalette;
 begin
   asm
@@ -518,6 +531,10 @@ begin
   end;
 end;
 
+{ "NOW APPROACHING <planet>" screen of planet N (PLANET.nnn, layout in the engine notes): a star field, the two banner
+  lines zooming in, then the planet growing to 200 pixels width with a sound effect; ends at the end of the animation or
+  on Esc. Y is the frame counter (-140..900) that selects the phase: stars only, stars and banner zoom, planet grows
+  (Y > 0), final planet zoom (Y > 350). }
 procedure ShowApproach(N: Integer);
 var
   Cnt, Pos: Integer;

@@ -22,6 +22,14 @@ implementation
 
 uses Crt, Dos, U1C, U4E, U6_2CB1, U6_3CD7, U6B, U7_38A2, U7_3530, U5;
 
+const
+  ActSelect = 1111; { MenuInput results besides +-1 (down/up) and +-11 (right/left) }
+  ActBack = -1111;
+
+{ Writes SAVE.<Slot> (layout in the engine notes): 16 byte title, $1A, the random seed, 0..1999 random filler bytes,
+  the seed again, nine words masked with the following random numbers (level, world, difficulty, start X, start Y,
+  episode, world count, bonus map; the cheat flag unmasked), 0..999 more filler bytes and the greeting text.
+  Returns 0, or -1 on an I/O error. }
 function WriteSaveFile(Slot: Byte; Title: string): Integer;
 var
   S: string[1];
@@ -79,6 +87,9 @@ begin
     WriteSaveFile := 0;
 end;
 
+{ Loads SAVE.<Slot>: replays the random generator to skip the filler and unmask the words; -1 when LEVEL0.<world> or
+  SPRITES.<world> does not exist. Restores level, world, difficulty, start position, episode, world count, bonus map and
+  cheat flag; everything else is reset as for a new game (3 lives, full energy, score 0, no ammunition, no shield). }
 function ReadSaveFile(Slot: Byte): Integer;
 var
   S: string[1];
@@ -235,6 +246,7 @@ begin
   TextEnd := PX;
 end;
 
+{ Fills a rectangle on the visible mode X page; X coordinates count in pixels but work in groups of 4. }
 procedure FillRect(X1, Y1, X2, Y2: Word; Color: Byte); assembler;
 asm
   mov es, SegA000
@@ -267,6 +279,7 @@ asm
   jne @Row
 end;
 
+{ One pixel frame on the mode X page: top and left in Light, bottom and right in Dark. }
 procedure Bevel(X1, Y1, X2, Y2: Word; Light, Dark: Byte); assembler;
 asm
   mov es, SegA000
@@ -446,7 +459,7 @@ begin
       end
       else if JoyDirX = 0 then
         PrevJoyX := 0;
-      if ButtonsChanged then Dir := 1111;
+      if ButtonsChanged then Dir := ActSelect;
     end;
     if Keys[$4D] <> 0 then
     begin
@@ -470,13 +483,13 @@ begin
     end
     else if (Keys[$39] <> 0) or (Keys[$1C] <> 0) then
     begin
-      Dir := 1111;
+      Dir := ActSelect;
       Keys[$39] := 0;
       Keys[$1C] := 0;
     end;
     if Keys[$01] <> 0 then
     begin
-      Dir := -1111;
+      Dir := ActBack;
       Keys[$01] := 0;
     end;
   until Dir <> 0;
@@ -554,6 +567,7 @@ asm
   pop ds
 end;
 
+{ Greetings box of the programmer; waits for a key. }
 procedure ShowGreetings;
 begin
   OpenBox(20, 30, 168, 156);
@@ -570,6 +584,9 @@ begin
   RestoreStrip;
 end;
 
+{ In-game ESC menu: CONTINUE, SAVE, LOAD, MUSIC, SOUND FX, SLOW MOTION, DETAIL, QUIT. Returns the chosen item (0 continue
+  or Esc, 1 save, 2 load, 7 quit); the other items act in place. Volumes use the VolumeKeys steps; with only a PC speaker
+  there is an on/off switch for the effects. The game clock is restored on exit so menu time does not count. }
 function GameMenu: Integer;
 var
   Key, Hi, Sel: Integer;
@@ -642,9 +659,9 @@ begin
     end;
     Key := MenuInput;
     RetraceBlip;
-    if (Key = 1111) and (Sel in [0..2, 7]) then
+    if (Key = ActSelect) and (Sel in [0..2, 7]) then
       Break
-    else if Key = -1111 then
+    else if Key = ActBack then
     begin
       PlaySfx(10);
       RetraceBlip;
@@ -742,6 +759,8 @@ begin
   GameMenu := Sel;
 end;
 
+{ Slot list over SAVE.0..3. Saving = 1: the title is typed in (up to 16 characters of A-Z, 0-9, space) and the file is
+  written at once. Returns the slot or -1. }
 function SlotMenu(Saving: Integer): Integer;
 var
   J, I, Key, Hi, Sel: Integer;
@@ -818,7 +837,7 @@ begin
     DrawText(50, $76, Hi, 'QUIT BACK TO GAME');
     Key := MenuInput;
     RetraceBlip;
-    if Key = 1111 then
+    if Key = ActSelect then
     begin
       if Sel = 4 then
         Break
@@ -868,7 +887,7 @@ begin
       else if Slots[Sel] <> 'EMPTY' then
         Break;
     end
-    else if Key = -1111 then
+    else if Key = ActBack then
     begin
       Sel := -1;
       Break;

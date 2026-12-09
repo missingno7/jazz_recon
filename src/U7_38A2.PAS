@@ -7,8 +7,12 @@ interface
 
 procedure LoadMacro(var N: Integer);
 procedure SaveMacro(N: Integer);
+{ Reads the analog joystick at port $201: triggers the one-shots and counts loops until both axis bits drop, with
+  interrupts off. JoyX and JoyY are the counts (JoyY halved because both bits are summed), JoyCount the loop count; a
+  count overflow disables the joystick. JoyDirX/Y become -1, 0 or 1 against the limits JoyMin..JoyMax. }
 procedure PollJoystick;
 function ButtonsChanged: Boolean;
+{ True if the joystick button selected by Mask ($10, $20, $40, $80; active low at port $201) is pressed. }
 function ButtonDown(Mask: Byte): Boolean;
 function InitJoystick: Boolean;
 
@@ -28,6 +32,8 @@ implementation
 
 uses Crt, U6_3CD7;
 
+{ Loads MACRO.<N> (demo recording): the words BonusMapNo, LevelNo, WorldNo and difficulty, then 1024 input bytes.
+  On an I/O error N becomes -1; otherwise playback starts at byte 0 (MacroState). }
 procedure LoadMacro(var N: Integer);
 var
   F: file;
@@ -51,6 +57,7 @@ begin
   end;
 end;
 
+{ Writes MACRO.<N> in the layout of LoadMacro, with a tone while writing. }
 procedure SaveMacro(N: Integer);
 var
   F: file;
@@ -147,6 +154,7 @@ asm
   xor al, 1
 end;
 
+{ Updates Button1..Button4 from the port; True when any button went from released to pressed. }
 function ButtonsChanged: Boolean;
 var
   Changed: Boolean;
@@ -202,6 +210,7 @@ begin
   ButtonsChanged := Changed;
 end;
 
+{ Detects a joystick (both axes must read above 0); sets and returns JoyOn. }
 function InitJoystick: Boolean;
 begin
   JoyOn := True;

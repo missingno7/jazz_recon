@@ -96,6 +96,9 @@ const
   Tag_ST: string[2] = 'ST';
   Tag_SL: string[2] = 'SL';
 
+{ Decodes a delta image chunk from segment SrcSeg into DrawSeg at Dest: a skip count (255 = 16-bit count follows), then
+  a run: fill with the next byte (control >= $40), copy from the row above (control $20..$3F) or literal bytes
+  (below $20); bit 7 of the control byte means another run follows without a skip. Ends at control 0 or offset $FA00. }
 procedure UnpackDeltaAbove(Dest, SrcSeg: Word); assembler;
 asm
   cld
@@ -165,6 +168,7 @@ asm
   pop ds
 end;
 
+{ As UnpackDeltaAbove without the copy-from-above run (control >= $40 fill, otherwise literal). }
 procedure UnpackDelta(Dest, SrcSeg: Word); assembler;
 asm
   cld
@@ -221,6 +225,7 @@ asm
   pop ds
 end;
 
+{ Plain RLE: a byte below $80 copies that many bytes, $80 + n repeats the next byte n times, 0 ends. }
 procedure UnpackRle(DestOfs, SrcSeg, DestSeg: Word); assembler;
 asm
   push ds
@@ -251,6 +256,8 @@ asm
   pop ds
 end;
 
+{ RLE decoder for full pictures: runs, literals (byte $FF in a literal copies the pixel above) and runs that copy the
+  row above; fills DestSeg from offset 0 to $FA00. }
 procedure UnpackRleAbove(SrcSeg, DestSeg: Word); assembler;
 asm
   push ds
@@ -323,6 +330,7 @@ asm
   pop ds
 end;
 
+{ Loads and starts the song of a scene unless a menu song already plays. }
 procedure StartDriver(Name: string);
 begin
   if not MenuSongOn then
@@ -335,6 +343,7 @@ begin
   end;
 end;
 
+{ Stops and frees the scene song. }
 procedure StopDriver;
 begin
   if MenuSongOn then
@@ -346,6 +355,10 @@ begin
   end;
 end;
 
+{ Starts the animation of AnimSlots[Slot] (picture at screen offset Dest, Rate frames per second): reads chunks of the
+  scene file (2-letter tag, 16-bit size) until the first image chunk (11, 1L, FF) and decodes it into DrawSeg. MX starts
+  music, SL loads the scene's sound effects, ST plays one, AN is read and ignored, others are skipped. DataPos and
+  LoopPos are left after the image; PlaySlot then reads the frames. }
 procedure LoadPage(Slot: Integer; Rate, Seg, Dest: Word);
 var
   Size: Word;
@@ -437,6 +450,8 @@ begin
   AnimSlots[Slot].DataPos := FilePos(SceneFile);
 end;
 
+{ Draws the next frame of animation Slot on the screen by its chunk tag: RB, RC, RL frames (then back to LoopPos), PB, FF,
+  1L, 11, RN, [] frames, RR restarts at ImagePos, _E ends the animation, an empty tag (00) is a frame without drawing. }
 procedure PlaySlot(Slot: Integer; Seg: Word);
 var
   Size: Word;
@@ -530,6 +545,7 @@ begin
   AnimSlots[Slot].DataPos := FilePos(SceneFile);
 end;
 
+{ Advances every active animation whose interval (timer ticks) has elapsed; True if any is active. }
 function ScanSlots(Seg: Word): Boolean;
 var
   I: Integer;
@@ -556,6 +572,7 @@ begin
   ScanSlots := Any;
 end;
 
+{ Copies a bitmap (word width, word height, then rows) to X, Y of DrawSeg, clipped to the 320 x 200 screen. }
 procedure BlitImage(X, Y: Integer; var Src); assembler;
 var
   RowSkip, RowLen: Word;
@@ -633,6 +650,7 @@ asm
   pop ds
 end;
 
+{ Draws a glyph (width, height, pixels; 0 transparent) in the single colour Color (text shadow). }
 procedure DrawGlyphColor(X, Y: Integer; Color: Byte; var Src); assembler;
 var
   Unused: Word;
@@ -672,6 +690,7 @@ asm
   add TextCurX, bx
 end;
 
+{ Draws a glyph with its own colours, colour 0 transparent. }
 procedure DrawGlyphKey(X, Y: Integer; var Src); assembler;
 var
   Unused: Word;
@@ -710,6 +729,7 @@ asm
   add TextCurX, bx
 end;
 
+{ As DrawGlyphKey with the value Add added to every non-zero pixel (palette shift for highlighted text). }
 procedure DrawGlyphAdd(X, Y: Integer; Add: Word; var Src); assembler;
 var
   Unused: Word;
@@ -750,6 +770,9 @@ asm
   add TextCurX, bx
 end;
 
+{ Converts text to glyph codes (glyph index + 1): letters, digits, punctuation and the accented characters $80..$A5
+  map to the indexes of the .0FN fonts (unknown characters to 126). "@NPAGE", "@CPAGE", "@SCORE" and "@PICK1".."@PICK4"
+  become the single codes $8A..$90, which ExpandText replaces by numbers. UpCaseText forces upper case first. }
 procedure DecodeMacros(var S: string); far;
 var
   J, Unused: Integer;
@@ -864,6 +887,7 @@ begin
   S := Res;
 end;
 
+{ DecodeMacros without the macros; with UpCaseText lower case letters use the upper case glyphs. }
 procedure EncodeText(var S: string);
 var
   A, B: Integer;
@@ -945,6 +969,7 @@ begin
   S := Res;
 end;
 
+{ Width of S in the current font in pixels (glyph width + 1; undefined glyphs use FontAdvance). }
 function TextWidth(S: string): Integer;
 var
   I, Total: Integer;
@@ -959,6 +984,7 @@ begin
   TextWidth := Total;
 end;
 
+{ Replaces the macro codes by text: page count, current page, score followed by "00", ammunition of weapons 1..4. }
 procedure ExpandText(var S: string);
 var
   A: Integer;
@@ -1000,6 +1026,7 @@ begin
   S := Res;
 end;
 
+{ Draws S at X, Y in the current font with optional shadow (ShadowOn) and palette shift (TextAdd low byte). }
 procedure DrawText(X, Y: Integer; S: string);
 var
   SX, SY, Spare: Integer;
@@ -1049,6 +1076,7 @@ begin
   end;
 end;
 
+{ Draws S with glyphs one pixel closer together (the approach banner), colour 0 transparent. }
 function DrawTextKey(X, Y: Integer; S: string): Integer;
 var
   A, B, C: Integer;
@@ -1074,6 +1102,7 @@ begin
   end;
 end;
 
+{ Draws one line in the text window, left, right or centred by TextAlign 0/1/2. }
 procedure DrawTextAligned(S: string); far;
 type
   PInt = ^Integer;
@@ -1154,6 +1183,7 @@ begin
   end;
 end;
 
+{ Draws S (when not empty) and moves the text cursor to the next line of the window. }
 procedure NextTextLine(S: string); far;
 var
   T0, T1: Integer;
@@ -1164,6 +1194,7 @@ begin
   TextCurX := WinLeft;
 end;
 
+{ Marks font slot Idx as not loaded and all its glyphs undefined. }
 procedure ClearFont(Idx: Integer);
 var
   I: Integer;
@@ -1173,6 +1204,7 @@ begin
     GlyphOfs[Idx, I] := $FFFF;
 end;
 
+{ Unloads font Idx and moves the fonts stored after it down in font memory, fixing their glyph offsets. }
 procedure ShiftFont(Idx: Integer);
 var
   A, B: Word;
@@ -1202,6 +1234,8 @@ begin
   end;
 end;
 
+{ Loads a .0FN font into slot Idx (0..2): signature "Digital Dimensions" and $1A, advance width, height, then one chunk
+  per glyph (word size, RLE data; size 0 = undefined). Glyphs are stored at FontFree in glyph code order. }
 procedure LoadFont(S: string; Idx: Integer);
 var
   Spare1, Spare2: Longint; { unused locals, keep frame layout }
@@ -1296,6 +1330,10 @@ const
   CmdYesNo: Char = '#';
 
 {$I+}
+{ Plays a .0SC scene page by page (command set and file layout in the engine notes). SceneOpened tells whether the file
+  existed. A page ends with Esc (leaves the scene), a forward key, the CmdTime timeout or, on yes/no pages, Y/Z
+  (yes) or N/Esc (no); back keys return to the previous page. FontSeg holds the fonts, BufSeg the page being built,
+  DataSeg the decode buffer. }
 procedure PlayScene(Name: string; FontSeg, BufSeg, DataSeg: Word);
 var
   Spare1: Longint; { unused local, keeps frame layout }
