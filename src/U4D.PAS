@@ -6,7 +6,7 @@ unit U4D;
 
 interface
 
-procedure QueueAnim(Anim, X, Y, Frame: Integer; Shift, Tint: Byte);
+procedure QueueAnim(Anim, X, Y, Frame: Integer; Shift, InFront: Byte);
 function AnimHitsRectA(Anim, X, Y, Frame, RectSpr, RectX, RectY: Integer): Boolean;
 function AnimHitsRectB(Anim, X, Y, Frame, RectSpr, RectX, RectY: Integer): Boolean;
 procedure SetAnimBox;
@@ -21,10 +21,10 @@ uses U6_3CD7;
 
 { Queues for drawing the sprite of frame Frame (modulo the frame count) of animation Anim, positioned at (X, Y) plus the
   frame's offsets, then the sprite of the animation chained by Next (shifted by NextDX/NextDY), at most 9 links. Each
-  queued DrawRec gets Mode = Shift (0..3, the pixel within the column) and Attr = Tint (bit 7: drawn after the other
+  queued DrawRec gets Mode = Shift (0..3, the pixel within the column) and Attr = InFront (bit 7: drawn after the other
   sprites; bits 0..6: solid colour override). Frames numbered $FF are skipped; an animation outside 0..127 or without
   frames queues nothing. DrawQueue (128 entries) is not checked for overflow. }
-procedure QueueAnim(Anim, X, Y, Frame: Integer; Shift, Tint: Byte);
+procedure QueueAnim(Anim, X, Y, Frame: Integer; Shift, InFront: Byte);
 var
   Idx: Integer;
   Links: Word;
@@ -44,7 +44,7 @@ var
           PosX := OffX[Idx] + X;
           PosY := OffY[Idx] + Y;
           Mode := Shift;
-          Attr := Tint;
+          Attr := InFront;
           Inc(DrawQueueLen);
         end;
         if (Next > 0) and (Links < 9) then

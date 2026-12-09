@@ -14,7 +14,7 @@
       "source": "src/U4A.PAS"
     },
     {
-      "name": "U4A.CompileSpriteA",
+      "name": "U4A.CompileLatchSprite",
       "oracle": "4:00A9",
       "length": 474,
       "class": "STRICT EXACT",
@@ -22,7 +22,7 @@
       "source": "src/U4A.PAS"
     },
     {
-      "name": "U4A.CompileSpriteB",
+      "name": "U4A.CompileStoreSprite",
       "oracle": "4:0283",
       "length": 333,
       "class": "STRICT EXACT",

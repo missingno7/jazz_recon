@@ -375,7 +375,7 @@ TMasiSample,LoopStart,58,4,Longint,LoopStart,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,LoopEnd,62,4,Longint,LoopEnd,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Unknown42,66,2,Word,Unknown42,PROV,S20:tools/prove_masi.py,MASI,PROV: Unknown42 (S20:tools/prove_u6b.py)
 TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Unknown45,69,4,array[0..3] of Byte,Unknown45,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,PlayRate,69,4,array[0..3] of Byte,PlayRate,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Padding,77,19,array[0..18] of Byte,Padding,PROV,S20:tools/prove_masi.py,MASI,
 TMasiConfig,,,68,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,"InitDriver Cfg; Size := $44 before DriverSetup; size $44 also from U4E LoadSoundCard Move count (pilot u4e_opus) | IMPL: TMasiConfig (S20:MDRV004D.MUS parameter block at ParamOfs+1 (SB: +18h port 0220h, +1Ch IRQ 7, +28h DMA 1, +30h rate 20100, +3Ch DosSize 7000h), SETUP.INT QualityRate list 44100/32100/20100/12100)"
@@ -474,7 +474,7 @@ FxRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 FxRec,Vy,5,1,ShortInt,Vy,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 FxRec,Anim,6,1,Byte,Anim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation number (sprite number for Motion 1); 0 = free slot
 FxRec,Frame,7,1,Byte,Frame,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
-FxRec,Motion,8,1,Byte,Motion,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,motion rule 0..4 of UpdateFx (NewFx0..NewFx4) | IMPL: Motion (S20:w11_shots engine_shots.md UpdateFx PROVEN)
+FxRec,Motion,8,1,Byte,Motion,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,motion rule 0..4 of UpdateFx (SpawnFxOnce..SpawnFxHold) | IMPL: Motion (S20:w11_shots engine_shots.md UpdateFx PROVEN)
 ShotRec,SX,0,2,Integer,SX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotRec,SY,2,2,Integer,SY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
@@ -510,8 +510,8 @@ TMenu,Unk35,53,11,array[0..10] of Byte,Unk35,PROV,S20:src/U2.PAS (w10_recs),,unr
 TMenu,Unk240,576,5,array[0..4] of Byte,Unk240,PROV,S20:src/U2.PAS (w10_recs),,unreferenced (was Tail)
 EventRec,Difficulty,0,1,Byte,Difficulty,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"difficulty gate: 3 easy only, 4 normal only, 5 easy+normal, else minimum difficulty level (ActivateTileEvent)"
 EventRec,Shots,1,1,Byte,Shots,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shots before the actor stops firing (0 = unlimited); the actor copy counts down
-EventRec,Tint,2,1,Byte,Tint,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via ActorTag
-EventRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of NewFx2 on activation (water trigger actor)
+EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via ActorAttr
+EventRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of SpawnFxRise on activation (water trigger actor)
 EventRec,IntelType,4,1,Byte,IntelType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"movement routine / actor kind (UpdateActors dispatch; $15 destructible scenery, $1C bridge ...) [label of the same role: G_EDIT 'Intel. type'; not proven]"
 EventRec,WalkL,5,1,Byte,WalkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing left (Facing < 0) [label of the same role: G_EDIT 'Left Walk'; not proven]
 EventRec,WalkR,6,1,Byte,WalkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing right [label of the same role: G_EDIT 'Right Walk'; not proven]
@@ -530,7 +530,7 @@ EventRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,coun
 EventRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/U6_3CD7.PAS (w10_recs),,unreferenced
 EventRec,Sample,21,1,Byte,Sample,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
 EventRec,Par16,22,1,Byte,Par16,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
-EventRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnTemplate P17: parent actor)
+EventRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnMinion P17: parent actor)
 EventRec,Par18,24,1,Byte,Par18,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
 EventRec,Par19,25,1,Byte,Par19,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
 EventRec,Par1A,26,1,Byte,Par1A,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
@@ -541,8 +541,8 @@ EventRec,FireL,30,1,Byte,FireL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing anima
 EventRec,FireR,31,1,Byte,FireR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing animation facing right [label of the same role: G_EDIT 'Right Fire'; not proven]
 ActRec,Difficulty,0,1,Byte,Difficulty,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"difficulty gate: 3 easy only, 4 normal only, 5 easy+normal, else minimum difficulty level (ActivateTileEvent)"
 ActRec,Shots,1,1,Byte,Shots,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shots before the actor stops firing (0 = unlimited); the actor copy counts down
-ActRec,Tint,2,1,Byte,Tint,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via ActorTag
-ActRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of NewFx2 on activation (water trigger actor)
+ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via ActorAttr
+ActRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of SpawnFxRise on activation (water trigger actor)
 ActRec,IntelType,4,1,Byte,IntelType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"movement routine / actor kind (UpdateActors dispatch; $15 destructible scenery, $1C bridge ...) [label of the same role: G_EDIT 'Intel. type'; not proven]"
 ActRec,WalkL,5,1,Byte,WalkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing left (Facing < 0) [label of the same role: G_EDIT 'Left Walk'; not proven]
 ActRec,WalkR,6,1,Byte,WalkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing right [label of the same role: G_EDIT 'Right Walk'; not proven]
@@ -561,7 +561,7 @@ ActRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts
 ActRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/U6_3CD7.PAS (w10_recs),,unreferenced
 ActRec,Sample,21,1,Byte,Sample,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
 ActRec,Par16,22,1,Byte,Par16,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
-ActRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnTemplate P17: parent actor)
+ActRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnMinion P17: parent actor)
 ActRec,Par18,24,1,Byte,Par18,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
 ActRec,Par19,25,1,Byte,Par19,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
 ActRec,Par1A,26,1,Byte,Par1A,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
@@ -645,10 +645,10 @@ ActRec,TurnDelay,22,1,Byte,TurnDelay,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"var
 ActRec,TurnTimer,23,1,Byte,TurnTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,"variant 18: turning kinds and burst firing: period or length, counters"
 ActRec,BurstLen,22,1,Byte,BurstLen,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 19: 
 ActRec,BurstTimer,27,1,Byte,BurstTimer,IMPL,S20:src/U6_3CD7.PAS (w11_actors),,variant 19: 
-EventRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
-EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
-ActRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
-ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
+EventRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnMinion store the actor slot instead
+EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces InFront: 0 / $80, drawn in the second sprite pass over the foreground tiles"
+ActRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnMinion store the actor slot instead
+ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces InFront: 0 / $80, drawn in the second sprite pass over the foreground tiles"
 TMasiSample,PlayRate,69,4,Longint,PlayRate,IMPL,"S20:src/U6B.PAS LoadSfxFile Rate, src/U4.PAS Sfx[9] 3000, src/U7A.PAS pitch",MASI,"sampling rate in Hz of a digitized effect, stored by Jazz at +69 (PSM files keep the rate in Rate at +73; which one the drivers read is HYPOTHESIS)"
 BonusEvent,U0,0,4,array[0..3] of Byte,U0,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/U3.PAS never accessed,,unused in every shipped map; no code reads it
 BonusEvent,U8,8,3,array[8..10] of Byte,U8,IMPL,"S20:BONUSMAP.027..029 data (byte 8: 1 for events 1 2 5 and 0 for 3 4, byte 9: 3 for all, byte 10: 0) ; S20:src/U3.PAS never accessed",,not read by JAZZ.EXE; purpose unknown

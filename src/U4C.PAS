@@ -839,7 +839,7 @@ procedure UpdateStatus;
 var
   J1, J2, J3, J4: Integer; { keeps frame size }
 begin
-  SetWriteMode0;
+  SetLatchCopyMode;
   SelectAllPlanes;
   if (CamMode = 0) and (RespawnTimer = 0) then
   begin
@@ -951,7 +951,7 @@ begin
     else
       BarHard;
     end;
-  SetWriteMode1;
+  SetCpuWriteMode;
 end;
 
 { Draws the whole panel at level start: clock, lives, score, ammo, world and level number, weapon icon, energy bar. }
@@ -961,7 +961,7 @@ var
 begin
   W_3B88 := 0;
   W_3B86 := 0;
-  SetWriteMode0;
+  SetLatchCopyMode;
   SelectAllPlanes;
   if TimeLeft > $257 then
     TimeLeft := $257;
@@ -1006,7 +1006,7 @@ begin
   else
     BarHard;
   end;
-  SetWriteMode1;
+  SetCpuWriteMode;
 end;
 
 end.

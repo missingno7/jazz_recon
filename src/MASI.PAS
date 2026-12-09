@@ -111,23 +111,23 @@ procedure FreeSample(var Smp: TMasiSample);
 procedure SetCodeAlias(Sel: Longint);
 procedure DeltaDecode(var Data; Len: Longint; SelInc: Word);
 function DriverSetup(var Cfg; CardAlias, CardSeg, MlprAlias, MlprSeg: Word): Integer;
-procedure DrvFn01;
+procedure ShutdownDriver;
 function GetDriverMode: Word;
 function GetDriverInfo: PMasiInfo;
-procedure DrvFn18(var Smp; P: Pointer);
+procedure UploadSample(var Smp; P: Pointer);
 procedure DrvFn21;
-function DrvFn23(Len: Longint): Longint;
-procedure DrvFn24(Handle, Len: Longint);
+function AllocCardMem(Len: Longint): Longint;
+procedure FreeCardMem(Handle, Len: Longint);
 function StartPsm(var Rec, Key): Integer;
-procedure DrvFn08;
-function DrvFn12(var Smp): Word;
-procedure DrvFn15(A: Word);
-procedure DrvFn17(A: Word; B: Integer);
-procedure DrvFn04;
+procedure StopSong;
+function PlaySample(var Smp): Word;
+procedure StopVoice(A: Word);
+procedure SetVoicePan(A: Word; B: Integer);
+procedure PollMusic;
 procedure DrvFn05(A, B: Word);
-procedure DrvFn06(A: Word);
-procedure DrvFn26(A: Word);
-procedure DrvFn27(A: Word);
+procedure SetTempo(A: Word);
+procedure SetMusicVolume(A: Word);
+procedure SetSfxVolume(A: Word);
 procedure DrvFn28;
 
 const
@@ -173,23 +173,23 @@ type
 procedure SetCodeAlias; external;
 procedure DeltaDecode; external;
 function DriverSetup; external;
-procedure DrvFn01; external;
+procedure ShutdownDriver; external;
 function GetDriverMode; external;
 function GetDriverInfo; external;
-procedure DrvFn18; external;
+procedure UploadSample; external;
 procedure DrvFn21; external;
-function DrvFn23; external;
-procedure DrvFn24; external;
+function AllocCardMem; external;
+procedure FreeCardMem; external;
 function StartPsm; external;
-procedure DrvFn08; external;
-function DrvFn12; external;
-procedure DrvFn15; external;
-procedure DrvFn17; external;
-procedure DrvFn04; external;
+procedure StopSong; external;
+function PlaySample; external;
+procedure StopVoice; external;
+procedure SetVoicePan; external;
+procedure PollMusic; external;
 procedure DrvFn05; external;
-procedure DrvFn06; external;
-procedure DrvFn26; external;
-procedure DrvFn27; external;
+procedure SetTempo; external;
+procedure SetMusicVolume; external;
+procedure SetSfxVolume; external;
 procedure DrvFn28; external;
 {$L MASIASM.OBJ}
 
@@ -354,12 +354,12 @@ begin
   DrvFn21;
 end;
 
-{ Shuts the driver down (DrvFn01) and frees the DOS blocks and selectors made by InitDriver. }
+{ Shuts the driver down (ShutdownDriver) and frees the DOS blocks and selectors made by InitDriver. }
 procedure DoneDriver;
 var
   Info: PMasiInfo;
 begin
-  DrvFn01;
+  ShutdownDriver;
   GlobalDosFree(Seg(DosBlock^));
   Info := GetDriverInfo;
   GlobalDosFree(Seg(GetDriverInfo^.DosBuf1^));
@@ -376,9 +376,9 @@ begin
 end;
 
 { Reads the sample data that follows a DSMP header in F (Smp.Length bytes) and makes it playable.
-  MasiMode 2 (Ultrasound): the data goes through DrvFn23 into card memory, Smp.Data = card handle, the buffer is freed.
+  MasiMode 2 (Ultrasound): the data goes through AllocCardMem into card memory, Smp.Data = card handle, the buffer is freed.
   Otherwise Smp.Data points to the buffer. Data that is delta coded (Flags bit 4 clear) is decoded in place. Modes 1 and 2
-  then pass the sample to the driver (DrvFn18). A zero length leaves Smp.Data = -1. Returns 0, 1 out of memory,
+  then pass the sample to the driver (UploadSample). A zero length leaves Smp.Data = -1. Returns 0, 1 out of memory,
   2 out of card memory. }
 function LoadSample(var F: File; var Smp: TMasiSample): Integer;
 var
@@ -394,7 +394,7 @@ begin
     end;
     if MasiMode = 2 then
     begin
-      Smp.Data := DrvFn23(Smp.Length);
+      Smp.Data := AllocCardMem(Smp.Length);
       if Smp.Data = -1 then
       begin
         LoadSample := 2;
@@ -406,7 +406,7 @@ begin
     if Smp.Flags and $10 = 0 then
       DeltaDecode(P^, Smp.Length, SelectorInc);
     if MasiMode <> 0 then
-      DrvFn18(Smp, P);
+      UploadSample(Smp, P);
     if MasiMode = 2 then
       DisposeMem(P);
   end
@@ -669,14 +669,14 @@ begin
   end;
 end;
 
-{ Releases a sample loaded by LoadSample: card memory in mode 2 (DrvFn24), the buffer otherwise. Data = -1 means none. }
+{ Releases a sample loaded by LoadSample: card memory in mode 2 (FreeCardMem), the buffer otherwise. Data = -1 means none. }
 procedure FreeSample(var Smp: TMasiSample);
 var
   P: Pointer;
 begin
   if MasiMode = 2 then
   begin
-    if Smp.Data <> -1 then DrvFn24(Smp.Data, Smp.Length);
+    if Smp.Data <> -1 then FreeCardMem(Smp.Data, Smp.Length);
   end
   else if Smp.Data <> -1 then
   begin

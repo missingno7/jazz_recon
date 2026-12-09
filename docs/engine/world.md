@@ -72,7 +72,7 @@ The sky orb is drawn only on pixels >= 7Fh, i.e. behind the blocks. Four consecu
 
 ## Loading transformations that matter for a port
 - Event definitions: bosses (Modifier 8) +20/30/40 hit points on difficulty 1/2/3; on 3 also +1 for every enemy (Modifier 0);
-  `Facing` 0 becomes -1 except for types 25h, 26h and Modifier 20h; `Tint` becomes 0/80h; `EventNo` becomes the event number;
+  `Facing` 0 becomes -1 except for types 25h, 26h and Modifier 20h; `InFront` becomes 0/80h; `EventNo` becomes the event number;
   type 15h gets animation 128 (an invisible 32 x 32 box).
 - Shots: `Mode` 0..3 becomes bits 6..7; 4 starts an actor with event number `Spr`.
 - Animations: `FootOfs` 0 becomes 31; `Count` at most 19; the per-frame offsets of the sprite file are added to the
@@ -84,14 +84,14 @@ The sky orb is drawn only on pixels >= 7Fh, i.e. behind the blocks. Four consecu
 
 ## Fades
 `StartFade(Target, Start, n)` runs n + 1 steps, one per `StepFade`/`StepFadeSync` call; colour = Start + (Target - Start) * k/256.
-The work palette is the 768 bytes **after** Target: `PalB` behind `PalA`, `FadePal[1]` behind `FadePal[0]`. While `FadeOn`,
-palette animation writes only `PalA`, which shows through when `PalA` is the fade's target or start. PROVEN.
+The work palette is the 768 bytes **after** Target: `FadeWork` behind `CurPal`, `FadePal[1]` behind `FadePal[0]`. While `FadeOn`,
+palette animation writes only `CurPal`, which shows through when `CurPal` is the fade's target or start. PROVEN.
 
 ## Quirks
-- `Palette()` copies 768 bytes from offset 6 of the data segment (its own frame offset) instead of the given palette to `PalA`.
+- `Palette()` copies 768 bytes from offset 6 of the data segment (its own frame offset) instead of the given palette to `CurPal`.
 - `StartLevel` clears bit 15 for theme 8 inside the branch for themes 3..7 and 11: never executed. Scroll strips of themes 8..10
   ignore bit 15 but the full redraw obeys it, so such blocks can change when a menu closes or a level starts.
-- Theme 11 stores its colour FFh 180h bytes past `PalA`. No shipped level uses it.
+- Theme 11 stores its colour FFh 180h bytes past `CurPal`. No shipped level uses it.
 - The ring test is `> 4590h`, so a strip byte may land on 4590h, which also belongs to the next page; it is overwritten there.
 
 ## Open

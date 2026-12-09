@@ -53,22 +53,22 @@ WATER_HALF	=	80h		; added to a colour below the water line
 	extrn	ScrollCol:word, ScrollY:word		; window position: byte columns, pixel rows
 	extrn	WaterLevel:word				; level row of the water line
 
-	extrn	StripCellRow:word, StripCellCol:word	; first map cell: column, 2 * row
-	extrn	StripColOfs:word, StripLineOfs:word	; first pixel inside its block: x, 32 * y
+	extrn	StripMapCol:word, StripMapRowOfs:word	; first map cell: column, 2 * row
+	extrn	StripBlockX:word, StripPixelOfs:word	; first pixel inside its block: x, 32 * y
 	extrn	StripDest:word		; video offset of the strip
-	extrn	StripPlane:word		; passes left
-	extrn	StripRowsLeft:byte	; bytes left after the current block
-	extrn	StripRun:word		; Gradient: level row after the current block
-	extrn	StripCount:word		; Water, column: rows left above the water line; row: high byte = WATER_HALF or 0
-	extrn	StripCountInit:word
+	extrn	StripPass:word		; passes left
+	extrn	StripLeft:byte	; bytes left after the current block
+	extrn	StripShadeRow:word		; Gradient: level row after the current block
+	extrn	StripWaterRows:word		; Water, column: rows left above the water line; row: high byte = WATER_HALF or 0
+	extrn	StripWaterStart:word
 
 	codeseg
 	assume	ds:@data
 
-	public	RightStripB, LeftStripB, TopStripB, BottomStripB
-	public	RightStripA, LeftStripA, TopStripA, BottomStripA
-	public	RightStripC, LeftStripC, TopStripC, BottomStripC
-	public	RightStripD, LeftStripD, TopStripD, BottomStripD
+	public	RightStripDark, LeftStripDark, TopStripDark, BottomStripDark
+	public	RightStripPlain, LeftStripPlain, TopStripPlain, BottomStripPlain
+	public	RightStripGradient, LeftStripGradient, TopStripGradient, BottomStripGradient
+	public	RightStripWater, LeftStripWater, TopStripWater, BottomStripWater
 
 PlaneMask	db	0,8,4,2,0Fh	; planes written, by the number of passes left (4..1)
 
@@ -91,7 +91,7 @@ endm
 
 macro	WaterByRow			;; one row further down: is it below the water line?
 	local	Above
-	cmp	[StripCount],0
+	cmp	[StripWaterRows],0
 	jns	Above
 	add	al,WATER_HALF
 Above:
@@ -129,7 +129,7 @@ endm
 macro	PixWaterCol			;; column that may reach the water
 	local	Skip
 	mov	al,[byte ptr fs:bx]
-	dec	[StripCount]
+	dec	[StripWaterRows]
 	cmp	al,SAME_AS_0
 	je	Skip
 	WaterByRow
@@ -140,7 +140,7 @@ endm
 macro	PixWaterColBlack
 	local	Skip
 	mov	al,[byte ptr fs:bx]
-	dec	[StripCount]
+	dec	[StripWaterRows]
 	cmp	al,SAME_AS_0
 	je	Skip
 	SkyTo	BLACK
@@ -154,7 +154,7 @@ macro	PixWaterRow			;; row above or below the water line
 	mov	al,[byte ptr fs:bx]
 	cmp	al,SAME_AS_0
 	je	Skip
-	or	al,[byte ptr StripCount+1]
+	or	al,[byte ptr StripWaterRows+1]
 	Store
 Skip:
 endm
@@ -165,7 +165,7 @@ macro	PixWaterRowBlack
 	cmp	al,SAME_AS_0
 	je	Skip
 	SkyTo	BLACK
-	or	al,[byte ptr StripCount+1]
+	or	al,[byte ptr StripWaterRows+1]
 	Store
 Skip:
 endm
@@ -235,21 +235,21 @@ endm
 macro	BeginPasses
 	mov	[StripDest],di
 	mov	dx,MAP_MASK_DATA
-	mov	[StripPlane],4
+	mov	[StripPass],4
 endm
 
 macro	SelectPlanes
 	mov	di,[StripDest]
-	mov	bx,[StripPlane]
+	mov	bx,[StripPass]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 endm
 
 macro	MapCell				;; gs:si = first map cell
 	lgs	si,[TileMapRaw]
-	mov	ax,[StripCellRow]
+	mov	ax,[StripMapCol]
 	shl	ax,7
-	add	ax,[StripCellCol]
+	add	ax,[StripMapRowOfs]
 	add	si,ax
 endm
 
@@ -265,25 +265,25 @@ macro	NextBlock	Distance	;; ax = map word, fs:bx = picture of its block; gs:si t
 endm
 
 macro	FirstPixel
-	add	bx,[StripColOfs]
-	add	bx,[StripLineOfs]
+	add	bx,[StripBlockX]
+	add	bx,[StripPixelOfs]
 endm
 
 macro	RowsInFirst			;; cx = rows of the first block in the window
 	mov	cx,BLOCK_PIXELS*BLOCK_PIXELS
-	sub	cx,[StripLineOfs]
+	sub	cx,[StripPixelOfs]
 	shr	cx,5
 endm
 
 macro	ColsInFirst			;; cx = byte columns of the first block in the window
 	mov	cx,BLOCK_PIXELS
-	sub	cx,[StripColOfs]
+	sub	cx,[StripBlockX]
 	shr	cx,2
 endm
 
 macro	NextPass	First, Pass	;; next of the four pixels
 	inc	[First]
-	dec	[StripPlane]
+	dec	[StripPass]
 	jne	Pass
 endm
 
@@ -293,10 +293,10 @@ macro	FromLeft			;; strip starts at the left edge of the window
 	mov	ax,[ScrollCol]
 	and	ax,BLOCK_COLS-1
 	shl	ax,2
-	mov	[StripColOfs],ax
+	mov	[StripBlockX],ax
 	mov	ax,[ScrollCol]
 	shr	ax,3
-	mov	[StripCellRow],ax
+	mov	[StripMapCol],ax
 endm
 
 macro	FromRight			;; strip on the right of the window: ScrollCol is not yet incremented
@@ -305,20 +305,20 @@ macro	FromRight			;; strip on the right of the window: ScrollCol is not yet incr
 	mov	bx,ax
 	and	ax,BLOCK_COLS-1
 	shl	ax,2
-	mov	[StripColOfs],ax
+	mov	[StripBlockX],ax
 	shr	bx,3
-	mov	[StripCellRow],bx
+	mov	[StripMapCol],bx
 endm
 
 macro	FromTop				;; strip starts at the top of the window
 	mov	ax,[ScrollY]
 	shr	ax,5
 	shl	ax,1
-	mov	[StripCellCol],ax
+	mov	[StripMapRowOfs],ax
 	mov	ax,[ScrollY]
 	and	ax,BLOCK_PIXELS-1
 	shl	ax,5
-	mov	[StripLineOfs],ax
+	mov	[StripPixelOfs],ax
 endm
 
 macro	FromBottom			;; strip in the bottom row of the window: ScrollY is already incremented
@@ -327,10 +327,10 @@ macro	FromBottom			;; strip in the bottom row of the window: ScrollY is already 
 	mov	bx,ax
 	shr	ax,5
 	shl	ax,1
-	mov	[StripCellCol],ax
+	mov	[StripMapRowOfs],ax
 	and	bx,BLOCK_PIXELS-1
 	shl	bx,5
-	mov	[StripLineOfs],bx
+	mov	[StripPixelOfs],bx
 endm
 
 macro	Window				;; es:di = top left corner of the window in video memory
@@ -350,181 +350,181 @@ endm
 
 ; ---- Dark: sky pixels of marked map words are black ----
 
-proc	ColumnCoreB	near
+proc	ColumnCoreDark	near
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_ROWS
+	mov	[StripLeft],WINDOW_ROWS
 	NextBlock	MAP_DOWN
 	FirstPixel
 	RowsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixPlain, PixBlack, StepDown, NOWRAP_COL, @@Block
 @@Block:
 	NextBlock	MAP_DOWN
-	add	bx,[StripColOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripBlockX]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_PIXELS
 	jbe	@@Last
 	mov	cl,BLOCK_PIXELS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixPlain, PixBlack, StepDown, NOWRAP_COL, @@Block
 	jmp	@@Block
 @@Last:
 	RunMarked	PixPlain, PixBlack, StepDown, NOWRAP_COL, @@Next
 @@Next:
-	NextPass	StripColOfs, @@Pass
+	NextPass	StripBlockX, @@Pass
 	ret
-endp	ColumnCoreB
+endp	ColumnCoreDark
 
-proc	RightStripB	far
+proc	RightStripDark	far
 	FromRight
 	FromTop
 	WindowAt	WINDOW_COLS-1
-	call	ColumnCoreB
+	call	ColumnCoreDark
 	retf
-endp	RightStripB
+endp	RightStripDark
 
-proc	LeftStripB	far
+proc	LeftStripDark	far
 	FromLeft
 	FromTop
 	Window
-	call	ColumnCoreB
+	call	ColumnCoreDark
 	retf
-endp	LeftStripB
+endp	LeftStripDark
 
-proc	RowCoreB	near
+proc	RowCoreDark	near
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_COLS
+	mov	[StripLeft],WINDOW_COLS
 	NextBlock	MAP_RIGHT
 	FirstPixel
 	ColsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixPlain, PixBlack, StepRight, NOWRAP_ROW, @@Block
 @@Block:
 	NextBlock	MAP_RIGHT
-	add	bx,[StripLineOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripPixelOfs]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_COLS
 	jle	@@Last
 	mov	cl,BLOCK_COLS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixPlain, PixBlack, StepRight, NOWRAP_ROW, @@Block
 	jmp	@@Block
 @@Last:
 	RunMarked	PixPlain, PixBlack, StepRight, NOWRAP_ROW, @@Next
 @@Next:
-	NextPass	StripLineOfs, @@Pass
+	NextPass	StripPixelOfs, @@Pass
 	ret
-endp	RowCoreB
+endp	RowCoreDark
 
-proc	TopStripB	far
+proc	TopStripDark	far
 	FromLeft
 	FromTop
 	Window
-	call	RowCoreB
+	call	RowCoreDark
 	retf
-endp	TopStripB
+endp	TopStripDark
 
-proc	BottomStripB	far
+proc	BottomStripDark	far
 	FromLeft
 	FromBottom
 	WindowAt	(WINDOW_ROWS-1)*ROW_BYTES
-	call	RowCoreB
+	call	RowCoreDark
 	retf
-endp	BottomStripB
+endp	BottomStripDark
 
 ; ---- Plain: all pixels as they are ----
 
-proc	ColumnCoreA	near
+proc	ColumnCorePlain	near
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_ROWS
+	mov	[StripLeft],WINDOW_ROWS
 	NextBlock	MAP_DOWN
 	FirstPixel
 	RowsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	Run	PixPlain, StepDown, NOWRAP_COL
 @@Block:
 	NextBlock	MAP_DOWN
-	add	bx,[StripColOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripBlockX]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_PIXELS
 	jbe	@@Last
 	mov	cl,BLOCK_PIXELS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	Run	PixPlain, StepDown, NOWRAP_COL
 	jmp	@@Block
 @@Last:
 	Run	PixPlain, StepDown, NOWRAP_COL
-	NextPass	StripColOfs, @@Pass
+	NextPass	StripBlockX, @@Pass
 	ret
-endp	ColumnCoreA
+endp	ColumnCorePlain
 
-proc	RightStripA	far
+proc	RightStripPlain	far
 	FromRight
 	FromTop
 	WindowAt	WINDOW_COLS-1
-	call	ColumnCoreA
+	call	ColumnCorePlain
 	retf
-endp	RightStripA
+endp	RightStripPlain
 
-proc	LeftStripA	far
+proc	LeftStripPlain	far
 	FromLeft
 	FromTop
 	Window
-	call	ColumnCoreA
+	call	ColumnCorePlain
 	retf
-endp	LeftStripA
+endp	LeftStripPlain
 
-proc	RowCoreA	near
+proc	RowCorePlain	near
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_COLS
+	mov	[StripLeft],WINDOW_COLS
 	NextBlock	MAP_RIGHT
 	FirstPixel
 	ColsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	Run	PixPlain, StepRight, NOWRAP_ROW
 @@Block:
 	NextBlock	MAP_RIGHT
-	add	bx,[StripLineOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripPixelOfs]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_COLS
 	jle	@@Last
 	mov	cl,BLOCK_COLS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	Run	PixPlain, StepRight, NOWRAP_ROW
 	jmp	@@Block
 @@Last:
 	Run	PixPlain, StepRight, NOWRAP_ROW
-	NextPass	StripLineOfs, @@Pass
+	NextPass	StripPixelOfs, @@Pass
 	ret
-endp	RowCoreA
+endp	RowCorePlain
 
-proc	TopStripA	far
+proc	TopStripPlain	far
 	FromLeft
 	FromTop
 	Window
-	call	RowCoreA
+	call	RowCorePlain
 	retf
-endp	TopStripA
+endp	TopStripPlain
 
-proc	BottomStripA	far
+proc	BottomStripPlain	far
 	FromLeft
 	FromBottom
 	WindowAt	(WINDOW_ROWS-1)*ROW_BYTES
-	call	RowCoreA
+	call	RowCorePlain
 	retf
-endp	BottomStripA
+endp	BottomStripPlain
 
 ; ---- Gradient: sky gradient ----
 ; ch is the gradient colour of the current row.  Marked blocks do not count it, so it is reloaded after them.
@@ -534,21 +534,21 @@ macro	ShadeAt	RowVar			;; ch = gradient colour of a level row
 	mov	ch,[byte ptr bx+RowShade]
 endm
 
-proc	ColumnCoreC	near
+proc	ColumnCoreGradient	near
 	BeginPasses
 @@Pass:
 	mov	bx,[ScrollY]
-	mov	[StripRun],bx
+	mov	[StripShadeRow],bx
 	mov	ch,[byte ptr bx+RowShade]
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_ROWS
+	mov	[StripLeft],WINDOW_ROWS
 	NextBlock	MAP_DOWN
 	FirstPixel
 	mov	al,ch			; RowsInFirst needs cx
 	RowsInFirst
-	add	[StripRun],cx
-	sub	[StripRowsLeft],cl
+	add	[StripShadeRow],cx
+	sub	[StripLeft],cl
 	mov	ch,al
 	test	ah,80h
 	jne	@@FirstMarked
@@ -563,16 +563,16 @@ proc	ColumnCoreC	near
 	jmp	@@Block
 @@FirstMarked:
 	Run	PixBlack, StepDown, NOWRAP_COL
-	ShadeAt	StripRun
+	ShadeAt	StripShadeRow
 @@Block:
 	NextBlock	MAP_DOWN
-	add	bx,[StripColOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripBlockX]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_PIXELS
 	jbe	@@Last
-	add	[StripRun],BLOCK_PIXELS
+	add	[StripShadeRow],BLOCK_PIXELS
 	mov	cl,BLOCK_PIXELS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	test	ah,80h
 	jne	@@Marked
 	mov	ah,55h
@@ -580,7 +580,7 @@ proc	ColumnCoreC	near
 	jmp	@@Block
 @@Marked:
 	Run	PixBlack, StepDown, NOWRAP_COL
-	ShadeAt	StripRun
+	ShadeAt	StripShadeRow
 	jmp	@@Block
 @@Last:
 	test	ah,80h
@@ -591,182 +591,182 @@ proc	ColumnCoreC	near
 @@LastMarked:
 	Run	PixBlack, StepDown, NOWRAP_COL
 @@Next:
-	NextPass	StripColOfs, @@Pass
+	NextPass	StripBlockX, @@Pass
 	ret
-endp	ColumnCoreC
+endp	ColumnCoreGradient
 
-proc	RightStripC	far
+proc	RightStripGradient	far
 	FromRight
 	FromTop
 	WindowAt	WINDOW_COLS-1
-	call	ColumnCoreC
+	call	ColumnCoreGradient
 	retf
-endp	RightStripC
+endp	RightStripGradient
 
-proc	LeftStripC	far
+proc	LeftStripGradient	far
 	FromLeft
 	FromTop
 	Window
-	call	ColumnCoreC
+	call	ColumnCoreGradient
 	retf
-endp	LeftStripC
+endp	LeftStripGradient
 
-proc	RowCoreC	near		; in: ch = gradient colour of the row
+proc	RowCoreGradient	near		; in: ch = gradient colour of the row
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_COLS
+	mov	[StripLeft],WINDOW_COLS
 	NextBlock	MAP_RIGHT
 	FirstPixel
 	mov	al,ch			; ColsInFirst needs cx
 	ColsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	mov	ch,al
 	RunMarked	PixShade, PixBlack, StepRight, NOWRAP_ROW, @@Block
 @@Block:
 	NextBlock	MAP_RIGHT
-	add	bx,[StripLineOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripPixelOfs]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_COLS
 	jle	@@Last
 	mov	cl,BLOCK_COLS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixShade, PixBlack, StepRight, NOWRAP_ROW, @@Block
 	jmp	@@Block
 @@Last:
 	RunMarked	PixShade, PixBlack, StepRight, NOWRAP_ROW, @@Next
 @@Next:
-	NextPass	StripLineOfs, @@Pass
+	NextPass	StripPixelOfs, @@Pass
 	ret
-endp	RowCoreC
+endp	RowCoreGradient
 
-proc	TopStripC	far
+proc	TopStripGradient	far
 	FromLeft
 	FromTop
 	ShadeAt	ScrollY
 	Window
-	call	RowCoreC
+	call	RowCoreGradient
 	retf
-endp	TopStripC
+endp	TopStripGradient
 
-proc	BottomStripC	far
+proc	BottomStripGradient	far
 	FromLeft
 	FromBottom
 	mov	bx,[ScrollY]
 	add	bx,WINDOW_ROWS-1
 	mov	ch,[byte ptr bx+RowShade]
 	WindowAt	(WINDOW_ROWS-1)*ROW_BYTES
-	call	RowCoreC
+	call	RowCoreGradient
 	retf
-endp	BottomStripC
+endp	BottomStripGradient
 
 ; ---- Water ----
 ; The rows above the water line are WaterLevel - (row of the strip); a negative count means below it.
 
-proc	ColumnCoreD	near
+proc	ColumnCoreWater	near
 	BeginPasses
 @@Pass:
-	mov	bx,[StripCountInit]
-	mov	[StripCount],bx
+	mov	bx,[StripWaterStart]
+	mov	[StripWaterRows],bx
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_ROWS
+	mov	[StripLeft],WINDOW_ROWS
 	NextBlock	MAP_DOWN
 	FirstPixel
 	RowsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixWaterCol, PixWaterColBlack, StepDown, NOWRAP_COL, @@Block
 @@Block:
 	NextBlock	MAP_DOWN
-	add	bx,[StripColOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripBlockX]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_PIXELS
 	jbe	@@Last
 	mov	cl,BLOCK_PIXELS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixWaterCol, PixWaterColBlack, StepDown, NOWRAP_COL, @@Block
 	jmp	@@Block
 @@Last:
 	RunMarked	PixWaterCol, PixWaterColBlack, StepDown, NOWRAP_COL, @@Next
 @@Next:
-	NextPass	StripColOfs, @@Pass
+	NextPass	StripBlockX, @@Pass
 	ret
-endp	ColumnCoreD
+endp	ColumnCoreWater
 
-proc	RightStripD	far
+proc	RightStripWater	far
 	FromRight
 	FromTop
 	mov	ax,[WaterLevel]
 	sub	ax,[ScrollY]
-	mov	[StripCountInit],ax
+	mov	[StripWaterStart],ax
 	WindowAt	WINDOW_COLS-1
-	call	ColumnCoreD
+	call	ColumnCoreWater
 	retf
-endp	RightStripD
+endp	RightStripWater
 
-proc	LeftStripD	far
+proc	LeftStripWater	far
 	FromLeft
 	FromTop
 	mov	ax,[WaterLevel]
 	sub	ax,[ScrollY]
-	mov	[StripCountInit],ax
+	mov	[StripWaterStart],ax
 	Window
-	call	ColumnCoreD
+	call	ColumnCoreWater
 	retf
-endp	LeftStripD
+endp	LeftStripWater
 
-proc	RowCoreD	near
+proc	RowCoreWater	near
 	BeginPasses
 @@Pass:
 	SelectPlanes
 	MapCell
-	mov	[StripRowsLeft],WINDOW_COLS
+	mov	[StripLeft],WINDOW_COLS
 	NextBlock	MAP_RIGHT
 	FirstPixel
 	ColsInFirst
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixWaterRow, PixWaterRowBlack, StepRight, NOWRAP_ROW, @@Block
 @@Block:
 	NextBlock	MAP_RIGHT
-	add	bx,[StripLineOfs]
-	mov	cl,[StripRowsLeft]
+	add	bx,[StripPixelOfs]
+	mov	cl,[StripLeft]
 	cmp	cl,BLOCK_COLS
 	jle	@@Last
 	mov	cl,BLOCK_COLS
-	sub	[StripRowsLeft],cl
+	sub	[StripLeft],cl
 	RunMarked	PixWaterRow, PixWaterRowBlack, StepRight, NOWRAP_ROW, @@Block
 	jmp	@@Block
 @@Last:
 	RunMarked	PixWaterRow, PixWaterRowBlack, StepRight, NOWRAP_ROW, @@Next
 @@Next:
-	NextPass	StripLineOfs, @@Pass
+	NextPass	StripPixelOfs, @@Pass
 	ret
-endp	RowCoreD
+endp	RowCoreWater
 
-proc	TopStripD	far
+proc	TopStripWater	far
 	FromLeft
 	FromTop
 	mov	ax,[WaterLevel]
 	sub	ax,[ScrollY]
 	and	ax,80FFh		; high byte = WATER_HALF or 0
-	mov	[StripCount],ax
+	mov	[StripWaterRows],ax
 	Window
-	call	RowCoreD
+	call	RowCoreWater
 	retf
-endp	TopStripD
+endp	TopStripWater
 
-proc	BottomStripD	far
+proc	BottomStripWater	far
 	FromLeft
 	FromBottom
 	mov	ax,[WaterLevel]
 	sub	ax,WINDOW_ROWS-1
 	sub	ax,[ScrollY]
 	and	ax,80FFh
-	mov	[StripCount],ax
+	mov	[StripWaterRows],ax
 	WindowAt	(WINDOW_ROWS-1)*ROW_BYTES
-	call	RowCoreD
+	call	RowCoreWater
 	retf
-endp	BottomStripD
+endp	BottomStripWater
 
 end

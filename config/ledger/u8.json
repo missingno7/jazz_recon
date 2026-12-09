@@ -38,7 +38,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveSwingA",
+      "name": "U8.MoveGlider",
       "oracle": "8:059B",
       "length": 574,
       "class": "STRICT EXACT",
@@ -46,7 +46,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveSwingB",
+      "name": "U8.MovePendulum",
       "oracle": "8:07D9",
       "length": 430,
       "class": "STRICT EXACT",
@@ -54,7 +54,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveSwingC",
+      "name": "U8.MoveChainSpinner",
       "oracle": "8:0987",
       "length": 729,
       "class": "STRICT EXACT",
@@ -62,7 +62,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveSwingD",
+      "name": "U8.MoveChainPendulum",
       "oracle": "8:0C60",
       "length": 709,
       "class": "STRICT EXACT",
@@ -70,7 +70,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MovePathActor",
+      "name": "U8.MoveSnake",
       "oracle": "8:0F25",
       "length": 614,
       "class": "STRICT EXACT",
@@ -78,7 +78,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveDropActor",
+      "name": "U8.MoveDevonShip",
       "oracle": "8:118B",
       "length": 969,
       "class": "STRICT EXACT",
@@ -86,7 +86,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveBoss",
+      "name": "U8.MoveDashBoss",
       "oracle": "8:1554",
       "length": 647,
       "class": "STRICT EXACT",
@@ -94,7 +94,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveStateActor",
+      "name": "U8.MoveBigBoss",
       "oracle": "8:17DB",
       "length": 999,
       "class": "STRICT EXACT",
@@ -102,7 +102,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveFlyActor",
+      "name": "U8.MoveOwlEgg",
       "oracle": "8:1BC2",
       "length": 877,
       "class": "STRICT EXACT",
@@ -110,7 +110,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveWalkActor",
+      "name": "U8.MoveOwlBoss",
       "oracle": "8:1F2F",
       "length": 1077,
       "class": "STRICT EXACT",
@@ -118,7 +118,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.StepSideways",
+      "name": "U8.MoveTankBoss",
       "oracle": "8:2364",
       "length": 285,
       "class": "STRICT EXACT",
@@ -126,7 +126,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveShuttleActor",
+      "name": "U8.MoveSlamBoss",
       "oracle": "8:2481",
       "length": 797,
       "class": "STRICT EXACT",
@@ -134,7 +134,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveGunner",
+      "name": "U8.MoveGunnerBoss",
       "oracle": "8:279E",
       "length": 1455,
       "class": "STRICT EXACT",
@@ -150,7 +150,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.SpawnTemplate",
+      "name": "U8.SpawnMinion",
       "oracle": "8:2DA0",
       "length": 238,
       "class": "STRICT EXACT",
@@ -158,7 +158,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveSpawner",
+      "name": "U8.MoveDevanBoss",
       "oracle": "8:2E8E",
       "length": 866,
       "class": "STRICT EXACT",
@@ -166,7 +166,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveHomingActor",
+      "name": "U8.MoveHomer",
       "oracle": "8:31F0",
       "length": 657,
       "class": "STRICT EXACT",
@@ -174,7 +174,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveCurtainBoss",
+      "name": "U8.MoveWhirlBoss",
       "oracle": "8:3481",
       "length": 1467,
       "class": "STRICT EXACT",
@@ -182,7 +182,7 @@
       "source": "src/U8.PAS"
     },
     {
-      "name": "U8.MoveFallActor",
+      "name": "U8.MoveOrbiter",
       "oracle": "8:3A3C",
       "length": 501,
       "class": "STRICT EXACT",

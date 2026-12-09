@@ -33,7 +33,7 @@ assembler export external far forward interrupt near private public virtual'''.s
 def targets():
     pats = ['src/*.PAS', 'src/*.ASM', 'src/*.INC', 'probes/harness/*.json', 'probes/skeleton/*.json',
             'probes/main/*.PAS', 'probes/lib/*.PAS', 'tools/prove_*.py', 'config/ledger/*.json',
-            'probes/masiasm/*.PAS', 'probes/masiasm/*.ASM', 'probes/masiasm/*.json', 'probes/masi_iface/*', 'research/data/source_forms.csv', 'docs/DEBT.md', 'docs/QUEUE.md']
+            'probes/masiasm/*.PAS', 'probes/masiasm/*.ASM', 'probes/masiasm/*.json', 'probes/masi_iface/*', 'research/data/source_forms.csv', 'docs/DEBT.md', 'docs/QUEUE.md', 'docs/engine/*.md']
     out = []
     for p in pats:
         out += sorted(ROOT.glob(p))
@@ -84,13 +84,18 @@ def main():
         raise SystemExit(f'{bad} error(s); nothing written')
     # one pass with an alternation so that chains (A->B, B->C) do not cascade
     m = {r['old'].upper(): r['new'].strip() for r in reqs}
+    names = {r['old'].upper(): r['old'].strip() for r in reqs}
     rx = re.compile(r'(?<![A-Za-z0-9_$])(' + '|'.join(re.escape(r['old']) for r in
                     sorted(reqs, key=lambda r: -len(r['old']))) + r')(?![A-Za-z0-9_])', re.I)
     total = 0
     for f in targets():
         enc = 'utf-8' if f.suffix in ('.json', '.csv', '.md', '.py') else 'latin-1'
         t = f.read_bytes().decode(enc)
-        t2, k = rx.subn(lambda mm: m[mm.group(1).upper()], t)
+        # the proof scripts look public names up in upper case: an upper-case occurrence there stays upper case
+        def sub(mm, upper=f.suffix == '.py'):
+            new = m[mm.group(1).upper()]
+            return new.upper() if upper and mm.group(1).isupper() and mm.group(1) != names[mm.group(1).upper()] else new
+        t2, k = rx.subn(sub, t)
         if k:
             total += k
             print(f'{k:5} {f.relative_to(ROOT)}')

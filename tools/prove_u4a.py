@@ -1,7 +1,7 @@
 """Proof for the Jazz unit U4A (JAZZ.EXE 4:0002-0512: bitmap scaling and sprite-to-code compilers).
 
 Builds probes/harness/u4a.json (src/U4A.PAS at 4:0002; the real unit src/U6_3CD7.PAS owns the DS tables read by the
-compilers and Fatal; CompileSpriteB's two Fatal calls stay unbound: Fatal sits at another CS offset in the harness) and compares every routine strictly (tools/compare.py). System is bound as a whole.
+compilers and Fatal; CompileStoreSprite's two Fatal calls stay unbound: Fatal sits at another CS offset in the harness) and compares every routine strictly (tools/compare.py). System is bound as a whole.
 
     python tools/prove_u4a.py [--work DIR] [--files DIR]
 """
@@ -20,8 +20,8 @@ from proofkit import check, emit  # noqa: E402
 SPEC = 'probes/harness/u4a.json'
 ROUTINES = [  # name, oracle offset in seg 4, length
     ('ScaleBitmap', 0x0002, 167),
-    ('CompileSpriteA', 0x00A9, 474),
-    ('CompileSpriteB', 0x0283, 333),
+    ('CompileLatchSprite', 0x00A9, 474),
+    ('CompileStoreSprite', 0x0283, 333),
     ('CompileBitmap', 0x03D0, 323),
 ]
 

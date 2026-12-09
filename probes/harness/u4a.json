@@ -344,8 +344,8 @@
  ],
  "retain": [
   "U4A.ScaleBitmap",
-  "U4A.CompileSpriteA",
-  "U4A.CompileSpriteB",
+  "U4A.CompileLatchSprite",
+  "U4A.CompileStoreSprite",
   "U4A.CompileBitmap"
  ],
  "main_attributes": "discardable",

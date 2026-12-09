@@ -73,7 +73,7 @@ Cheat DOOM: every positive Hitpoints + 10, MoveDelay 0.
 2. **Fire / animate / move** (`UpdateActors`), by kind.
 3. **Drop** (end of `UpdateActors`): outside the window below the slot is freed, `EventSpawned` := 0: coming back starts
    a fresh one at the start tile. Window in columns left/right of `ScrollCol`, pixels above/below `ScrollY`, by the number
-   of actors in the previous frame (bosses exempt in boss levels, `B_E429` >= 3):
+   of actors in the previous frame (bosses exempt in boss levels, `LevelKind` >= 3):
 
    | | left | above | right | below |
    |---|---|---|---|---|

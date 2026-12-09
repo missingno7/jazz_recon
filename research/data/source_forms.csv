@@ -18,8 +18,8 @@ loc,routine,form,label,evidence
 6:25A0,U6_2CB1.CircleWipe,asm statement,PROVEN,"BPC cannot emit: dx carried across the loop head 6:25E6; test al, 8 (6:25E7); port access without reloading DX, or DX loaded before the constant value (6:25EB; Port[]/PortW[] do value, then DX, per access)"
 6:25F6,U6_2CB1.ScrollClear,assembler,PROVEN,frameless; hard: loop
 6:266B,U6_2CB1.SelectAllPlanes,assembler,PROVEN,frameless; hard
-6:2673,U6_2CB1.SetWriteMode0,assembler,PROVEN,frameless; hard
-6:267B,U6_2CB1.SetWriteMode1,assembler,PROVEN,frameless; hard
+6:2673,U6_2CB1.SetLatchCopyMode,assembler,PROVEN,frameless; hard
+6:267B,U6_2CB1.SetCpuWriteMode,assembler,PROVEN,frameless; hard
 6:2683,U6_2CB1.MoveBytes,assembler,PROVEN,hard: rep movsw
 6:269F,U6_2CB1.FillBytes,assembler,PROVEN,"hard: rep stosb, rep stosw"
 6:26B9,U6_2CB1.SetBorderColor,assembler,PROVEN,"constant port writes load DX before AL (6:26BC-26CB) and the IN result is discarded unused; Port[c] := v always compiles the value first, then DX (probe OP.PAS T3). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
@@ -38,8 +38,8 @@ loc,routine,form,label,evidence
 6:2BD7,U6_2CB1.MapPalette,asm statement,PROVEN,"BPC cannot emit: si,di carried across the loop head 6:2BE8; memory addressed through SI (6:2BEA mov al, byte ptr [si]); mov al, byte ptr [si + 1] (6:2BF7); add cx, ax (6:2C34)"
 6:2C6C,U6_2CB1.RemapRect,assembler,PROVEN,"BPC cannot emit: bh,cx,dx,si,di carried across the loop head 6:2C98; memory addressed through SI (6:2C98 mov bl, byte ptr [si]); segment register loaded by mov ds, word ptr [bp + 0x12] (6:2C73); mov si, word ptr [bp + 0xe] (6:2C76). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:0002,U4A.ScaleBitmap,asm statement,PROVEN,"hard: loop, movsb, rep stosb"
-4:00A9,U4A.CompileSpriteA,asm statement,PROVEN,"hard: loop, stosw"
-4:0284,U4A.CompileSpriteB,asm statement,PROVEN,"BPC cannot emit: ch,si,di carried across the loop head 4:0329; memory addressed through SI (4:0356 mov bl, byte ptr [si]); segment register loaded by mov es, ax (4:0310); never-compiled stosw"
+4:00A9,U4A.CompileLatchSprite,asm statement,PROVEN,"hard: loop, stosw"
+4:0284,U4A.CompileStoreSprite,asm statement,PROVEN,"BPC cannot emit: ch,si,di carried across the loop head 4:0329; memory addressed through SI (4:0356 mov bl, byte ptr [si]); segment register loaded by mov es, ax (4:0310); never-compiled stosw"
 4:03D0,U4A.CompileBitmap,assembler,PROVEN,"BPC cannot emit: bx,dx,si,di carried across the loop head 4:041F; memory addressed through BX (4:040D mov al, byte ptr [bx + si]); segment register loaded by mov es, ax (4:03EF); mov bl, al (4:03FB). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 1:3DF7,U1C.TimerInt,asm statement,PROVEN,hard: pushf
 1:3E82,U1C.StartTimer,asm statement,PROVEN,"hard: cli, sti"
@@ -70,33 +70,33 @@ loc,routine,form,label,evidence
 4:1C5C,U4B.Bevel,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 4:1CA3; segment register loaded by mov es, word ptr [0x164a] (4:1C5F); and cx, 3 (4:1C85); port access without reloading DX, or DX loaded before the constant value (4:1C80; Port[]/PortW[] do value, then DX, per access). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:1F90,U4B.VolumeBar,assembler,PROVEN,hard: rep stosw
 6:0002,U6_0994.AnimateLevelPalette,asm statement,PROVEN,"hard: jcxz, loop"
-6:05DD,U6_0994.DrawBackgroundFlat,asm statement,PROVEN,hard: lodsw
+6:05DD,U6_0994.DrawBackgroundWater,asm statement,PROVEN,hard: lodsw
 6:07B4,U6_0994.DrawBackgroundGradient,asm statement,PROVEN,hard: lodsw
 6:0994,U6_0994.UnitInit,asm statement,PROVEN,"a text literal in the instruction stream, jumped over (jmp short over 'fucking rejects'): a Pascal literal sits before its routine and is never jumped over; asm db (inline() would be the only other Pascal source form)"
-6:09B4,U6_0994.ColumnCoreB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0C59,U6_0994.RightStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0CA1,U6_0994.LeftStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0CD9,U6_0994.RowCoreB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0F68,U6_0994.TopStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0FA0,U6_0994.BottomStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:0FE9,U6_0994.ColumnCoreA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1168,U6_0994.RightStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:11B0,U6_0994.LeftStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:11E8,U6_0994.RowCoreA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:135D,U6_0994.TopStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1395,U6_0994.BottomStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:13DE,U6_0994.ColumnCoreC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1719,U6_0994.RightStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1761,U6_0994.LeftStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1799,U6_0994.RowCoreC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1A51,U6_0994.TopStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1A91,U6_0994.BottomStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1AE6,U6_0994.ColumnCoreD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1E30,U6_0994.RightStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1E82,U6_0994.LeftStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:1EC4,U6_0994.RowCoreD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:2184,U6_0994.TopStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
-6:21C9,U6_0994.BottomStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:09B4,U6_0994.ColumnCoreDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0C59,U6_0994.RightStripDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0CA1,U6_0994.LeftStripDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0CD9,U6_0994.RowCoreDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0F68,U6_0994.TopStripDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0FA0,U6_0994.BottomStripDark,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0FE9,U6_0994.ColumnCorePlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1168,U6_0994.RightStripPlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:11B0,U6_0994.LeftStripPlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:11E8,U6_0994.RowCorePlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:135D,U6_0994.TopStripPlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1395,U6_0994.BottomStripPlain,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:13DE,U6_0994.ColumnCoreGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1719,U6_0994.RightStripGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1761,U6_0994.LeftStripGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1799,U6_0994.RowCoreGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1A51,U6_0994.TopStripGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1A91,U6_0994.BottomStripGradient,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1AE6,U6_0994.ColumnCoreWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1E30,U6_0994.RightStripWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1E82,U6_0994.LeftStripWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1EC4,U6_0994.RowCoreWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:2184,U6_0994.TopStripWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:21C9,U6_0994.BottomStripWater,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
 9:0002,U9.CellFree,assembler,PROVEN,"BPC cannot emit: memory addressed through SI (9:0024 mov bx, word ptr es:[si]); and bx, 0x1f (9:0035); les si, ptr [0x8df0] (9:0005); add si, ax (9:0015). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
 9:1442,U9.UpdateShots,asm statement (countdown loop over DD3C table),PROVEN,"BPC cannot emit: dx,di carried across the loop head 9:144F; and cl, cl (9:1451); dec cl (9:1455); mov byte ptr [di], cl (9:1457)"
 2:1B6C,U2.CopyPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
@@ -111,8 +111,8 @@ loc,routine,form,label,evidence
 7:0A5A,U7A.DrawGlyphColor,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0A85; memory addressed through SI (7:0A77 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0A62); and al, al (7:0A86). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 7:0AA4,U7A.DrawGlyphKey,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0ACC; memory addressed through SI (7:0AC1 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0AAC); and al, al (7:0ACD). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 7:0AEB,U7A.DrawGlyphAdd,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0B13; memory addressed through SI (7:0B08 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0AF3); and al, al (7:0B14). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
-1:0053,U1A.SavePlanes,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov ds, word ptr [0x164a] (1:005E); port access without reloading DX, or DX loaded before the constant value (1:006E; Port[]/PortW[] do value, then DX, per access); mov es, word ptr [bp - 2] (1:0062)"
-1:00B9,U1A.RestorePlanes,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (1:00C4); port access without reloading DX, or DX loaded before the constant value (1:00D4; Port[]/PortW[] do value, then DX, per access); mov ds, word ptr [bp - 2] (1:00C8)"
+1:0053,U1A.SaveSpriteVideo,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov ds, word ptr [0x164a] (1:005E); port access without reloading DX, or DX loaded before the constant value (1:006E; Port[]/PortW[] do value, then DX, per access); mov es, word ptr [bp - 2] (1:0062)"
+1:00B9,U1A.RestoreSpriteVideo,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (1:00C4); port access without reloading DX, or DX loaded before the constant value (1:00D4; Port[]/PortW[] do value, then DX, per access); mov ds, word ptr [bp - 2] (1:00C8)"
 1:011F,U1A.SetSplitScreen,asm statement,PROVEN,"BPC cannot emit: dx carried across the loop head 1:0126; test al, 8 (1:0127); port access without reloading DX, or DX loaded before the constant value (1:0135; Port[]/PortW[] do value, then DX, per access); mov ah, bh (1:0131)"
 1:01BA,U1A.LoadSprites,asm statement,PROVEN,"BPC cannot emit: cx,di carried across the loop head 1:1277; segment register loaded by mov es, ax (1:119F); never-compiled rep stosw, xlatb; sub di, 4 (1:1243)"
 1:1370,U1A.LoadLevel,asm statement,PROVEN,"BPC cannot emit: cx,dl,si carried across the loop head 1:18A9; memory addressed through SI (1:15FC lodsw ax, word ptr es:[si]); segment register loaded by mov es, ax (1:15F8); never-compiled lodsw"
@@ -123,7 +123,7 @@ loc,routine,form,label,evidence
 3:039E,U3.PlaneMasks,assembler,PROVEN,frameless; hard
 3:03A4,U3.LoadSprites,asm statement,PROVEN,hard: rep stosb
 3:0BC0,U3.DrawFrame,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov ds, word ptr [0x164a] (3:0C08); port access without reloading DX, or DX loaded before the constant value (3:0C20; Port[]/PortW[] do value, then DX, per access); mov si, word ptr [bp - 2] (3:0C0C); add si, 0x80 (3:0C0F)"
-3:0DB5,U3.P3_0DB5,assembler,PROVEN,frameless; hard
+3:0DB5,U3.DrawShadow,assembler,PROVEN,frameless; hard
 3:0F8C,U3.ProjectSprite,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 3:1136,U3.DrawSprites,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 3:13A4,U3.UpdateBonus,asm statement,PROVEN,hard: rep stosw

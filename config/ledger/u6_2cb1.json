@@ -70,7 +70,7 @@
       "source": "src/U6_2CB1.PAS"
     },
     {
-      "name": "U6_2CB1.SetWriteMode0",
+      "name": "U6_2CB1.SetLatchCopyMode",
       "oracle": "6:2673",
       "length": 8,
       "class": "STRICT EXACT",
@@ -78,7 +78,7 @@
       "source": "src/U6_2CB1.PAS"
     },
     {
-      "name": "U6_2CB1.SetWriteMode1",
+      "name": "U6_2CB1.SetCpuWriteMode",
       "oracle": "6:267B",
       "length": 8,
       "class": "STRICT EXACT",

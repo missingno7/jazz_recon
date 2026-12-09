@@ -421,7 +421,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalA",
+   "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x5cf8",
@@ -429,7 +429,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalPtr",
+   "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62f8",
@@ -437,7 +437,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeFrom",
+   "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62fc",
@@ -445,7 +445,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeTo",
+   "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6300",
@@ -453,7 +453,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Ptr6304",
+   "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6304",
@@ -581,7 +581,7 @@
   },
   {
    "unit": "U4E",
-   "name": "SoundDir",
+   "name": "ConfigDir",
    "storage": "const",
    "type": "string[80]",
    "offset": "0x0A5C",
@@ -741,7 +741,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "OrbitShield",
+   "name": "BirdState",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe208",

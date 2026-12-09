@@ -670,13 +670,13 @@ begin
         Dec(SfxVolume, 8)
       else
         SfxVolume := 1;
-      DrvFn26(MusicVolume);
-      DrvFn27(SfxVolume);
-      DrvFn04;
+      SetMusicVolume(MusicVolume);
+      SetSfxVolume(SfxVolume);
+      PollMusic;
     until MusicVolume = 1;
   if SoundReady and not SpeakerOnly then
     DrvFn28;
-  FreeVoices;
+  FreeMenuSfx;
   SetTextMode;
   OpenFile('ENDING.000', F);
   ReadBlock(F, Mem[ScratchSeg:0], 4000);
@@ -825,7 +825,7 @@ begin
         SetSplitScreen;
       end;
   end;
-  SetWriteMode1;
+  SetCpuWriteMode;
   asm
     cld
     mov dx,3C4h
@@ -917,7 +917,7 @@ begin
   begin
     for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then
-        DrvFn15(Handles[I]);
+        StopVoice(Handles[I]);
     SongPlaying := False;
     LoadSong('MENUSNG.PSM');
     StartSong;
@@ -971,7 +971,7 @@ begin
         SetUpVideoMode;
     end;
     if SoundReady and SongLoaded then
-      DrvFn26(0);
+      SetMusicVolume(0);
     BonusStart := False;
     LevelNo := 0;
     WorldNo := 0;
@@ -993,7 +993,7 @@ begin
     if LivesLeft < 0 then
     begin
       if SoundReady and SongLoaded then
-        DrvFn26(0);
+        SetMusicVolume(0);
       PlayScene('CONTINUE.0SC', segscr[4], segscr[3], segscr[2]);
       if YesAnswer then
       begin
@@ -1013,7 +1013,7 @@ begin
         2, 4:
           begin
             if SoundReady and SongLoaded then
-              DrvFn26(0);
+              SetMusicVolume(0);
             LastLevel := LevelNo;
             LastWorld := WorldNo;
             LevelNo := NextLevel;
@@ -1029,7 +1029,7 @@ begin
         if (LevelResult = 5) or (LevelResult = 6) then
         begin
           if SoundReady and SongLoaded then
-            DrvFn26(0);
+            SetMusicVolume(0);
           LevelNo := NextLevel;
           WorldNo := NextPlanet;
           LastLevel := LevelNo;
@@ -1038,7 +1038,7 @@ begin
         else if LevelResult = 9 then
         begin
           if SoundReady and SongLoaded then
-            DrvFn26(0);
+            SetMusicVolume(0);
           PlayScene(EndScreenName, segscr[4], segscr[3], segscr[2]);
           if SceneOpened then
             SetUpVideoMode;
@@ -1053,7 +1053,7 @@ begin
               SetUpVideoMode;
           end;
           if SoundReady and SongLoaded then
-            DrvFn26(0);
+            SetMusicVolume(0);
           LastLevel := LevelNo;
           LastWorld := WorldNo;
           LevelNo := NextLevel;
@@ -1366,7 +1366,7 @@ begin
     SkipRleChunk(F, $FA00);
     SkipRleChunk(F, $FA00);
   end;
-  ReadRleChunk(F, BlockPal[0], $300);
+  ReadRleChunk(F, SkyPal[0], $300);
   ReadRleChunk(F, Mem[segscr[9]:0], $FA00);
   Close(F);
 end;
@@ -1381,11 +1381,11 @@ begin
       SetMode13;
       LoadMenuPicture;
       SetPaletteBios(LevelPal);
-      Move(LevelPal, PalA, $300);
+      Move(LevelPal, CurPal, $300);
       FillChar(LevelPal, $30, $3F);
       MapPalette(LevelPal, XlatTab, $80);
       FillChar(XlatTab, $10, $22);
-      Move(PalA, LevelPal, $300);
+      Move(CurPal, LevelPal, $300);
       FontFree := Ptr(segscr[10], 0);
       ClearFont(0);
       LoadFont('FONTMN2', 0);
@@ -1656,7 +1656,7 @@ begin
       Inc(Sum, BonusGems);
     end;
     if SoundReady and SongLoaded then
-      DrvFn26(0);
+      SetMusicVolume(0);
   until LevelResult = 8;
   MainMenu.Cur := 0;
   MenuPicReload := True;
@@ -1854,7 +1854,7 @@ begin
         if (JoyDirY = 1) and (PrevMenuJoyY <> 1) then
         begin
           Inc(M.Cur);
-          PlayVoice(1);
+          PlayMenuSfx(1);
           RetraceBlip;
           Idle := 0;
           if M.Cur > M.Last then
@@ -1865,7 +1865,7 @@ begin
         else if (JoyDirY = -1) and (PrevMenuJoyY <> -1) then
         begin
           Dec(M.Cur);
-          PlayVoice(1);
+          PlayMenuSfx(1);
           RetraceBlip;
           Idle := 0;
           if M.Cur < 0 then
@@ -1891,7 +1891,7 @@ begin
       Inc(M.Cur);
       if M.Cur > M.Last then
         M.Cur := 0;
-      PlayVoice(1);
+      PlayMenuSfx(1);
       RetraceBlip;
       Idle := 0;
       Keys[$50] := 0;
@@ -1901,7 +1901,7 @@ begin
       Dec(M.Cur);
       if M.Cur < 0 then
         M.Cur := M.Last;
-      PlayVoice(1);
+      PlayMenuSfx(1);
       RetraceBlip;
       Idle := 0;
       Keys[$48] := 0;
@@ -1946,9 +1946,9 @@ begin
     end;
   until Key <> 0;
   if (Key = EvSelect) or (Key = EvBack) then
-    PlayVoice(2)
+    PlayMenuSfx(2)
   else
-    PlayVoice(1);
+    PlayMenuSfx(1);
   RetraceBlip;
   if (M.Style <> $FF) and (M.Cur <> M.Prev) then
   begin
@@ -2086,7 +2086,7 @@ var
   end;
 
 begin
-  Assign(F, SoundDir + 'HISCORES.');
+  Assign(F, ConfigDir + 'HISCORES.');
   Reset(F, 1);
   BlockRead(F, HiScores, SizeOf(HiScores));
   Close(F);
@@ -2100,7 +2100,7 @@ var
   F: file;
   R: Integer;
 begin
-  Assign(F, SoundDir + 'HISCORES.');
+  Assign(F, ConfigDir + 'HISCORES.');
   Rewrite(F, 1);
   BlockWrite(F, HiScores, SizeOf(HiScores));
   Close(F);
@@ -2476,7 +2476,7 @@ begin
     SetDefaultConfig;
     Exit;
   end;
-  Assign(F, SoundDir + 'CONFIG.000');
+  Assign(F, ConfigDir + 'CONFIG.000');
   FileMode := 0;
   Reset(F, 1);
   if IOResult = 0 then
@@ -2551,7 +2551,7 @@ var
   Pos, Unused: Longint;
   R: Integer;
 begin
-  Assign(F, SoundDir + 'CONFIG.000');
+  Assign(F, ConfigDir + 'CONFIG.000');
   Rewrite(F, 1);
   BlockWrite(F, JoyOn, 1);
   BlockWrite(F, GravisPad, 1);
@@ -2736,14 +2736,14 @@ var
   Pad: Integer;
   Done: Boolean;
 begin
-  FindFirst(SoundDir + 'SAVE.?', Archive, SR);
+  FindFirst(ConfigDir + 'SAVE.?', Archive, SR);
   for I := 0 to 3 do Names[I] := 'EMPTY';
   while DosError = 0 do
   begin
     I := Ord(SR.Name[6]) - Ord('0');
     if I <= 3 then
     begin
-      Assign(F, SoundDir + SR.Name);
+      Assign(F, ConfigDir + SR.Name);
       Reset(F, 1);
       BlockRead(F, Names[I][1], 16);
       Names[I][0] := #16;
@@ -3514,8 +3514,8 @@ begin
   BufSeg[6] := segscr[13];
   FadeOut($F);
   ClearPage(SegA000);
-  Move(LevelPal, BlockPal[0], $30);
-  Move(LevelPal[240], BlockPal[0][240], $30);
+  Move(LevelPal, SkyPal[0], $30);
+  Move(LevelPal[240], SkyPal[0][240], $30);
   DrawSeg := segscr[6];
   ClearPage(DrawSeg);
   Done := False;
@@ -3541,7 +3541,7 @@ begin
     (DifficultyLevel and 1) * $A0 + $14 + ((DifficultyLevel and 3) shr 1) * $64 * 320);
   RestoreDrops;
   Prev := DifficultyLevel;
-  FadeIn(BlockPal[0], $1F);
+  FadeIn(SkyPal[0], $1F);
   repeat
     Act := 0;
     repeat
@@ -3606,7 +3606,7 @@ begin
     until (Dir <> 0) or (Act <> 0);
     if Dir <> 0 then
     begin
-      PlayVoice(1);
+      PlayMenuSfx(1);
       RetraceBlip;
       Prev := DifficultyLevel and 3;
       if Dir = -1 then
@@ -3626,7 +3626,7 @@ begin
       Prev := DifficultyLevel;
     end;
   until Done;
-  PlayVoice(2);
+  PlayMenuSfx(2);
   RetraceBlip;
   if DifficultyLevel = 3 then UseUnchain := True else UseUnchain := False;
   if DifficultyLevel = $FF then
@@ -3682,7 +3682,7 @@ begin
             end;
             UpdateSoundLabels;
             if MenuSongOn then
-              if MusicVolume <= 0 then DrvFn26(1) else DrvFn26(MusicVolume);
+              if MusicVolume <= 0 then SetMusicVolume(1) else SetMusicVolume(MusicVolume);
           end;
         1:
           if SoundReady and not SpeakerOnly then
@@ -3697,7 +3697,7 @@ begin
               if SfxVolume > $F0 then SfxVolume := $F0;
             end;
             UpdateSoundLabels;
-            if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SfxVolume);
+            if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SfxVolume);
           end;
         2: if Ev = EvSelect then CalibrateJoystick;
         3: if Ev = EvSelect then KeySetupMenu;
@@ -3800,7 +3800,7 @@ begin
       SpeakerOnly := False;
       SpeakerSfxOn := 0;
       SoundReady := True;
-      LoadVoices;
+      LoadMenuSfx;
     end;
   end;
 end;
@@ -4053,8 +4053,8 @@ var
     J: Integer;
     V: Byte;
   begin
-    Move(BlockPal[2], PalA, $300);
-    Move(BlockPal[2], Pal457C, $300);
+    Move(SkyPal[2], CurPal, $300);
+    Move(SkyPal[2], Pal457C, $300);
     for J := $50 to $EF do
       with Pal457C[J] do
       begin
@@ -4068,7 +4068,7 @@ var
 
   procedure RestorePalette;
   begin
-    MoveBytes(BlockPal[2], Pal457C, $300);
+    MoveBytes(SkyPal[2], Pal457C, $300);
     FadeToPalette(Pal457C, $10);
   end;
 
@@ -4124,14 +4124,14 @@ begin
   for I := 0 to 10 do
     ReadRleChunk(F, Mem[segscr[I div 4 + 2]:(I and 3) * $3E80], $3888);
   Close(F);
-  Move(Pal457C, PalA, $300);
+  Move(Pal457C, CurPal, $300);
   FillChar(Pal457C, $30, $3F);
   Pal457C[0].R := 7;
   Pal457C[0].G := 7;
   Pal457C[0].B := $F;
   MapPalette(Pal457C, Table, 100);
   FillChar(Table, $12, $12);
-  Move(PalA, Pal457C, $300);
+  Move(CurPal, Pal457C, $300);
   for I := 0 to 255 do
     Gray[I] := (Pal457C[I].R * 30 + Pal457C[I].G * 59 + Pal457C[I].B * 11) div 100;
   ClearPage(segscr[8]);
@@ -4142,7 +4142,7 @@ begin
   DrawTitleFx(DrawSeg);
   Move(LevelPal, Pal457C, $30);
   Move(LevelPal[240], Pal457C[240], $30);
-  Move(Pal457C, BlockPal[2], $300);
+  Move(Pal457C, SkyPal[2], $300);
   DrawMenuBox(8, $10, $138, $C4);
   FontIdx := 0;
   UpCaseText := False;
@@ -4339,7 +4339,7 @@ begin
     KeyPressed := False;
     if Dir <> 0 then
     begin
-      PlayVoice(1);
+      PlayMenuSfx(1);
       RetraceBlip;
       Img := Ptr(segscr[EpisodeNo div 4 + 2], (EpisodeNo and 3) * $3E80);
       PutPicture(Img^, segscr[8]);
@@ -4396,7 +4396,7 @@ begin
         RestorePalette
       else
       begin
-        MoveBytes(BlockPal[2], Pal457C, $300);
+        MoveBytes(SkyPal[2], Pal457C, $300);
         FadeToPalette(Pal457C, 4);
       end;
       RestoreDrops;
@@ -4407,7 +4407,7 @@ begin
         EpisodeNo := $3E7
       else if not EpisodeAvailable then
       begin
-        PlayVoice(2);
+        PlayMenuSfx(2);
         RetraceBlip;
         Done := False;
         MessageBox('episode not available', 'READ THE ORDER INFO TO FIND OUT',
@@ -4415,7 +4415,7 @@ begin
       end;
     end;
   until Done;
-  PlayVoice(2);
+  PlayMenuSfx(2);
   RetraceBlip;
   LevelNo := 0;
   FadeOut($1F);

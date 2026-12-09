@@ -48,7 +48,7 @@
    "unit": "MASI",
    "routines": [
     {
-     "declaration": "procedure DrvFn04",
+     "declaration": "procedure PollMusic",
      "body": ""
     }
    ]
@@ -403,7 +403,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "TrailPos",
+   "name": "BirdTrailPos",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1f6",
@@ -443,7 +443,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "OrbitShield",
+   "name": "BirdState",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe208",
@@ -566,11 +566,11 @@
   "U9.CellFree",
   "U9.HurtHero",
   "U9.SpawnActor",
-  "U9.NewFx2",
-  "U9.NewFx1",
-  "U9.NewFx4",
-  "U9.NewFx0",
-  "U9.NewFx3",
+  "U9.SpawnFxRise",
+  "U9.SpawnFxSprite",
+  "U9.SpawnFxHold",
+  "U9.SpawnFxOnce",
+  "U9.SpawnFxLoop",
   "U9.UpdateFx",
   "U9.SpawnSpark",
   "U9.UpdateSparks",

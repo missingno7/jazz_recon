@@ -180,8 +180,8 @@
    "decl": "procedure UpdateResultTally"
   },
   "5:524C": {
-   "name": "QueueTrailAnim",
-   "decl": "procedure QueueTrailAnim"
+   "name": "QueueBird",
+   "decl": "procedure QueueBird"
   },
   "5:4CD7": {
    "name": "UpdateSparkles",
@@ -984,7 +984,7 @@
    },
    {
     "unit": "U6_2CB1",
-    "name": "PalA",
+    "name": "CurPal",
     "storage": "var",
     "type": "PaletteType",
     "offset": "0x5CF8",
@@ -1056,7 +1056,7 @@
    },
    {
     "unit": "U6_2CB1",
-    "name": "Ptr6304",
+    "name": "FadePalPtr",
     "storage": "var",
     "type": "Pointer",
     "offset": "0x6304",
@@ -1168,7 +1168,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "TrailPos",
+    "name": "BirdTrailPos",
     "storage": "var",
     "type": "Word",
     "offset": "0xe1f6",
@@ -1208,7 +1208,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "OrbitShield",
+    "name": "BirdState",
     "storage": "var",
     "type": "Integer",
     "offset": "0xe208",
@@ -1576,7 +1576,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "ExtraShotX",
+    "name": "BirdX",
     "storage": "var",
     "type": "Integer",
     "offset": "0xe1f8",
@@ -1584,7 +1584,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "ExtraShotY",
+    "name": "BirdY",
     "storage": "var",
     "type": "Integer",
     "offset": "0xe1fa",
@@ -1600,7 +1600,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "ExtraShotAnimLeft",
+    "name": "BirdAnimLeft",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe472",
@@ -1608,7 +1608,7 @@
    },
    {
     "unit": "U6_3CD7",
-    "name": "ExtraShotAnimRight",
+    "name": "BirdAnimRight",
     "storage": "var",
     "type": "Byte",
     "offset": "0xe473",
@@ -1763,12 +1763,12 @@
    "length": 32
   },
   {
-   "public": "SetWriteMode0",
+   "public": "SetLatchCopyMode",
    "oracle": "6:2673",
    "length": 8
   },
   {
-   "public": "SetWriteMode1",
+   "public": "SetCpuWriteMode",
    "oracle": "6:267B",
    "length": 8
   },
@@ -1784,7 +1784,7 @@
    "length": 84
   },
   {
-   "public": "NewFx3",
+   "public": "SpawnFxLoop",
    "oracle": "9:0401",
    "length": 91
   },
@@ -1814,12 +1814,12 @@
    "length": 48
   },
   {
-   "public": "NewFx2",
+   "public": "SpawnFxRise",
    "oracle": "9:02A4",
    "length": 79
   },
   {
-   "public": "NewFx1",
+   "public": "SpawnFxSprite",
    "oracle": "9:02F3",
    "length": 88
   },
@@ -1844,7 +1844,7 @@
    "length": 226
   },
   {
-   "public": "DrvFn06",
+   "public": "SetTempo",
    "oracle": "9:367B",
    "from": "9:31E9",
    "length": 1398
@@ -1955,7 +1955,7 @@
    "length": 89
   },
   {
-   "public": "NewFx0",
+   "public": "SpawnFxOnce",
    "oracle": "9:03A6",
    "length": 91
   },

@@ -9,8 +9,8 @@ interface
 
 procedure ScaleBitmap(var Src, Dest; SrcW, SrcH: Byte; DstW, DstH: Word);
 
-function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
-function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
+function CompileLatchSprite(Frame, DestSeg, DestOfs: Word): Word;
+function CompileStoreSprite(Frame, DestSeg, DestOfs: Word): Word;
 function CompileBitmap(var Src; W, H, Key: Byte; Skip, DstSeg: Word): Word;
 
 implementation
@@ -71,10 +71,10 @@ end;
   at DestSeg:DestOfs; returns its size. FrameData is a mask bitmap (one byte per 4-pixel group, 0 = transparent, 1..15
   = the planes to copy). The code loads SI with the video address and, for every mask value in turn, sets the map
   mask and performs one MOVSB per group with that mask (the latches carry the four planes, so the graphics controller
-  must be in the latch-copy write mode that SetWriteMode0 programs), stepping SI and DI by the cheapest ADD or INC.
+  must be in the latch-copy write mode that SetLatchCopyMode programs), stepping SI and DI by the cheapest ADD or INC.
   Entry: ES = DS = A000h, DX = 3C5h, AX = 1, CX = 53h (row pitch 84 - 1), DI = destination. The sprite is W columns
   wide and H rows high. }
-function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
+function CompileLatchSprite(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
   PrevMask: Byte;
@@ -286,7 +286,7 @@ begin
     mov Size, di
     pop ds
   end;
-  CompileSpriteA := Size;
+  CompileLatchSprite := Size;
 end;
 
 { Compiles sprite or font glyph Frame (FrameInfo 1 or 3: four lane copies of Rows x Cols pixels, 0FEh = transparent,
@@ -295,7 +295,7 @@ end;
   bytes or words (MOV [SI+disp], imm), adding to SI when the displacement leaves -128..127, then rotates the mask
   to the next plane and carries into DI (the high nibble of AL makes ROL set the carry after plane 3). A zero
   width or height is the fatal error 4. The names Rows and Cols hold FrameHeight and FrameWidth. }
-function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
+function CompileStoreSprite(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
   Rows: Byte;
@@ -413,10 +413,10 @@ begin
     mov Size, di
     pop ds
   end;
-  CompileSpriteB := Size;
+  CompileStoreSprite := Size;
 end;
 
-{ Compiles the W x H bitmap Src (pixels equal to Key are transparent) into code at DstSeg:0 like CompileSpriteB, but
+{ Compiles the W x H bitmap Src (pixels equal to Key are transparent) into code at DstSeg:0 like CompileStoreSprite, but
   from one chunky bitmap: lane k takes the pixels k, k+4, ...; a pixel is stored at [SI + Pos + Idx - Skip], Pos
   advancing by the 84-byte screen row, and two neighbouring opaque pixels of a lane become one word store. Planes
   without pixels are skipped by ROL/ADC/OUT only. Returns the code size. Used for the font glyphs and the

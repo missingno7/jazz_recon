@@ -704,7 +704,7 @@
   },
   {
    "unit": "U6B",
-   "name": "VoicesLoaded",
+   "name": "MenuSfxLoaded",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa5a",
@@ -800,7 +800,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalA",
+   "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x5cf8",
@@ -808,7 +808,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalPtr",
+   "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62f8",
@@ -816,7 +816,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeFrom",
+   "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62fc",
@@ -824,7 +824,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeTo",
+   "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6300",
@@ -832,7 +832,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Ptr6304",
+   "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6304",
@@ -1004,7 +1004,7 @@
   "DosUse.Exercise;",
   "LibUse.Exercise;",
   "if Ofs(U6B.DriverLoaded)=0 then;",
-  "if Ofs(U6B.VoicesLoaded)=0 then;",
+  "if Ofs(U6B.MenuSfxLoaded)=0 then;",
   "if Ofs(U4E.CardName)=0 then;",
   "if Ofs(U1C.TimerOn)=0 then;",
   "if Ofs(U6A.RowOfs)=0 then;",

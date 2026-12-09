@@ -24,7 +24,7 @@ SPEC = 'probes/harness/u3.json'
 ASM = 'src/MASIASM.ASM'
 ROUTINES = [  # name, oracle offset in seg 3 (literal pool included), length
     ('InitTables', 0x0002, 0x64), ('LoadBonusMap', 0x0066, 0x338), ('PlaneMasks', 0x039E, 5), ('LoadSprites', 0x03A3, 0x81D),
-    ('DrawFrame', 0x0BC0, 0x69), ('DrawText', 0x0C29, 0x14A), ('QueueDraw', 0x0D73, 0x42), ('P3_0DB5', 0x0DB5, 0x1D7),
+    ('DrawFrame', 0x0BC0, 0x69), ('DrawText', 0x0C29, 0x14A), ('QueueDraw', 0x0D73, 0x42), ('DrawShadow', 0x0DB5, 0x1D7),
     ('ProjectSprite', 0x0F8C, 0x1AA), ('DrawSprites', 0x1136, 0x26E),
     ('UpdateBonus', 0x13A4, 0x669), ('DrawFloor', 0x1A0D, 0x43A), ('DrawFloorFast', 0x1E47, 0x8A5),
     ('DrawFloorFull', 0x26EC, 0x1081), ('SkyRows', 0x376D, 0x1A9), ('DrawSky', 0x3916, 0x115),
@@ -39,8 +39,8 @@ CALLEES = [('READBLOCK', 6, 0x3B77, 92, 0), ('OPENFILE', 6, 0x3C20, 100, 0), ('S
            ('SELECTALLPLANES', 6, 0x266B, 8, 0), ('MOVEBYTES', 6, 0x2683, 28, 0), ('SELECTPLANE', 6, 0x26DE, 22, 0),
            ('STARTFADE', 6, 0x29E8, 75, 0), ('PLAYSFX', 6, 0x3364, 107, 0), ('SETBORDERCOLOR', 6, 0x26B9, 21, 0),
            ('PROGRAMMODEXALT', 7, 0x3953, 37, 0), ('SETMODEX', 7, 0x3978, 95, 0),
-           ('SCALEBITMAP', 4, 0x0002, 167, 0), ('COMPILESPRITEA', 4, 0x00A9, 474, 0),
-           ('COMPILESPRITEB', 4, 0x0283, 333, 1), ('COMPILEBITMAP', 4, 0x03D0, 323, 0),
+           ('SCALEBITMAP', 4, 0x0002, 167, 0), ('COMPILELATCHSPRITE', 4, 0x00A9, 474, 0),
+           ('COMPILESTORESPRITE', 4, 0x0283, 333, 1), ('COMPILEBITMAP', 4, 0x03D0, 323, 0),
            ('FREESFX', 6, 0x3490, 159, 0), ('FREESONG', 6, 0x352F, 39, 0), ('LOADSONG', 6, 0x3556, 320, 12),
            ('LOADSFX', 6, 0x3696, 192, 0), ('STARTSONG', 6, 0x3756, 183, 21), ('STOPSOUND', 6, 0x380D, 107, 0),
            ('STEPSPEAKERSFX', 6, 0x331A, 74, 0), ('WAITRETRACE', 6, 0x23DB, 14, 0), ('STEPFADE', 6, 0x2B11, 162, 0),

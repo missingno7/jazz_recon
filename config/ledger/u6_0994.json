@@ -14,7 +14,7 @@
       "source": "src/U6_0994.PAS"
     },
     {
-      "name": "U6_0994.DrawBackgroundFlat",
+      "name": "U6_0994.DrawBackgroundWater",
       "oracle": "6:05DD",
       "length": 471,
       "class": "STRICT EXACT",
@@ -46,7 +46,7 @@
       "source": "src/U6_0994.PAS"
     },
     {
-      "name": "U6_0994.ColumnCoreB",
+      "name": "U6_0994.ColumnCoreDark",
       "oracle": "6:09B4",
       "length": 677,
       "class": "STRICT EXACT",
@@ -54,7 +54,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RightStripB",
+      "name": "U6_0994.RightStripDark",
       "oracle": "6:0C59",
       "length": 72,
       "class": "STRICT EXACT",
@@ -62,7 +62,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.LeftStripB",
+      "name": "U6_0994.LeftStripDark",
       "oracle": "6:0CA1",
       "length": 56,
       "class": "STRICT EXACT",
@@ -70,7 +70,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RowCoreB",
+      "name": "U6_0994.RowCoreDark",
       "oracle": "6:0CD9",
       "length": 655,
       "class": "STRICT EXACT",
@@ -78,7 +78,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.TopStripB",
+      "name": "U6_0994.TopStripDark",
       "oracle": "6:0F68",
       "length": 56,
       "class": "STRICT EXACT",
@@ -86,7 +86,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.BottomStripB",
+      "name": "U6_0994.BottomStripDark",
       "oracle": "6:0FA0",
       "length": 73,
       "class": "STRICT EXACT",
@@ -94,7 +94,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.ColumnCoreA",
+      "name": "U6_0994.ColumnCorePlain",
       "oracle": "6:0FE9",
       "length": 383,
       "class": "STRICT EXACT",
@@ -102,7 +102,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RightStripA",
+      "name": "U6_0994.RightStripPlain",
       "oracle": "6:1168",
       "length": 72,
       "class": "STRICT EXACT",
@@ -110,7 +110,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.LeftStripA",
+      "name": "U6_0994.LeftStripPlain",
       "oracle": "6:11B0",
       "length": 56,
       "class": "STRICT EXACT",
@@ -118,7 +118,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RowCoreA",
+      "name": "U6_0994.RowCorePlain",
       "oracle": "6:11E8",
       "length": 373,
       "class": "STRICT EXACT",
@@ -126,7 +126,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.TopStripA",
+      "name": "U6_0994.TopStripPlain",
       "oracle": "6:135D",
       "length": 56,
       "class": "STRICT EXACT",
@@ -134,7 +134,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.BottomStripA",
+      "name": "U6_0994.BottomStripPlain",
       "oracle": "6:1395",
       "length": 73,
       "class": "STRICT EXACT",
@@ -142,7 +142,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.ColumnCoreC",
+      "name": "U6_0994.ColumnCoreGradient",
       "oracle": "6:13DE",
       "length": 827,
       "class": "STRICT EXACT",
@@ -150,7 +150,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RightStripC",
+      "name": "U6_0994.RightStripGradient",
       "oracle": "6:1719",
       "length": 72,
       "class": "STRICT EXACT",
@@ -158,7 +158,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.LeftStripC",
+      "name": "U6_0994.LeftStripGradient",
       "oracle": "6:1761",
       "length": 56,
       "class": "STRICT EXACT",
@@ -166,7 +166,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RowCoreC",
+      "name": "U6_0994.RowCoreGradient",
       "oracle": "6:1799",
       "length": 696,
       "class": "STRICT EXACT",
@@ -174,7 +174,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.TopStripC",
+      "name": "U6_0994.TopStripGradient",
       "oracle": "6:1A51",
       "length": 64,
       "class": "STRICT EXACT",
@@ -182,7 +182,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.BottomStripC",
+      "name": "U6_0994.BottomStripGradient",
       "oracle": "6:1A91",
       "length": 85,
       "class": "STRICT EXACT",
@@ -190,7 +190,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.ColumnCoreD",
+      "name": "U6_0994.ColumnCoreWater",
       "oracle": "6:1AE6",
       "length": 842,
       "class": "STRICT EXACT",
@@ -198,7 +198,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RightStripD",
+      "name": "U6_0994.RightStripWater",
       "oracle": "6:1E30",
       "length": 82,
       "class": "STRICT EXACT",
@@ -206,7 +206,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.LeftStripD",
+      "name": "U6_0994.LeftStripWater",
       "oracle": "6:1E82",
       "length": 66,
       "class": "STRICT EXACT",
@@ -214,7 +214,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.RowCoreD",
+      "name": "U6_0994.RowCoreWater",
       "oracle": "6:1EC4",
       "length": 704,
       "class": "STRICT EXACT",
@@ -222,7 +222,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.TopStripD",
+      "name": "U6_0994.TopStripWater",
       "oracle": "6:2184",
       "length": 69,
       "class": "STRICT EXACT",
@@ -230,7 +230,7 @@
       "source": "src/U6_0994.ASM"
     },
     {
-      "name": "U6_0994.BottomStripD",
+      "name": "U6_0994.BottomStripWater",
       "oracle": "6:21C9",
       "length": 89,
       "class": "STRICT EXACT",

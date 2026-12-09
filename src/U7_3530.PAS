@@ -148,7 +148,7 @@ begin
       begin
         Dec(MusicVolume, 4);
         SavedMusicVolume := MusicVolume;
-        if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(SavedMusicVolume);
+        if MusicVolume <= 1 then SetMusicVolume(1) else SetMusicVolume(SavedMusicVolume);
       end
       else
       begin
@@ -161,19 +161,19 @@ begin
       if Info^.Unknown00[0] <> 0 then StartSong;
       Inc(MusicVolume, 4);
       SavedMusicVolume := MusicVolume;
-      if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(SavedMusicVolume);
+      if MusicVolume <= 1 then SetMusicVolume(1) else SetMusicVolume(SavedMusicVolume);
     end
     else if (Keys[$1A] <> 0) and (SfxVolume > 3) then
     begin
       Dec(SfxVolume, 4);
       SavedSfxVolume := SfxVolume;
-      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SavedSfxVolume);
+      if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SavedSfxVolume);
     end
     else if (Keys[$1B] <> 0) and (SfxVolume < $F0) then
     begin
       Inc(SfxVolume, 4);
       SavedSfxVolume := SfxVolume;
-      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SavedSfxVolume);
+      if SfxVolume <= 0 then SetSfxVolume(1) else SetSfxVolume(SavedSfxVolume);
     end;
   end;
   if SoundReady and SongLoaded and (Keys[$32] <> 0) then

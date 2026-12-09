@@ -40,7 +40,7 @@ var
   B: Byte;
 begin
   Str(Slot:1, S);
-  Assign(F, SoundDir + 'SAVE.' + S);
+  Assign(F, ConfigDir + 'SAVE.' + S);
   Rewrite(F, 1);
   for I := Length(Title) + 1 to 16 do Title[I] := ' ';
   BlockWrite(F, Title[1], 16);
@@ -102,7 +102,7 @@ var
 begin
   ReadSaveFile := 0;
   Str(Slot:1, S);
-  Assign(F, SoundDir + 'SAVE.' + S);
+  Assign(F, ConfigDir + 'SAVE.' + S);
   Reset(F, 1);
   Seek(F, $11);
   BlockRead(F, RandSeed, 4);
@@ -140,7 +140,7 @@ begin
   WorldNo := B;
   LevelNo := A;
   LivesLeft := 3;
-  OrbitShield := 0;
+  BirdState := 0;
   ShieldOneHit := 0;
   FlyMode := 0;
   SpeedBoostTime := 0;
@@ -163,14 +163,14 @@ var
   Len1, Len2: Integer;
 begin
   SelectAllPlanes;
-  SetWriteMode0;
+  SetLatchCopyMode;
   Len1 := $804C - (PageBaseOfs + $3ABC);
   Len2 := $3ABC - Len1;
   if Len1 > 0 then
     Move(Mem[SegA000:PageBaseOfs + $7578], Mem[SegA000:VisPageOfs], Len1 + 1);
   if Len2 > 0 then
     Move(Mem[SegA000:$AD5], Mem[SegA000:VisPageOfs + 1 + Len1], Len2);
-  SetWriteMode1;
+  SetCpuWriteMode;
 end;
 
 { Draws text with the glyph routines; Style > 0 adds a latch-copied shadow. }
@@ -786,14 +786,14 @@ begin
   NoSound;
   SavedSubSecond := SubSecond;
   SavedTimeLeft := TimeLeft;
-  FindFirst(SoundDir + 'SAVE.?', Archive, SR);
+  FindFirst(ConfigDir + 'SAVE.?', Archive, SR);
   for I := 0 to 3 do Slots[I] := 'EMPTY';
   while DosError = 0 do
   begin
     I := Ord(SR.Name[6]) - Ord('0');
     if I <= 3 then
     begin
-      Assign(F, SoundDir + SR.Name);
+      Assign(F, ConfigDir + SR.Name);
       Reset(F, 1);
       BlockRead(F, Slots[I][1], 16);
       Slots[I][0] := #16;

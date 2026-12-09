@@ -242,7 +242,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_8E54",
+   "name": "FrameRowTab",
    "storage": "var",
    "type": "array[0..292] of Pointer",
    "offset": "0x8e54",
@@ -274,7 +274,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Ptr6304",
+   "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6304",
@@ -393,9 +393,9 @@
   "U6B.StartSong",
   "U6B.StopSound",
   "U6B.ShutdownSound",
-  "U6B.LoadVoices",
-  "U6B.FreeVoices",
-  "U6B.PlayVoice"
+  "U6B.LoadMenuSfx",
+  "U6B.FreeMenuSfx",
+  "U6B.PlayMenuSfx"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

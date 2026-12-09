@@ -49,7 +49,7 @@ def main():
     # whole. Crt sits elsewhere than at 9:375F in this build, so its calls bind by content only (NoSound is too short).
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     # U6_2CB1 routines called by U4C: bind each to its oracle range (proven in tools/prove_u6_2cb1.py)
-    for pub, ooff in (('SETWRITEMODE0', 0x2673), ('SELECTALLPLANES', 0x266B), ('SETWRITEMODE1', 0x267B)):
+    for pub, ooff in (('SETLATCHCOPYMODE', 0x2673), ('SELECTALLPLANES', 0x266B), ('SETCPUWRITEMODE', 0x267B)):
         if pub in pubs:
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, 8, 6, ooff))

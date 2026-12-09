@@ -17,7 +17,7 @@ type
   end;
 const
   { Words that are "on" while an effect is active hold 1111 ($457): FlyMode (airboard), ShieldOneHit and the bird
-    companion state (OrbitShield). FlyMode 2222 ($8AE) is set by the costume pickup 23 and is not cleared by the
+    companion state (BirdState). FlyMode 2222 ($8AE) is set by the costume pickup 23 and is not cleared by the
     airboard-off pickup. }
   FlagOn = $457;
   FlyAirboard = $457;
@@ -1796,7 +1796,7 @@ begin
   if Spr > $124 then Exit;
   Wd := FrameWidth[Spr];
   Ht := FrameHeight[Spr];
-  if (Wd + X <= 0) or ((FrameData[Spr] = nil) and (P_8E54[Spr] = nil)) or (Y >= $A7) or (X > ClipRight) or
+  if (Wd + X <= 0) or ((FrameData[Spr] = nil) and (FrameRowTab[Spr] = nil)) or (Y >= $A7) or (X > ClipRight) or
     (Ht + Y <= 0) or (Wd = 0) or (Ht = 0) then Exit;
   Dst := VisPageOfs + X + Mul84[Y];
   Info := FrameInfo[Spr];
@@ -2398,9 +2398,9 @@ begin
   end
   else
   begin
-    if P_8E54[Spr] = nil then Exit;
-    MSeg := Seg(P_8E54[Spr]^);
-    MOfs := Ofs(P_8E54[Spr]^);
+    if FrameRowTab[Spr] = nil then Exit;
+    MSeg := Seg(FrameRowTab[Spr]^);
+    MOfs := Ofs(FrameRowTab[Spr]^);
     if Y < 0 then
     begin
       Inc(Info, MemW[MSeg:MOfs + (-Y) shl 1]);
@@ -2761,7 +2761,7 @@ end;
 
 procedure FadeToColor(Steps, R, G, B: Byte); assembler;
 asm
-  les di,Ptr6304
+  les di,FadePalPtr
   mov cx,100h
   cld
   mov al,R
@@ -2776,7 +2776,7 @@ asm
   mov di,offset FadePal
   push ds
   push di
-  mov di,offset PalA
+  mov di,offset CurPal
   push ds
   push di
   mov al,Steps
@@ -2811,7 +2811,7 @@ begin
         begin
           if (IntelType = 7) and (Par17 > 0) then
           begin
-            NewFx0(ActX, ActY, 1, 0, Par19);
+            SpawnFxOnce(ActX, ActY, 1, 0, Par19);
             Dec(Par17);
             ActorUsed[I] := 1;
             Hitpoints := EventDefs[EventNo].Hitpoints;
@@ -2877,9 +2877,9 @@ begin
       end;
     Inc(I);
   until I > $2F;
-  MoveBytes(PalA, FadePal, $300);
+  MoveBytes(CurPal, FadePal, $300);
   asm
-    les di,Ptr6304
+    les di,FadePalPtr
     mov cx,100h
     cld
   @1:
@@ -2900,7 +2900,7 @@ begin
     mov ax,3F3Fh
     mov cx,0C0h
   end;
-  StartFade(@FadePal, @PalA, $F);
+  StartFade(@FadePal, @CurPal, $F);
   CheatFadeTimer := $E;
 end;
 
@@ -3110,7 +3110,7 @@ begin
         begin
           if SpeedBoostTime = 0 then
           begin
-            if SongLoaded then DrvFn06(SongSpeed[2]);
+            if SongLoaded then SetTempo(SongSpeed[2]);
             FadeToColor($F, 0, $3F, $3F);
             CheatFadeTimer := $A;
           end;
@@ -3130,10 +3130,10 @@ begin
         ShieldOneHit := FlagOn;
         goto Done;
       GetBird:
-        if OrbitShield = 0 then
+        if BirdState = 0 then
         begin
-          OrbitShield := FlagOn;
-          TrailPos := $1F;
+          BirdState := FlagOn;
+          BirdTrailPos := $1F;
           ActX := ActX shl 2;
           StepX := PlayerX - ActX;
           AccX := 0;
@@ -3167,9 +3167,9 @@ begin
         begin
           FlyMode := 0;
           if FacingRight then
-            NewFx3(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
+            SpawnFxLoop(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
           else
-            NewFx3(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
+            SpawnFxLoop(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
         end;
         goto Done;
       GetSpecial15:
@@ -3185,7 +3185,7 @@ begin
           LevelResult := 5;
           LevelEndTimer := $3C;
           FillBytes(FadePal, $300, 0);
-          StartFade(@FadePal, @PalA, 7);
+          StartFade(@FadePal, @CurPal, 7);
           CheatFadeTimer := 6;
         end;
         goto Done;
@@ -3279,7 +3279,7 @@ begin
                   V := HeroSpeedX div 4 + 1
                 else
                   V := HeroSpeedX div 4 + (-1);
-                NewFx1(ActX, ActY, V, -1, AnimTimer);
+                SpawnFxSprite(ActX, ActY, V, -1, AnimTimer);
                 if ShieldHits > 0 then
                   Dec(ShieldHits)
                 else if ShieldOneHit = FlagOn then
@@ -3348,7 +3348,7 @@ begin
                     else if (Facing >= 0) and (DeathSparkR <> 0) then
                       SpawnSpark(ActX, ActY, DeathSparkR, 0);
                     PlaySfxPan(Sample, ActX - ScrollCol);
-                    if FxAnim <> 0 then NewFx2(ActX, ActY, FxAnim);
+                    if FxAnim <> 0 then SpawnFxRise(ActX, ActY, FxAnim);
                     WaterTarget := ActY;
                   end;
               else
@@ -3361,7 +3361,7 @@ begin
                     SpawnSpark(ActX, ActY, DeathSparkL, 0)
                   else if (Facing >= 0) and (DeathSparkR <> 0) then
                     SpawnSpark(ActX, ActY, DeathSparkR, 0);
-                  if FxAnim <> 0 then NewFx2(ActX, ActY, FxAnim);
+                  if FxAnim <> 0 then SpawnFxRise(ActX, ActY, FxAnim);
                   CollectPickup(ActorTab[I]);
                 end;
               end;
@@ -3520,7 +3520,7 @@ begin
   if (SpeedBoostTime > 0) and (SpeedBoostTime < $FA00) then
   begin
     Dec(SpeedBoostTime);
-    if (SpeedBoostTime = 0) and SongLoaded then DrvFn06(SongSpeed[0]);
+    if (SpeedBoostTime = 0) and SongLoaded then SetTempo(SongSpeed[0]);
   end;
   HeroHurt := False;
   if PlayerEnergy < 0 then
@@ -3567,12 +3567,12 @@ begin
         LevelEndTimer := $2D;
         FlyMode := 0;
         FillBytes(FadePal, $300, 0);
-        StartFade(@FadePal, @PalA, $1F);
+        StartFade(@FadePal, @CurPal, $1F);
       end
       else
       begin
         if SoundReady and not SpeakerOnly then SongPlaying := True;
-        if (SpeedBoostTime > 0) and SongLoaded then DrvFn06(SongSpeed[0]);
+        if (SpeedBoostTime > 0) and SongLoaded then SetTempo(SongSpeed[0]);
         ClearActors;
         LoadLevelMap(WorldNo, LevelNo);
         MoveBytes(HeroAnimSets, HeroAnimTab, $58);
@@ -3585,7 +3585,7 @@ begin
         WaterTarget := WaterBase;
         PlayerEnergy := MaxEnergy;
         SpeedBoostTime := 0;
-        OrbitShield := 0;
+        BirdState := 0;
         if FlyMode = FlyAirboard then FlyMode := 0;
         ShieldHits := 0;
         EnemiesKilled := 0;
@@ -3605,7 +3605,7 @@ begin
         else
         begin
           FillBytes(FadePal, $300, 0);
-          StartFade(@FadePal, @PalA, $1F);
+          StartFade(@FadePal, @CurPal, $1F);
         end;
         RespawnTimer := $1F;
         TimeLeft := TimeLimit;
@@ -3869,49 +3869,49 @@ begin
   end;
 end;
 
-{ Draws the bird companion (OrbitShield <> 0): it follows the hero's position history (32-entry ring at
-  segscr[1]:$F000, TrailPos), averaged and bobbing; a negative OrbitShield counts the lost bird flying off (60 frames,
-  flashing). Leaves its position in ExtraShotX/ExtraShotY, where it fires from. }
-procedure QueueTrailAnim;
+{ Draws the bird companion (BirdState <> 0): it follows the hero's position history (32-entry ring at
+  segscr[1]:$F000, BirdTrailPos), averaged and bobbing; a negative BirdState counts the lost bird flying off (60 frames,
+  flashing). Leaves its position in BirdX/BirdY, where it fires from. }
+procedure QueueBird;
 var
   Spr, Xm, X1, Y1, X2, Y2, U1, Y3, U2: Integer;
   Ofs: Word;
 begin
-  if OrbitShield < 0 then
+  if BirdState < 0 then
   begin
-    Dec(OrbitShield);
-    if OrbitShield < -$3C then OrbitShield := 0;
+    Dec(BirdState);
+    if BirdState < -$3C then BirdState := 0;
   end;
-  TrailPos := (TrailPos + 1) and $1F;
-  Ofs := ((TrailPos and $1F) shl 2) + $F000;
+  BirdTrailPos := (BirdTrailPos + 1) and $1F;
+  Ofs := ((BirdTrailPos and $1F) shl 2) + $F000;
   X1 := MemW[segscr[1]: Ofs];
   Y1 := MemW[segscr[1]: Ofs + 2] - $1E;
-  Ofs := (((TrailPos + 1) and $1F) shl 2) + $F000;
+  Ofs := (((BirdTrailPos + 1) and $1F) shl 2) + $F000;
   X2 := MemW[segscr[1]: Ofs];
-  Ofs := (((TrailPos - 8) and $1F) shl 2) + $F002;
+  Ofs := (((BirdTrailPos - 8) and $1F) shl 2) + $F002;
   Y2 := MemW[segscr[1]: Ofs] - $1E;
-  Ofs := (((TrailPos - 4) and $1F) shl 2) + $F000;
+  Ofs := (((BirdTrailPos - 4) and $1F) shl 2) + $F000;
   Y3 := MemW[segscr[1]: Ofs + 2] - $1E;
-  ExtraShotY := (Y1 + Y2 + Y3) div 3;
+  BirdY := (Y1 + Y2 + Y3) div 3;
   X1 := (X1 + X2) div 2;
-  Dec(ExtraShotY, BobTab[GameTick and $FF]);
+  Dec(BirdY, BobTab[GameTick and $FF]);
   Xm := BobTab[(GameTick + $40) and $FF] + X1;
-  ExtraShotX := Xm shr 2;
+  BirdX := Xm shr 2;
   if SpeedBoostTime = $FA00 then
     Spr := $35
   else
     Spr := 0;
-  if ExtraShotY + $14 > WaterLevel then ExtraShotY := WaterLevel - $14;
-  if OrbitShield < 0 then
+  if BirdY + $14 > WaterLevel then BirdY := WaterLevel - $14;
+  if BirdState < 0 then
     if GameTick and 3 < 2 then
-      QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, $35)
+      QueueAnim(BirdAnimLeft, BirdX, BirdY, PlayerFrame, Xm and 3, $35)
     else
-      QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
+      QueueAnim(BirdAnimLeft, BirdX, BirdY, PlayerFrame, Xm and 3, Spr)
   else if FacingRight then
-    QueueAnim(ExtraShotAnimRight, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr)
+    QueueAnim(BirdAnimRight, BirdX, BirdY, PlayerFrame, Xm and 3, Spr)
   else
-    QueueAnim(ExtraShotAnimLeft, ExtraShotX, ExtraShotY, PlayerFrame, Xm and 3, Spr);
-  Ofs := (TrailPos shl 2) + $F000;
+    QueueAnim(BirdAnimLeft, BirdX, BirdY, PlayerFrame, Xm and 3, Spr);
+  Ofs := (BirdTrailPos shl 2) + $F000;
   MemW[segscr[1]: Ofs] := PlayerX;
   Inc(Ofs, 2);
   if Crouching then
@@ -3995,7 +3995,7 @@ begin
         FillBytes(FadePal, $300, 0);
         LevelResult := 2;
       end;
-      StartFade(@FadePal, @PalA, $1F);
+      StartFade(@FadePal, @CurPal, $1F);
       Exit;
     end;
   end;
@@ -4074,7 +4074,7 @@ begin
   else
     LevelResult := 2;
   FillBytes(FadePal, $300, 0);
-  StartFade(@FadePal, @PalA, $1F);
+  StartFade(@FadePal, @CurPal, $1F);
   PlaySfx(SfxLevelDone);
 end;
 
@@ -4117,17 +4117,17 @@ var
   N: Integer;
   List: array[0..63] of Integer;
 begin
-  if (DetailLevel = 2) and (B_E429 = 1) then
+  if (DetailLevel = 2) and (LevelKind = 1) then
     with DrawQueue[DrawQueueLen] do
     begin
-      SprNo := B_E42A + (ScrollX and 3);
+      SprNo := SkyOrbBlock + (ScrollX and 3);
       PosX := ScrollCol + $40;
       PosY := ScrollY + $14;
       Mode := $FF;
       Inc(DrawQueueLen);
     end;
   UpdateSparkles;
-  if OrbitShield <> 0 then QueueTrailAnim;
+  if BirdState <> 0 then QueueBird;
   if BossEnergy > 0 then
   begin
     if (BossBarFrame = 0) and (ActorHitTimer[BossActorNo] > 1) then BossBarFrame := 1;
@@ -4151,7 +4151,7 @@ begin
   ClipRight := $50 - Byte(ScrollX and 3 = 0);
   ClipRightLast := $51 - Byte(ScrollX and 3 = 0);
   Dec(DrawQueueLen);
-  SetWriteMode0;
+  SetLatchCopyMode;
   SelectAllPlanes;
   if FrameParity = 0 then
   begin
@@ -4192,15 +4192,15 @@ begin
       end;
     if N > 0 then
       for I := 0 to N - 1 do DrawEntry(List[I]);
-    SetWriteMode1;
+    SetCpuWriteMode;
     if (Test8086 <> 2) or (DetailLevel <> 0) then
       for I := 0 to SpritePassLast do
         if DrawQueue[I].Attr and $80 = 0 then DrawSpanTiles(I);
     if OverlayDrawn then
     begin
-      SetWriteMode0;
+      SetLatchCopyMode;
       for I := SpritePassLast + 1 to DrawQueueLen do DrawEntry(I);
-      SetWriteMode1;
+      SetCpuWriteMode;
     end;
     if BossEnergy > 0 then
     begin
@@ -4210,7 +4210,7 @@ begin
     end;
   end
   else
-    SetWriteMode1;
+    SetCpuWriteMode;
 end;
 
 { Samples the tile masks around the hero (CellFree takes columns of 4 pixels and rows of pixels; the hero is 8 columns
@@ -4494,10 +4494,10 @@ begin
         DeathFrame := 0;
       end;
     9: { BAD }
-      if OrbitShield = 0 then
+      if BirdState = 0 then
       begin
-        OrbitShield := FlagOn;
-        TrailPos := 0;
+        BirdState := FlagOn;
+        BirdTrailPos := 0;
         for I := 0 to $1F do
         begin
           MemW[segscr[1]: I * 4 + $F000] := PlayerX;
@@ -4505,14 +4505,14 @@ begin
         end;
       end
       else
-        OrbitShield := 0;
+        BirdState := 0;
     $A: { LAMER }
       if LevelEndTimer = 0 then
       begin
         LevelResult := 6;
         LevelEndTimer := $32;
         FillBytes(FadePal, $300, 0);
-        StartFade(@FadePal, @PalA, $F);
+        StartFade(@FadePal, @CurPal, $F);
       end;
     $B: { HOCUS }
       begin
@@ -4539,9 +4539,9 @@ begin
       begin
         FlyMode := 0;
         if FacingRight then
-          NewFx3(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
+          SpawnFxLoop(PlayerCol, PlayerY + $1D, 1, 1, FlyAnimRight)
         else
-          NewFx3(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
+          SpawnFxLoop(PlayerCol, PlayerY + $1D, -1, 1, FlyAnimLeft);
       end
       else
       begin
@@ -4568,16 +4568,16 @@ begin
         FadeToColor($F, 0, $3F, $3F);
         CheatFadeTimer := $F;
         SpeedBoostTime := $FA00;
-        if SongLoaded then DrvFn06(SongSpeed[2]);
+        if SongLoaded then SetTempo(SongSpeed[2]);
       end
       else
       begin
         SpeedBoostTime := 0;
-        if SongLoaded then DrvFn06(SongSpeed[0]);
+        if SongLoaded then SetTempo(SongSpeed[0]);
       end;
     $C: { CHECK }
       begin
-        SetWriteMode0;
+        SetLatchCopyMode;
         SelectAllPlanes;
         DrawWord(0, 5, MaxAvail div $400);
         DrawWord($3F0, 5, PlayerX);
@@ -4587,7 +4587,7 @@ begin
         for I := 0 to 15 do
           if SavedBlockUsed[I] <> 0 then Inc(Count);
         DrawWord($7E0, 5, Count);
-        SetWriteMode1;
+        SetCpuWriteMode;
       end;
     $D: { ARJAN }
       begin
@@ -4630,26 +4630,26 @@ begin
   SetBorderColor($1F);
   InitStatus;
   FillBytes(RowShade, $7FF, $7F);
-  OnScrollLeft := LeftStripA;
-  OnScrollRight := RightStripA;
-  OnScrollUp := TopStripA;
-  OnScrollDown := BottomStripA;
+  OnScrollLeft := LeftStripPlain;
+  OnScrollRight := RightStripPlain;
+  OnScrollUp := TopStripPlain;
+  OnScrollDown := BottomStripPlain;
   if LevelTheme = 1 then
   begin
     FillBytes(RowShade, $7FF, $7F);
-    OnScrollLeft := LeftStripB;
-    OnScrollRight := RightStripB;
-    OnScrollUp := TopStripB;
-    OnScrollDown := BottomStripB;
+    OnScrollLeft := LeftStripDark;
+    OnScrollRight := RightStripDark;
+    OnScrollUp := TopStripDark;
+    OnScrollDown := BottomStripDark;
   end
   else if LevelTheme = 2 then
   begin
     for I := 0 to $7FF do
       RowShade[I] := (I shr 1) mod 100 + $9C;
-    OnScrollLeft := LeftStripC;
-    OnScrollRight := RightStripC;
-    OnScrollUp := TopStripC;
-    OnScrollDown := BottomStripC;
+    OnScrollLeft := LeftStripGradient;
+    OnScrollRight := RightStripGradient;
+    OnScrollUp := TopStripGradient;
+    OnScrollDown := BottomStripGradient;
   end
   else if LevelTheme in [3..7, 11] then
   begin
@@ -4657,16 +4657,16 @@ begin
       RowShade[I] := (I shr 1) mod 100 + $9C;
     for I := WaterShadeRow to $7FF do
       RowShade[I] := $7F;
-    OnScrollLeft := LeftStripD;
-    OnScrollRight := RightStripD;
-    OnScrollUp := TopStripD;
-    OnScrollDown := BottomStripD;
+    OnScrollLeft := LeftStripWater;
+    OnScrollRight := RightStripWater;
+    OnScrollUp := TopStripWater;
+    OnScrollDown := BottomStripWater;
   end;
   if SoundReady and not SpeakerOnly then
   begin
     SavedMusicVolume := MusicVolume;
     SavedSfxVolume := SfxVolume;
-    if SongLoaded then DrvFn06(SongSpeed[0]);
+    if SongLoaded then SetTempo(SongSpeed[0]);
   end
   else
     SongLoaded := False;
@@ -4709,7 +4709,7 @@ begin
   FacingRight := True;
   SlowMotion := False;
   WarpTargetFound := False;
-  OrbitShotFrame := 0;
+  BirdShotTick := 0;
   EnemyInRange := False;
   case DifficultyLevel of
     DifficultyEasy:
@@ -4769,7 +4769,7 @@ begin
         ScrollDirty := True;
         AnimateLevelPalette;
         FillBytes(FadePal, $300, 0);
-        StartFade(@PalA, @FadePal, $1F);
+        StartFade(@CurPal, @FadePal, $1F);
         TimeLeft := TimeLimit;
         InvincibleTime := $78;
         HurtTimer := $79;
@@ -4798,7 +4798,7 @@ begin
         end;
         ScrollDirty := True;
         AnimateLevelPalette;
-        StartFade(@PalA, @FadePal, $1F);
+        StartFade(@CurPal, @FadePal, $1F);
         SongPlaying := False;
       end;
     end;
@@ -4838,7 +4838,7 @@ begin
             LevelEndTimer := $32;
             MacroNo := 0;
             FillBytes(FadePal, $300, 0);
-            StartFade(@FadePal, @PalA, $F);
+            StartFade(@FadePal, @CurPal, $F);
             LivesLeft := 0;
           end;
         end
@@ -5062,7 +5062,7 @@ begin
                 LevelResult := 1;
                 LevelEndTimer := $40;
                 FillBytes(FadePal, $300, 0);
-                StartFade(@FadePal, @PalA, $F);
+                StartFade(@FadePal, @CurPal, $F);
                 Break;
               end;
             1: Keys[ScanF6] := 1;
@@ -5088,7 +5088,7 @@ begin
               LevelResult := 0;
               LevelEndTimer := $46;
               FillBytes(FadePal, $300, 0);
-              StartFade(@FadePal, @PalA, 7);
+              StartFade(@FadePal, @CurPal, 7);
               PixelDissolve;
               Break;
             end;
@@ -5249,13 +5249,13 @@ begin
           end;
         if LastWeapon <> Weapon then LastWeapon := Weapon;
       end;
-      if (OrbitShield <> 0) and EnemyInRange and (Abs(GameTick - OrbitShotFrame) > $10) then
+      if (BirdState <> 0) and EnemyInRange and (Abs(GameTick - BirdShotTick) > $10) then
       begin
-        OrbitShotFrame := GameTick;
+        BirdShotTick := GameTick;
         if FacingRight then
-          with AnimDefs^[ExtraShotAnimRight] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, 1, ExtraShotKind, 1)
+          with AnimDefs^[BirdAnimRight] do FireShot(HotX + BirdX, HotY + BirdY, 1, BirdShotKind, 1)
         else
-          with AnimDefs^[ExtraShotAnimLeft] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, -1, ExtraShotKind, 1);
+          with AnimDefs^[BirdAnimLeft] do FireShot(HotX + BirdX, HotY + BirdY, -1, BirdShotKind, 1);
       end;
       if ((Keys[KeyCfg[4]] <> 0) or FirePressed) and (DeathTimer = 0) then
       begin
@@ -5746,7 +5746,7 @@ begin
     end;
     { Camera. The hero is kept at ScrollX + $92; the request is the distance, limited to MaxSpeedX pixels per frame,
       and the hero's own speed when centred. Vertically a 2-pixel dead zone at ScrollY + $4E..$50 (shifted by
-      LookOffset) with MaxSpeedY; the request is then averaged with the two previous ones. B_E429 >= 3 moves the
+      LookOffset) with MaxSpeedY; the request is then averaged with the two previous ones. LevelKind >= 3 moves the
       zone down (rows $1E / $32 above). CamMode 1 (end of level) glides to CamTargetX/Y at up to 2 pixels per frame,
       then CamMode 2 shows the results. }
     if CamMode = 0 then
@@ -5763,9 +5763,9 @@ begin
       end
       else
         ScrollReqX := HeroSpeedX + ShakeX;
-      if B_E429 >= 3 then
+      if LevelKind >= 3 then
       begin
-        if B_E429 = 3 then I := ScrollY + $1E - LookOffset
+        if LevelKind = 3 then I := ScrollY + $1E - LookOffset
         else I := ScrollY + $32 - LookOffset;
         if I + $4E > PlayerY then
         begin
@@ -5853,7 +5853,7 @@ begin
     if CamMode >= 2 then DrawResultsScreen;
     DrawQueueLen := 0;
     FillBytes(DrawQueue, $400, 0);
-    if SoundReady then DrvFn04;
+    if SoundReady then PollMusic;
     { Page flip: wait until the retrace has ended, load the CRTC start address, wait for the next retrace start, then set
       the pixel panning (ScrollX and 3, in units of 2) of the attribute controller. This locks the loop to the display
       refresh; the timer interrupt (70 Hz, U1C) runs independently. }
@@ -5889,8 +5889,8 @@ begin
     begin
       if SavedMusicVolume > 2 then Dec(SavedMusicVolume, 2) else SavedMusicVolume := 1;
       if SavedSfxVolume > 4 then Dec(SavedSfxVolume, 4) else SavedSfxVolume := 1;
-      DrvFn26(SavedMusicVolume);
-      DrvFn27(SavedSfxVolume);
+      SetMusicVolume(SavedMusicVolume);
+      SetSfxVolume(SavedSfxVolume);
     end;
     if PauseRequest = 1 then
     begin
@@ -5907,7 +5907,7 @@ begin
     if SlowMotion then
     begin
       WaitRetrace;
-      if SoundReady then DrvFn04;
+      if SoundReady then PollMusic;
     end;
     StepSpeakerSfx;
   until LevelEndTimer > $40;
@@ -5922,9 +5922,9 @@ begin
     begin
       if SavedMusicVolume > 4 then Dec(SavedMusicVolume, 4) else SavedMusicVolume := 1;
       if SavedSfxVolume > 4 then Dec(SavedSfxVolume, 4) else SavedSfxVolume := 1;
-      DrvFn26(SavedMusicVolume);
-      DrvFn27(SavedSfxVolume);
-      DrvFn04;
+      SetMusicVolume(SavedMusicVolume);
+      SetSfxVolume(SavedSfxVolume);
+      PollMusic;
     end;
   end;
   if SoundReady and (SavedMusicVolume > 1) then
@@ -5932,9 +5932,9 @@ begin
       WaitRetrace;
       if SavedMusicVolume > 4 then Dec(SavedMusicVolume, 4) else SavedMusicVolume := 1;
       if SavedSfxVolume > 8 then Dec(SavedSfxVolume, 8) else SavedSfxVolume := 1;
-      DrvFn26(SavedMusicVolume);
-      DrvFn27(SavedSfxVolume);
-      DrvFn04;
+      SetMusicVolume(SavedMusicVolume);
+      SetSfxVolume(SavedSfxVolume);
+      PollMusic;
     until SavedMusicVolume = 1;
   if SoundReady then DrvFn28;
 end;

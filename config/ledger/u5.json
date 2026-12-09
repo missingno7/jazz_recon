@@ -350,7 +350,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.QueueTrailAnim",
+      "name": "U5.QueueBird",
       "oracle": "5:524C",
       "length": 554,
       "class": "STRICT EXACT",

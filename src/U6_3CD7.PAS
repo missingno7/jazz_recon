@@ -27,7 +27,7 @@ type
     PosX in columns, PosY in pixels, SprNo; Mode: the pixel within the column 0..3 where the sprite starts (the VGA
     plane of its first pixel), or an entry type $F0..$FF drawn by its own routine; Attr: bit 7 = in front of the
     foreground tiles (drawn after the other sprites and not overdrawn by them), bits 0..6 <> 0 draw the sprite as a
-    silhouette in that palette colour (UpdateActors adds ActorHitTimer to an actor's Tint for its hit flash). }
+    silhouette in that palette colour (UpdateActors adds ActorHitTimer to an actor's InFront for its hit flash). }
   DrawRec = record
     PosX, PosY, SprNo: Integer;
     Mode, Attr: Byte;
@@ -43,7 +43,7 @@ type
     an actor from, or the parameters of a tile that acts by itself (wind, tubes, translucent tiles).
       Difficulty   spawns from this DifficultyLevel up; 3 = easy and turbo, 4 = normal only, 5 = easy and normal
       Shots        shots until the actor stops firing, 0 = no limit (0 in all known levels)
-      Tint         loaded as 0 or $80: draw in the second sprite pass, in front of the foreground tiles
+      InFront         loaded as 0 or $80: draw in the second sprite pass, in front of the foreground tiles
       FxAnim       animation that rises from a collected pickup, 0 = none
       IntelType    movement kind (itXxx), Modifier: effect on the hero (mdXxx or a pickup number, CollectPickup)
       WalkL/WalkR  animations shown for Facing < 0 / >= 0; FireL/FireR: while firing (the same animation as
@@ -57,13 +57,13 @@ type
       FireType     ShotTypes index; FireTimer counts frames up to FireSpeed (0 = never fires)
       MoveDelay    MoveTimer > MoveDelay allows the next step: one step per MoveDelay + 1 frames
       AnimSpeed    the same for AnimTimer and the animation step
-      EventNo      the event's own number (set by LoadLevel); actors started by SpawnActor or SpawnTemplate hold
+      EventNo      the event's own number (set by LoadLevel); actors started by SpawnActor or SpawnMinion hold
                    their slot number here instead, so their EventDefs[EventNo] look-ups read an unrelated event
       Sample       sound when killed, collected or triggered
       Par16..Par1B parameters of the kind (the variant names of ActRec)
       DeathSparkL/R spark animation at death by Facing; bit 7 = six flying pieces instead; 0 = a default }
   EventRec = record
-    Difficulty, Shots, Tint, FxAnim: Byte;
+    Difficulty, Shots, InFront, FxAnim: Byte;
     IntelType: Byte;
     WalkL, WalkR: Byte;
     AnimFrame: Byte;
@@ -81,7 +81,7 @@ type
   Buf32K = array[0..$7FFF] of Byte;
   { Short-lived effect (spark, debris, bubble) in one of 8 slots: position (X column, Y pixel), velocity, animation
     (Anim 0 = slot free; for Motion 1 the sprite number itself), current frame and the motion rule used by UpdateFx:
-    0 plays its animation once, 1 single sprite, 2 rises, 3 drifts and loops, 4 first frame only (NewFx0..NewFx4). }
+    0 plays its animation once, 1 single sprite, 2 rises, 3 drifts and loops, 4 first frame only (SpawnFxOnce..SpawnFxHold). }
   FxRec = record
     X, Y: Integer;
     Vx, Vy: ShortInt;
@@ -93,7 +93,7 @@ type
     reuse DeathSparkL as the last sub-column phase. The variants name Par16..Par1B for single kinds; ParentNo is
     the slot of the actor this one belongs to. }
   ActRec = record
-    Difficulty, Shots, Tint, FxAnim: Byte;
+    Difficulty, Shots, InFront, FxAnim: Byte;
     IntelType: Byte;
     WalkL, WalkR: Byte;
     AnimFrame: Byte;
@@ -400,12 +400,12 @@ var
   U_8DF4: array[$8DF4..$8DF7] of Byte;
   PortraitBank: Pointer;
   BlockMaskOfs: Word;
-  W_8DFE: Word;
+  FirstBlockSeg: Word;
   SavedBlockUsed: array[0..15] of Byte;
   SavedBlockPtr: array[0..15] of Pointer;
   PageBaseOfs: Word;
   VisPageOfs: Word;
-  P_8E54: array[0..292] of Pointer;
+  FrameRowTab: array[0..292] of Pointer;
   FrameData: array[0..292] of Pointer;
   FrameCode: array[0..292] of Pointer;
   GlyphCode: array[0..63] of Pointer;
@@ -507,9 +507,9 @@ var
   KnockedBack: Boolean;
   HitFacing: Boolean;
   HurtTimer: Integer;
-  TrailPos: Word;
-  ExtraShotX: Integer;
-  ExtraShotY: Integer;
+  BirdTrailPos: Word;
+  BirdX: Integer;
+  BirdY: Integer;
   PlayerVy: Integer;
   SongPlaying: Boolean;
   B_E1FF: Byte;
@@ -518,14 +518,14 @@ var
   DeathTimer: Byte;
   InvincibleTime: Word;
   InvincibleWarnSfx: Word;
-  OrbitShield: Integer;
+  BirdState: Integer;
   FlyMode: Word;
   ShieldOneHit: Word;
   ShieldOneHitAnim: Byte;
   U_E20F: Byte;
   SlowMotion: Boolean;
   CamMode: Integer;
-  B_E214: Byte;
+  DebugLevel: Byte;
   U_E215: Byte;
   CheatUsed: Byte;
   U_E217: Byte;
@@ -555,7 +555,7 @@ var
   LoadSegIdx: Word;
   LoadSegOfs: Word;
   LoadSegSel: Word;
-  ExtraShotKind: Byte;
+  BirdShotKind: Byte;
   HeroAnim: Byte;
   HeroAnimTab: array[0..43] of Word;
   HeroAnimSets: array[0..3, 0..43] of Word;
@@ -576,12 +576,12 @@ var
   Crouching: Boolean;
   U_E420: array[$E420..$E421] of Byte;
   EnemyInRange: Boolean;
-  OrbitShotFrame: Word;
+  BirdShotTick: Word;
   HeroHurt: Boolean;
   U_E427: Byte;
   LevelTheme: Byte;
-  B_E429: Byte;
-  B_E42A: Byte;
+  LevelKind: Byte;
+  SkyOrbBlock: Byte;
   U_E42B: Byte;
   Weapon: Byte;
   U_E42D: Byte;
@@ -629,8 +629,8 @@ var
   HeroSpeedY: Integer;
   FlyAnimLeft: Byte;
   FlyAnimRight: Byte;
-  ExtraShotAnimLeft: Byte;
-  ExtraShotAnimRight: Byte;
+  BirdAnimLeft: Byte;
+  BirdAnimRight: Byte;
   B_E474: Byte;
   U_E475: Byte;
   Weapon4Shot: Byte;

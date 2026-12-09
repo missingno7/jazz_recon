@@ -385,7 +385,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "TrailPos",
+   "name": "BirdTrailPos",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1f6",
@@ -425,7 +425,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "OrbitShield",
+   "name": "BirdState",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe208",
@@ -777,7 +777,7 @@
   },
   {
    "unit": "U8",
-   "name": "B_3B8C",
+   "name": "ActorDrawn",
    "storage": "var",
    "type": "Byte",
    "offset": "0x3B8C",
@@ -793,7 +793,7 @@
   },
   {
    "unit": "U8",
-   "name": "ActorTag",
+   "name": "ActorAttr",
    "storage": "var",
    "type": "Byte",
    "offset": "0x3B8E",
@@ -809,7 +809,7 @@
   },
   {
    "unit": "U8",
-   "name": "WalkerSpawnsLeft",
+   "name": "EggsLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DB8",
@@ -817,7 +817,7 @@
   },
   {
    "unit": "U8",
-   "name": "WalkerX",
+   "name": "OwlX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBA",
@@ -825,7 +825,7 @@
   },
   {
    "unit": "U8",
-   "name": "WalkerY",
+   "name": "OwlY",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBC",
@@ -833,7 +833,7 @@
   },
   {
    "unit": "U8",
-   "name": "WalkerDir",
+   "name": "OwlDir",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DBE",
@@ -849,7 +849,7 @@
   },
   {
    "unit": "U8",
-   "name": "WalkerTargetX",
+   "name": "OwlTargetX",
    "storage": "var",
    "type": "Integer",
    "offset": "0x3DCA",
@@ -921,7 +921,7 @@
   },
   {
    "unit": "U6B",
-   "name": "VoicesLoaded",
+   "name": "MenuSfxLoaded",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa5a",
@@ -1164,11 +1164,11 @@
   "U9.CellFree",
   "U9.HurtHero",
   "U9.SpawnActor",
-  "U9.NewFx2",
-  "U9.NewFx1",
-  "U9.NewFx4",
-  "U9.NewFx0",
-  "U9.NewFx3",
+  "U9.SpawnFxRise",
+  "U9.SpawnFxSprite",
+  "U9.SpawnFxHold",
+  "U9.SpawnFxOnce",
+  "U9.SpawnFxLoop",
   "U9.UpdateFx",
   "U9.SpawnSpark",
   "U9.UpdateSparks",
@@ -1193,9 +1193,9 @@
   "U6B.StartSong",
   "U6B.StopSound",
   "U6B.ShutdownSound",
-  "U6B.LoadVoices",
-  "U6B.FreeVoices",
-  "U6B.PlayVoice"
+  "U6B.LoadMenuSfx",
+  "U6B.FreeMenuSfx",
+  "U6B.PlayMenuSfx"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

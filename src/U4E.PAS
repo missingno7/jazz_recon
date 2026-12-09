@@ -18,7 +18,7 @@ type
   TSoundParams = array[0..67] of Byte;   { the 44h-byte parameter block, laid over a TMasiConfig }
 
 const
-  SoundDir: string[80] = '.\';  { directory of the driver files and also of CONFIG.000, saves and high scores
+  ConfigDir: string[80] = '.\';  { directory of the driver files and also of CONFIG.000, saves and high scores
                                  (command line PATH=); the name is misleading }
 
 var
@@ -58,7 +58,7 @@ var
   F: file;
   Hdr: PCardHeader;
 begin
-  Assign(F, SoundDir + 'SOUNDCRD.INF');
+  Assign(F, ConfigDir + 'SOUNDCRD.INF');
   {$I-}
   Reset(F, 1);
   {$I+}
@@ -73,7 +73,7 @@ begin
   BlockRead(F, Name[0], 1);
   BlockRead(F, Name[1], Ord(Name[0]));
   Close(F);
-  CardImage := LoadDosFile(SoundDir + Name, CardBlock, 0, 0);
+  CardImage := LoadDosFile(ConfigDir + Name, CardBlock, 0, 0);
   if CardImage = nil then
   begin
     LoadSoundCard := -2;
@@ -107,7 +107,7 @@ end;
 { Loads MDRV000D.MUS into DOS memory; 0, or -1 when the file is missing. }
 function LoadDriverImage: Integer;
 begin
-  DriverImage := LoadDosFile(SoundDir + 'MDRV000D.MUS', DriverBlock, 0, 0);
+  DriverImage := LoadDosFile(ConfigDir + 'MDRV000D.MUS', DriverBlock, 0, 0);
   if DriverImage = nil then
     LoadDriverImage := -1
   else

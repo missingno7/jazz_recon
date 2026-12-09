@@ -21,27 +21,27 @@ end;
 
 procedure S3503;  { 3:54D5.. }
 begin
-  if FlagB <> 0 then DrvFn08;
+  if FlagB <> 0 then StopSong;
 end;
 
 procedure S355C(I: Integer);  { 6:33AD..33BC }
 begin
-  DrvFn12(Smps[I]);
+  PlaySample(Smps[I]);
 end;
 
 procedure S359D;  { 6:33A3..33AD }
 begin
-  DrvFn15(Hnd[Cur]);
+  StopVoice(Hnd[Cur]);
 end;
 
 procedure S35D4;  { 6:3444..3450 }
 begin
-  DrvFn17(Hnd[Cur], Word(-$7F));
+  SetVoicePan(Hnd[Cur], Word(-$7F));
 end;
 
 procedure S364A;  { 3:53B7..53C5 }
 begin
-  if FlagA <> 0 then DrvFn04;
+  if FlagA <> 0 then PollMusic;
 end;
 
 procedure S365E;  { 6:2D10..2D15 }
@@ -51,17 +51,17 @@ end;
 
 procedure S367B;  { 5:348B..3498 }
 begin
-  if FlagB <> 0 then DrvFn06(VolA);
+  if FlagB <> 0 then SetTempo(VolA);
 end;
 
 procedure S3716;  { 2:62F0 / 62F9..62FF }
 begin
-  if VolB = 0 then DrvFn26(1) else DrvFn26(VolB);
+  if VolB = 0 then SetMusicVolume(1) else SetMusicVolume(VolB);
 end;
 
 procedure S3730;  { 2:6355..6364 }
 begin
-  if VolA = 0 then DrvFn27(1) else DrvFn27(VolA);
+  if VolA = 0 then SetSfxVolume(1) else SetSfxVolume(VolA);
 end;
 
 procedure S374A;

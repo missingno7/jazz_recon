@@ -22,7 +22,7 @@ ROUTINES = [  # name, oracle offset in seg 4, length
 ]
 # far callees outside the unit bound to their oracle ranges (proven by their own proofs)
 CALLEES = [('READBLOCK', 6, 0x3B77, 92), ('OPENFILE', 6, 0x3C20, 100), ('FILLBYTES', 6, 0x269F, 26),
-           ('SETPALETTEBIOS', 6, 0x2BB3, 36), ('DRVFN27', 9, 0x3730, 46), ('SETMODE13', 7, 0x3919, 58),
+           ('SETPALETTEBIOS', 6, 0x2BB3, 36), ('SETSFXVOLUME', 9, 0x3730, 46), ('SETMODE13', 7, 0x3919, 58),
            ('NOSOUND', 9, 0x3A7C, 7)]
 
 

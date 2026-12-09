@@ -73,7 +73,7 @@ const
     (Base: 274; Step: 256; Shift: 8; Phase: 0; Dur: 10),
     (Base: 600; Step: 100; Shift: 8; Phase: 0; Dur: 6),
     (Base: 100; Step: 10; Shift: 8; Phase: 0; Dur: 60));
-{ MusicVolume and SfxVolume are the arguments of DrvFn26 and DrvFn27 (0 is replaced by 1); both range 0..F0h }
+{ MusicVolume and SfxVolume are the arguments of SetMusicVolume and SetSfxVolume (0 is replaced by 1); both range 0..F0h }
 const
   MusicVolume: Byte = $A0;
 const
@@ -89,15 +89,15 @@ const
 const
   SfxLoaded: Boolean = False;     { Sfx holds the level's 32 effects }
 const
-  VoicesLoaded: Boolean = False;  { the two menu samples are loaded }
+  MenuSfxLoaded: Boolean = False;  { the two menu samples are loaded }
 
 var
   Song: TMasiSong;
   Cfg: TMasiConfig;
   Info: PMasiInfo;               { player state record of the driver (GetDriverInfo) }
   CurSong: string[8];            { name of the song block StartPsm looks up ('MAINSONG') }
-  MenuMoveSmp: TMasiSample;      { JUMPA11, PlayVoice(1): cursor movement }
-  MenuSelectSmp: TMasiSample;    { ORB10S, PlayVoice(2): selection }
+  MenuMoveSmp: TMasiSample;      { JUMPA11, PlayMenuSfx(1): cursor movement }
+  MenuSelectSmp: TMasiSample;    { ORB10S, PlayMenuSfx(2): selection }
   Sfx: array[1..32] of TMasiSample;
   Handles: array[0..32] of Word; { voice handle per slot (only 0..3 are used), FFFFh = free }
   LoadResult: Integer;           { last LoadPsm / LoadSfxFile result }
@@ -128,9 +128,9 @@ procedure LoadSfx;
 procedure StartSong;
 procedure StopSound;
 procedure ShutdownSound;
-procedure LoadVoices;
-procedure FreeVoices;
-procedure PlayVoice(N: Word);
+procedure LoadMenuSfx;
+procedure FreeMenuSfx;
+procedure PlayMenuSfx(N: Word);
 
 implementation
 
@@ -503,13 +503,13 @@ begin
   begin
     Inc(NextVoice);
     if NextVoice > 3 then NextVoice := 0;
-    DrvFn15(Handles[NextVoice]);
-    Handles[NextVoice] := DrvFn12(Sfx[N]);
+    StopVoice(Handles[NextVoice]);
+    Handles[NextVoice] := PlaySample(Sfx[N]);
   end;
 end;
 
 { PlaySfx with a stereo position. Pan is the effect's horizontal position relative to the left edge of the view in
-  the units of ActX - ScrollCol: 29h is the screen centre, and the driver pan (DrvFn17, -7Fh..7Fh) is (Pan - 29h) * 3
+  the units of ActX - ScrollCol: 29h is the screen centre, and the driver pan (SetVoicePan, -7Fh..7Fh) is (Pan - 29h) * 3
   clamped, so positions below 0 / above 52h are fully left / right. Numbers above 32 are ignored. }
 procedure PlaySfxPan(N: Word; Pan: Integer);
 var
@@ -522,18 +522,18 @@ begin
   begin
     Inc(NextVoice);
     if NextVoice > 3 then NextVoice := 0;
-    DrvFn15(Handles[NextVoice]);
-    Handles[NextVoice] := DrvFn12(Sfx[N]);
+    StopVoice(Handles[NextVoice]);
+    Handles[NextVoice] := PlaySample(Sfx[N]);
     if Pan < 0 then
-      DrvFn17(Handles[NextVoice], -$7F)
+      SetVoicePan(Handles[NextVoice], -$7F)
     else if Pan > $52 then
-      DrvFn17(Handles[NextVoice], $7F)
+      SetVoicePan(Handles[NextVoice], $7F)
     else
-      DrvFn17(Handles[NextVoice], (Pan - $29) * 3);
+      SetVoicePan(Handles[NextVoice], (Pan - $29) * 3);
   end;
 end;
 
-{ Stops the effect voices and frees the 32 samples of the level (the menu samples are separate: FreeVoices). }
+{ Stops the effect voices and frees the 32 samples of the level (the menu samples are separate: FreeMenuSfx). }
 procedure FreeSfx;
 var
   I: Integer;
@@ -541,7 +541,7 @@ begin
   if SoundReady and SfxLoaded then
   begin
     for I := 0 to VoiceCount - 1 do
-      if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
+      if Handles[I] <> $FFFF then StopVoice(Handles[I]);
     for I := 1 to $20 do
     begin
       if Sfx[I].Name[0] <> #$FF then FreeSample(Sfx[I]);
@@ -557,7 +557,7 @@ procedure FreeSong;
 begin
   if SoundReady and SongLoaded then
   begin
-    DrvFn08;
+    StopSong;
     FreePsm(Song);
     SongLoaded := False;
   end;
@@ -614,7 +614,7 @@ begin
 end;
 
 { Starts the loaded song: sets the mixer for the menu song or the game, then StartPsm of the song block 'MAINSONG', the
-  normal and fast tempo bytes (SongSpeed[0] = 7Dh = 125, [2] = A0h = 160; DrvFn06 switches between them for the speed
+  normal and fast tempo bytes (SongSpeed[0] = 7Dh = 125, [2] = A0h = 160; SetTempo switches between them for the speed
   boost) and the music volume; also sets the effect volume. Volumes of 0 are passed as 1. }
 procedure StartSong;
 begin
@@ -631,14 +631,14 @@ begin
       SongSpeed[0] := $7D;
       SongSpeed[2] := $A0;
       if MusicVolume <= 0 then
-        DrvFn26(1)
+        SetMusicVolume(1)
       else
-        DrvFn26(MusicVolume);
+        SetMusicVolume(MusicVolume);
     end;
     if SfxVolume <= 0 then
-      DrvFn27(1)
+      SetSfxVolume(1)
     else
-      DrvFn27(SfxVolume);
+      SetSfxVolume(SfxVolume);
     NextVoice := 0;
   end;
 end;
@@ -652,10 +652,10 @@ begin
     NoSound
   else if SoundReady then
   begin
-    if SongLoaded then DrvFn08;
+    if SongLoaded then StopSong;
     if SfxLoaded then
       for I := 0 to VoiceCount - 1 do
-        if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
+        if Handles[I] <> $FFFF then StopVoice(Handles[I]);
     DrvFn28;
   end;
 end;
@@ -665,7 +665,7 @@ procedure ShutdownSound;
 begin
   if SoundReady then
   begin
-    FreeVoices;
+    FreeMenuSfx;
     FreeSong;
     FreeSfx;
     UnloadDriver;
@@ -674,48 +674,48 @@ begin
 end;
 
 { Loads the two menu feedback samples (JUMPA11 at 13000 Hz, ORB10S at 10000 Hz) from the archive; once per run. }
-procedure LoadVoices;
+procedure LoadMenuSfx;
 begin
-  if SoundReady and not VoicesLoaded then
+  if SoundReady and not MenuSfxLoaded then
   begin
     LoadSfxFile('JUMPA11', MenuMoveSmp, $10, 7, $40, 13000);
     LoadSfxFile('ORB10S', MenuSelectSmp, $10, 7, $40, 10000);
-    VoicesLoaded := True;
+    MenuSfxLoaded := True;
     NextVoice := 0;
     FillChar(Handles, SizeOf(Handles), $FF);
   end;
 end;
 
 { Stops the voices and frees the two menu samples. }
-procedure FreeVoices;
+procedure FreeMenuSfx;
 var
   I: Integer;
 begin
-  if SoundReady and VoicesLoaded then
+  if SoundReady and MenuSfxLoaded then
   begin
     for I := 0 to VoiceCount - 1 do
-      if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
+      if Handles[I] <> $FFFF then StopVoice(Handles[I]);
     DrvFn28;
     FreeSample(MenuSelectSmp);
     FreeSample(MenuMoveSmp);
-    VoicesLoaded := False;
+    MenuSfxLoaded := False;
   end;
 end;
 
 { Plays a menu sound: 1 = cursor movement (JUMPA11), 2 = selection (ORB10S); other values are ignored. Uses the same voice
   slots as the effects. }
-procedure PlayVoice(N: Word);
+procedure PlayMenuSfx(N: Word);
 begin
   if (N <> 1) and (N <> 2) then Exit;
-  if SoundReady and VoicesLoaded then
+  if SoundReady and MenuSfxLoaded then
   begin
     Inc(NextVoice);
     if NextVoice > 3 then NextVoice := 0;
-    if Handles[NextVoice] <> $FFFF then DrvFn15(Handles[NextVoice]);
+    if Handles[NextVoice] <> $FFFF then StopVoice(Handles[NextVoice]);
     if N = 1 then
-      Handles[NextVoice] := DrvFn12(MenuMoveSmp)
+      Handles[NextVoice] := PlaySample(MenuMoveSmp)
     else
-      Handles[NextVoice] := DrvFn12(MenuSelectSmp);
+      Handles[NextVoice] := PlaySample(MenuSelectSmp);
   end;
 end;
 

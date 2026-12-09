@@ -142,7 +142,7 @@
       "source": "src/U6B.PAS"
     },
     {
-      "name": "U6B.LoadVoices",
+      "name": "U6B.LoadMenuSfx",
       "oracle": "6:389D",
       "length": 106,
       "class": "STRICT EXACT",
@@ -150,7 +150,7 @@
       "source": "src/U6B.PAS"
     },
     {
-      "name": "U6B.FreeVoices",
+      "name": "U6B.FreeMenuSfx",
       "oracle": "6:3907",
       "length": 106,
       "class": "STRICT EXACT",
@@ -158,7 +158,7 @@
       "source": "src/U6B.PAS"
     },
     {
-      "name": "U6B.PlayVoice",
+      "name": "U6B.PlayMenuSfx",
       "oracle": "6:3971",
       "length": 127,
       "class": "STRICT EXACT",

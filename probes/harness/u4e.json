@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U4E placed at 4:3D24 (typed const SoundDir at DS:0A5C, vars 78A8-78C1). MASI (src/MASI.PAS + object) is linked as a dependency; System/Crt stock.",
+ "comment": "Jazz unit U4E placed at 4:3D24 (typed const ConfigDir at DS:0A5C, vars 78A8-78C1). MASI (src/MASI.PAS + object) is linked as a dependency; System/Crt stock.",
  "unit": "U4E",
  "sources": [
   "src/U4E.PAS",
@@ -29,7 +29,7 @@
  "data": [
   {
    "unit": "U4E",
-   "name": "SoundDir",
+   "name": "ConfigDir",
    "storage": "const",
    "type": "string[80]",
    "offset": "0x0A5C",

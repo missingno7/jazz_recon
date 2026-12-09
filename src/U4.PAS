@@ -601,9 +601,9 @@ begin
   begin
     SetVoicesGame;
     if SfxVolume <= 0 then
-      DrvFn27(1)
+      SetSfxVolume(1)
     else
-      DrvFn27(SfxVolume);
+      SetSfxVolume(SfxVolume);
     NextVoice := 0;
     SongPlaying := True;
     Saved := Longint(Sfx[9].PlayRate);

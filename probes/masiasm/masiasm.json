@@ -15,7 +15,7 @@
   ],
   "data": [],
   "retain": [
-    "MasiObj.DrvFn01"
+    "MasiObj.ShutdownDriver"
   ],
   "statements": [],
   "main_attributes": "discardable",

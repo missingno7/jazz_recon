@@ -23,7 +23,7 @@ SPEC = 'probes/harness/u1a.json'
 ASM = 'src/MASIASM.ASM'
 ASM2 = 'src/U6_0994.ASM'
 ROUTINES = [  # name, oracle offset in seg 1 (literal pool included), length
-    ('SavePlanes', 0x0053, 0x66), ('RestorePlanes', 0x00B9, 0x66), ('SetSplitScreen', 0x011F, 0x6D),
+    ('SaveSpriteVideo', 0x0053, 0x66), ('RestoreSpriteVideo', 0x00B9, 0x66), ('SetSplitScreen', 0x011F, 0x6D),
     ('LoadSprites', 0x018C, 0x11CD), ('LoadLevel', 0x1359, 0x5F2), ('LoadPanel', 0x194B, 0x65),
     ('LoadBlocks', 0x19B0, 0x278), ('IsVGA', 0x1C28, 0x3C), ('JazzExit', 0x1C64, 0xFA), ('HeapFunc', 0x1D5E, 0x1E),
     ('LoadWorld', 0x1D7C, 0x22B), ('ResetPlayer', 0x1FA7, 0x5F), ('InitJazz', 0x2006, 0xECD),
@@ -39,7 +39,7 @@ FOREIGN = [  # map public, oracle range start, oracle entry, length (ranges prov
     ('STOPTIMER', '1:3F02', 0x3F02, 0x2E), ('FILEEXIST', '6:3C84', 0x3C84, 0x53), ('STARTTIMER', '1:3E82', 0x3E82, 0x80), ('SHUTDOWNSOUND', '6:3878', 0x3878, 0x25),
     ('FATAL', '6:3A34', 0x3A7C, 0x106), ('READBLOCK', '6:3B77', 0x3B77, 0x5C), ('SEEKPOS', '6:3BD3', 0x3BD3, 0x4D),
     ('OPENFILE', '6:3C20', 0x3C20, 0x64),
-    ('COMPILESPRITEA', '4:00A9', 0x00A9, 0x1DA), ('COMPILESPRITEB', '4:0283', 0x0284, 0x14D),
+    ('COMPILELATCHSPRITE', '4:00A9', 0x00A9, 0x1DA), ('COMPILESTORESPRITE', '4:0283', 0x0284, 0x14D),
     ('COMPILEBITMAP', '4:03D0', 0x03D0, 0x143),
     ('STOPSOUND', '6:380D', 0x380D, 0x6B), ('FREESFX', '6:3490', 0x3490, 0x9F), ('FREESONG', '6:352F', 0x352F, 0x27),
     ('LOADSONG', '6:3556', 0x3562, 0x140), ('LOADSFX', '6:3696', 0x3696, 0xC0), ('GetDriverMode', '9:31E9', 0x3380, 0x576),

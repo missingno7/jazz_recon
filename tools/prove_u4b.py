@@ -50,7 +50,7 @@ def main():
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
     # landed callees (each proven in its own ledger area) and stock Crt/Dos routines, bound range by range
     for pub, oseg, ooff, n in (
-            ('SELECTALLPLANES', 6, 0x266B, 8), ('SETWRITEMODE0', 6, 0x2673, 8), ('SETWRITEMODE1', 6, 0x267B, 8),
+            ('SELECTALLPLANES', 6, 0x266B, 8), ('SETLATCHCOPYMODE', 6, 0x2673, 8), ('SETCPUWRITEMODE', 6, 0x267B, 8),
             ('WAITRETRACE', 6, 0x23DB, 14), ('FILLBYTES', 6, 0x269F, 26), ('FILEEXIST', 6, 0x3C84, 83),
             ('POLLJOYSTICK', 7, 0x3702, 153), ('WAITKEY', 7, 0x3250, 78), ('VOLUMEKEYS', 7, 0x33BE, 325), ('BUTTONSCHANGED', 7, 0x37B6, 185),
             ('NOSOUND', 9, 0x3A7C, 7), ('KEYPRESSED', 9, 0x3A83, 18), ('READKEY', 9, 0x3A95, 34)):

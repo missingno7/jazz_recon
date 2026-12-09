@@ -36,7 +36,7 @@
    "unit": "MASI",
    "routines": [
     {
-     "declaration": "procedure DrvFn04",
+     "declaration": "procedure PollMusic",
      "body": ""
     }
    ]
@@ -68,7 +68,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripColOfs",
+   "name": "StripBlockX",
    "storage": "var",
    "type": "Word",
    "offset": "0x369e",
@@ -76,7 +76,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripCellRow",
+   "name": "StripMapCol",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a0",
@@ -84,7 +84,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripLineOfs",
+   "name": "StripPixelOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a2",
@@ -92,7 +92,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripCellCol",
+   "name": "StripMapRowOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a4",
@@ -100,7 +100,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripPlane",
+   "name": "StripPass",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a6",
@@ -116,7 +116,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripRun",
+   "name": "StripShadeRow",
    "storage": "var",
    "type": "Word",
    "offset": "0x36aa",
@@ -124,7 +124,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripCount",
+   "name": "StripWaterRows",
    "storage": "var",
    "type": "Word",
    "offset": "0x36ac",
@@ -132,7 +132,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripCountInit",
+   "name": "StripWaterStart",
    "storage": "var",
    "type": "Word",
    "offset": "0x36ae",
@@ -140,7 +140,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "StripRowsLeft",
+   "name": "StripLeft",
    "storage": "var",
    "type": "Byte",
    "offset": "0x36b0",
@@ -196,7 +196,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalA",
+   "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x5cf8",
@@ -204,7 +204,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalPtr",
+   "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62f8",
@@ -212,7 +212,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeFrom",
+   "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62fc",
@@ -220,7 +220,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeTo",
+   "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6300",
@@ -228,7 +228,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Ptr6304",
+   "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6304",
@@ -596,7 +596,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_8DFE",
+   "name": "FirstBlockSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x8dfe",
@@ -684,7 +684,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "BlockPal",
+   "name": "SkyPal",
    "storage": "var",
    "type": "array[0..2] of PaletteType",
    "offset": "0x487c",
@@ -692,7 +692,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Pal517C",
+   "name": "BasePal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x517c",
@@ -700,7 +700,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Pal547C",
+   "name": "CyclePal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x547c",
@@ -710,22 +710,22 @@
  "retain": [
   "U6_0994.AnimateLevelPalette",
   "U6_0994.RedrawBackground",
-  "U6_0994.RightStripB",
-  "U6_0994.LeftStripB",
-  "U6_0994.TopStripB",
-  "U6_0994.BottomStripB",
-  "U6_0994.RightStripA",
-  "U6_0994.LeftStripA",
-  "U6_0994.TopStripA",
-  "U6_0994.BottomStripA",
-  "U6_0994.RightStripC",
-  "U6_0994.LeftStripC",
-  "U6_0994.TopStripC",
-  "U6_0994.BottomStripC",
-  "U6_0994.RightStripD",
-  "U6_0994.LeftStripD",
-  "U6_0994.TopStripD",
-  "U6_0994.BottomStripD",
+  "U6_0994.RightStripDark",
+  "U6_0994.LeftStripDark",
+  "U6_0994.TopStripDark",
+  "U6_0994.BottomStripDark",
+  "U6_0994.RightStripPlain",
+  "U6_0994.LeftStripPlain",
+  "U6_0994.TopStripPlain",
+  "U6_0994.BottomStripPlain",
+  "U6_0994.RightStripGradient",
+  "U6_0994.LeftStripGradient",
+  "U6_0994.TopStripGradient",
+  "U6_0994.BottomStripGradient",
+  "U6_0994.RightStripWater",
+  "U6_0994.LeftStripWater",
+  "U6_0994.TopStripWater",
+  "U6_0994.BottomStripWater",
   "U6A.SkipRleChunk",
   "U6A.ReadRleChunk",
   "U6A.BlitToPlanes",
@@ -735,8 +735,8 @@
   "U6_2CB1.CircleWipe",
   "U6_2CB1.ScrollClear",
   "U6_2CB1.SelectAllPlanes",
-  "U6_2CB1.SetWriteMode0",
-  "U6_2CB1.SetWriteMode1",
+  "U6_2CB1.SetLatchCopyMode",
+  "U6_2CB1.SetCpuWriteMode",
   "U6_2CB1.MoveBytes",
   "U6_2CB1.FillBytes",
   "U6_2CB1.SetBorderColor",

@@ -6,7 +6,7 @@
   ],
   "entries": [
     {
-      "name": "U1A.SavePlanes",
+      "name": "U1A.SaveSpriteVideo",
       "oracle": "1:0053",
       "length": 102,
       "class": "STRICT EXACT",
@@ -14,7 +14,7 @@
       "source": "src/U1A.PAS"
     },
     {
-      "name": "U1A.RestorePlanes",
+      "name": "U1A.RestoreSpriteVideo",
       "oracle": "1:00B9",
       "length": 102,
       "class": "STRICT EXACT",

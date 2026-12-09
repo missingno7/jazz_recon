@@ -30,7 +30,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.NewFx2",
+      "name": "U9.SpawnFxRise",
       "oracle": "9:02A4",
       "length": 79,
       "class": "STRICT EXACT",
@@ -38,7 +38,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.NewFx1",
+      "name": "U9.SpawnFxSprite",
       "oracle": "9:02F3",
       "length": 88,
       "class": "STRICT EXACT",
@@ -46,7 +46,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.NewFx4",
+      "name": "U9.SpawnFxHold",
       "oracle": "9:034B",
       "length": 91,
       "class": "STRICT EXACT",
@@ -54,7 +54,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.NewFx0",
+      "name": "U9.SpawnFxOnce",
       "oracle": "9:03A6",
       "length": 91,
       "class": "STRICT EXACT",
@@ -62,7 +62,7 @@
       "source": "src/U9.PAS"
     },
     {
-      "name": "U9.NewFx3",
+      "name": "U9.SpawnFxLoop",
       "oracle": "9:0401",
       "length": 91,
       "class": "STRICT EXACT",

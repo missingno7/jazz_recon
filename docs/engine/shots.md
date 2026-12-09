@@ -14,7 +14,7 @@ flips every frame (page flip).
 Per entry k = 0..3: Spr (0 = unused), VelX (columns/frame), VelY (pixels/frame), Mode; then HitAnim, HitSfx, Pattern, FireSfx.
 The level loader (U1A, asm after LoadLevel) rewrites Mode: a value other than 4 becomes `(g and 3) shl 6`, so Tag class
 bits = the file's "gravity" 0..3 (PROVEN). Weapon k (0..3) fires type k, weapon 4 the level-header type Weapon4Shot, the
-orbit shield ExtraShotKind; enemies use their event's FireType (PROVEN, U5 FireShot calls). The four shipped level files
+bird companion `BirdShotKind`; enemies use their event's FireType (PROVEN, U5 FireShot calls). The four shipped level files
 carry the same 12 non-empty types: 0 two-way straight (Spr 41, Vx +-1), 1 (42/51, +-2), 2 four diagonal shots, 3 bouncer
 (Pattern 4, Mode 1, Vy -3), 5 three entries (sprites 66, 67, 68; Mode 2 on the first), 6 arcing four-way (Pattern 1, Mode 1, Vy -8/-7), 7 falling debris
 (Pattern 2), 8 (44/45), 29, 30 spread (Mode 1), 31 Mode 3, Vx 20. Designer labels (ORIG, level name block) by index: 0 blaster,
@@ -57,11 +57,11 @@ hit that does not kill uses `ShotTypes[IntelType and $1F]` of the actor, not the
 New effects claim the first slot with Anim = 0 (silently none when full). All five move every frame; frame advance differs by parity.
 | Motion (spawn) | Vy rule | Animation | Freed |
 |---|---|---|---|
-| 0 (NewFx0) | + GravityTick, max 6 | advances on FrameParity <> 0, plays once | end of animation, or below view |
-| 1 (NewFx1) | + 1, max 6 | Anim is a sprite number; draw attr $80 only on even frames | below view |
-| 2 (NewFx2) | Y -= Vy, Vy + GravityTick to 6 (accelerating up) | advances on odd frames | above view |
-| 3 (NewFx3) | + GravityTick to 4 on odd frames only | advances every frame, loops | below view |
-| 4 (NewFx4) | + 1, max 6 | frame 0 only | below view |
+| 0 (SpawnFxOnce) | + GravityTick, max 6 | advances on FrameParity <> 0, plays once | end of animation, or below view |
+| 1 (SpawnFxSprite) | + 1, max 6 | Anim is a sprite number; draw attr $80 only on even frames | below view |
+| 2 (SpawnFxRise) | Y -= Vy, Vy + GravityTick to 6 (accelerating up) | advances on odd frames | above view |
+| 3 (SpawnFxLoop) | + GravityTick to 4 on odd frames only | advances every frame, loops | below view |
+| 4 (SpawnFxHold) | + 1, max 6 | frame 0 only | below view |
 Sparks (SpawnSpark): fixed world position, 16 entries, one animation each, advance on FrameParity <> 0; with bit 7 of the
 animation (death sparks from events) it is instead a burst of six Motion-0 particles. Foreground-flagged sparks are queued only on odd frames.
 
@@ -73,15 +73,14 @@ the hero's box (SetAnimBox) is the sprite rectangle shrunk by one column each si
 ## Sprite drawing (U5 RenderFrame/DrawEntry with U4A, U6A)
 FrameInfo: 0 plain data of Size bytes (not compiled); 1 four lane copies (one per plane, lane = Rows x Cols + 1 bytes); 3 font glyphs; >= $BB08 the sprite is in off-screen
 video memory at that address with a 4-pixel-group plane-mask bitmap in FrameData (PROVEN, U1A). At level load each such frame is compiled
-to a 286 routine: type >= $BB08 by CompileSpriteA (a table of MOVSB latch copies grouped by plane mask; needs write mode 1), types 1 and 3
-by CompileSpriteB (immediate `mov [si+d], pixel` stores per plane, rotating the map mask and carrying into DI), glyphs and bonus
+to a 286 routine: type >= $BB08 by CompileLatchSprite (a table of MOVSB latch copies grouped by plane mask; needs write mode 1), types 1 and 3
+by CompileStoreSprite (immediate `mov [si+d], pixel` stores per plane, rotating the map mask and carrying into DI), glyphs and bonus
 bitmaps by CompileBitmap (same output form from a chunky bitmap, Key = transparent). Code size and structure PROVEN from the emitted
 opcodes; the latch-copy intent is STRONG (GC register values). Compiled code cannot clip: DrawEntry calls it only when X >= -2, Wd + X < ClipRight + 2, Y >= 0 and Ht + Y < $B3,
 else Pascal/asm loops with clipping. Per frame (PROVEN): restore last frame's span rectangles of this page,
 build spans (clipped sprite boxes), draw entries with Attr bit 7 clear in queue order, then those with bit 7 set, DrawSpanTiles redraws
 foreground tiles over the bit-7-clear sprites, overlay entries (text) last. Attr bits 0..6 <> 0 draw a silhouette in that colour (hit flash).
-`SetWriteMode0/1` in U6_2CB1 are named opposite to the register: SetWriteMode0 writes GC mode $59 (write mode 1), SetWriteMode1 $40
-(write mode 0) (PROVEN by the constants).
+U6_2CB1 switches the write mode: `SetLatchCopyMode` = GC register 5 := $59 (mode 1), `SetCpuWriteMode` = $40 (mode 0).
 ScaleBitmap: nearest neighbour with 16.16 steps, source rows 320 bytes, destination rows 128 bytes zero-padded. BlitToPlanes: plane p gets
 pixels X1+p, X1+p+4, ... with a packed pitch equal to the plane width. RLE chunks: word stored size, then codes 1..127 literal run,
 128..255 repeat next byte (n - 128) times, 0 end after one literal byte; the data passes through ScratchSeg:0.
@@ -94,4 +93,4 @@ pixels X1+p, X1+p+4, ... with a packed pitch equal to the plane width. RLE chunk
 - SpawnSpark scans index 16 when all 16 entries are busy (SparkAnim[16] is SparkFrame[0]; a write reaches the low byte of FrameOffCount):
   PROVEN code, effect only when the list is full.
 - ShotAim divides by VelY[k] (a zero VelY with a sprite is a runtime error 200); QueueAnim has no DrawQueue bound check.
-- NewFx2 leaves Vx untouched; FxSprite alternates its draw attribute with FrameParity (see table).
+- SpawnFxRise leaves Vx untouched; FxSprite alternates its draw attribute with FrameParity (see table).

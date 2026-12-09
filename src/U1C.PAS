@@ -37,7 +37,7 @@ var
   Dummy: Integer; { keeps frame size }
 begin
   Inc(Ticks);
-  if SoundReady and SongPlaying then DrvFn04;
+  if SoundReady and SongPlaying then PollMusic;
   Dec(SubSecond);
   if SubSecond <= 0 then
   begin

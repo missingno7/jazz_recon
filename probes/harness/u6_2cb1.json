@@ -32,7 +32,7 @@
    "unit": "MASI",
    "routines": [
     {
-     "declaration": "procedure DrvFn04",
+     "declaration": "procedure PollMusic",
      "body": ""
     }
    ]
@@ -102,7 +102,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalA",
+   "name": "CurPal",
    "storage": "var",
    "type": "PaletteType",
    "offset": "0x5cf8",
@@ -110,7 +110,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "PalPtr",
+   "name": "CurPalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62f8",
@@ -118,7 +118,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeFrom",
+   "name": "FadeTarget",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x62fc",
@@ -126,7 +126,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "FadeTo",
+   "name": "FadeStart",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6300",
@@ -134,7 +134,7 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Ptr6304",
+   "name": "FadePalPtr",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x6304",
@@ -244,8 +244,8 @@
   "U6_2CB1.CircleWipe",
   "U6_2CB1.ScrollClear",
   "U6_2CB1.SelectAllPlanes",
-  "U6_2CB1.SetWriteMode0",
-  "U6_2CB1.SetWriteMode1",
+  "U6_2CB1.SetLatchCopyMode",
+  "U6_2CB1.SetCpuWriteMode",
   "U6_2CB1.MoveBytes",
   "U6_2CB1.FillBytes",
   "U6_2CB1.SetBorderColor",

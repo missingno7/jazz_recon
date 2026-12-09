@@ -28,11 +28,11 @@ endm
 	codeseg
 	assume	ds:@code
 
-	public	SetCodeAlias, DeltaDecode, DriverSetup, DrvFn01
+	public	SetCodeAlias, DeltaDecode, DriverSetup, ShutdownDriver
 	public	GetDriverMode, GetDriverResult2, GetVersion, GetDriverInfo, GetDriverEntry, GetVoiceRec, StartPsm
-	public	DrvFn08, DrvFn09, DrvFn10, DrvFn18, DrvFn12, DrvFn13, DrvFn15, DrvFn16
-	public	DrvFn17, DrvFn19, DrvFn20, DrvFn02, DrvFn03, DrvFn04, DrvFn05, DrvFn06
-	public	DrvFn21, DrvFn22, DrvFn23, DrvFn24, DrvFn25, DrvFn26, DrvFn27, DrvFn28
+	public	StopSong, DrvFn09, DrvFn10, UploadSample, PlaySample, DrvFn13, StopVoice, DrvFn16
+	public	SetVoicePan, DrvFn19, DrvFn20, DrvFn02, DrvFn03, PollMusic, DrvFn05, SetTempo
+	public	DrvFn21, DrvFn22, AllocCardMem, FreeCardMem, DrvFn25, SetMusicVolume, SetSfxVolume, DrvFn28
 	public	GetDriverStatus
 
 MasiBanner	db	"Generic MASI Interface Routines v1.14a",0
@@ -148,13 +148,13 @@ proc	DriverSetup
 endp	DriverSetup
 
 ; Card function 1: shuts the hardware driver down.
-proc	DrvFn01
+proc	ShutdownDriver
 	uses	ds
 	CodeDS
 	mov	bx,1
 	call	[CardEntry]
 	ret
-endp	DrvFn01
+endp	ShutdownDriver
 
 ; GetDriverMode: Word - card class: 0 PC speaker, 1 DMA digital card (Sound Blaster, Pro Audio Spectrum), 2 Gravis Ultrasound.
 proc	GetDriverMode
@@ -295,13 +295,13 @@ proc	StartPsm
 endp	StartPsm
 
 ; Card function 8: stops the song.
-proc	DrvFn08
+proc	StopSong
 	uses	ds
 	CodeDS
 	mov	bx,8
 	call	[CardEntry]
 	ret
-endp	DrvFn08
+endp	StopSong
 
 ; Card function 9 (unused by Jazz): AX := A.
 proc	DrvFn09
@@ -324,7 +324,7 @@ proc	DrvFn10
 endp	DrvFn10
 
 ; Card function 18 (A = sample record, B = sample data): hands a loaded sample to the card (EAX = B, ECX = A).
-proc	DrvFn18
+proc	UploadSample
 	arg	A:dword, B:dword
 	uses	ds
 	CodeDS
@@ -333,10 +333,10 @@ proc	DrvFn18
 	mov	bx,18
 	call	[CardEntry]
 	ret
-endp	DrvFn18
+endp	UploadSample
 
 ; Card function 12: starts playing the sample record A (ECX) once; returns the voice handle (AL).
-proc	DrvFn12
+proc	PlaySample
 	arg	A:dword
 	uses	ds
 	CodeDS
@@ -347,7 +347,7 @@ proc	DrvFn12
 	call	[CardEntry]
 	xor	ah,ah
 	ret
-endp	DrvFn12
+endp	PlaySample
 
 ; Card function 13 (unused by Jazz).
 proc	DrvFn13
@@ -362,7 +362,7 @@ proc	DrvFn13
 endp	DrvFn13
 
 ; Card function 15: stops the voice with handle A (AX).
-proc	DrvFn15
+proc	StopVoice
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -370,7 +370,7 @@ proc	DrvFn15
 	mov	bx,15
 	call	[CardEntry]
 	ret
-endp	DrvFn15
+endp	StopVoice
 
 ; Card function 16 (unused by Jazz).
 proc	DrvFn16
@@ -385,7 +385,7 @@ proc	DrvFn16
 endp	DrvFn16
 
 ; Card function 17: sets voice A (AX) stereo position B (CX, -127 .. +127, presumably left to right).
-proc	DrvFn17
+proc	SetVoicePan
 	arg	A:word, B:word
 	uses	ds
 	CodeDS
@@ -394,7 +394,7 @@ proc	DrvFn17
 	mov	bx,17
 	call	[CardEntry]
 	ret
-endp	DrvFn17
+endp	SetVoicePan
 
 ; Card function 19 (unused by Jazz), returns AL.
 proc	DrvFn19
@@ -439,7 +439,7 @@ proc	DrvFn03
 endp	DrvFn03
 
 ; Card function 4 (timer tick): advances the song; called from the INT 8 handler and from long waits. All registers are kept.
-proc	DrvFn04
+proc	PollMusic
 	uses	ds
 	CodeDS
 	pushad
@@ -447,7 +447,7 @@ proc	DrvFn04
 	call	[CardEntry]
 	popad
 	ret
-endp	DrvFn04
+endp	PollMusic
 
 ; Card function 5(A: AX, B: CX): voice setup, see SetVoicesGame/SetVoicesMenu (A = voice count, B = C0h).
 proc	DrvFn05
@@ -462,7 +462,7 @@ proc	DrvFn05
 endp	DrvFn05
 
 ; Card function 6: sets the song tempo to A (AX; 7Dh = 125 normal, A0h = 160 fast).
-proc	DrvFn06
+proc	SetTempo
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -470,7 +470,7 @@ proc	DrvFn06
 	mov	bx,6
 	call	[CardEntry]
 	ret
-endp	DrvFn06
+endp	SetTempo
 
 ; Card function 21: called once at the end of InitDriver.
 proc	DrvFn21
@@ -494,7 +494,7 @@ proc	DrvFn22
 endp	DrvFn22
 
 ; Card function 23(Len: Longint): allocates Len bytes of card memory; returns the handle, -1 when out of memory.
-proc	DrvFn23
+proc	AllocCardMem
 	arg	A:dword
 	uses	ds
 	CodeDS
@@ -504,10 +504,10 @@ proc	DrvFn23
 	mov	edx,eax
 	shr	edx,16
 	ret
-endp	DrvFn23
+endp	AllocCardMem
 
 ; Card function 24(Handle, Len: Longint): releases card memory.
-proc	DrvFn24
+proc	FreeCardMem
 	arg	A:dword, B:dword
 	uses	ds
 	CodeDS
@@ -516,7 +516,7 @@ proc	DrvFn24
 	mov	bx,24
 	call	[CardEntry]
 	ret
-endp	DrvFn24
+endp	FreeCardMem
 
 ; Card function 25 (unused by Jazz): returns a Longint (CX).
 proc	DrvFn25
@@ -531,7 +531,7 @@ proc	DrvFn25
 endp	DrvFn25
 
 ; Card function 26: music volume A (AX, 1..F0h).
-proc	DrvFn26
+proc	SetMusicVolume
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -539,10 +539,10 @@ proc	DrvFn26
 	mov	bx,26
 	call	[CardEntry]
 	ret
-endp	DrvFn26
+endp	SetMusicVolume
 
 ; Card function 27: sound effect volume A (AX, 1..F0h).
-proc	DrvFn27
+proc	SetSfxVolume
 	arg	A:word
 	uses	ds
 	CodeDS
@@ -550,7 +550,7 @@ proc	DrvFn27
 	mov	bx,27
 	call	[CardEntry]
 	ret
-endp	DrvFn27
+endp	SetSfxVolume
 
 ; Card function 28: called after the song and the voices were stopped (HYPOTHESIS: resets the card to silence).
 proc	DrvFn28

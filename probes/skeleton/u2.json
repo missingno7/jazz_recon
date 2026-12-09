@@ -1002,7 +1002,7 @@
    },
    {
     "unit": "U6B",
-    "name": "VoicesLoaded",
+    "name": "MenuSfxLoaded",
     "storage": "const",
     "type": "Boolean",
     "offset": "0x0A5A",
@@ -1178,7 +1178,7 @@
    },
    {
     "unit": "U4E",
-    "name": "SoundDir",
+    "name": "ConfigDir",
     "storage": "const",
     "type": "string[80]",
     "offset": "0x0A5C",
@@ -1518,7 +1518,7 @@
     ],
     "routines": [
      {
-      "declaration": "procedure LoadVoices",
+      "declaration": "procedure LoadMenuSfx",
       "body": ""
      },
      {
@@ -1526,7 +1526,7 @@
       "body": ""
      },
      {
-      "declaration": "procedure PlayVoice(N: Word)",
+      "declaration": "procedure PlayMenuSfx(N: Word)",
       "body": ""
      },
      {
@@ -1546,7 +1546,7 @@
       "body": ""
      },
      {
-      "declaration": "procedure FreeVoices",
+      "declaration": "procedure FreeMenuSfx",
       "body": ""
      }
     ],
@@ -1665,7 +1665,7 @@
    "length": 32
   },
   {
-   "public": "SetWriteMode1",
+   "public": "SetCpuWriteMode",
    "oracle": "6:267B",
    "length": 8
   },

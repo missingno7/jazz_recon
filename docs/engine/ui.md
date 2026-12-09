@@ -35,7 +35,7 @@ is redrawn. `MENU.000` holds both menu variants; the holiday one is chosen by th
 Dialog text goes through U7A `DrawText` with `TextAdd` 8 as the highlight (palette shift); in-game boxes (U4B) draw
 glyph routines straight into the mode X page.
 
-## Files written by the game (all in `SoundDir`, the directory of CONFIG; default current)
+## Files written by the game (all in `ConfigDir`, the directory of CONFIG; default current)
 **CONFIG.000** (32 bytes, `SaveConfig`): `JoyOn`(1), `GravisPad`(1), keys in the order left, right, up, down, jump, fire,
 special, `KeyCfg[7]` (= KeyCfg[2,3,0,1,6,4,5,7], 1 byte each), `JoyMinX`, `JoyMaxX`, `JoyMinY`, `JoyMaxY` (Integer each),
 `ColorAnimMode`, `ColorAnimOn`, `ColorAnimSlow` (1 each), `MusicVolume`, `SfxVolume` (1 each), `SpeakerSfxOn`(2),

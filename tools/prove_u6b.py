@@ -26,7 +26,7 @@ ROUTINES = [  # name, oracle offset in seg 6 (literal pool included), length
     ('SameSample', 0x31C6, 209), ('SpeakerSfx', 0x3297, 131), ('StepSpeakerSfx', 0x331A, 74),
     ('PlaySfx', 0x3364, 107), ('PlaySfxPan', 0x33CF, 193), ('FreeSfx', 0x3490, 159), ('FreeSong', 0x352F, 39),
     ('LoadSong', 0x3556, 320), ('LoadSfx', 0x3696, 192), ('StartSong', 0x3756, 183), ('StopSound', 0x380D, 107),
-    ('ShutdownSound', 0x3878, 37), ('LoadVoices', 0x389D, 106), ('FreeVoices', 0x3907, 106), ('PlayVoice', 0x3971, 127),
+    ('ShutdownSound', 0x3878, 37), ('LoadMenuSfx', 0x389D, 106), ('FreeMenuSfx', 0x3907, 106), ('PlayMenuSfx', 0x3971, 127),
 ]
 ONLY = None
 

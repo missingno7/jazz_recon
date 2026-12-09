@@ -20,18 +20,18 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = sys.argv[sys.argv.index('--spec') + 1] if '--spec' in sys.argv else 'probes/harness/u6_0994.json'
 ROUTINES = [  # name, oracle offset in seg 6 (literal pool included), length
-    ('AnimateLevelPalette', 0x0002, 1499), ('DrawBackgroundFlat', 0x05DD, 471), ('DrawBackgroundGradient', 0x07B4, 448), ('RedrawBackground', 0x0974, 32),
+    ('AnimateLevelPalette', 0x0002, 1499), ('DrawBackgroundWater', 0x05DD, 471), ('DrawBackgroundGradient', 0x07B4, 448), ('RedrawBackground', 0x0974, 32),
     ('UnitInit', 0x0994, 32),
 ]
 OBJ_ROUTINES = [
-    ('ColumnCoreB', 0x09B4, 677), ('RightStripB', 0x0C59, 72), ('LeftStripB', 0x0CA1, 56),
-    ('RowCoreB', 0x0CD9, 655), ('TopStripB', 0x0F68, 56), ('BottomStripB', 0x0FA0, 73),
-    ('ColumnCoreA', 0x0FE9, 383), ('RightStripA', 0x1168, 72), ('LeftStripA', 0x11B0, 56),
-    ('RowCoreA', 0x11E8, 373), ('TopStripA', 0x135D, 56), ('BottomStripA', 0x1395, 73),
-    ('ColumnCoreC', 0x13DE, 827), ('RightStripC', 0x1719, 72), ('LeftStripC', 0x1761, 56),
-    ('RowCoreC', 0x1799, 696), ('TopStripC', 0x1A51, 64), ('BottomStripC', 0x1A91, 85),
-    ('ColumnCoreD', 0x1AE6, 842), ('RightStripD', 0x1E30, 82), ('LeftStripD', 0x1E82, 66),
-    ('RowCoreD', 0x1EC4, 704), ('TopStripD', 0x2184, 69), ('BottomStripD', 0x21C9, 89),
+    ('ColumnCoreDark', 0x09B4, 677), ('RightStripDark', 0x0C59, 72), ('LeftStripDark', 0x0CA1, 56),
+    ('RowCoreDark', 0x0CD9, 655), ('TopStripDark', 0x0F68, 56), ('BottomStripDark', 0x0FA0, 73),
+    ('ColumnCorePlain', 0x0FE9, 383), ('RightStripPlain', 0x1168, 72), ('LeftStripPlain', 0x11B0, 56),
+    ('RowCorePlain', 0x11E8, 373), ('TopStripPlain', 0x135D, 56), ('BottomStripPlain', 0x1395, 73),
+    ('ColumnCoreGradient', 0x13DE, 827), ('RightStripGradient', 0x1719, 72), ('LeftStripGradient', 0x1761, 56),
+    ('RowCoreGradient', 0x1799, 696), ('TopStripGradient', 0x1A51, 64), ('BottomStripGradient', 0x1A91, 85),
+    ('ColumnCoreWater', 0x1AE6, 842), ('RightStripWater', 0x1E30, 82), ('LeftStripWater', 0x1E82, 66),
+    ('RowCoreWater', 0x1EC4, 704), ('TopStripWater', 0x2184, 69), ('BottomStripWater', 0x21C9, 89),
 ]
 
 

@@ -1,8 +1,7 @@
 # Player, main loop, timing and camera (U5 PlayLevel, U1C, U4C)
 
 Labels: PROVEN = read from the code/data flow of src/ (bytes match); STRONG = consistent code plus a second source;
-HYPOTHESIS = reading not decided by the code. Names in `code font` are identifiers of src/ (a few are renamed by
-`renames.csv` of this delivery, old names given in brackets).
+HYPOTHESIS = reading not decided by the code. Names in `code font` are identifiers of src/.
 
 ## Units and coordinates (PROVEN)
 - `PlayerX`, `ScrollX`, `PlayerY`, `ScrollY` are **pixels**; `PlayerCol = PlayerX shr 2`, `ScrollCol = ScrollX shr 2` are the
@@ -27,7 +26,7 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 - The level loop is locked to the display: after drawing, it waits for the end of vertical retrace, loads the CRTC
   start address (`VisPageOfs`), waits for the next retrace and sets the pixel panning `(ScrollX and 3) * 2`. One pass =
   one refresh (70 Hz in the 320x200 modes; HYPOTHESIS that the mode is 70 Hz, the timer value says so).
-  During the level the music driver is stepped once per pass (`DrvFn04`); `SongPlaying` is only True in menus,
+  During the level the music driver is stepped once per pass (`PollMusic`); `SongPlaying` is only True in menus,
   pause and loads, when the interrupt steps it instead.
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
   pass (and once more when the page ring wraps) and selects the display page (`VisPageOfs += $3ABC`). Things on a divider:
@@ -83,8 +82,8 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
   the best other weapon; slot 6 does nothing. Shots leave from the hot spot of the shoot/crouch animation. Number keys 1..5
   select slots 0,1,2,3,5 (kept only if ammo exists), weapon key cycles to the next slot with ammo.
 - Pickups: `CollectPickup` by Modifier (kb terms domain `modifier`, IMPL rows list every effect). The bird (Modifier 34,
-  `OrbitShield` [`BirdState`]) follows the hero's 32-entry position history, is drawn bobbing and fires shot type
-  `ExtraShotKind` every >16 passes while `EnemyInRange`. The orbiting spheres are the shields (`ShieldHits` 1..4, `ShieldOneHit`).
+  `BirdState`) follows the hero's 32-entry position history, is drawn bobbing and fires shot type
+  `BirdShotKind` every >16 passes while `EnemyInRange`. The orbiting spheres are the shields (`ShieldHits` 1..4, `ShieldOneHit`).
 
 ## Input (PROVEN)
 Keyboard `Keys[scan]` every pass; defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Demo/record
@@ -97,8 +96,8 @@ Horizontal: target `ScrollX + $92`; request = distance +- shake, capped at `MaxS
 centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8), then averaged with the
 last two requests. `LookOffset`: after 60 passes of crouching (+) or standing up-pressed (-) it moves 2 px per pass
 to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading 1 px per pass. `CamMode` 1 glides to a target
-(end of level), 2 shows the results. Level `B_E429` [`SkyOrbFlag`] >= 3 moves the zone down by $1E/$32 (HYPOTHESIS: boss levels); value 1 draws the
-sky orb sprite `B_E42A` (PROVEN: only LEVEL0.052 has 1, with sprite 126). `ScrollBy` moves 1 px at a time, bounded to ScrollY <= $759, ScrollCol <= $7AB; the video ring is 179
+(end of level), 2 shows the results. `LevelKind` >= 3 (boss levels, see world.md)
+moves the zone down by $1E/$32; value 1 draws the sky orb (`SkyOrbBlock`). `ScrollBy` moves 1 px at a time, bounded to ScrollY <= $759, ScrollCol <= $7AB; the video ring is 179
 rows x 84 bytes (`PageBaseOfs` $AD4..$4590, wrap $3ABC); each new column/row calls `OnScroll*` of the level theme.
 
 ## Status panel (U4C), random numbers
@@ -108,5 +107,5 @@ Clock, lives, score (+50 or -10 per pass), ammo (+-2 per pass), icon sparkle, en
 (`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
 
 ## Open (would matter to a reimplementation)
-Meaning of `B_E429` values >= 3, `SlideMode` values other than 1, `FlyMode $8AE`, weapon slot 6, the 4th-pass sampling
+`SlideMode` values other than 1, `FlyMode $8AE`, weapon slot 6, the 4th-pass sampling
 against 70 Hz timing and whether the screen mode is 70 Hz (needs one run; see notes.md experiments).

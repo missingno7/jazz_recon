@@ -99,7 +99,7 @@
   },
   {
    "unit": "U6B",
-   "name": "VoicesLoaded",
+   "name": "MenuSfxLoaded",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa5a",
@@ -417,9 +417,9 @@
   "U6B.StartSong",
   "U6B.StopSound",
   "U6B.ShutdownSound",
-  "U6B.LoadVoices",
-  "U6B.FreeVoices",
-  "U6B.PlayVoice"
+  "U6B.LoadMenuSfx",
+  "U6B.FreeMenuSfx",
+  "U6B.PlayMenuSfx"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

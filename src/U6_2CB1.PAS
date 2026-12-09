@@ -35,8 +35,8 @@ procedure Dissolve(Src: Word; Delay: Integer);
 procedure CircleWipe(Seg: Word);
 procedure ScrollClear;
 procedure SelectAllPlanes;
-procedure SetWriteMode0;
-procedure SetWriteMode1;
+procedure SetLatchCopyMode;
+procedure SetCpuWriteMode;
 procedure MoveBytes(var Src, Dest; Count: Word);
 procedure FillBytes(var Dest; Count: Word; Value: Word);
 procedure SetBorderColor(Color: Byte);
@@ -61,9 +61,9 @@ var
   ColorAnimOn, ColorAnimSlow: Byte;
   LevelPal: PaletteType;
   Pal457C: PaletteType;
-  BlockPal: array[0..2] of PaletteType;   { one table of 768 sky colours, one for every three level rows }
-  Pal517C: PaletteType;                   { the level palette as loaded }
-  Pal547C: PaletteType;                   { colour cycling: 8 steps of 16 colours for 70h.., 8 for F0h.. }
+  SkyPal: array[0..2] of PaletteType;   { one table of 768 sky colours, one for every three level rows }
+  BasePal: PaletteType;                   { the level palette as loaded }
+  CyclePal: PaletteType;                   { colour cycling: 8 steps of 16 colours for 70h.., 8 for F0h.. }
   Pal577C: PaletteType;
   Screens: array[1..20] of Pointer;
   segscr: array[1..20] of Word;
@@ -71,13 +71,13 @@ var
   Page: Byte;
   XlatTab: array[0..255] of Byte;
   ScratchTab: array[0..255] of Byte;      { palette blend table / dissolve order, by mode }
-  { A fade keeps its interpolated palette in the 768 bytes after the target palette: PalB when it fades to PalA,
+  { A fade keeps its interpolated palette in the 768 bytes after the target palette: FadeWork when it fades to CurPal,
     FadePal[1] when it fades to FadePal[0]. }
-  PalA: PaletteType;                      { palette of the running level or menu, normally equal to the DAC }
-  PalB: PaletteType;
-  PalPtr: Pointer;                        { always @PalA }
-  FadeFrom, FadeTo: Pointer;              { the palette faded to, and the one it starts from }
-  Ptr6304: Pointer;
+  CurPal: PaletteType;                      { palette of the running level or menu, normally equal to the DAC }
+  FadeWork: PaletteType;
+  CurPalPtr: Pointer;                        { always @CurPal }
+  FadeTarget, FadeStart: Pointer;              { the palette faded to, and the one it starts from }
+  FadePalPtr: Pointer;
   FadePal: array[0..1] of PaletteType;    { [0]: black, white or the like, at the other end of a fade }
   FadeOn: Boolean;
   W_690A: Word;
@@ -326,7 +326,7 @@ asm
 end;
 
 { Write mode 1 (GC register 5 := 59h): a CPU write stores the four latched planes, so movsb copies all planes. }
-procedure SetWriteMode0; assembler;
+procedure SetLatchCopyMode; assembler;
 asm
   mov dx, $3CE
   mov ax, $5905
@@ -334,7 +334,7 @@ asm
 end;
 
 { Write mode 0 (GC register 5 := 40h): a CPU write goes to the selected planes; the normal mode. }
-procedure SetWriteMode1; assembler;
+procedure SetCpuWriteMode; assembler;
 asm
   mov dx, $3CE
   mov ax, $4005
@@ -455,12 +455,12 @@ asm
   pop ds
 end;
 
-{ Loads the DAC from P in the vertical retrace.  Should also copy P to PalPtr^, but the source offset of that copy is
-  the constant 6 instead of [bp + 6], so PalPtr^ receives 768 bytes from offset 6 of the segment of P. }
+{ Loads the DAC from P in the vertical retrace.  Should also copy P to CurPalPtr^, but the source offset of that copy is
+  the constant 6 instead of [bp + 6], so CurPalPtr^ receives 768 bytes from offset 6 of the segment of P. }
 procedure Palette(var P: PaletteType); assembler;
 asm
   push ds
-  les di, PalPtr
+  les di, CurPalPtr
   mov cx, $300
   lds si, P
   mov dx, $3DA
@@ -525,7 +525,7 @@ asm
   je @2
 end;
 
-{ Blocking fade of PalPtr^ to black in Steps + 1 retraces; the sound driver is served meanwhile. }
+{ Blocking fade of CurPalPtr^ to black in Steps + 1 retraces; the sound driver is served meanwhile. }
 procedure FadeOut(Steps: Word);
 var
   I, J: Integer;
@@ -541,11 +541,11 @@ begin
   for I := Steps downto 0 do
   begin
     if SoundReady and not SpeakerOnly then
-      DrvFn04;
+      PollMusic;
     Factor := (256 div Steps) * I;
     asm
       push ds
-      les di, PalPtr
+      les di, CurPalPtr
       lds si, WorkPtr
       mov bx, si
       mov cx, $300
@@ -582,7 +582,7 @@ begin
   SongPlaying := Saved;
 end;
 
-{ Blocking fade from black to the palette Target in Steps + 1 retraces; Target is copied to PalPtr^. }
+{ Blocking fade from black to the palette Target in Steps + 1 retraces; Target is copied to CurPalPtr^. }
 procedure FadeIn(var Target; Steps: Word);
 var
   I, J: Integer;
@@ -598,7 +598,7 @@ begin
   for I := 0 to Steps do
   begin
     if SoundReady and not SpeakerOnly then
-      DrvFn04;
+      PollMusic;
     Factor := (256 div Steps) * I;
     asm
       push ds
@@ -638,7 +638,7 @@ begin
   end;
   asm
     mov dx, ds
-    les di, PalPtr
+    les di, CurPalPtr
     lds si, Target
     mov cx, $180
     cld
@@ -648,14 +648,14 @@ begin
   SongPlaying := Saved;
 end;
 
-{ Blocking: in each of 32 retraces moves every component of PalA by at most 2 towards Target.  Speed is not used. }
+{ Blocking: in each of 32 retraces moves every component of CurPal by at most 2 towards Target.  Speed is not used. }
 procedure FadeToPalette(var Target; Speed: Word);
 var
   I, J: Integer;
   CurPtr: Pointer;
   K: Integer;
 begin
-  CurPtr := @PalA;
+  CurPtr := @CurPal;
   for I := 0 to 31 do
     asm
       cld
@@ -717,8 +717,8 @@ end;
   first waits for retrace.  The 768 bytes after Target are used as work space. }
 procedure StartFade(Target, Start: Pointer; Steps: Integer);
 begin
-  FadeFrom := Target;
-  FadeTo := Start;
+  FadeTarget := Target;
+  FadeStart := Start;
   FadeStep := 0;
   if Steps < 0 then
   begin
@@ -732,7 +732,7 @@ begin
 end;
 
 { One step of the fade; the palette, Start + (Target - Start) * Factor / 256, is worked out first and loaded into the
-  DAC in the retrace.  The last step loads Target itself and copies it to PalPtr^. }
+  DAC in the retrace.  The last step loads Target itself and copies it to CurPalPtr^. }
 procedure StepFadeSync;
 var
   Factor: Word;
@@ -743,7 +743,7 @@ begin
       asm
         push ds
         cld
-        lds si, FadeFrom
+        lds si, FadeTarget
         mov cx, $300
         xor ax, ax
         mov dx, $3C8
@@ -761,8 +761,8 @@ begin
       asm
         push ds
         cld
-        les di, FadeTo
-        lds si, FadeFrom
+        les di, FadeStart
+        lds si, FadeTarget
         push si
         mov cx, $300
       @1:
@@ -813,8 +813,8 @@ begin
       FadeOn := False;
       asm
         mov dx, ds
-        les di, PalPtr
-        lds si, FadeFrom
+        les di, CurPalPtr
+        lds si, FadeTarget
         mov cx, $180
         rep movsw
         mov ds, dx
@@ -834,8 +834,8 @@ begin
     asm
       push ds
       cld
-      les di, FadeTo
-      lds si, FadeFrom
+      les di, FadeStart
+      lds si, FadeTarget
       mov cx, $300
       mov dx, $3C8
       xor ax, ax
@@ -876,8 +876,8 @@ begin
       FadeOn := False;
       asm
         mov dx, ds
-        les di, PalPtr
-        lds si, FadeFrom
+        les di, CurPalPtr
+        lds si, FadeTarget
         mov cx, $180
         rep movsw
         mov ds, dx
@@ -886,7 +886,7 @@ begin
   end;
 end;
 
-{ Loads the DAC through INT 10h AX=1012h and copies P to PalPtr^. }
+{ Loads the DAC through INT 10h AX=1012h and copies P to CurPalPtr^. }
 procedure SetPaletteBios(var P: PaletteType); assembler;
 asm
   mov al, $12
@@ -896,7 +896,7 @@ asm
   les dx, P
   int $10
   push ds
-  les di, PalPtr
+  les di, CurPalPtr
   lds si, P
   mov cx, $180
   cld
@@ -1018,9 +1018,9 @@ asm
 end;
 
 begin
-  PalPtr := @PalA;
+  CurPalPtr := @CurPal;
   FadeOn := False;
   ColorAnimSlow := 0;
   ColorAnimOn := 0;
-  Ptr6304 := @FadePal;
+  FadePalPtr := @FadePal;
 end.

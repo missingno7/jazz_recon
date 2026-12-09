@@ -1398,7 +1398,7 @@ var
               db 66h; rep stosw
             end;
             Palette(LevelPal);
-            Move(LevelPal, PalA, $300);
+            Move(LevelPal, CurPal, $300);
             Dissolve(DrawSeg, 8);
             DrawSeg := SegA000;
           end;
@@ -1414,14 +1414,14 @@ var
               db 66h; rep stosw
             end;
             Palette(LevelPal);
-            Move(LevelPal, PalA, $300);
+            Move(LevelPal, CurPal, $300);
             CircleWipe(DrawSeg);
             DrawSeg := SegA000;
           end;
         4:
           begin
             Palette(LevelPal);
-            Move(LevelPal, PalA, $300);
+            Move(LevelPal, CurPal, $300);
             asm
               mov dx, ds
               mov es, SegA000

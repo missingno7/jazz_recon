@@ -62,7 +62,7 @@
       "source": "src/U3.PAS"
     },
     {
-      "name": "U3.P3_0DB5",
+      "name": "U3.DrawShadow",
       "oracle": "3:0DB5",
       "length": 471,
       "class": "STRICT EXACT",

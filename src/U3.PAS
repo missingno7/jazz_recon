@@ -359,8 +359,8 @@ end;
   addressed by FramePtr/FrameW/FrameH; Tabs.FirstFrame[entry] gives the first frame of an entry:
     plain (kind $FFFF, the map objects): scaled to ScaleSteps sizes (size k = k / 10, k = 1..32), one frame each;
     masked hero sprites (entries before the font): planar data goes to off-screen video memory from $A900, the code
-      (CompileSpriteA) draws it with the four planes;
-    font entries (from BonusFontBase): CompileSpriteB.
+      (CompileLatchSprite) draws it with the four planes;
+    font entries (from BonusFontBase): CompileStoreSprite.
   Fatal 0 when the buffers or the 512 frame slots run out. }
 procedure LoadSprites(Name: string);
 var
@@ -413,7 +413,7 @@ begin
     FrameHeight[I] := H;
     if Kind = $FFFF then
     begin
-      P_8E54[I] := nil;
+      FrameRowTab[I] := nil;
       FrameData[I] := Ptr(segscr[2], 0);
       ReadBlock(F, FrameData[I]^, Size);
       FrameInfo[I] := 1;
@@ -494,7 +494,7 @@ begin
       Scale := FrameWidth[I];
       FrameWidth[I] := Scale shr 2;
       if Scale and 3 <> 0 then Inc(FrameWidth[I]);
-      Size := CompileSpriteB(I, ScratchSeg, 0);
+      Size := CompileStoreSprite(I, ScratchSeg, 0);
       if Size = 0 then Fatal(4, '');
       FrameWidth[I] := Scale;
       EndA := DstOfs;
@@ -535,7 +535,7 @@ begin
       FrameInfo[I] := VidOfs;
       Inc(VideoSpriteBytes, Kind);
       Inc(VidOfs, Kind);
-      Size := CompileSpriteA(I, ScratchSeg, 0);
+      Size := CompileLatchSprite(I, ScratchSeg, 0);
       if Size = 0 then Fatal(0, '');
       EndA := DstOfs;
       Inc(EndA, Size);
@@ -640,7 +640,7 @@ end;
   ORed into the existing pixels through the VGA data-rotate function (read-modify-write of every byte), which moves
   each floor colour to the darker one of its group of four; six single bytes with their own plane masks round the
   corners. }
-procedure P3_0DB5; assembler;
+procedure DrawShadow; assembler;
 asm
   push ds
   push ds
@@ -1236,7 +1236,7 @@ begin
                     LevelEndTimer := 1;
                     LevelResult := BonusExit;
                     FillBytes(FadePal, $300, 0);
-                    StartFade(@FadePal, @PalA, $3F);
+                    StartFade(@FadePal, @CurPal, $3F);
                   end;
                 EvBumper:
                   if ForwardSpeed >= 0 then
@@ -1372,20 +1372,20 @@ begin
   end;
   QueueDraw(31, JumpY + 94, 90, HeroAnim, $FF);
   SpriteTop[FrameParity] := JumpY + 94;
-  P3_0DB5;
+  DrawShadow;
   DrawSprites;
   if (LevelEndTimer = 0) and (BonusGems >= GemGoal) then
   begin
     LevelResult := BonusWon;
     LevelEndTimer := 1;
     asm
-      les di, Ptr6304
+      les di, FadePalPtr
       mov cx, 180h
       cld
       mov ax, 3F3Fh
       rep stosw
     end;
-    StartFade(@FadePal, @PalA, $3F);
+    StartFade(@FadePal, @CurPal, $3F);
   end;
 end;
 
@@ -5086,7 +5086,7 @@ begin
   UpdateFloorTexture;
 end;
 
-{ Colour cycling: rotates five 16-colour ranges of PalA and sends colours 192..255 and 112..127 to the DAC
+{ Colour cycling: rotates five 16-colour ranges of CurPal and sends colours 192..255 and 112..127 to the DAC
   (unless a fade is running). }
 procedure CyclePalette;
 var
@@ -5109,10 +5109,10 @@ var
     jle @DstOk
     sub si, si
   @DstOk:
-    mov ax, word ptr PalA[bx + di]
-    mov word ptr PalA[bx + si], ax
-    mov al, byte ptr PalA[bx + di + 2]
-    mov byte ptr PalA[bx + si + 2], al
+    mov ax, word ptr CurPal[bx + di]
+    mov word ptr CurPal[bx + si], ax
+    mov al, byte ptr CurPal[bx + di + 2]
+    mov byte ptr CurPal[bx + si + 2], al
     add di, 3
     add si, 3
     loop @Next
@@ -5120,7 +5120,7 @@ var
 
 begin
   if ColorAnimOn = 0 then Exit;
-  P := Ofs(PalA[192]);
+  P := Ofs(CurPal[192]);
   Rotate(112 * 3);
   Rotate(192 * 3);
   Rotate(208 * 3);
@@ -5546,13 +5546,13 @@ begin
     xor ax, ax
     mov cx, 2220h
     rep stosw
-    les di, PalPtr
+    les di, CurPalPtr
     mov cx, 180h
     xor ax, ax
     rep stosw
   end;
   Move(LevelPal, FadePal, SizeOf(PaletteType));
-  StartFade(@FadePal, @PalA, $1F);
+  StartFade(@FadePal, @CurPal, $1F);
   SpriteTop[0] := $2B;
   SpriteTop[1] := $2B;
   GameTick := 1;
@@ -5580,7 +5580,7 @@ begin
   WarpCounter := -180;  { 180 frames before the opening message is wiped away }
   if SoundReady then
     for I := 0 to VoiceCount - 1 do
-      DrvFn15(Handles[I]);
+      StopVoice(Handles[I]);
   W_2886 := CamAngle;
   FillBytes(Keys, SizeOf(Keys), 0);
   W_2F50 := 0;
@@ -5613,7 +5613,7 @@ begin
             LevelEndTimer := 1;
             MacroNo := 0;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
-            StartFade(@FadePal, @PalA, $3F);
+            StartFade(@FadePal, @CurPal, $3F);
             LivesLeft := 0;
           end;
         end
@@ -5870,14 +5870,14 @@ begin
           KeyPressed := False;
           NoSound;
           repeat
-            if SoundReady then DrvFn04;
+            if SoundReady then PollMusic;
           until KeyPressed;
           if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
           begin
             LevelResult := BonusQuit;
             LevelEndTimer := 1;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
-            StartFade(@FadePal, @PalA, $3F);
+            StartFade(@FadePal, @CurPal, $3F);
           end;
           if FrameParity <> 0 then
             VisPageOfs := Page2
@@ -5940,7 +5940,7 @@ begin
       if LevelEndTimer = 30 then
       begin
         FillBytes(FadePal, SizeOf(PaletteType), 0);
-        StartFade(@FadePal, @PalA, $1F);
+        StartFade(@FadePal, @CurPal, $1F);
         if SpeakerOnly then
           PlaySfx($24)
         else
@@ -5992,9 +5992,9 @@ begin
         Dec(SavedMusicVolume, 4)
       else
         SavedMusicVolume := 0;
-      DrvFn26(SavedMusicVolume);
+      SetMusicVolume(SavedMusicVolume);
     end;
-    if SoundReady and not SpeakerOnly then DrvFn04;
+    if SoundReady and not SpeakerOnly then PollMusic;
     asm
       mov dx, 3DAh
     @InRetrace:
@@ -6031,7 +6031,7 @@ begin
         je @WaitRetrace
       end;
       StepFade;
-      if SoundReady then DrvFn04;
+      if SoundReady then PollMusic;
     end;
     StepSpeakerSfx;
     Inc(GameTick);
@@ -6059,8 +6059,8 @@ begin
         Dec(SavedMusicVolume, 4)
       else
         SavedMusicVolume := 0;
-      DrvFn26(SavedMusicVolume);
-      DrvFn04;
+      SetMusicVolume(SavedMusicVolume);
+      PollMusic;
     end;
   end;
   if SoundReady and (SavedMusicVolume > 1) then
@@ -6080,13 +6080,13 @@ begin
         Dec(SavedMusicVolume, 8)
       else
         SavedMusicVolume := 1;
-      DrvFn26(SavedMusicVolume);
-      DrvFn04;
+      SetMusicVolume(SavedMusicVolume);
+      PollMusic;
     until SavedMusicVolume = 1;
   if SoundReady then
   begin
     if SongLoaded then StopSound;
-    if SongLoaded then DrvFn08;
+    if SongLoaded then StopSong;
     FreeSong;
     FreeSfx;
   end;

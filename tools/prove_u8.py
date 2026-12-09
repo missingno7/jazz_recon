@@ -25,9 +25,9 @@ SPEC = 'probes/harness/u8.json'
 ASM = 'src/MASIASM.ASM'
 ROUTINES = [  # name, oracle offset in seg 8, length
     ('StartLevelEnd', 0x0002, 306), ('StartBridge', 0x0134, 337), ('ReleaseBridge', 0x0285, 26),
-    ('UpdateBridge', 0x029F, 764), ('MoveSwingA', 0x059B, 574), ('MoveSwingB', 0x07D9, 430),
-    ('MoveSwingC', 0x0987, 729), ('MoveSwingD', 0x0C60, 709),
-    ('MovePathActor', 0x0F25, 614), ('MoveDropActor', 0x118B, 969), ('MoveBoss', 0x1554, 647), ('MoveStateActor', 0x17DB, 999), ('MoveFlyActor', 0x1BC2, 877), ('MoveWalkActor', 0x1F2F, 1077), ('StepSideways', 0x2364, 285), ('MoveShuttleActor', 0x2481, 797), ('MoveGunner', 0x279E, 1455), ('SetTile', 0x2D4D, 83), ('SpawnTemplate', 0x2DA0, 238), ('MoveSpawner', 0x2E8E, 866), ('MoveHomingActor', 0x31F0, 657), ('MoveCurtainBoss', 0x3481, 1467), ('MoveFallActor', 0x3A3C, 501), ('ClearActors', 0x3C31, 250),
+    ('UpdateBridge', 0x029F, 764), ('MoveGlider', 0x059B, 574), ('MovePendulum', 0x07D9, 430),
+    ('MoveChainSpinner', 0x0987, 729), ('MoveChainPendulum', 0x0C60, 709),
+    ('MoveSnake', 0x0F25, 614), ('MoveDevonShip', 0x118B, 969), ('MoveDashBoss', 0x1554, 647), ('MoveBigBoss', 0x17DB, 999), ('MoveOwlEgg', 0x1BC2, 877), ('MoveOwlBoss', 0x1F2F, 1077), ('MoveTankBoss', 0x2364, 285), ('MoveSlamBoss', 0x2481, 797), ('MoveGunnerBoss', 0x279E, 1455), ('SetTile', 0x2D4D, 83), ('SpawnMinion', 0x2DA0, 238), ('MoveDevanBoss', 0x2E8E, 866), ('MoveHomer', 0x31F0, 657), ('MoveWhirlBoss', 0x3481, 1467), ('MoveOrbiter', 0x3A3C, 501), ('ClearActors', 0x3C31, 250),
     ('UpdateActors', 0x3D2B, 12193),
 ]
 KEEP = []  # implementation-only (near) routines, called by the harness-only tail
@@ -75,9 +75,9 @@ def main():
         bind.append(Binding(bseg, boff + delta, n, oseg, ooff))
     # U9 is a real, separately proven unit (tools/prove_u9.py); its routines sit at the oracle offsets of seg 9 here too,
     # but only a binding establishes identity
-    for pub, ooff, n in (('CELLFREE', 0x0002, 84), ('SPAWNACTOR', 0x01C2, 226), ('NEWFX2', 0x02A4, 79),
-                         ('NEWFX1', 0x02F3, 88), ('NEWFX4', 0x034B, 91), ('NEWFX0', 0x03A6, 91),
-                         ('NEWFX3', 0x0401, 91), ('SPAWNSPARK', 0x0883, 158), ('SHOTAIM', 0x0A48, 757),
+    for pub, ooff, n in (('CELLFREE', 0x0002, 84), ('SPAWNACTOR', 0x01C2, 226), ('SPAWNFXRISE', 0x02A4, 79),
+                         ('SPAWNFXSPRITE', 0x02F3, 88), ('SPAWNFXHOLD', 0x034B, 91), ('SPAWNFXONCE', 0x03A6, 91),
+                         ('SPAWNFXLOOP', 0x0401, 91), ('SPAWNSPARK', 0x0883, 158), ('SHOTAIM', 0x0A48, 757),
                          ('FIRESHOT', 0x0D72, 1744)):
         if pub in pubs:
             bseg, boff = pubs[pub][0]

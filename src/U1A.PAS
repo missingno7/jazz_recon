@@ -7,7 +7,7 @@ unit U1A;
       2       panel picture, EventSpawned at BA00h
       3..6    blocks, 60 in each
       7..15   sprite data and compiled sprite code, filled in order
-      16, 17  scratch: fonts, video memory saved by SavePlanes
+      16, 17  scratch: fonts, video memory saved by SaveSpriteVideo
 
   Run-length chunks (ReadRleChunk): a word with the packed length, then control bytes: 1..7Fh = that many bytes
   follow, 80h + n = the next byte n times; a 0 control byte is followed by one last byte and ends the chunk. }
@@ -47,7 +47,7 @@ const
 
 { Saves the video memory from SpriteVideo on in segments 16 (planes 0, 1) and 17 (planes 2, 3) while a full-screen
   scene is shown. }
-procedure SavePlanes;
+procedure SaveSpriteVideo;
 var
   Dest: Word;
 begin
@@ -95,8 +95,8 @@ begin
   end;
 end;
 
-{ Brings back what SavePlanes saved. }
-procedure RestorePlanes;
+{ Brings back what SaveSpriteVideo saved. }
+procedure RestoreSpriteVideo;
 var
   Src: Word;
 begin
@@ -263,7 +263,7 @@ begin
   LoadSegOfs := 0;
   FillBytes(FrameInfo, SizeOf(FrameInfo), 0);
   FillBytes(FrameData, SizeOf(FrameData), 0);
-  FillBytes(P_8E54, SizeOf(P_8E54), 0);
+  FillBytes(FrameRowTab, SizeOf(FrameRowTab), 0);
   FillBytes(FrameCode, SizeOf(FrameCode), 0);
   Str(N, Ext);
   if Length(Ext) = 1 then
@@ -293,11 +293,11 @@ begin
       begin
         if (FrameOffX[I] = $FF) and (FrameOffY[I] = $FF) then
         begin
-          P_8E54[I] := nil;
+          FrameRowTab[I] := nil;
           SeekPos(F, FilePos(F) + Size * 4);
           Continue;
         end;
-          P_8E54[I] := nil;
+          FrameRowTab[I] := nil;
           EndOfs := LoadSegOfs;
           Inc(EndOfs, (Size + 1) * 4);
           if EndOfs >= SpriteSegLimit then
@@ -337,10 +337,10 @@ begin
             LoadSegSel := segscr[LoadSegIdx];
             LoadSegOfs := 0;
           end;
-          P_8E54[I] := Ptr(LoadSegSel, LoadSegOfs);
+          FrameRowTab[I] := Ptr(LoadSegSel, LoadSegOfs);
           Inc(SpriteBytes, RowTabSize);
           Inc(LoadSegOfs, RowTabSize);
-          ReadBlock(F, P_8E54[I]^, RowTabSize);
+          ReadBlock(F, FrameRowTab[I]^, RowTabSize);
           EndOfs := LoadSegOfs;
           Inc(EndOfs, Size);
           if EndOfs >= SpriteSegLimit then
@@ -393,7 +393,7 @@ begin
       ReadBlock(F, PlaneSize, 2);
       if PlaneSize = 0 then
       begin
-        P_8E54[I] := nil;
+        FrameRowTab[I] := nil;
         EndOfs := LoadSegOfs;
         Inc(EndOfs, Size);
         if EndOfs >= SpriteSegLimit then
@@ -411,7 +411,7 @@ begin
       end
       else if PlaneSize = $FFFF then
       begin
-        P_8E54[I] := nil;
+        FrameRowTab[I] := nil;
         EndOfs := LoadSegOfs;
         Inc(EndOfs, (Size + 1) * 4);
         if EndOfs >= SpriteSegLimit then
@@ -446,10 +446,10 @@ begin
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
-        P_8E54[I] := Ptr(LoadSegSel, LoadSegOfs);
+        FrameRowTab[I] := Ptr(LoadSegSel, LoadSegOfs);
         Inc(SpriteBytes, RowTabSize);
         Inc(LoadSegOfs, RowTabSize);
-        ReadBlock(F, P_8E54[I]^, RowTabSize);
+        ReadBlock(F, FrameRowTab[I]^, RowTabSize);
         EndOfs := LoadSegOfs;
         Inc(EndOfs, Size);
         if EndOfs >= SpriteSegLimit then
@@ -491,7 +491,7 @@ begin
     begin
       if FrameInfo[I] >= SpriteVideo then
       begin
-        Size := CompileSpriteA(I, segscr[1], 0);
+        Size := CompileLatchSprite(I, segscr[1], 0);
         EndOfs := LoadSegOfs;
         Inc(EndOfs, Size);
         if EndOfs >= SpriteSegLimit then
@@ -508,7 +508,7 @@ begin
       end
       else if FrameInfo[I] in [1, 3] then
       begin
-        Size := CompileSpriteB(I, segscr[1], 0);
+        Size := CompileStoreSprite(I, segscr[1], 0);
         EndOfs := LoadSegOfs;
         Inc(EndOfs, Size);
         if EndOfs >= SpriteSegLimit then
@@ -543,7 +543,7 @@ begin
     FrameHeight[I] := Height;
     ReadBlock(F, Size, 2);
     ReadBlock(F, RowTabSize, 2);
-    P_8E54[I] := nil;
+    FrameRowTab[I] := nil;
     DataOfs := 0;
     ReadBlock(F, Mem[TempSeg:DataOfs], Size);
     Inc(DataOfs, Size + 1);
@@ -554,7 +554,7 @@ begin
     ReadBlock(F, Mem[TempSeg:DataOfs], Size);
     FrameInfo[I] := 3;
     FrameData[I] := Ptr(TempSeg, 0);
-    Size := CompileSpriteB(I, segscr[1], 0);
+    Size := CompileStoreSprite(I, segscr[1], 0);
     EndOfs := LoadSegOfs;
     Inc(EndOfs, Size);
     if EndOfs >= SpriteSegLimit then
@@ -732,7 +732,7 @@ begin
     seges lodsw
     mov IdleLimit, ax
     seges lodsb
-    mov ExtraShotKind, al
+    mov BirdShotKind, al
   end;
   ReadRleChunk(LevelFile, HeroAnimSets, $160);
   ReadBlock(LevelFile, Mem[ScratchSeg:0], 4);
@@ -760,9 +760,9 @@ begin
     seges lodsb
     mov LevelTheme, al
     seges lodsb
-    mov B_E429, al
+    mov LevelKind, al
     seges lodsb
-    mov B_E42A, al
+    mov SkyOrbBlock, al
     seges lodsb
     mov DeathFadeKind, al
     seges lodsb
@@ -798,9 +798,9 @@ begin
     seges lodsb
     mov FlyAnimRight, al
     seges lodsb
-    mov ExtraShotAnimLeft, al
+    mov BirdAnimLeft, al
     seges lodsb
-    mov ExtraShotAnimRight, al
+    mov BirdAnimRight, al
     seges lodsb
     mov B_E474, al
     seges lodsb
@@ -808,7 +808,7 @@ begin
     seges lodsb
     mov ShieldOneHitAnim, al
   end;
-  if LevelCheat and (B_E429 = 2) then B_E429 := 0;
+  if LevelCheat and (LevelKind = 2) then LevelKind := 0;
   ReadRleChunk(LevelFile, B_E47E, $20);
   ReadBlock(LevelFile, Mem[ScratchSeg:0], $13);
   asm
@@ -953,17 +953,17 @@ begin
     jle @E5
     inc al
     mov [si].EventRec.Hitpoints, al
-  @E5: { clear the run-time fields, number the event, make Tint 0 or 80h }
+  @E5: { clear the run-time fields, number the event, make InFront 0 or 80h }
     xor al, al
     mov [si].EventRec.AnimFrame, al
     mov [si].EventRec.AnimTimer, al
     mov [si].EventRec.MoveTimer, al
     mov [si].EventRec.EventNo, dl
-    mov al, [si].EventRec.Tint
+    mov al, [si].EventRec.InFront
     and al, al
     je @E6
     mov al, $80
-    mov [si].EventRec.Tint, al
+    mov [si].EventRec.InFront, al
   @E6: { type 21, block that can be destroyed: animation 128, the size of a block and not visible }
     mov al, [si].EventRec.IntelType
     cmp al, 21
@@ -1024,8 +1024,8 @@ begin
   end;
   OpenFile(Name, F);
   ReadRleChunk(F, LevelPal, $300);
-  ReadRleChunk(F, BlockPal[0], $300);
-  ReadRleChunk(F, BlockPal[1], $300);
+  ReadRleChunk(F, SkyPal[0], $300);
+  ReadRleChunk(F, SkyPal[1], $300);
   Block := 0;
   for Group := 0 to 3 do
   begin
@@ -1206,7 +1206,7 @@ begin
   SpeedBoostTime := 0;
   ShieldOneHit := 0;
   ShieldHits := 0;
-  OrbitShield := 0;
+  BirdState := 0;
   FlyMode := 0;
 end;
 
@@ -1279,7 +1279,7 @@ begin
   GetDate(Year, Month, Day, DayOfWeek);
   if (Month >= 11) or (Month = 1) and (Day < 15) then HolidaySeason := True else HolidaySeason := False;
   DebugMode := False;
-  B_E214 := 0;
+  DebugLevel := 0;
   WorldNo := 0;
   LevelNo := 0;
   BonusStart := False;
@@ -1293,9 +1293,9 @@ begin
       for J := 1 to Length(S) do S[J] := UpCase(S[J]);
       if Copy(S, 1, 5) = 'PATH=' then
       begin
-        SoundDir := Copy(S, 6, Length(S));
-        if SoundDir[Length(SoundDir)] <> '\' then SoundDir := SoundDir + '\';
-        Writeln('Configuration loaded from : ', SoundDir);
+        ConfigDir := Copy(S, 6, Length(S));
+        if ConfigDir[Length(ConfigDir)] <> '\' then ConfigDir := ConfigDir + '\';
+        Writeln('Configuration loaded from : ', ConfigDir);
       end
       else if S = 'VGA' then
       begin
@@ -1309,7 +1309,7 @@ begin
         for J := 1 to 8 do S[J] := Chr(Ord(S[J]) - $60 + $20);
         if S = DebugCode then
         begin
-          B_E214 := 2;
+          DebugLevel := 2;
           DebugMode := True;
           Writeln('Debug mode on');
           S := ParamStr(I + 1);
@@ -1379,7 +1379,7 @@ begin
   end;
   EventSpawned := Ptr(segscr[2], $BA00);
   ScratchSeg := segscr[1];
-  W_8DFE := segscr[3];
+  FirstBlockSeg := segscr[3];
   Writeln(MemAllocated div 1024, ' Kb memory alloc= OK');
   Writeln;
   {$I-}
@@ -1403,19 +1403,19 @@ begin
   if (ColorAnimOn = 0) and (LevelTheme = ThemeSkyGradient) then
     for I := 0 to 50 do { fixed gradient }
     begin
-      LevelPal[I + FirstShade] := BlockPal[0][I * 2];
-      LevelPal[$FF - I] := BlockPal[0][I * 2 + 1];
+      LevelPal[I + FirstShade] := SkyPal[0][I * 2];
+      LevelPal[$FF - I] := SkyPal[0][I * 2 + 1];
     end;
   { sky table: each of the three parts ends with the first colour of the next }
-  BlockPal[0][255] := BlockPal[1][0];
-  BlockPal[1][255] := BlockPal[0][0];
-  BlockPal[2] := BlockPal[0];
+  SkyPal[0][255] := SkyPal[1][0];
+  SkyPal[1][255] := SkyPal[0][0];
+  SkyPal[2] := SkyPal[0];
   { no water (9999 in the file): a line below the level; WaterShadeRow = first ScrollY that shows water }
   if WaterLevel > $7FF then WaterLevel := $8A6;
   if WaterLevel > $A7 then WaterShadeRow := WaterLevel - $A7 else WaterShadeRow := 0;
   WaterBase := WaterLevel;
   WaterBaseInit := WaterLevel;
-  Pal517C := LevelPal;
+  BasePal := LevelPal;
   FillBytes(RowShade, $7FF, SkyColor);
   if LevelTheme = ThemePlain then
     asm { clear bit 15 of the $4000 words at TileMapRaw^ }
@@ -1438,30 +1438,30 @@ begin
     { sky table below the water line: one colour, as that of SkyColor }
     if WaterShadeRow div 3 > $1FF then
     begin
-      LevelPal[127] := BlockPal[2][WaterShadeRow div 3 - $1FF];
-      for I := WaterShadeRow div 3 - $1FF to $FF do BlockPal[2][I] := LevelPal[127];
+      LevelPal[127] := SkyPal[2][WaterShadeRow div 3 - $1FF];
+      for I := WaterShadeRow div 3 - $1FF to $FF do SkyPal[2][I] := LevelPal[127];
     end
     else if WaterShadeRow div 3 > $FF then
     begin
-      LevelPal[127] := BlockPal[1][WaterShadeRow div 3 - $FF];
-      for I := WaterShadeRow div 3 - $FF to $FF do BlockPal[1][I] := LevelPal[127];
-      for I := 0 to $FF do BlockPal[1][I] := LevelPal[127]; { BlockPal[1] again, as in the original }
+      LevelPal[127] := SkyPal[1][WaterShadeRow div 3 - $FF];
+      for I := WaterShadeRow div 3 - $FF to $FF do SkyPal[1][I] := LevelPal[127];
+      for I := 0 to $FF do SkyPal[1][I] := LevelPal[127]; { SkyPal[1] again, as in the original }
     end
     else
     begin
-      LevelPal[127] := BlockPal[0][WaterShadeRow div 3 and $FF];
-      for I := WaterShadeRow div 3 to $FF do BlockPal[0][I] := LevelPal[127];
-      for I := 0 to $FF do BlockPal[1][I] := LevelPal[127];
-      for I := 0 to $FF do BlockPal[2][I] := LevelPal[127];
+      LevelPal[127] := SkyPal[0][WaterShadeRow div 3 and $FF];
+      for I := WaterShadeRow div 3 to $FF do SkyPal[0][I] := LevelPal[127];
+      for I := 0 to $FF do SkyPal[1][I] := LevelPal[127];
+      for I := 0 to $FF do SkyPal[2][I] := LevelPal[127];
     end;
     { colours 80h..FFh: 0..7Fh as seen under water }
     if LevelTheme = ThemeBlueWater then
       for I := 0 to $7F do
         with LevelPal[I + $80] do
         begin
-          R := Pal517C[I].R shr 1;
-          G := Pal517C[I].G shr 1 + 8;
-          B := Pal517C[I].B - Pal517C[I].B shr 2;
+          R := BasePal[I].R shr 1;
+          G := BasePal[I].G shr 1 + 8;
+          B := BasePal[I].B - BasePal[I].B shr 2;
           if B > $3F then B := $3F;
         end
     else if LevelTheme = ThemeDeepWater then
@@ -1469,9 +1469,9 @@ begin
       for I := 0 to $7F do
         with LevelPal[I + $80] do
         begin
-          R := Pal517C[I].R shr 1;
-          G := Pal517C[I].G shr 1 + 8;
-          B := Pal517C[I].B - Pal517C[I].B shr 2;
+          R := BasePal[I].R shr 1;
+          G := BasePal[I].G shr 1 + 8;
+          B := BasePal[I].B - BasePal[I].B shr 2;
           if B > $3F then B := $3F;
         end;
       LevelPal[255].R := 0;
@@ -1481,33 +1481,33 @@ begin
     else if LevelTheme = ThemeGreenWater then
       for I := 0 to $7F do
       begin
-        LevelPal[I + $80].R := Pal517C[I].R shr 2 + 0;
-        LevelPal[I + $80].G := Pal517C[I].G * 2 shr 2 + 30;
-        LevelPal[I + $80].B := Pal517C[I].B * 2 shr 2 + 10;
+        LevelPal[I + $80].R := BasePal[I].R shr 2 + 0;
+        LevelPal[I + $80].G := BasePal[I].G * 2 shr 2 + 30;
+        LevelPal[I + $80].B := BasePal[I].B * 2 shr 2 + 10;
       end
     else if LevelTheme = ThemeNegativeWater then
       for I := 0 to $7F do
       begin
-        LevelPal[I + $80].R := $17 - Pal517C[I].R shr 2;
-        LevelPal[I + $80].G := $2B - Pal517C[I].G shr 1;
-        LevelPal[I + $80].B := $21 - Pal517C[I].B shr 1;
+        LevelPal[I + $80].R := $17 - BasePal[I].R shr 2;
+        LevelPal[I + $80].G := $2B - BasePal[I].G shr 1;
+        LevelPal[I + $80].B := $21 - BasePal[I].B shr 1;
       end
     else if LevelTheme = ThemeVioletWater then
       for I := 0 to $7F do
       begin
-        LevelPal[I + $80].R := Pal517C[I].R * 3 shr 2 + $0F;
-        LevelPal[I + $80].G := Pal517C[I].G * 2 div 3;
-        LevelPal[I + $80].B := Pal517C[I].B * 3 shr 2 + $0F;
+        LevelPal[I + $80].R := BasePal[I].R * 3 shr 2 + $0F;
+        LevelPal[I + $80].G := BasePal[I].G * 2 div 3;
+        LevelPal[I + $80].B := BasePal[I].B * 3 shr 2 + $0F;
       end
     else if LevelTheme = ThemeYellowWater then
       for I := 0 to $7F do
         with LevelPal[I + $80] do
         begin
-          R := Pal517C[I].R + Pal517C[I].R shr 2;
+          R := BasePal[I].R + BasePal[I].R shr 2;
           if R > $3F then R := $3F;
-          G := Pal517C[I].G + Pal517C[I].G shr 2;
+          G := BasePal[I].G + BasePal[I].G shr 2;
           if G > $3F then G := $3F;
-          B := Pal517C[I].B shr 2;
+          B := BasePal[I].B shr 2;
         end
     else if LevelTheme = ThemePatternSky then { never true here: clears bit 15 as for ThemePlain }
       asm
@@ -1525,24 +1525,24 @@ begin
   { colour cycling: step I of the rings 70h..73h, 74h..7Bh and 7Ch..7Eh; in water themes also of F0h..FEh }
   for I := 0 to 7 do
     for J := 0 to 3 do
-      Pal547C[I * 16 + J] := LevelPal[(I + 4 - J) and 3 + $70];
+      CyclePal[I * 16 + J] := LevelPal[(I + 4 - J) and 3 + $70];
   for I := 0 to 7 do
     for J := 0 to 7 do
-      Pal547C[I * 16 + 4 + J] := LevelPal[$7B - (I + 8 - J) and 7];
+      CyclePal[I * 16 + 4 + J] := LevelPal[$7B - (I + 8 - J) and 7];
   for I := 0 to 7 do
     for J := 0 to 2 do
-      Pal547C[I * 16 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $7C];
+      CyclePal[I * 16 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $7C];
   if LevelTheme in [ThemeBlueWater..ThemeYellowWater, ThemeDeepWater] then
   begin
     for I := 0 to 7 do
       for J := 0 to 3 do
-        Pal547C[I * 16 + $80 + J] := LevelPal[(I + 4 - J) and 3 + $F0];
+        CyclePal[I * 16 + $80 + J] := LevelPal[(I + 4 - J) and 3 + $F0];
     for I := 0 to 7 do
       for J := 0 to 7 do
-        Pal547C[I * 16 + $80 + 4 + J] := LevelPal[$FB - (I + 8 - J) and 7];
+        CyclePal[I * 16 + $80 + 4 + J] := LevelPal[$FB - (I + 8 - J) and 7];
     for I := 0 to 7 do
       for J := 0 to 2 do
-        Pal547C[I * 16 + $80 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $FC];
+        CyclePal[I * 16 + $80 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $FC];
   end;
   if SoundReady then
   begin
@@ -1584,11 +1584,11 @@ begin
   if (LastWorld <> WorldNo) and (not DebugMode) and (MacroNo = 0) then
   begin
     Inc(WorldCount);
-    SavePlanes;
+    SaveSpriteVideo;
     ShowApproach(WorldNo);
     SetModeX;
     FillBytes(FadePal, $300, $3F);
-    RestorePlanes;
+    RestoreSpriteVideo;
   end
   else
   begin
@@ -1597,8 +1597,8 @@ begin
     FillBytes(FadePal, $300, 0);
     Palette(FadePal[0]);
   end;
-  MoveBytes(LevelPal, PalA, $300);
-  StartFade(@PalA, @FadePal, $3F);
+  MoveBytes(LevelPal, CurPal, $300);
+  StartFade(@CurPal, @FadePal, $3F);
   SetSplitScreen;
   PageBaseOfs := FirstPage;
   SetPage(2);
@@ -1632,7 +1632,7 @@ begin
   RedrawBackground(True);
   ScrollDirty := True;
   AnimateLevelPalette;
-  StartFade(@PalA, @FadePal, $1F);
+  StartFade(@CurPal, @FadePal, $1F);
 end;
 
 end.

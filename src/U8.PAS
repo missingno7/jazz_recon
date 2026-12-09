@@ -5,7 +5,7 @@ unit U8;
   UpdateActors runs once per frame over the 48 slots of ActorTab: firing, animation, one movement routine chosen by
   IntelType (jump table), removal far from the screen, and queueing the sprite. X is in columns of 4 pixels, y in
   pixels; angles are 1024 to the turn (SinMul, CosMul). A routine that queues its own sprites, or wants none, sets
-  B_3B8C. FrameParity alternates 0/1, so Inc(V, FrameParity) advances V every second frame. }
+  ActorDrawn. FrameParity alternates 0/1, so Inc(V, FrameParity) advances V every second frame. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
@@ -33,13 +33,13 @@ procedure UpdateActors;
 
 var
   { Of the actor being updated: sprite already queued (or not wanted); sub-column shift 0..3; draw attributes
-    (Tint + the hit flash colour 4..1 from ActorHitTimer) }
-  B_3B8C, ActorShift, ActorTag: Byte;
+    (InFront + the hit flash colour 4..1 from ActorHitTimer) }
+  ActorDrawn, ActorShift, ActorAttr: Byte;
   Bridges: array[0..3] of BridgeRec;
   { Owl boss: eggs still to lay, position and direction (its hatchlings follow them) }
-  WalkerSpawnsLeft, WalkerX, WalkerY, WalkerDir: Integer;
-  A_3DC0: array[0..4] of Integer;  { only cleared, by MoveSpawner }
-  WalkerTargetX: Integer;  { x the owl boss flies to, over the hero }
+  EggsLeft, OwlX, OwlY, OwlDir: Integer;
+  A_3DC0: array[0..4] of Integer;  { only cleared, by MoveDevanBoss }
+  OwlTargetX: Integer;  { x the owl boss flies to, over the hero }
 
 implementation
 
@@ -196,7 +196,7 @@ begin
           SprNo := Spr;
           PosX := Px;
           PosY := Y0;
-          Attr := ActorTag;
+          Attr := ActorAttr;
           Inc(DrawQueueLen);
         end;
         Inc(Px, Step);
@@ -207,7 +207,7 @@ end;
 { itGlider: sine in x and cosine in y around the origin, independent radii, speeds and start angles; a negative Facing
   in the event runs it backwards. DX is in pixels: the column is its quotient by 4, AnimFrame the sub-column rest
   (kept in DeathSparkL for the platform motion); pixel -1 is skipped. }
-procedure MoveSwingA(ActorNo: Integer);
+procedure MoveGlider(ActorNo: Integer);
 var
   Anim, OldX, DY, DX, Spare, CentreX, CentreY: Integer;
 begin
@@ -253,16 +253,16 @@ begin
       PosX := AnimDefs^[Anim].OffX[0] + ActX;
       PosY := AnimDefs^[Anim].OffY[0] + ActY;
       Mode := AnimFrame;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
 { itPendulum: like itGlider, but along an arc: the angle itself is a sine (a quarter turn to each side of straight
   down), driven by the event's Facing + 1. }
-procedure MoveSwingB(ActorNo: Integer);
+procedure MovePendulum(ActorNo: Integer);
 var
   Anim, OldX, V3, DX, Ang, V6, V7, V8, CentreX, CentreY, V11: Integer;
 begin
@@ -300,16 +300,16 @@ begin
       PosX := AnimDefs^[Anim].OffX[0] + ActX;
       PosY := AnimDefs^[Anim].OffY[0] + ActY;
       Mode := AnimFrame;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
 { itChainSpinner: hub, LinkCount chain links LinkGap pixels apart and the ball one gap further out, turning by the
   event's Facing + 1 per frame. }
-procedure MoveSwingC(ActorNo: Integer);
+procedure MoveChainSpinner(ActorNo: Integer);
 var
   Anim, OldX, V3, DX, Ang, Link, Radius: Integer;
 begin
@@ -321,7 +321,7 @@ begin
       SprNo := HubSpr;
       PosX := OrgX;
       PosY := OrgY;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
     Radius := LinkGap;
@@ -330,7 +330,7 @@ begin
       begin
         DX := SinMul(Radius, Ang);
         SprNo := LinkSpr;
-        Attr := ActorTag;
+        Attr := ActorAttr;
         if DX < 0 then
         begin
           Mode := 3 - (-DX and 3);
@@ -372,15 +372,15 @@ begin
       PosX := AnimDefs^[Anim].OffX[0] + ActX;
       PosY := AnimDefs^[Anim].OffY[0] + ActY;
       Mode := AnimFrame;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
 { itChainPendulum: the chain of itChainSpinner swinging a quarter turn to each side of straight down. }
-procedure MoveSwingD(ActorNo: Integer);
+procedure MoveChainPendulum(ActorNo: Integer);
 var
   Anim, OldX, V3, DX, Ang, Cx, Cy, Link, CentreX, CentreY, Radius: Integer;
 begin
@@ -395,7 +395,7 @@ begin
       SprNo := HubSpr;
       PosX := CentreX;
       PosY := CentreY;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
     Radius := LinkGap;
@@ -404,7 +404,7 @@ begin
       begin
         DX := SinMul(Radius, Ang);
         SprNo := LinkSpr;
-        Attr := ActorTag;
+        Attr := ActorAttr;
         if DX < 0 then
         begin
           Mode := 3 - (-DX and 3);
@@ -430,7 +430,7 @@ begin
     PlatformPhaseDX := AnimFrame - DeathSparkL;
     DeathSparkL := AnimFrame;
     OldX := ActX;
-    B_3B8C := 1;
+    ActorDrawn := 1;
     ActX := DX div 4 + CentreX;
     ActY := CosMul(Radius, Ang) + CentreY;
     if ActX > OldX then
@@ -449,7 +449,7 @@ begin
       PosX := AnimDefs^[Anim].OffX[0] + ActX;
       PosY := AnimDefs^[Anim].OffY[0] + ActY;
       Mode := AnimFrame;
-      Attr := ActorTag;
+      Attr := ActorAttr;
       Inc(DrawQueueLen);
     end;
   end;
@@ -458,7 +458,7 @@ end;
 { itSnake: the head follows path PathNo, SegCount body segments and a tail tip follow SegGap path steps apart. Path
   entries: [0] = length, from [2] on x offset (columns) in the high byte and y offset (pixels) in the low byte, both
   signed, relative to the origin. }
-procedure MovePathActor(ActorNo: Integer);
+procedure MoveSnake(ActorNo: Integer);
 var
   Spare, CentreX, CentreY, Pos, Seg, OldX, OldY: Integer;
 begin
@@ -476,14 +476,14 @@ begin
     if Pos < 0 then Pos := Paths[PathNo, 0] + Pos;
     if Pos < 2 then Pos := 2;
     QueueAnim(TailAnim, ShortInt(Paths[PathNo, Pos] shr 8) + CentreX, ShortInt(Paths[PathNo, Pos] and $FF) + CentreY,
-      AnimFrame, 0, ActorTag);
+      AnimFrame, 0, ActorAttr);
     for Seg := SegCount downto 1 do
     begin
       Pos := PathPos - (Seg + 1) * SegGap;
       if Pos < 0 then Pos := Paths[PathNo, 0] + Pos;
       if Pos < 2 then Pos := 2;
       QueueAnim(SegAnim, ShortInt(Paths[PathNo, Pos] shr 8) + CentreX, ShortInt(Paths[PathNo, Pos] and $FF) + CentreY,
-        AnimFrame, 0, ActorTag);
+        AnimFrame, 0, ActorAttr);
     end;
     OldX := ActX;
     OldY := ActY;
@@ -500,7 +500,7 @@ end;
   (the chained animation of WalkL/WalkR), takes the animations in DeathSparkL/R and hops along the floor, turning at
   walls; landing on an intact tile of row 14 it trembles for 20 frames and breaks the tile (into tile 5). Row, tile
   and debris animation fit only its own level. }
-procedure MoveDropActor(ActorNo, Spr, Unused: Integer);
+procedure MoveDevonShip(ActorNo, Spr, Unused: Integer);
 var
   DX, DY, EdgeX: Integer;
 begin
@@ -523,9 +523,9 @@ begin
       if DeathSparkL and $7F <> WalkL then
       begin
         if Facing < 0 then
-          NewFx3(AnimDefs^[WalkL].NextDX + ActX, AnimDefs^[WalkL].NextDY + ActY, -1, 1, AnimDefs^[WalkL].Next)
+          SpawnFxLoop(AnimDefs^[WalkL].NextDX + ActX, AnimDefs^[WalkL].NextDY + ActY, -1, 1, AnimDefs^[WalkL].Next)
         else
-          NewFx3(AnimDefs^[WalkR].NextDX + ActX, AnimDefs^[WalkR].NextDY + ActY, 1, 1, AnimDefs^[WalkR].Next);
+          SpawnFxLoop(AnimDefs^[WalkR].NextDX + ActX, AnimDefs^[WalkR].NextDY + ActY, 1, 1, AnimDefs^[WalkR].Next);
         WalkL := DeathSparkL and $7F;
         FireL := DeathSparkL and $7F;
         WalkR := DeathSparkR and $7F;
@@ -576,7 +576,7 @@ begin
           end;
           Inc(DrawQueueLen);
           for LoopIdx := 0 to 7 do
-            NewFx1(ActX + EdgeX + Random(5), ActY + $1E + Random($14), Random(4) + (-1), Random($10) + (-8),
+            SpawnFxSprite(ActX + EdgeX + Random(5), ActY + $1E + Random($14), Random(4) + (-1), Random($10) + (-8),
               AnimDefs^[44].Frames[LoopIdx]);
           StuckTime := 0;
           Dec(ActY, 8);
@@ -597,7 +597,7 @@ end;
 { itDashBoss. DashPhase 0..2: three passes along an arch over the origin, 128 frames each; 4 and 5: rushes at the tile
   column the hero stood in, at most 128 frames or until a wall; 6..9: stands and fires four times at the hero; 10:
   rushes back to 80 columns right of the origin and starts again. }
-procedure MoveBoss(ActorNo: Integer);
+procedure MoveDashBoss(ActorNo: Integer);
 var
   OldX, OldY, V3, Dx, Dy, EdgeX: Integer;
 begin
@@ -677,7 +677,7 @@ end;
 
 { itBigBoss: walks left, leaps at the left wall, hops out of the corner, pulls the hero with the evil eye and walks
   home. Its animation numbers are fixed. }
-procedure MoveStateActor(ActorNo: Integer; Tag: Integer);
+procedure MoveBigBoss(ActorNo: Integer; Tag: Integer);
 var
   Anim: Integer;
 begin
@@ -826,13 +826,13 @@ begin
       ShakeY := Random($14) + (-10);
     end;
     QueueAnim(Anim, ActX, ActY, AnimFrame, 0, Tag);
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
 { itOwlEgg: an egg laid by the owl boss; Foot = height of its base, Par16 = animation of the shell pieces, Par17 =
   fall speed. The hatchlings spread by slot number over a fifth of a turn each. }
-procedure MoveFlyActor(Foot, ActorNo: Integer);
+procedure MoveOwlEgg(Foot, ActorNo: Integer);
 var
   Ang, I: Integer;
 begin
@@ -873,29 +873,29 @@ begin
           Modifier := mdNothing;
           StateTime := 1;
           for I := 0 to 5 do
-            NewFx1(ActX + Random(5), ActY + Random($14), Random(4) + (-1), Random($10) + (-8),
+            SpawnFxSprite(ActX + Random(5), ActY + Random($14), Random(4) + (-1), Random($10) + (-8),
               AnimDefs^[Par16].Frames[I]);
           State := 3;
         end;
       3:  { hatchling flies up to the owl, 128 frames }
         begin
           Modifier := mdEnemy;
-          if ActY < WalkerY then
+          if ActY < OwlY then
             Inc(ActY)
-          else if ActY > WalkerY then
+          else if ActY > OwlY then
             Dec(ActY);
-          if ActX < WalkerX then
+          if ActX < OwlX then
             Facing := 1
-          else if ActX > WalkerX then
+          else if ActX > OwlX then
             Facing := -1
           else
             Facing := 0;
-          if WalkerY + $40 > ActY then Inc(ActX, Facing);
+          if OwlY + $40 > ActY then Inc(ActX, Facing);
           if Facing < 0 then
-            QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorTag)
+            QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorAttr)
           else
-            QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorTag);
-          B_3B8C := 1;
+            QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorAttr);
+          ActorDrawn := 1;
           Inc(StateTime);
           if StateTime > $80 then
           begin
@@ -906,18 +906,18 @@ begin
       4:  { circles the owl }
         begin
           Ang := GameTick * -8 + ActorNo mod 5 * $CD;
-          ActX := WalkerX + 4 + SinMul($10, Ang);
-          ActY := WalkerY + $18 + CosMul($2D, Ang);
-          if WalkerDir = 0 then
-            if WalkerY + $18 > ActY then
-              QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorTag)
+          ActX := OwlX + 4 + SinMul($10, Ang);
+          ActY := OwlY + $18 + CosMul($2D, Ang);
+          if OwlDir = 0 then
+            if OwlY + $18 > ActY then
+              QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorAttr)
             else
-              QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorTag)
-          else if WalkerDir < 0 then
-            QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorTag)
+              QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorAttr)
+          else if OwlDir < 0 then
+            QueueAnim($2A, ActX, ActY, GameTick shr 2, 0, ActorAttr)
           else
-            QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorTag);
-          B_3B8C := 1;
+            QueueAnim($2B, ActX, ActY, GameTick shr 2, 0, ActorAttr);
+          ActorDrawn := 1;
         end;
     end;
     if ShakeTime > 0 then
@@ -930,7 +930,7 @@ end;
 
 { itOwlBoss: lays five eggs (event 4) over the hero, then patrols. Par16 = eggs laid, Par19 = animation step of the
   egg it carries (FireL/FireR); BossHitGuard is set while eggs are left. }
-procedure MoveWalkActor(ActorNo: Integer);
+procedure MoveOwlBoss(ActorNo: Integer);
 var
   V1, EggAnim, Anim: Integer;
   Pad: array[0..4] of Integer;
@@ -944,7 +944,7 @@ begin
     case State of
       0:  { start }
         begin
-          WalkerSpawnsLeft := 5;
+          EggsLeft := 5;
           State := 1;
         end;
       1:  { carries an egg to the column the hero was in }
@@ -952,24 +952,24 @@ begin
           if StateTime = 0 then
           begin
             StateTime := 1;
-            WalkerTargetX := PlayerCol;
-            if (WalkerTargetX > OrgX - $10) and (WalkerTargetX < OrgX) then
-              WalkerTargetX := OrgX - $10
-            else if (WalkerTargetX < OrgX + $20) and (WalkerTargetX >= OrgX) then
-              WalkerTargetX := OrgX + $20;
+            OwlTargetX := PlayerCol;
+            if (OwlTargetX > OrgX - $10) and (OwlTargetX < OrgX) then
+              OwlTargetX := OrgX - $10
+            else if (OwlTargetX < OrgX + $20) and (OwlTargetX >= OrgX) then
+              OwlTargetX := OrgX + $20;
             ActX := OrgX;
             ActY := OrgY + $20 - AnimDefs^[1].FootOfs;
             Facing := -1;
           end;
           EggAnim := 0;
-          if ActX > WalkerTargetX then
+          if ActX > OwlTargetX then
           begin
             Dec(ActX);
             Facing := -1;
             Anim := WalkL;
             EggAnim := FireL;
           end
-          else if ActX < WalkerTargetX then
+          else if ActX < OwlTargetX then
           begin
             Inc(ActX);
             Facing := 1;
@@ -977,8 +977,8 @@ begin
             EggAnim := FireR;
           end;
           if (EggAnim <> 0) and (Par16 < 5) then
-            QueueAnim(EggAnim, AnimDefs^[Anim].HotX + ActX, AnimDefs^[Anim].HotY + ActY, Par19, 0, Tint);
-          if ActX = WalkerTargetX then
+            QueueAnim(EggAnim, AnimDefs^[Anim].HotX + ActX, AnimDefs^[Anim].HotY + ActY, Par19, 0, InFront);
+          if ActX = OwlTargetX then
           begin
             State := 2;
             StateTime := 0;
@@ -988,9 +988,9 @@ begin
       2:  { lays it }
         if Par16 < 5 then
         begin
-          Dec(WalkerSpawnsLeft);
+          Dec(EggsLeft);
           Inc(Par16);
-          SpawnActor(4, AnimDefs^[Anim].HotX + ActX, ActY + $14 + AnimDefs^[Anim].HotY, Tint);
+          SpawnActor(4, AnimDefs^[Anim].HotX + ActX, ActY + $14 + AnimDefs^[Anim].HotY, InFront);
           State := 3;
           Facing := 0;
         end
@@ -1047,23 +1047,23 @@ begin
           if GameTick mod 5 = 0 then Inc(AnimFrame);
         end;
     end;
-    if WalkerSpawnsLeft > 0 then BossHitGuard := 1;
+    if EggsLeft > 0 then BossHitGuard := 1;
     if ShakeTime > 0 then
     begin
       Dec(ShakeTime);
       ShakeY := Random($14) + (-10);
     end;
-    WalkerX := ActX;
-    WalkerY := ActY;
-    WalkerDir := Facing;
-    QueueAnim(Anim, ActX, ActY, AnimFrame, 0, ActorTag);
-    B_3B8C := 1;
+    OwlX := ActX;
+    OwlY := ActY;
+    OwlDir := Facing;
+    QueueAnim(Anim, ActX, ActY, AnimFrame, 0, ActorAttr);
+    ActorDrawn := 1;
   end;
 end;
 
 { itTankBoss: walks between walls and changes weapon after every volley: shot type 4 (bossSHOT) with the firing
   animations in the event's Par18/Par19, or 9, which starts an itBouncer, with FireL/FireR. }
-procedure StepSideways(Frame, Foot, ActorNo: Integer);
+procedure MoveTankBoss(Frame, Foot, ActorNo: Integer);
 begin
   with ActorTab[ActorNo] do
   begin
@@ -1099,7 +1099,7 @@ begin
 end;
 
 { itSlamBoss: walks to the wall, leaps across towards the hero and lands with a shake, walks back to its origin. }
-procedure MoveShuttleActor(ActorNo, Unused: Integer);
+procedure MoveSlamBoss(ActorNo, Unused: Integer);
 var
   Anim, Pad: Integer;
 begin
@@ -1210,8 +1210,8 @@ begin
       Dec(ShakeTime);
       ShakeY := Random($14) + (-10);
     end;
-    QueueAnim(Anim, ActX, ActY, AnimFrame, 0, ActorTag);
-    B_3B8C := 1;
+    QueueAnim(Anim, ActX, ActY, AnimFrame, 0, ActorAttr);
+    ActorDrawn := 1;
   end;
 end;
 
@@ -1219,7 +1219,7 @@ end;
   changing places in turn by running and by vanishing. On hard and turbo it turns round to shoot a standing hero
   behind it. The animation step and the two "which way next time" flags live in its event template (AnimFrame, Par16,
   Par17), StateTime only marks a state as entered. }
-procedure MoveGunner(ActorNo: Integer);
+procedure MoveGunnerBoss(ActorNo: Integer);
 var
   Frame, Anim, Pad: Integer;
 begin
@@ -1249,7 +1249,7 @@ begin
               if Par19 = 0 then Frame := 4 else Frame := GameTick and 1;
               if GameTick and 7 = 0 then
               begin
-                NewFx0(ActX + 6, ActY + $10, 0, 0, $7C);
+                SpawnFxOnce(ActX + 6, ActY + $10, 0, 0, $7C);
                 FireShot(ActX + 6, ActY + $16, 1, FireType, 0);
               end;
             end
@@ -1260,7 +1260,7 @@ begin
               if Par19 = 0 then Frame := 4 else Frame := GameTick and 1;
               if GameTick and 7 = 0 then
               begin
-                NewFx0(ActX + 2, ActY + $10, 0, 0, $7D);
+                SpawnFxOnce(ActX + 2, ActY + $10, 0, 0, $7D);
                 FireShot(ActX, ActY + $16, -1, FireType, 0);
               end;
             end;
@@ -1354,7 +1354,7 @@ begin
               if Par19 = 0 then Frame := 4 else Frame := GameTick and 1;
               if GameTick and 7 = 0 then
               begin
-                NewFx0(ActX + 2, ActY + $10, 0, 0, $7D);
+                SpawnFxOnce(ActX + 2, ActY + $10, 0, 0, $7D);
                 FireShot(ActX, ActY + $16, -1, FireType, 0);
               end;
             end
@@ -1365,7 +1365,7 @@ begin
               if Par19 = 0 then Frame := 4 else Frame := GameTick and 1;
               if GameTick and 7 = 0 then
               begin
-                NewFx0(ActX + 6, ActY + $10, 0, 0, $7C);
+                SpawnFxOnce(ActX + 6, ActY + $10, 0, 0, $7C);
                 FireShot(ActX + 6, ActY + $16, 1, FireType, 0);
               end;
             end;
@@ -1443,9 +1443,9 @@ begin
           end;
         end;
     end;
-    QueueAnim(Anim, ActX, ActY, Frame, 0, ActorTag);
+    QueueAnim(Anim, ActX, ActY, Frame, 0, ActorAttr);
     EventDefs[EventNo].AnimFrame := Frame;
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
@@ -1464,7 +1464,7 @@ begin
 end;
 
 { SpawnActor with two parameters for minions: starts event Ev at (X, Y) as a child of slot Parent. }
-procedure SpawnTemplate(Ev, X, Y, Parent, Phase: Integer);
+procedure SpawnMinion(Ev, X, Y, Parent, Phase: Integer);
 var
   I: Integer;
 begin
@@ -1502,7 +1502,7 @@ end;
   its tiles. Whenever no itHomer lives, three more (event $74) come out of the hatch. Two figures are only decoration:
   one is animated at random times (Par18), one flashes when the boss is hit (Par17). Par19 = full hit points.
   Positions, tiles and animations belong to one level. }
-procedure MoveSpawner(ActorNo: Integer);
+procedure MoveDevanBoss(ActorNo: Integer);
 var
   Unused, I, Stage, Frame, J, Homers: Integer;
 begin
@@ -1514,7 +1514,7 @@ begin
     if Par19 < Hitpoints then
     begin
       Par19 := Hitpoints;
-      WalkerSpawnsLeft := 0;
+      EggsLeft := 0;
       for I := 0 to 2 do A_3DC0[I] := 0;
     end;
     if Hitpoints > Par19 * 2 div 3 then
@@ -1525,13 +1525,13 @@ begin
       Facing := -1;
       WalkL := $1D;
       AnimFrame := 0;
-      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorTag);
+      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorAttr);
     end
     else if Hitpoints > Par19 div 3 then
     begin
       if LevelTiles^[$10][7] = $A3 then
       begin
-        NewFx1($80, $E0, 1, -3, AnimDefs^[$1D].Frames[0]);
+        SpawnFxSprite($80, $E0, 1, -3, AnimDefs^[$1D].Frames[0]);
         SetTile($10, 7, $A0);
       end;
       Stage := 2;
@@ -1540,13 +1540,13 @@ begin
       Facing := -1;
       WalkL := $1E;
       AnimFrame := 0;
-      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorTag);
+      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorAttr);
     end
     else
     begin
       if LevelTiles^[$12][7] = $A5 then
       begin
-        NewFx1($95, $E0, -1, -3, AnimDefs^[$1E].Frames[0]);
+        SpawnFxSprite($95, $E0, -1, -3, AnimDefs^[$1E].Frames[0]);
         SetTile($12, 7, $A2);
       end;
       Stage := 1;
@@ -1555,7 +1555,7 @@ begin
       Facing := -1;
       WalkL := $1F;
       AnimFrame := 0;
-      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorTag);
+      QueueAnim(WalkL, ActX, ActY, AnimFrame, 0, ActorAttr);
     end;
     Frame := (GameTick and $3F) shr 3;
     QueueAnim(3, $A4, $B0, Frame, 0, 0);
@@ -1570,9 +1570,9 @@ begin
         end;
       if Homers = 0 then
       begin
-        SpawnTemplate($74, $A8, $BE, ActorNo, 0);
-        SpawnTemplate($74, $A8, $BE, ActorNo, 0);
-        SpawnTemplate($74, $A8, $BE, ActorNo, 0);
+        SpawnMinion($74, $A8, $BE, ActorNo, 0);
+        SpawnMinion($74, $A8, $BE, ActorNo, 0);
+        SpawnMinion($74, $A8, $BE, ActorNo, 0);
       end;
     end;
     if Par18 = 0 then
@@ -1606,14 +1606,14 @@ begin
       Inc(Par17);
       if Par17 > $F then Par17 := 0;
     end;
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
 { itHomer: wanders towards the hero on a drifting Lissajous figure around him that tightens over time. OrgX holds its
   x in pixels, OrgY the figure's size (at first the distance to the hero, down to 160), Par19 its angle. One hit
   point, none once its parent is dead. Up to two pixels per frame on hard and turbo where no wall is in the way. }
-procedure MoveHomingActor(ActorNo: Integer);
+procedure MoveHomer(ActorNo: Integer);
 var
   Pad: array[0..3] of Integer;
   Dx, Dy, Tx, Ty: Integer;
@@ -1678,7 +1678,7 @@ begin
       QueueAnim(WalkL, ActX, ActY, AnimFrame, OrgX and 3, 0)
     else
       QueueAnim(WalkR, ActX, ActY, AnimFrame, OrgX and 3, 0);
-    B_3B8C := 1;
+    ActorDrawn := 1;
   end;
 end;
 
@@ -1688,7 +1688,7 @@ end;
   in pixels, OrgY the frame counter of the state, Par19 = 1 once started. The bubbles borrow the bridge table:
   Bridges[0].Pts[I] = angle and radius, Bridges[1].Pts[I].Y0 = height above Bridges[0].Y, so such a level can have no
   bridges. }
-procedure MoveCurtainBoss(ActorNo: Integer);
+procedure MoveWhirlBoss(ActorNo: Integer);
 var
   Step, I: Integer;
   Pad: array[0..4] of Integer;
@@ -1699,7 +1699,7 @@ begin
     if Par19 = 0 then
     begin
       for I := 0 to DifficultyLevel + 2 do
-        SpawnTemplate($74, ActX, ActY, ActorNo, Longint(I shl 8) div (DifficultyLevel + 3));
+        SpawnMinion($74, ActX, ActY, ActorNo, Longint(I shl 8) div (DifficultyLevel + 3));
       FillChar(Bridges[0].Pts, $80, 0);
       OrgX := ActX shl 2;
       OrgY := 0;
@@ -1714,7 +1714,7 @@ begin
             Dec(ActY)
           else if ActY + $24 < WaterLevel then
             Inc(ActY);
-          QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div $C, (OrgX + $B) and 3, ActorTag);
+          QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div $C, (OrgX + $B) and 3, ActorAttr);
           Inc(OrgY);
           if OrgY >= $100 then
           begin
@@ -1748,7 +1748,7 @@ begin
             else if ActY + $24 < WaterLevel then
               Inc(ActY);
             Step := Par17 shr 4;
-            QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div Step, (OrgX + $B) and 3, ActorTag);
+            QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div Step, (OrgX + $B) and 3, ActorAttr);
             Step := $E - Step;
             if (Step > 8) and (PlayerX > OrgX - $78) and (PlayerX < OrgX + $78) and (PlayerY > WaterLevel) then
               if PlayerX < OrgX then
@@ -1779,7 +1779,7 @@ begin
             else if ActY + $24 < WaterLevel then
               Inc(ActY);
             Step := Par17 shr 4;
-            QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div Step, (OrgX + $B) and 3, ActorTag);
+            QueueAnim(4, (OrgX + $B) shr 2, ActY + $2E, GameTick div Step, (OrgX + $B) and 3, ActorAttr);
             Step := $E - Step;
             Bridges[0].Y := ActorTab[ActorNo].ActY + $2E + 6 + $40;
             for I := 0 to $1F do
@@ -1804,14 +1804,14 @@ begin
         end;
     end;
     ActX := OrgX shr 2;
-    QueueAnim(WalkL, ActX, ActY, GameTick shr 3, OrgX and 3, ActorTag);
-    B_3B8C := 1;
+    QueueAnim(WalkL, ActX, ActY, GameTick shr 3, OrgX and 3, ActorAttr);
+    ActorDrawn := 1;
   end;
 end;
 
 { itOrbiter: circles its parent at the parent's radius Par18, in its Facing direction, faster on higher difficulty;
   when the parent dies it falls to the floor (Par19 = 1), leaving bubbles (event $12). }
-procedure MoveFallActor(ActorNo: Integer);
+procedure MoveOrbiter(ActorNo: Integer);
 var
   Px, I, Ang: Integer;
 begin
@@ -1827,7 +1827,7 @@ begin
             Break;
       if Random($A) < 3 then SpawnActor($12, ActX + 2, ActY - $14, 0);
       QueueAnim(WalkL, ActX, ActY, 0, OrgX and 3, 0);
-      B_3B8C := 1;
+      ActorDrawn := 1;
     end
     else
     begin
@@ -1845,7 +1845,7 @@ begin
       ActX := Px shr 2;
       QueueAnim(WalkL, ActX, ActY, 0, Px and 3, 0);
       OrgX := Px;
-      B_3B8C := 1;
+      ActorDrawn := 1;
     end;
 end;
 
@@ -1904,10 +1904,10 @@ begin
       begin
         PlatformPhaseDX := 0;
         Inc(ActorsThisFrame);
-        B_3B8C := 0;
+        ActorDrawn := 0;
         ActorShift := 0;
-        ActorTag := Tint;
-        if ActorHitTimer[I] > 0 then Inc(ActorTag, ActorHitTimer[I]);
+        ActorAttr := InFront;
+        if ActorHitTimer[I] > 0 then Inc(ActorAttr, ActorHitTimer[I]);
         { final boss: own death scene, the machine breaks and its crew runs off to the left }
         if IntelType = itDevanBoss then
         begin
@@ -2002,7 +2002,7 @@ begin
                 if Facing < 0 then AnimTimer := WalkL else AnimTimer := WalkR;
                 FxSlots[0].Anim := 0;
                 FxSlots[1].Anim := 0;
-                NewFx4(ActX, ActY, 0, -10, AnimTimer);
+                SpawnFxHold(ActX, ActY, 0, -10, AnimTimer);
                 ClearActors;
                 BossDeathTimer := -10;
                 Inc(EnemiesKilled);
@@ -2027,7 +2027,7 @@ begin
                 Roll := Random(3);
                 case Roll of
                   0: SpawnSpark(ActX - 3 + Random(FrameWidth[Spr]), ActY - 8 + Random(FrameHeight[Spr]), DeathSparkAnim, $80);
-                  1: NewFx0(ActX - 3 + Random(FrameWidth[Spr]), ActY - 8 + Random(FrameHeight[Spr]), 2 - Random(5),
+                  1: SpawnFxOnce(ActX - 3 + Random(FrameWidth[Spr]), ActY - 8 + Random(FrameHeight[Spr]), 2 - Random(5),
                        3 - Random(10), LevelSparkAnim);
                   2: SpawnSpark(ActX + Random(FrameWidth[Spr]), ActY + Random(FrameHeight[Spr]), $7A, $80);
                 end;
@@ -2039,8 +2039,8 @@ begin
           BossEnergy := Hitpoints;
         end;
         Inc(MoveTimer);
-        if (ExtraShotY - $10 < ActY) and (ExtraShotY + $20 + $10 > ActY) and
-          ((FacingRight and (ExtraShotX < ActX)) or ((not FacingRight) and (ExtraShotX > ActX))) and
+        if (BirdY - $10 < ActY) and (BirdY + $20 + $10 > ActY) and
+          ((FacingRight and (BirdX < ActX)) or ((not FacingRight) and (BirdX > ActX))) and
           (Modifier in [mdEnemy, mdBoss, $15]) then
           EnemyInRange := True;
         if (Modifier = mdPlatform) and (PlatformActor = I) then
@@ -2082,8 +2082,8 @@ begin
                       FireShot(AnimDefs^[FireL].HotX + ActX, AnimDefs^[FireL].HotY + ActY, Facing, FireType, 0);
                       Inc(AnimFrame);
                     end;
-                    QueueAnim(FireL, ActX, ActY, AnimFrame, 0, ActorTag);
-                    B_3B8C := 1;
+                    QueueAnim(FireL, ActX, ActY, AnimFrame, 0, ActorAttr);
+                    ActorDrawn := 1;
                     goto Drawn;
                   end;
                 end
@@ -2118,8 +2118,8 @@ begin
                       FireShot(AnimDefs^[FireR].HotX + ActX, AnimDefs^[FireR].HotY + ActY, Facing, FireType, 0);
                       Inc(AnimFrame);
                     end;
-                    QueueAnim(FireR, ActX, ActY, AnimFrame, 0, ActorTag);
-                    B_3B8C := 1;
+                    QueueAnim(FireR, ActX, ActY, AnimFrame, 0, ActorAttr);
+                    ActorDrawn := 1;
                     goto Drawn;
                   end;
                 end
@@ -2283,7 +2283,7 @@ begin
           end;
         end;
         goto Drawn;
-      DoPathFlyer:  { path entries: see MovePathActor; PathPos 2..length }
+      DoPathFlyer:  { path entries: see MoveSnake; PathPos 2..length }
         if (MoveTimer > MoveDelay) or (PathPos < 2) or (PathPos > Paths[PathNo][0]) then
         begin
           MoveTimer := 0;
@@ -2304,7 +2304,7 @@ begin
         end;
         goto Drawn;
       DoSnake:
-        MovePathActor(I);
+        MoveSnake(I);
         goto Drawn;
       DoAimFlyer:  { the only kind that does its own firing, once per FireSpeed + 1 frames }
         Inc(FireTimer);
@@ -2438,7 +2438,7 @@ begin
         if MoveTimer > MoveDelay then MoveTimer := 0;
         goto Drawn;
       DoScenery:
-        B_3B8C := 1;
+        ActorDrawn := 1;
         goto Drawn;
       DoStoneRain:  { four pixels per frame, over eight tiles }
         if MoveTimer > MoveDelay then
@@ -2507,19 +2507,19 @@ begin
         goto Drawn;
       DoBridge:
         UpdateBridge(I);
-        B_3B8C := 1;
+        ActorDrawn := 1;
         goto Drawn;
       DoChainSpinner:
-        MoveSwingC(I);
+        MoveChainSpinner(I);
         goto Drawn;
       DoChainPendulum:
-        MoveSwingD(I);
+        MoveChainPendulum(I);
         goto Drawn;
       DoGlider:
-        MoveSwingA(I);
+        MoveGlider(I);
         goto Drawn;
       DoPendulum:
-        MoveSwingB(I);
+        MovePendulum(I);
         goto Drawn;
       DoShyFlyer:  { comes from behind, stops when looked at }
         if MoveTimer > MoveDelay then
@@ -2658,37 +2658,37 @@ begin
           DropTimer := 0;
         goto Drawn;
       DoDevonShip:
-        MoveDropActor(I, Spr, Foot);
+        MoveDevonShip(I, Spr, Foot);
         goto Drawn;
       DoMirrorA:
         with DrawQueue[DrawQueueLen] do
         begin
-          SprNo := B_E42A + ScrollX and 3;
+          SprNo := SkyOrbBlock + ScrollX and 3;
           PosX := ActX;
           PosY := ActY - 2;
           Mode := dmMirrorA;
-          Attr := ActorTag;
+          Attr := ActorAttr;
         end;
         Inc(DrawQueueLen);
-        B_3B8C := 1;
+        ActorDrawn := 1;
         goto Drawn;
       DoMirrorB:
         with DrawQueue[DrawQueueLen] do
         begin
-          SprNo := B_E42A + ScrollX and 3;
+          SprNo := SkyOrbBlock + ScrollX and 3;
           PosX := ActX;
           PosY := ActY - 2;
           Mode := dmMirrorB;
-          Attr := ActorTag;
+          Attr := ActorAttr;
         end;
         Inc(DrawQueueLen);
-        B_3B8C := 1;
+        ActorDrawn := 1;
         goto Drawn;
       DoDashBoss:
-        MoveBoss(I);
+        MoveDashBoss(I);
         goto Drawn;
       DoBigBoss:
-        MoveStateActor(I, ActorTag);
+        MoveBigBoss(I, ActorAttr);
         goto Drawn;
       DoCrawlShot:  { a column per frame, sinks four pixels where there is no floor }
         if Facing < 0 then
@@ -2706,17 +2706,17 @@ begin
         begin
           Inc(ActY, 4);
           if Facing < 0 then
-            QueueAnim(FireL and $7F, ActX, ActY, AnimFrame, ActorShift, ActorTag)
+            QueueAnim(FireL and $7F, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
           else
-            QueueAnim(FireR and $7F, ActX, ActY, AnimFrame, ActorShift, ActorTag);
-          B_3B8C := 1;
+            QueueAnim(FireR and $7F, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
+          ActorDrawn := 1;
         end;
         goto Drawn;
       DoOwlBoss:
-        MoveWalkActor(I);
+        MoveOwlBoss(I);
         goto Drawn;
       DoTankBoss:
-        StepSideways(Spr, Foot, I);
+        MoveTankBoss(Spr, Foot, I);
         goto Drawn;
       DoBouncer:  { rebounds one lower each time; shakes the screen }
         if Started = 0 then
@@ -2765,10 +2765,10 @@ begin
         end;
         goto Drawn;
       DoOwlEgg:
-        MoveFlyActor(Foot, I);
+        MoveOwlEgg(Foot, I);
         goto Drawn;
       DoSlamBoss:
-        MoveShuttleActor(I, Foot);
+        MoveSlamBoss(I, Foot);
         goto Drawn;
       DoWaterWalker:
         if ActY + Foot - 3 > WaterLevel then
@@ -2794,10 +2794,10 @@ begin
         else
         begin
           if Facing < 0 then
-            QueueAnim(DryAnimL, ActX, ActY, AnimFrame, ActorShift, ActorTag)
+            QueueAnim(DryAnimL, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
           else
-            QueueAnim(DryAnimR, ActX, ActY, AnimFrame, ActorShift, ActorTag);
-          B_3B8C := 1;
+            QueueAnim(DryAnimR, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
+          ActorDrawn := 1;
         end;
         goto Drawn;
       DoSwimmer:  { out of the water it sinks only while inside a wall (the test looks inverted) }
@@ -2827,10 +2827,10 @@ begin
         begin
           if not CellFree(FrameWidth[Spr] shr 1 + ActX, ActY + 2 + Foot) then Inc(ActY);
           if Facing < 0 then
-            QueueAnim(DryAnimL, ActX, ActY, AnimFrame, ActorShift, ActorTag)
+            QueueAnim(DryAnimL, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
           else
-            QueueAnim(DryAnimR, ActX, ActY, AnimFrame, ActorShift, ActorTag);
-          B_3B8C := 1;
+            QueueAnim(DryAnimR, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
+          ActorDrawn := 1;
         end;
         goto Drawn;
       DoTurner:
@@ -2906,7 +2906,7 @@ begin
         if ActY + Foot < WaterLevel then
         begin
           FireTimer := 0;
-          B_3B8C := 1;
+          ActorDrawn := 1;
         end
         else
         begin
@@ -2957,23 +2957,23 @@ begin
         if ActY < WaterLevel then ActorUsed[I] := 0;
         goto Drawn;
       DoGunnerBoss:
-        MoveGunner(I);
+        MoveGunnerBoss(I);
         goto Drawn;
       DoDevanBoss:
-        MoveSpawner(I);
+        MoveDevanBoss(I);
         goto Drawn;
       DoHomer:
-        MoveHomingActor(I);
+        MoveHomer(I);
         goto Drawn;
       DoWhirlBoss:
-        MoveCurtainBoss(I);
+        MoveWhirlBoss(I);
         goto Drawn;
       DoOrbiter:
-        MoveFallActor(I);
+        MoveOrbiter(I);
       Drawn:
         { far from the screen the actor is dropped and its tile may start it again, undamaged; the more actors there
-          were in the last frame the narrower the margin. Platforms keep theirs, bosses stay from B_E429 = 3 on }
-        if (B_E429 < 3) or (Modifier <> mdBoss) then
+          were in the last frame the narrower the margin. Platforms keep theirs, bosses stay from LevelKind = 3 on }
+        if (LevelKind < 3) or (Modifier <> mdBoss) then
         begin
           if Modifier = mdPlatform then
           begin
@@ -3096,11 +3096,11 @@ begin
                 end;
           end;
         end;
-        if B_3B8C = 0 then
+        if ActorDrawn = 0 then
           if Facing < 0 then
-            QueueAnim(WalkL, ActX, ActY, AnimFrame, ActorShift, ActorTag)
+            QueueAnim(WalkL, ActX, ActY, AnimFrame, ActorShift, ActorAttr)
           else
-            QueueAnim(WalkR, ActX, ActY, AnimFrame, ActorShift, ActorTag);
+            QueueAnim(WalkR, ActX, ActY, AnimFrame, ActorShift, ActorAttr);
       end;
   ActorsPrevFrame := ActorsThisFrame;
 end;

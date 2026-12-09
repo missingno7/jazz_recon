@@ -51,15 +51,15 @@
    "unit": "MASI",
    "routines": [
     {
-     "declaration": "procedure DrvFn26(A: Word)",
+     "declaration": "procedure SetMusicVolume(A: Word)",
      "body": ""
     },
     {
-     "declaration": "procedure DrvFn27(A: Word)",
+     "declaration": "procedure SetSfxVolume(A: Word)",
      "body": ""
     },
     {
-     "declaration": "procedure DrvFn04",
+     "declaration": "procedure PollMusic",
      "body": ""
     }
    ]

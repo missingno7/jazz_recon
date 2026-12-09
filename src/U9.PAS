@@ -10,11 +10,11 @@ interface
 function CellFree(X, Y: Integer): Boolean;
 procedure HurtHero;
 procedure SpawnActor(Kind: Integer; Col, Y: Word; Dir: Integer);
-procedure NewFx2(PosX, PosY, AnimNo: Integer);
-procedure NewFx1(PosX, PosY, VelX: Integer; VelY: ShortInt; AnimNo: Integer);
-procedure NewFx4(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
-procedure NewFx0(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
-procedure NewFx3(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxRise(PosX, PosY, AnimNo: Integer);
+procedure SpawnFxSprite(PosX, PosY, VelX: Integer; VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxHold(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxOnce(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxLoop(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 procedure UpdateFx;
 procedure SpawnSpark(PosX, PosY, AnimNo, Flags: Integer);
 procedure UpdateSparks;
@@ -89,7 +89,7 @@ end;
 
 { Damages the hero; ignored while dying, respawning, invincible, already hurt or at the end of the level.
   Without a shield (ShieldHits < 1) the hero is knocked back (HeroSpeedX -4/+4, PlayerVy -5, jump cancelled).
-  Invincibility lasts 120 frames. The damage is absorbed by the first of: the orbiting shield (broken: OrbitShield -1,
+  Invincibility lasts 120 frames. The damage is absorbed by the first of: the bird companion (it flies off: BirdState -1,
   and its 32-entry position trail at segscr[1]:$F000, X/Y words in pixels, is re-laid as a diagonal line behind the
   hero), the one-hit shield, one ShieldHits point; otherwise 8 energy points are lost. Sounds are panned by facing. }
 procedure HurtHero;
@@ -110,17 +110,17 @@ begin
   end;
   InvincibleTime := $78;
   HurtTimer := $79;
-  if OrbitShield <> 0 then
+  if BirdState <> 0 then
   begin
     if FacingRight then PlaySfxPan(SfxShieldBreak, $14) else PlaySfxPan(SfxShieldBreak, $3C);
-    OrbitShield := -1;
-    TrailX := MemW[segscr[1]: TrailPos shl 2 + $F000];
-    TrailY := MemW[segscr[1]: TrailPos shl 2 + $F002];
+    BirdState := -1;
+    TrailX := MemW[segscr[1]: BirdTrailPos shl 2 + $F000];
+    TrailY := MemW[segscr[1]: BirdTrailPos shl 2 + $F002];
     for I := 0 to $1F do
     begin
-      TrailPos := (TrailPos + 1) and $1F;
-      MemW[segscr[1]: TrailPos shl 2 + $F000] := TrailX;
-      MemW[segscr[1]: TrailPos shl 2 + $F002] := TrailY;
+      BirdTrailPos := (BirdTrailPos + 1) and $1F;
+      MemW[segscr[1]: BirdTrailPos shl 2 + $F000] := TrailX;
+      MemW[segscr[1]: BirdTrailPos shl 2 + $F002] := TrailY;
       Dec(TrailX, 4);
       Dec(TrailY, 2);
     end;
@@ -175,7 +175,7 @@ end;
   it accelerates upwards. The animation AnimNo advances every second frame and the slot is freed above the view.
   Started by killed actors that have a FxAnim. Effect slots: the first free of the eight (Anim = 0) is claimed, using
   the global LoopIdx; nothing happens when all are in use. }
-procedure NewFx2(PosX, PosY, AnimNo: Integer);
+procedure SpawnFxRise(PosX, PosY, AnimNo: Integer);
 begin
   LoopIdx := 0;
   repeat
@@ -196,7 +196,7 @@ end;
 
 { Sprite effect (FxSprite): AnimNo is a sprite number, not an animation; thrown with (VelX, VelY), Vy +1 per frame up to
   6, freed below the view. }
-procedure NewFx1(PosX, PosY, VelX: Integer; VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxSprite(PosX, PosY, VelX: Integer; VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
   repeat
@@ -217,7 +217,7 @@ begin
 end;
 
 { Hold effect (FxHold): like FxSprite but draws the animation AnimNo (bit 7 ignored) frozen on its first frame. }
-procedure NewFx4(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxHold(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
   repeat
@@ -239,7 +239,7 @@ end;
 
 { Ballistic effect (FxOnce): moves with (VelX, VelY), Vy growing by GravityTick up to 6; the animation AnimNo (bit 7
   ignored) plays once and frees the slot. Muzzle flashes, spark bursts, debris of killed actors. }
-procedure NewFx0(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxOnce(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
   repeat
@@ -261,7 +261,7 @@ end;
 
 { Drifting effect (FxLoop): moves with (VelX, VelY), Vy growing by GravityTick up to 4 (on every second frame); the
   animation AnimNo (bit 7 ignored) loops until the effect leaves the bottom of the view. Hero fly-pack puffs. }
-procedure NewFx3(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
+procedure SpawnFxLoop(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
   repeat
@@ -435,7 +435,7 @@ var
 begin
   if AnimNo and $80 = $80 then
     for I := 0 to 5 do
-      NewFx0(PosX, PosY, 1 - I mod 3, 3 - Random(6), AnimNo)
+      SpawnFxOnce(PosX, PosY, 1 - I mod 3, 3 - Random(6), AnimNo)
   else
   begin
     I := -1;
@@ -835,9 +835,9 @@ begin
                     if (IntelType = 7) and (Par17 > 0) then
                     begin
                       if Vx > 0 then
-                        NewFx0(ActX, ActY, 1, 0, Par19)
+                        SpawnFxOnce(ActX, ActY, 1, 0, Par19)
                       else
-                        NewFx0(ActX, ActY, -1, 0, Par19);
+                        SpawnFxOnce(ActX, ActY, -1, 0, Par19);
                       Dec(Par17);
                       ActorUsed[J] := 1;
                       Hitpoints := EventDefs[EventNo].Hitpoints;

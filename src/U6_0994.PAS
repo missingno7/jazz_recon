@@ -40,29 +40,29 @@ const
 
 procedure AnimateLevelPalette;
 procedure RedrawBackground(PalBefore: Boolean);
-procedure RightStripB;
-procedure LeftStripB;
-procedure TopStripB;
-procedure BottomStripB;
-procedure RightStripA;
-procedure LeftStripA;
-procedure TopStripA;
-procedure BottomStripA;
-procedure RightStripC;
-procedure LeftStripC;
-procedure TopStripC;
-procedure BottomStripC;
-procedure RightStripD;
-procedure LeftStripD;
-procedure TopStripD;
-procedure BottomStripD;
+procedure RightStripDark;
+procedure LeftStripDark;
+procedure TopStripDark;
+procedure BottomStripDark;
+procedure RightStripPlain;
+procedure LeftStripPlain;
+procedure TopStripPlain;
+procedure BottomStripPlain;
+procedure RightStripGradient;
+procedure LeftStripGradient;
+procedure TopStripGradient;
+procedure BottomStripGradient;
+procedure RightStripWater;
+procedure LeftStripWater;
+procedure TopStripWater;
+procedure BottomStripWater;
 
 var
   CycleStep: Byte;
   { work variables of the strip code }
-  StripColOfs, StripCellRow, StripLineOfs, StripCellCol: Word;
-  StripPlane, StripDest, StripRun, StripCount, StripCountInit: Word;
-  StripRowsLeft: Byte;
+  StripBlockX, StripMapCol, StripPixelOfs, StripMapRowOfs: Word;
+  StripPass, StripDest, StripShadeRow, StripWaterRows, StripWaterStart: Word;
+  StripLeft: Byte;
 
 implementation
 
@@ -70,14 +70,14 @@ uses U6_2CB1, U6_3CD7, U7A;
 
 { Palette animation, once per frame: first the colours of the theme, then in every second frame the cycling colours
   70h..7Eh (a ring of 4, one of 8 and one of 3) and, in water themes with water in the window, F0h..FEh.  Colours go to
-  PalA and, unless a fade is running, which loads the DAC itself, straight to the DAC. }
+  CurPal and, unless a fade is running, which loads the DAC itself, straight to the DAC. }
 procedure AnimateLevelPalette;
 type
   PalBytes = array[0..767] of Byte;
 var
   PalOfs, CycleOfs: Word;
   Color: Byte;
-  M, N: Word; { sky gradient: sizes of the two parts in bytes; else counters and byte offset in PalA }
+  M, N: Word; { sky gradient: sizes of the two parts in bytes; else counters and byte offset in CurPal }
   Row, Light: Integer;
   Spare: Word; { keeps frame size }
   FromOfs, ToOfs: Word;
@@ -90,7 +90,7 @@ begin
     begin
       if Light > 510 then Light := 0 else Light := 255 - Light shr 1;
       FromOfs := Ofs(LevelPal[128]);
-      ToOfs := Ofs(PalA[128]);
+      ToOfs := Ofs(CurPal[128]);
       if not FadeOn then
         asm
           cld
@@ -124,7 +124,7 @@ begin
           mov al, 3Fh
           mul byte ptr Light
           shr ax, 8
-          mov [si + 2FFh], al    { colour FFh of PalA would be at +17Fh }
+          mov [si + 2FFh], al    { colour FFh of CurPal would be at +17Fh }
           out dx, al
         end
       else
@@ -157,7 +157,7 @@ begin
       colour with which row Row of the level is drawn (RowShade). }
     Row := ScrollY - 10;
     if Row < 0 then Row := 0;
-    PalOfs := Ofs(BlockPal[0][Row div 3]);
+    PalOfs := Ofs(SkyPal[0][Row div 3]);
     Color := RowShade[Row];
     M := 256 * 3 - Color * 2 - Color;
     N := ShadeCount * 3 - M;
@@ -200,23 +200,23 @@ begin
         loop @fast2
       @done:
       end;
-    MoveBytes(Mem[DSeg:PalOfs], PalBytes(PalA)[Color * 3], M);
-    MoveBytes(Mem[DSeg:PalOfs + M], PalA[FirstShade], N);
+    MoveBytes(Mem[DSeg:PalOfs], PalBytes(CurPal)[Color * 3], M);
+    MoveBytes(Mem[DSeg:PalOfs + M], CurPal[FirstShade], N);
   end
   else
   begin
     if LevelTheme = ThemePatternSky then
     begin { colours 80h..BFh: an 8 x 8 pattern that moves with the window; C0h..DFh cycle }
-      PalOfs := Ofs(PalA[128]);
+      PalOfs := Ofs(CurPal[128]);
       for M := 0 to 7 do
         for N := 0 to 7 do
-          Move(Pal517C[M + $80 + N shl 3],
-            PalBytes(PalA)[(((N + ScrollY shr 2) and 7) * 8 + ((ScrollX shr 2 + M) and 7)) * 3 + $180], 3);
+          Move(BasePal[M + $80 + N shl 3],
+            PalBytes(CurPal)[(((N + ScrollY shr 2) and 7) * 8 + ((ScrollX shr 2 + M) and 7)) * 3 + $180], 3);
       Color := (GameTick and $1F) + $C0;
       N := $240;
       for M := 0 to 31 do
       begin
-        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Move(BasePal[Color], PalBytes(CurPal)[N], 3);
         Inc(Color);
         Inc(N, 3);
         if Color > $DF then Color := $C0;
@@ -244,9 +244,9 @@ begin
     end;
     if LevelTheme = ThemeDiagonalSky then
     begin { colours 80h..9Fh: diagonal bands that move with the window }
-      PalOfs := Ofs(PalA[128]);
+      PalOfs := Ofs(CurPal[128]);
       for M := 0 to 31 do
-        Move(Pal517C[M + $80], PalBytes(PalA)[((ScrollX shr 1 + M + ScrollY) and $1F) * 3 + $180], 3);
+        Move(BasePal[M + $80], PalBytes(CurPal)[((ScrollX shr 1 + M + ScrollY) and $1F) * 3 + $180], 3);
       if not FadeOn then
         asm
           mov si, PalOfs
@@ -271,12 +271,12 @@ begin
     case LevelTheme of
       ThemeDiagonalSky..ThemeCyclingSky:
     begin { colours A0h..BFh and C0h..DFh cycle }
-      PalOfs := Ofs(PalA[160]);
+      PalOfs := Ofs(CurPal[160]);
       Color := (GameTick and $1F) + $C0;
       N := $240;
       for M := 0 to 31 do
       begin
-        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Move(BasePal[Color], PalBytes(CurPal)[N], 3);
         Inc(Color);
         Inc(N, 3);
         if Color > $DF then Color := $C0;
@@ -285,7 +285,7 @@ begin
       N := $1E0;
       for M := 0 to 31 do
       begin
-        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Move(BasePal[Color], PalBytes(CurPal)[N], 3);
         Inc(Color);
         Inc(N, 3);
         if Color > $BF then Color := $A0;
@@ -314,12 +314,12 @@ begin
     end;
     if LevelTheme = ThemeCyclingSky then
     begin { colours 80h..9Fh cycle }
-      PalOfs := Ofs(PalA[128]);
+      PalOfs := Ofs(CurPal[128]);
       Color := (GameTick and $1F) + $80;
       N := $180;
       for M := 0 to 31 do
       begin
-        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Move(BasePal[Color], PalBytes(CurPal)[N], 3);
         Inc(Color);
         Inc(N, 3);
         if Color > $9F then Color := $80;
@@ -350,7 +350,7 @@ begin
   begin
     Inc(CycleStep, $10);
     if CycleStep > $70 then CycleStep := 0;
-    CycleOfs := Ofs(Pal547C[CycleStep]);
+    CycleOfs := Ofs(CyclePal[CycleStep]);
     if not FadeOn then
       asm
         mov dx, 3C8h
@@ -371,11 +371,11 @@ begin
         loop @fast
       @done:
       end;
-    MoveBytes(Mem[DSeg:CycleOfs], PalA[112], $2D);
+    MoveBytes(Mem[DSeg:CycleOfs], CurPal[112], $2D);
     if ((LevelTheme >= ThemeBlueWater) and (LevelTheme < ThemePatternSky)) or (LevelTheme = ThemeDeepWater) then
       if ScrollY + $A7 >= WaterLevel then
       begin
-        CycleOfs := Ofs(Pal547C[CycleStep + $80]);
+        CycleOfs := Ofs(CyclePal[CycleStep + $80]);
         if not FadeOn then
           asm
             mov dx, 3C8h
@@ -396,14 +396,14 @@ begin
             loop @fast
           @done:
           end;
-        MoveBytes(Mem[DSeg:CycleOfs], PalA[240], $2D);
+        MoveBytes(Mem[DSeg:CycleOfs], CurPal[240], $2D);
       end;
   end;
 end;
 
 { Draws the whole background window, row by row and in each row plane by plane.  Rows below the water line get the
   upper half of the palette (colour + 80h).  PalBefore is not used. }
-procedure DrawBackgroundFlat(PalBefore: Boolean);
+procedure DrawBackgroundWater(PalBefore: Boolean);
 var
   Row, MapRowOfs, PixelOfs, MapCol, BlockX, SavedBlockSeg: Word; { SavedBlockSeg is not used }
   Shade: Byte;
@@ -411,7 +411,7 @@ var
   Map: Pointer;
   WaterBit: Byte;
 begin
-  SavedBlockSeg := W_8DFE;
+  SavedBlockSeg := FirstBlockSeg;
   SavedBase := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
   ScrollDirty := True;
@@ -522,7 +522,7 @@ begin
   PageBaseOfs := SavedBase;
 end;
 
-{ As DrawBackgroundFlat, without water: sky pixels get the gradient colour of their level row (RowShade; SkyColor
+{ As DrawBackgroundWater, without water: sky pixels get the gradient colour of their level row (RowShade; SkyColor
   itself in themes without a gradient).  Animates the palette before (PalBefore) or after it. }
 procedure DrawBackgroundGradient(PalBefore: Boolean);
 var
@@ -533,7 +533,7 @@ var
   WaterBit: Byte;
 begin
   Map := TileMapRaw;
-  SavedBlockSeg := W_8DFE;
+  SavedBlockSeg := FirstBlockSeg;
   SavedBase := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
   ScrollDirty := True;
@@ -647,26 +647,26 @@ end;
 { Draws the whole background; WaterShadeRow is the first ScrollY with water in the window. }
 procedure RedrawBackground(PalBefore: Boolean);
 begin
-  if ScrollY >= WaterShadeRow then DrawBackgroundFlat(PalBefore) else DrawBackgroundGradient(PalBefore);
+  if ScrollY >= WaterShadeRow then DrawBackgroundWater(PalBefore) else DrawBackgroundGradient(PalBefore);
 end;
 
 {$L U6_0994.OBJ}
-procedure RightStripB; external;
-procedure LeftStripB; external;
-procedure TopStripB; external;
-procedure BottomStripB; external;
-procedure RightStripA; external;
-procedure LeftStripA; external;
-procedure TopStripA; external;
-procedure BottomStripA; external;
-procedure RightStripC; external;
-procedure LeftStripC; external;
-procedure TopStripC; external;
-procedure BottomStripC; external;
-procedure RightStripD; external;
-procedure LeftStripD; external;
-procedure TopStripD; external;
-procedure BottomStripD; external;
+procedure RightStripDark; external;
+procedure LeftStripDark; external;
+procedure TopStripDark; external;
+procedure BottomStripDark; external;
+procedure RightStripPlain; external;
+procedure LeftStripPlain; external;
+procedure TopStripPlain; external;
+procedure BottomStripPlain; external;
+procedure RightStripGradient; external;
+procedure LeftStripGradient; external;
+procedure TopStripGradient; external;
+procedure BottomStripGradient; external;
+procedure RightStripWater; external;
+procedure LeftStripWater; external;
+procedure TopStripWater; external;
+procedure BottomStripWater; external;
 
 begin
   CycleStep := 0;
