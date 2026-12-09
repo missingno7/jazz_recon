@@ -91,6 +91,17 @@ procedure DrvFn18(var Smp; P: Pointer);
 procedure DrvFn21;
 function DrvFn23(Len: Longint): Longint;
 procedure DrvFn24(Handle, Len: Longint);
+function P9_33FC(var Rec, Key): Integer;
+procedure DrvFn08;
+function DrvFn12(var Smp): Byte;
+procedure DrvFn15(A: Word);
+procedure DrvFn17(A, B: Word);
+procedure DrvFn04;
+procedure DrvFn05(A, B: Word);
+procedure DrvFn06(A: Word);
+procedure DrvFn26(A: Word);
+procedure DrvFn27(A: Word);
+procedure DrvFn28;
 
 const
   LoadFlags: array[0..8] of Boolean = (True, True, True, True, True, True, True, True, True);
@@ -140,6 +151,17 @@ procedure DrvFn18; external;
 procedure DrvFn21; external;
 function DrvFn23; external;
 procedure DrvFn24; external;
+function P9_33FC; external;
+procedure DrvFn08; external;
+function DrvFn12; external;
+procedure DrvFn15; external;
+procedure DrvFn17; external;
+procedure DrvFn04; external;
+procedure DrvFn05; external;
+procedure DrvFn06; external;
+procedure DrvFn26; external;
+procedure DrvFn27; external;
+procedure DrvFn28; external;
 {$L MASIASM.OBJ}
 
 function AllocMem(Size: Longint): Pointer;

@@ -1,0 +1,98 @@
+{
+ "comment": "Jazz unit U7B placed at 7:38C6. Crt/System are stock.",
+ "unit": "U7B",
+ "sources": [
+  "src/U7B.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 7,
+  "start": "0x38C6",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "ds_order": [
+  "U7B",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U7B",
+   "name": "TextActive",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x161e",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "ModeKind",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0x1620",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "UseUnchain",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1622",
+   "size": 1
+  },
+  {
+   "unit": "U7B",
+   "name": "UseAltRegs",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x1624",
+   "size": 1
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U7B.SetTextMode",
+  "U7B.SetMode13",
+  "U7B.ProgramModeXAlt",
+  "U7B.SetModeX",
+  "U7B.UnchainMode13",
+  "U7B.SetUpVideoMode"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

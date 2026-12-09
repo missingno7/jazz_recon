@@ -1,0 +1,57 @@
+{
+  "area": "u7b",
+  "proof": [
+    "python",
+    "tools/prove_u7b.py"
+  ],
+  "entries": [
+    {
+      "name": "U7B.SetTextMode",
+      "oracle": "7:38C6",
+      "length": 83,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    },
+    {
+      "name": "U7B.SetMode13",
+      "oracle": "7:3919",
+      "length": 58,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    },
+    {
+      "name": "U7B.ProgramModeXAlt",
+      "oracle": "7:3953",
+      "length": 37,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    },
+    {
+      "name": "U7B.SetModeX",
+      "oracle": "7:3978",
+      "length": 95,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    },
+    {
+      "name": "U7B.UnchainMode13",
+      "oracle": "7:39D7",
+      "length": 84,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    },
+    {
+      "name": "U7B.SetUpVideoMode",
+      "oracle": "7:3A2B",
+      "length": 77,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7B.PAS"
+    }
+  ]
+}

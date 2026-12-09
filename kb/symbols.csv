@@ -45,32 +45,32 @@ loc,kind,name,unit,signature,tier,evidence,alt,note
 9:33A7,proc,P9_33A7,MASI,,PROV,S20:doc 12 ; S10,,
 9:33C8,proc,P9_33C8,MASI,,PROV,S20:doc 12 ; S10,,
 9:33EA,label,L9_33EA,MASI,,IMPL,S20:tools/prove_masiasm.py,P9_33EA(PROV S20),"local label inside P9_33C8, not a routine (MASIASM.ASM STRICT EXACT)"
-9:33FC,proc,P9_33FC,MASI,,PROV,S20:doc 12 ; S10,,
+9:33FC,proc,P9_33FC,MASI,"(var Rec, Key): Integer; far",PROV,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,PROV: P9_33FC (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))
 9:34FA,label,L9_34FA,MASI,,IMPL,S20:tools/prove_masiasm.py,P9_34FA(PROV S20),"second ret path of P9_33FC (USES pops before LEAVE), not a routine"
-9:3503,proc,DrvFn08,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,8; CALL FAR [driver entry]"
+9:3503,proc,DrvFn08,MASI,; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,8; CALL FAR [driver entry] | IMPL: DrvFn08 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:3513,proc,DrvFn09,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,9; CALL FAR [driver entry]"
 9:352D,proc,DrvFn10,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,10; CALL FAR [driver entry]"
 9:353D,proc,DrvFn18,MASI,(var Smp; P: Pointer); far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,18; CALL FAR [driver entry]"
-9:355C,proc,DrvFn12,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,12; CALL FAR [driver entry]"
+9:355C,proc,DrvFn12,MASI,(var Smp): Byte; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,12; CALL FAR [driver entry] | IMPL: DrvFn12 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:357F,proc,DrvFn13,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,13; CALL FAR [driver entry]"
-9:359D,proc,DrvFn15,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,15; CALL FAR [driver entry]"
+9:359D,proc,DrvFn15,MASI,(A: Word); far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,15; CALL FAR [driver entry] | IMPL: DrvFn15 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:35B7,proc,DrvFn16,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,16; CALL FAR [driver entry]"
-9:35D4,proc,DrvFn17,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,17; CALL FAR [driver entry]"
+9:35D4,proc,DrvFn17,MASI,"(A, B: Word); far",IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,17; CALL FAR [driver entry] | IMPL: DrvFn17 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:35F1,proc,DrvFn19,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,19; CALL FAR [driver entry]"
 9:360D,proc,DrvFn20,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,20; CALL FAR [driver entry]"
 9:362A,proc,DrvFn02,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,2; CALL FAR [driver entry]"
 9:363A,proc,DrvFn03,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,3; CALL FAR [driver entry]"
-9:364A,proc,DrvFn04,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,4; CALL FAR [driver entry]"
-9:365E,proc,DrvFn05,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,5; CALL FAR [driver entry]"
-9:367B,proc,DrvFn06,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,6; CALL FAR [driver entry]"
+9:364A,proc,DrvFn04,MASI,; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,4; CALL FAR [driver entry] | IMPL: DrvFn04 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:365E,proc,DrvFn05,MASI,"(A, B: Word); far",IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,5; CALL FAR [driver entry] | IMPL: DrvFn05 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:367B,proc,DrvFn06,MASI,(A: Word); far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,6; CALL FAR [driver entry] | IMPL: DrvFn06 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:3695,proc,DrvFn21,MASI,; far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,21; CALL FAR [driver entry]"
 9:36A5,proc,DrvFn22,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,22; CALL FAR [driver entry]"
 9:36BD,proc,DrvFn23,MASI,(Len: Longint): Longint; far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,23; CALL FAR [driver entry]"
 9:36DF,proc,DrvFn24,MASI,"(Handle, Len: Longint); far",IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,24; CALL FAR [driver entry]"
 9:36FE,proc,DrvFn25,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,25; CALL FAR [driver entry]"
-9:3716,proc,DrvFn26,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,26; CALL FAR [driver entry]"
-9:3730,proc,DrvFn27,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,27; CALL FAR [driver entry]"
-9:374A,proc,DrvFn28,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,28; CALL FAR [driver entry]"
+9:3716,proc,DrvFn26,MASI,(A: Word); far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,26; CALL FAR [driver entry] | IMPL: DrvFn26 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:3730,proc,DrvFn27,MASI,(A: Word); far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,27; CALL FAR [driver entry] | IMPL: DrvFn27 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:374A,proc,DrvFn28,MASI,; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,28; CALL FAR [driver entry] | IMPL: DrvFn28 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:375A,proc,P9_375A,MASI,,PROV,S20:doc 12 ; S10,,
 DS:78C2,var,V78C2,MASI,,PROV,S20:doc 12,,word; cleared by init; compared with 0/2 (driver state?) | PROV: MasiMode (S20:tools/prove_masi.py)
 DS:78C4,var,DosBlock,MASI,Pointer,IMPL,S20:tools/prove_masi.py,V78C4(PROV S20),"GlobalDosAlloc block for the driver config (selector in high word), freed in DoneDriver"
@@ -589,8 +589,40 @@ DS:3E74,var,MacroBuf,U7_38A2,array[0..1023] of Byte,PROV,S20:tools/prove_u7_38a2
 DS:4274,var,MacroNo,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4276,var,MacroMark,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
 DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
-DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus),"3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
-DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),"2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
-DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),"4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
-DS:E44A,var,W_E44A,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,GameMode(PROV pilot_opus),"1st word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed"
+DS:E1D4,var,W_E1D4,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,World(PROV pilot_opus),3rd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
+DS:E1D6,var,W_E1D6,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Level(PROV pilot_opus),2nd word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
+DS:E41C,var,W_E41C,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,Difficulty(PROV pilot_opus),4th word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
+DS:E44A,var,W_E44A,U6_3CD7,Word,PROV,S20:src/U7_38A2.PAS LoadMacro/SaveMacro,GameMode(PROV pilot_opus),1st word of a MACRO.n file header; role unknown until U6_3CD7 is reconstructed
 6:3B3B,proc,WriteBlock,U6_3CD7,(var F: File; var Buf; Count: Word); far,PROV,S20:src/U7_38A2.PAS SaveMacro,BlockOut(PROV pilot_sonnet),"BlockWrite plus Written/IOResult check, then fatal 6:3A7C(9, literal) (pilot_opus reading; unproven)"
+7:38C6,proc,SetTextMode,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"video: if not already text, blank DAC, clear A000 page, BIOS mode 3, clear text screen B800 (attr 7), TextActive:=1, ModeKind:=0, DirectVideo:=1"
+7:3919,proc,SetMode13,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"ModeKind:=1, DirectVideo:=False, blank DAC, BIOS mode 13h, blank DAC, CRTC reg 9 := 41h (double scan)"
+7:3953,proc,ProgramModeXAlt,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"unit-private use: SEQ 4:=6, GC 5:=40h, CRTC 14h/17h/12h, map mask 0Fh (unchained setup, alternate path chosen by UseAltRegs)"
+7:3978,proc,SetModeX,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"ModeKind:=2; UseAltRegs then 3953 else full CRTC mode X tweak (320x200 unchained, 400-line regs); TextActive:=0"
+7:39D7,proc,UnchainMode13,U7B,; far,IMPL,S20:tools/prove_u7b.py,,"UseAltRegs then 3953 else read-modify-write unchain of mode 13h (SEQ4 chain4 off, GC5/6, CRTC14h/17h)"
+7:3A2B,proc,SetUpVideoMode,U7B,; far,IMPL,S20:tools/prove_u7b.py,,if ModeKind<>2: SetMode13 then ProgramModeXAlt/UnchainMode13/SetModeX by UseAltRegs/UseUnchain; clears A000 128 KB; TextActive:=0
+DS:161E,const,TextActive,U7B,Boolean,PROV,S20:tools/prove_u7b.py,,True while BIOS text mode 3 is active
+DS:1620,const,ModeKind,U7B,Byte,PROV,S20:tools/prove_u7b.py,,"0 text, 1 mode 13h, 2 mode X"
+DS:1622,const,UseUnchain,U7B,Boolean,PROV,S20:tools/prove_u7b.py,,select 7:39D7 (unchain mode 13h) over 7:3978 in SetUpVideoMode
+DS:1624,const,UseAltRegs,U7B,Boolean,PROV,S20:tools/prove_u7b.py,,select 7:3953 register program in mode switches
+4:3756,proc,Step,U4D,; near; nested in QueueAnim (static link),IMPL,S20:tools/prove_u4d.py,,nested recursive chain walk of QueueAnim: appends one DS:E66A draw-list record per frame and follows Next (max 9 links)
+4:3892,proc,QueueAnim,U4D,"(Anim, X, Y, Frame: Integer; Attr1, Attr2: Byte); far",IMPL,S20:tools/prove_u4d.py,,queue an animation chain (anim table DS:78DC 64-byte records) onto the draw list DS:E66A (count DS:E21C); 86 far callers
+4:38A3,proc,Step,U4D,; near; nested in AnimHitsRectA (static link),IMPL,S20:tools/prove_u4d.py,,nested recursive chain walk of AnimHitsRectA
+4:39C5,func,AnimHitsRectA,U4D,"(Anim, X, Y, Frame, Spr, RX, RY: Integer): Boolean; far",IMPL,S20:tools/prove_u4d.py,,does the anim chain overlap the rectangle (RX
+4:3A01,proc,Step,U4D,; near; nested in AnimHitsRectB (static link),IMPL,S20:tools/prove_u4d.py,,nested recursive chain walk of AnimHitsRectB
+4:3B1D,func,AnimHitsRectB,U4D,"(Anim, X, Y, Frame, Spr, RX, RY: Integer): Boolean; far",IMPL,S20:tools/prove_u4d.py,,variant of AnimHitsRectA without the +1 on the left edge
+4:3B59,proc,SetAnimBox,U4D,; far,IMPL,S20:tools/prove_u4d.py,,computes the box DS:3DCC-3DD3 (L T R B) of anim DS:E253 at frame DS:C536 and offset DS:E186/E188
+4:3BEB,proc,Step,U4D,; near; nested in AnimHitsBox (static link),IMPL,S20:tools/prove_u4d.py,,nested recursive chain walk of AnimHitsBox
+4:3CF4,func,AnimHitsBox,U4D,"(Spr, X, Y, Frame: Integer): Boolean; far",IMPL,S20:tools/prove_u4d.py,,does the anim chain overlap the box DS:3DCC-3DD3 set by SetAnimBox
+DS:3DCC,var,BoxL,U4D,Integer,PROV,S20:tools/prove_u4d.py,,left edge of the box set by SetAnimBox
+DS:3DCE,var,BoxT,U4D,Integer,PROV,S20:tools/prove_u4d.py,,top edge
+DS:3DD0,var,BoxR,U4D,Integer,PROV,S20:tools/prove_u4d.py,,right edge
+DS:3DD2,var,BoxB,U4D,Integer,PROV,S20:tools/prove_u4d.py,,bottom edge
+DS:78DC,var,P_78DC,U6_3CD7,^array[0..128] of AnimDef,PROV,S20:tools/prove_u4d.py,,far pointer to the animation table (64-byte records: Next +2 DX +3 DY +4 Count +6 Frames +7 OffX +1A OffY +2D)
+DS:A09E,var,B_A09E,U6_3CD7,array of Byte,PROV,S20:tools/prove_u4d.py,,sprite width table indexed by frame number (reading)
+DS:A1C4,var,B_A1C4,U6_3CD7,array of Byte,PROV,S20:tools/prove_u4d.py,,sprite height table indexed by frame number (reading)
+DS:C536,var,W_C536,U6_3CD7,Word,PROV,S20:tools/prove_u4d.py,,animation frame counter used by SetAnimBox (reading)
+DS:E186,var,I_E186,U6_3CD7,Integer,PROV,S20:tools/prove_u4d.py,,x offset added by SetAnimBox
+DS:E188,var,I_E188,U6_3CD7,Integer,PROV,S20:tools/prove_u4d.py,,y offset added by SetAnimBox
+DS:E21C,var,W_E21C,U6_3CD7,Word,PROV,S20:tools/prove_u4d.py,,number of records in the draw list A_E66A
+DS:E253,var,B_E253,U6_3CD7,Byte,PROV,S20:tools/prove_u4d.py,,anim index used by SetAnimBox
+DS:E66A,var,A_E66A,U6_3CD7,array of DrawRec (8 bytes: X Y Spr Tag1 Tag2),PROV,S20:tools/prove_u4d.py,,draw list filled by QueueAnim

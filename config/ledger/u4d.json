@@ -1,0 +1,81 @@
+{
+  "area": "u4d",
+  "proof": [
+    "python",
+    "tools/prove_u4d.py"
+  ],
+  "entries": [
+    {
+      "name": "U4D.QueueAnim.Step",
+      "oracle": "4:3756",
+      "length": 316,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.QueueAnim",
+      "oracle": "4:3892",
+      "length": 17,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsRectA.Step",
+      "oracle": "4:38A3",
+      "length": 290,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsRectA",
+      "oracle": "4:39C5",
+      "length": 60,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsRectB.Step",
+      "oracle": "4:3A01",
+      "length": 284,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsRectB",
+      "oracle": "4:3B1D",
+      "length": 60,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.SetAnimBox",
+      "oracle": "4:3B59",
+      "length": 146,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsBox.Step",
+      "oracle": "4:3BEB",
+      "length": 265,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    },
+    {
+      "name": "U4D.AnimHitsBox",
+      "oracle": "4:3CF4",
+      "length": 48,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4D.PAS"
+    }
+  ]
+}
