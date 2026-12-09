@@ -1,0 +1,56 @@
+{
+  "comment": "Stock Dos unit proof: Dos objects placed at 7:3A78 (oracle seg 7), DosError anchored at its oracle DS offset. DosUse links the same six objects as Jazz.",
+  "unit": "Dos",
+  "sources": [
+    "probes/lib/DOSUSE.PAS"
+  ],
+  "placement": {
+    "seg": 7,
+    "start": "0x3A78",
+    "attributes": "discardable"
+  },
+  "stock": [
+    {
+      "unit": "Dos",
+      "oracle_segments": [
+        7
+      ]
+    }
+  ],
+  "ds_order": [
+    "Dos",
+    "DosUse",
+    "System"
+  ],
+  "data": [
+    {
+      "unit": "Dos",
+      "name": "DosError",
+      "storage": "var",
+      "type": "Integer",
+      "offset": "0xF46E",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "HInstance",
+      "storage": "const",
+      "type": "Word",
+      "offset": "0x1626",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "Input",
+      "storage": "var",
+      "type": "Text",
+      "offset": "0xF484",
+      "size": 256
+    }
+  ],
+  "statements": [
+    "DosUse.Exercise;"
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable"
+}
