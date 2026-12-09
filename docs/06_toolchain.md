@@ -91,3 +91,15 @@ BP 7.01's `TPP.TPL`; the 7.01 `BPC.EXE` is kept as a cross-check if a real
 unit ever fails to match for no source-level reason. This also explains HH95:
 a 7.0 installation recompiling or relinking the 1994 sources yields the same
 game code, and only the library differs.
+
+## Distribution packaging (post-link step)
+
+`python tools/build_full.py` compiles the whole program from `src/` into `build/full/bpc/JAZZ.EXE` (raw compiler
+output, never modified). `tools/package.py RAW OUT` then reproduces the original distribution's rename of the
+DPMI runtime files into a separate `build/full/package/JAZZ.EXE`: the MZ stub's NUL-terminated fields at file
+offsets 0BA4 (`rtm.exe` -> `rtm.000`) and 0BAC (`dpmi16bi.ovl` -> `dpmi.000`, NUL-padded), 11 changed bytes. The
+game ships the runtime as RTM.000/DPMI.000 next to its .000 data files; every Jazz release carries these names,
+and no pinned toolchain file contains them (STRONG: the developers' post-link step). `tools/verify.py` requires
+the raw build to differ from the oracle in exactly those 11 bytes, both field values to be exactly as documented,
+the step to change nothing else, and the packaged file to equal the oracle byte for byte (SHA-256). Decided by
+the owner 2026-12-09: a packaging step outside `src/`, distinct from compiler output.

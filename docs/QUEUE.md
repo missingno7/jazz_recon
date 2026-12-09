@@ -16,12 +16,10 @@ Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git hi
 Naming deliveries are `renames.csv` files applied with `python tools/rename.py FILE --write` (one at a time,
 then `python tools/verify.py`); collisions between workers are settled at landing.
 
-## Full build (landed)
-`src/` alone builds JAZZ.EXE (`python tools/build_full.py`, part of `verify.py`): all 12 NE segments, header,
-tables and length identical; every ledger range STRICT EXACT (docs/STATUS.md 100%). Only difference: the MZ
-stub's DPMI loader names, rtm.exe/dpmi16bi.ovl where the shipped file has rtm.000/dpmi.000 (11 bytes, 0BA8-0BB7).
-No pinned toolchain file contains the .000 names and every Jazz release has them: a developers' post-link
-rename (STRONG). Decision pending (owner): documented packaging step outside src/, or a recorded difference.
+## Binary matching: complete
+`src/` alone builds JAZZ.EXE (`tools/build_full.py`); the documented post-link step `tools/package.py` makes it
+byte-identical to the shipped file (SHA-256), enforced by `tools/verify.py` on every run (docs/06 "Distribution
+packaging"). Every ledger range is STRICT EXACT. From here on every change must keep this.
 
 ## Next
 1. ~~PARTIAL -> RELOCATION EQUIVALENT~~ done by the full build. Every PARTIAL has identical bytes; the gap is far

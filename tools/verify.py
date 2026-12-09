@@ -9,8 +9,10 @@
 Levels, never mixed: (1) every ledger proof re-run (per-unit harnesses); (2) the whole-program build
 (tools/build_full.py, part of the default run): src/ alone builds JAZZ.EXE into a fresh build/full and every
 byte outside the MZ stub must equal the oracle; each ledger range counts at the better of its unit proof and
-the full build; (3) the MZ stub (DPMI loader names rtm.exe/dpmi16bi.ovl vs the shipped rtm.000/dpmi.000) is
-reported apart as a packaging difference, never mixed with compiler output. No stale executable is ever read.
+the full build; (3) packaging: tools/package.py applies the original distribution's post-link rename of the DPMI loader
+files (rtm.exe/dpmi16bi.ovl -> rtm.000/dpmi.000, 11 bytes in the MZ stub) to a separate copy; the raw build
+must differ from the oracle in exactly those bytes, and the packaged file must equal the oracle byte for byte
+(SHA-256). Raw output (build/full/bpc) and packaged file (build/full/package) are kept apart.
 
 Each ledger `config/ledger/<area>.json` names a proof command that rebuilds from source with the pinned
 toolchain and prints {"results": [{"oracle": "SEG:OFF", "length": N, "class": ...}]} on stdout.
@@ -117,16 +119,43 @@ def verify_full() -> tuple[list[str], dict]:
         return [f"FULL: build_full.py exit {p.returncode}: {err[-1500:]}"], {}
     rep = json.loads((out / "report.json").read_text(encoding="utf-8"))
     classes = {(r["oracle"].upper(), r["length"]): r["full"] for r in rep.get("ranges", [])}
-    built = Path(p.stdout.decode().strip().splitlines()[-1])
-    if hashlib.sha256(built.read_bytes()).hexdigest() == orc.ORACLE_SHA:
-        print("[verify] FULL BUILD IDENTICAL to the oracle file", file=sys.stderr)
-    else:
-        stub = rep.get("mz_stub", {})
-        n = rep.get("file_differing_bytes")
-        print(f"[verify] FULL BUILD: 12 segments, header and tables identical; {n} B differ, all in the MZ stub "
-              f"(DPMI loader file names: packaging step, not reproduced by the compiler) {','.join(stub.get('ranges', []))}",
-              file=sys.stderr)
-    return [], classes
+    raw_path = Path(p.stdout.decode().strip().splitlines()[-1])           # raw compiler output, kept as is
+    return package_checks(raw_path), classes
+
+
+def package_checks(raw_path: Path) -> list[str]:
+    """The documented post-link step (tools/package.py) on the raw build: the raw build may differ from the
+    oracle only in the loader-name bytes, the original and shipped values must be exactly as documented, the
+    step may change nothing else, and the packaged file must equal the oracle (bytes and SHA-256)."""
+    import package as pkg
+    raw, orig = raw_path.read_bytes(), orc.ORACLE.read_bytes()
+    fails = []
+    allowed = {off + i for off, old, new in pkg.FIELDS for i in range(len(old)) if old[i] != new[i]}
+    diff = {i for i in range(min(len(raw), len(orig))) if raw[i] != orig[i]}
+    if len(raw) != len(orig) or diff != allowed:
+        extra = sorted(diff - allowed)
+        fails.append(f"FULL: raw build differs from the oracle outside the {len(allowed)} loader-name bytes "
+                     f"({len(extra)} B, first {extra[0]:04X})" if extra else
+                     f"FULL: raw build length {len(raw)} vs {len(orig)} or loader bytes not all different")
+    for off, old, new in pkg.FIELDS:
+        if raw[off:off + len(old)] != old:
+            fails.append(f"FULL: raw loader field at {off:04X} is {raw[off:off + len(old)]!r}, expected {old!r}")
+        if orig[off:off + len(new)] != new:
+            fails.append(f"FULL: oracle loader field at {off:04X} is {orig[off:off + len(new)]!r}, expected {new!r}")
+    out = ROOT / "build" / "full" / "package" / "JAZZ.EXE"
+    try:
+        packed = pkg.package(raw)
+    except ValueError as exc:
+        return fails + [f"FULL: packaging refused: {exc}"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(packed)
+    if packed != orig or hashlib.sha256(packed).hexdigest() != orc.ORACLE_SHA:
+        fails.append("FULL: packaged executable is not identical to the oracle")
+    if not fails:
+        print(f"[verify] FULL BUILD: raw compiler output {raw_path.relative_to(ROOT)} equals the oracle except the "
+              f"{len(allowed)} documented loader-name bytes; packaged {out.relative_to(ROOT)} (tools/package.py) "
+              f"is IDENTICAL to the oracle, SHA-256 {orc.ORACLE_SHA[:12]}...", file=sys.stderr)
+    return fails
 
 
 def upgrade(area, key, cls):
