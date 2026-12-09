@@ -87,6 +87,8 @@ def main(argv=None):
     ap.add_argument('current')
     ap.add_argument('copies', nargs='+')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--override', action='store_true',
+                    help='a copy may rename/retype a variable at the same offset with the same size; renames are listed')
     a = ap.parse_args(argv)
     norm = lambda p: Path(p).read_text('latin-1').replace('\r\n', '\n')
     cur = norm(a.current)
@@ -107,7 +109,12 @@ def main(argv=None):
             if v[0].startswith('U_'):
                 continue
             if o in typed and typed[o] != v:
-                raise SystemExit(f'varmerge: {o:04X} declared {typed[o]} in one copy and {v} in {c}')
+                if not (a.override and size_of(typed[o][1]) == size_of(v[1])):
+                    raise SystemExit(f'varmerge: {o:04X} declared {typed[o]} in one copy and {v} in {c}')
+                if typed[o][0] != v[0]:
+                    print(f'RENAME {typed[o][0]} {v[0]}')
+                else:
+                    print(f'RETYPE {v[0]}: {typed[o][1]} -> {v[1]}')
             typed[o] = v
     out, pos = [], min(d0)
     for o in sorted(typed):

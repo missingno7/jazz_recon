@@ -53,7 +53,11 @@ def run_proof(led) -> dict:
     p = subprocess.run(led["proof"], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=1800)
     if p.returncode not in (0, 1):
         raise RuntimeError(f"{led['area']}: proof exit {p.returncode}: {p.stderr.decode('latin-1')[-800:]}")
-    data = json.loads(p.stdout.decode("utf-8"))
+    try:
+        data = json.loads(p.stdout.decode("utf-8"))
+    except ValueError:
+        raise RuntimeError(f"{led['area']}: proof printed no JSON (exit {p.returncode}): "
+                           f"{(p.stdout + p.stderr).decode('latin-1')[-800:]}") from None
     return {(r["oracle"].upper(), r["length"]): r["class"] for r in data["results"]}
 
 

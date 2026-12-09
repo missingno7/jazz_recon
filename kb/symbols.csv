@@ -881,7 +881,7 @@ DS:02B4,tconst,Greeting,U4B,string[33],PROV,S20:tools/prove_u4b.py,,"""try figur
 DS:3000,var,W_3000,U4B,Integer,PROV,S20:tools/prove_u4b.py,,joystick X direction last reported by MenuInput
 DS:3002,var,W_3002,U4B,Integer,PROV,S20:tools/prove_u4b.py,,joystick Y direction last reported by MenuInput
 DS:3004,var,TextEnd,U4B,Integer,PROV,S20:tools/prove_u4b.py,,X after the last DrawText (end of the text)
-DS:8E50,var,W_8E50,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,start of the strip copied by RestoreStrip
+DS:8E50,var,W_8E50,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,start of the strip copied by RestoreStrip | PROV: W_8E50 (S20:tools/prove_u6_0994.py)
 DS:E178,var,W_E178,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
 DS:E1C2,var,B_E1C2,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,copied to DS:E1C8 by ReadSaveFile
 DS:E1F1,var,B_E1F1,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,set to 1 by ReadSaveFile
@@ -899,3 +899,59 @@ DS:E454,var,B_E454,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,cleared by ReadSave
 DS:E456,var,W_E456,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
 DS:9C10,var,P_9C10,U6_3CD7,array[0..63] of Pointer,PROV,S20:tools/prove_u4b.py,,"glyph draw routine per character index (A-Z, a-z, 0-9); entry 0 = no glyph"
 DS:9E10,var,B_9E10,U6_3CD7,array[0..63] of Byte,PROV,S20:tools/prove_u4b.py,,glyph advance width per character index
+6:0002,proc,P6_0002,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,level palette animation by theme byte B_E428 (loads colour ranges of PalA into the DAC unless FadeOn); called by the strip routines and from U1/U5
+6:05DD,proc,P6_05DD,U6_0994,(PalBefore: Boolean); near,PROV,S20:tools/prove_u6_0994.py,,draws the 167-row background tile strip into the three Mode X page copies; variant with row flag (parameter unused)
+6:07B4,proc,P6_07B4,U6_0994,(PalBefore: Boolean); near,PROV,S20:tools/prove_u6_0994.py,,as P6_05DD with a uniform shade (B_78E6 entry); calls P6_0002 before or after the strip
+6:0974,proc,P6_0974,U6_0994,(Flag: Boolean); far,PROV,S20:tools/prove_u6_0994.py,,selects P6_05DD (W_C548 >= W_E17C) or P6_07B4
+6:0994,proc,UnitInit,U6_0994,; far,PROV,S20:tools/prove_u6_0994.py,Init6_0994(PROV S20),unit initialisation: B_369C := 0; inline data text after a jmp (assembler idiom)
+6:0C59,proc,P6_0C59,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:0CA1,proc,P6_0CA1,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:0F68,proc,P6_0F68,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:0FA0,proc,P6_0FA0,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1168,proc,P6_1168,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:11B0,proc,P6_11B0,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:135D,proc,P6_135D,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1395,proc,P6_1395,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1719,proc,P6_1719,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1761,proc,P6_1761,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1A51,proc,P6_1A51,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1A91,proc,P6_1A91,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1E30,proc,P6_1E30,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:1E82,proc,P6_1E82,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:2184,proc,P6_2184,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:21C9,proc,P6_21C9,U6_0994,(); far,PROV,S20:tools/prove_u6_0994.py,,far entry of a sprite-strip drawing core (object U6_0994.ASM); installed as a procedure variable by U5
+6:09B4,proc,P6_09B4,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:0CD9,proc,P6_0CD9,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:0FE9,proc,P6_0FE9,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:11E8,proc,P6_11E8,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:13DE,proc,P6_13DE,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:1799,proc,P6_1799,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:1AE6,proc,P6_1AE6,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:1EC4,proc,P6_1EC4,U6_0994,(); near,PROV,S20:tools/prove_u6_0994.py,,"sprite-strip drawing core of the object (frameless asm, register interface: es:di destination, W_369E..W_36B0 cell state)"
+6:09AF,label,PlaneMask,U6_0994,,PROV,S20:tools/prove_u6_0994.py,,table 00 08 04 02 0F: plane mask by plane counter (cs:[bx+PlaneMask]); first bytes of the object
+DS:369C,var,B_369C,U6_0994,Byte,PROV,S20:tools/prove_u6_0994.py,,step counter of the cycling colour range (0..70h in steps of 10h); set to 0 by the unit init
+DS:369E,var,W_369E,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: column offset inside the cell
+DS:36A0,var,W_36A0,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: cell row (shl 7 + column = offset into the sprite map)
+DS:36A2,var,W_36A2,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: line offset inside the cell
+DS:36A4,var,W_36A4,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: cell column offset (word index)
+DS:36A6,var,W_36A6,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: plane counter 4..1
+DS:36A8,var,W_36A8,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: destination offset saved at the core start
+DS:36AA,var,W_36AA,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state of P6_13DE: running offset
+DS:36AC,var,W_36AC,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: counter (P6_1AE6) or colour OR-mask in the high byte (Core8)
+DS:36AE,var,W_36AE,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state of P6_1AE6: initial counter
+DS:36B0,var,B_36B0,U6_0994,Byte,PROV,S20:tools/prove_u6_0994.py,,object state: rows left in the current cell
+DS:36B2,var,U_36B2,U6_0994,array[$36B2..$39CB] of Byte,PROV,S20:tools/prove_u6_0994.py,,unreferenced DS:36B2-39CB
+DS:78E6,var,B_78E6,U6_3CD7,array[0..2047] of Byte,PROV,S20:tools/prove_u6_0994.py,,byte table indexed by scroll row (W_C548 + row): shade / palette index
+DS:89E6,var,P_89E6,U6_3CD7,array[0..255] of Pointer,PROV,S20:tools/prove_u6_0994.py,,"pointer table indexed by tile number (cell data); first word of each entry is an offset, the second a selector"
+DS:8DFE,var,W_8DFE,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,read into a local by the strip routines (unused there)
+DS:C538,var,B_C538,U6_3CD7,Byte,PROV,S20:tools/prove_u6_0994.py,,set to 1 by the strip routines; non-zero enables the E428 = 2 palette branch
+DS:C546,var,W_C546,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,horizontal scroll position (pixels)
+DS:C548,var,W_C548,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,vertical scroll position (rows)
+DS:C54A,var,W_C54A,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,plane loop counter of the strip routines
+DS:E17C,var,W_E17C,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,row limit selecting the strip variant (P6_0974)
+DS:E180,var,W_E180,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,"row limit of the lower scene part (strip row flag, palette fade-in)"
+DS:E428,var,B_E428,U6_3CD7,Byte,PROV,S20:tools/prove_u6_0994.py,,"level theme number selecting the palette animation in P6_0002 (2, 8, 9, 10, 11 special)"
+DS:43FC,var,Pal43FC,U6_2CB1,array[0..111] of array[0..2] of Byte,PROV,S20:tools/prove_u6_0994.py,,RGB source colours (336 bytes) scaled into PalA[128..] by P6_0002 theme 11
+DS:487C,var,Pal487C,U6_2CB1,array[0..767] of array[0..2] of Byte,PROV,S20:tools/prove_u6_0994.py,,RGB table (2304 bytes) indexed by (W_C548-10) div 3 for theme 2
+DS:517C,var,Pal517C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,base palette (768 bytes) copied into PalA ranges by P6_0002
+DS:547C,var,Pal547C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,cycling colour table; 2Dh bytes at B_369C*3 (and +80h) copied to PalA[112] / PalA[240]

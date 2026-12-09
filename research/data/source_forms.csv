@@ -70,3 +70,31 @@ loc,routine,form,label,evidence
 4:1C0E,U4B.FillRect,assembler,PROVEN,hard: rep stosb
 4:1C5C,U4B.Bevel,assembler,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 21): Bevel: Pascal attempt with Port[]/Mem[] loops instead of assembler (expect frame locals, no hand register use) [1C5C]"
 4:1F90,U4B.VolumeBar,assembler,PROVEN,hard: rep stosw
+6:0002,U6_0994.P6_0002,asm statement,PROVEN,"hard: jcxz, loop"
+6:05DD,U6_0994.P6_05DD,asm statement,PROVEN,hard: lodsw
+6:07B4,U6_0994.P6_07B4,asm statement,PROVEN,hard: lodsw
+6:0994,U6_0994.UnitInit,asm statement,STRONG,failed Pascal trial (w4_u6_0994 trials.jsonl line 11): init without the asm block (Pascal-only attempt: 'fucking rejects' bytes cannot be produced)
+6:09B4,U6_0994.P6_09B4,assembler,PROVEN,frameless; hard
+6:0C59,U6_0994.P6_0C59,assembler,PROVEN,frameless; hard
+6:0CA1,U6_0994.P6_0CA1,assembler,PROVEN,frameless; hard
+6:0CD9,U6_0994.P6_0CD9,assembler,PROVEN,frameless; hard
+6:0F68,U6_0994.P6_0F68,assembler,PROVEN,frameless; hard
+6:0FA0,U6_0994.P6_0FA0,assembler,PROVEN,frameless; hard
+6:0FE9,U6_0994.P6_0FE9,assembler,PROVEN,frameless; hard
+6:1168,U6_0994.P6_1168,assembler,PROVEN,frameless; hard
+6:11B0,U6_0994.P6_11B0,assembler,PROVEN,frameless; hard
+6:11E8,U6_0994.P6_11E8,assembler,PROVEN,frameless; hard
+6:135D,U6_0994.P6_135D,assembler,PROVEN,frameless; hard
+6:1395,U6_0994.P6_1395,assembler,PROVEN,frameless; hard
+6:13DE,U6_0994.P6_13DE,assembler,PROVEN,frameless; hard
+6:1719,U6_0994.P6_1719,assembler,PROVEN,frameless; hard
+6:1761,U6_0994.P6_1761,assembler,PROVEN,frameless; hard
+6:1799,U6_0994.P6_1799,assembler,PROVEN,frameless; hard
+6:1A51,U6_0994.P6_1A51,assembler,PROVEN,frameless; hard
+6:1A91,U6_0994.P6_1A91,assembler,PROVEN,frameless; hard
+6:1AE6,U6_0994.P6_1AE6,assembler,PROVEN,frameless; hard
+6:1E30,U6_0994.P6_1E30,assembler,PROVEN,frameless; hard
+6:1E82,U6_0994.P6_1E82,assembler,PROVEN,frameless; hard
+6:1EC4,U6_0994.P6_1EC4,assembler,PROVEN,frameless; hard
+6:2184,U6_0994.P6_2184,assembler,PROVEN,frameless; hard
+6:21C9,U6_0994.P6_21C9,assembler,PROVEN,frameless; hard

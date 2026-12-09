@@ -827,7 +827,7 @@ var
 begin
   SetWriteMode0;
   SelectAllPlanes;
-  if (W_E212 = 0) and (W_E1DC = 0) then
+  if (W_E212 = 0) and (I_E1DC = 0) then
   begin
     if I_3E4A > 0 then
       DrawWord($21B, 1, I_3E48 div 7);

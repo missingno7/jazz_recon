@@ -733,7 +733,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E208",
+   "name": "I_E208",
    "storage": "var",
    "type": "Word",
    "offset": "0xe208",
@@ -853,7 +853,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E456",
+   "name": "I_E456",
    "storage": "var",
    "type": "Word",
    "offset": "0xe456",

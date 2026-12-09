@@ -65,7 +65,13 @@ const
 
 var
   B_427A, B_427B: Byte;
-  Gap1: array[1..6222] of Byte;
+  Gap1: array[1..384] of Byte;
+  Pal43FC: array[0..111] of array[0..2] of Byte;
+  Gap1b: array[1..816] of Byte;
+  Pal487C: array[0..767] of array[0..2] of Byte;
+  Pal517C: PaletteType;
+  Pal547C: PaletteType;
+  Gap1c: array[1..846] of Byte;
   segscr: array[0..20] of Word;
   sseg: Word;
   Page: Byte;
