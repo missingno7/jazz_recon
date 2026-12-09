@@ -3188,7 +3188,7 @@ var
         mov si, cx
         add si, dx
         and si, 07Fh
-        add si, 05BF8h
+        add si, offset ScratchTab
         mov dl, byte ptr [si + 080h]
         mov ax, dx
         mov di, ax
@@ -3257,7 +3257,7 @@ var
         mov si, cx
         add si, dx
         and si, 07Fh
-        add si, 05BF8h
+        add si, offset ScratchTab
         mov dl, byte ptr [si + 080h]
         mov ax, dx
         mov di, ax
@@ -3312,7 +3312,7 @@ var
         shl di, 8
         shl bx, 6
         add di, bx
-        add di, word ptr [bp + 8]
+        add di, X { BASM addresses the parent's X in this frame: reads DstSeg (result unused) }
         mov ScanOfsA, di
       @3:
         mov di, ScanRowA

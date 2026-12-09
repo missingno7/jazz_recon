@@ -18,7 +18,9 @@ demo steps do nothing there; v0.9, v1.0 and v1.1 ship MACRO.1..4. PROVEN (MainMe
 `LevelEndFlow` per level: scene `LevelScreenName`, loading banner (`ShowLevelTitle`), `StartLevel`, `PlayLevel`; then by
 `LevelResult`: 1 ESC-menu quit (back to the menu, no hi-score), 2 finished (end scene `EndScreenName`), 5 secret exit,
 6 level skipped (event LAMER), 9 finished by a bonus warp (end scene, bonus level, `BONUS.0SC`, +1 life), 0 lost.
-`LevelResult = 4` is tested but no code sets it (dead branch). Lives < 0: `CONTINUE.0SC`, yes = same level again with
+`LevelResult = 4` is tested but no code sets it (dead branch). After a level's bonus warp only the
+bonus result 0 (gem goal reached) gives the extra life and the next bonus map; 2 (object kind 7), 3 (time out) and 8
+(quit) just go on to the next level.
 `ResetPlayer`, no = `DEAD.0SC` and level 0 of world 0. Episode "BONUS LEVELS" is `EpisodeNo` 999 (`BonusStats`).
 PROVEN by grep of all `LevelResult` writers.
 Cheat: F10+F11+F12 held together on the episode menu plays that episode's ending (`ENDE<n>`, `ENDEX`, `BONUS`). PROVEN.
@@ -130,4 +132,3 @@ to 200 pixels wide (sound effect 1), ending the screen. Effect 9 plays at the fi
 - How long are 700 idle `RunMenu` loops in real time? Each loop waits in `DrawTitleFx` for `SubSecond` to change; measure
   the period in DOSBox (relevant for the attract delay).
 - Which chunk tags RB/RC/RL loop and how the STARTUP.0SC animations advance (watch `AnimSlots[].DataPos` per frame).
-- `LevelResult` 3 (U3) and 8 are set in the bonus code only; confirm they never reach `LevelEndFlow`.

@@ -103,6 +103,11 @@ def asm_lines(text: str) -> set[int]:
             j = text.find("'", i + 1)
             i = (j + 1) if j >= 0 else n
             continue
+        if c == '@':  # an assembler label such as @End is not the keyword
+            i += 1
+            while i < n and (text[i].isalnum() or text[i] in '_@'):
+                i += 1
+            continue
         if c.isalpha() or c == '_':
             j = i
             while j < n and (text[j].isalnum() or text[j] in '_@'):

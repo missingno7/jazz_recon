@@ -1,105 +1,104 @@
 loc,routine,form,label,evidence
 7:3702,U7_38A2.PollJoystick,BASM assembler procedure,PROVEN,"frameless (BP-FORM: no Pascal procedure lacks push bp/mov bp,sp); cli/sti, BP as data register; lies between Pascal routines and before the unit init, so not {$L} object code (BP-INITEND)"
 7:379B,U7_38A2.ButtonDown,BASM assembler function,PROVEN,"push bp/mov bp,sp..leave/retf 2 with result in AL and no result slot (BP-ASMFN contrast: a Pascal function with an asm statement gets enter 2,0 and mov al,[bp-1]); cli/sti; between Pascal routines (BP-INITEND)"
-7:38C6,U7B.SetTextMode,BASM assembler procedure,STRONG,frameless (BP-FORM); BASM vs {$L} object not decidable by placement (unit has no Pascal code); BASM by precedent: VGA29.PAS (LBM.EXE TDInfo) writes such VGA port routines as assembler procedures in the .PAS; unit declares Pascal typed consts; same code frameless in v0.9/v1.0/v1.1
-7:3919,U7B.SetMode13,BASM assembler procedure,STRONG,same as U7B.SetTextMode
-7:3953,U7B.ProgramModeXAlt,BASM assembler procedure,STRONG,same as U7B.SetTextMode
-7:3978,U7B.SetModeX,BASM assembler procedure,STRONG,same as U7B.SetTextMode
-7:39D7,U7B.UnchainMode13,BASM assembler procedure,STRONG,same as U7B.SetTextMode
-7:3A2B,U7B.SetUpVideoMode,BASM assembler procedure,STRONG,same as U7B.SetTextMode
+7:38C6,U7B.SetTextMode,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
+7:3919,U7B.SetMode13,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
+7:3953,U7B.ProgramModeXAlt,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
+7:3978,U7B.SetModeX,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
+7:39D7,U7B.UnchainMode13,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
+7:3A2B,U7B.SetUpVideoMode,BASM assembler procedure,PROVEN,"frameless (assembler procedure or object code). BASM rather than a TASM object: xor r,r is encoded 30/31 in SetTextMode, SetMode13 and SetUpVideoMode (7:38D0 30 C0, 7:3926 30 C0, 7:3A68 31 FF) where TASM writes 32/33 (BP-BASMCALL); the others contain no such instruction but are called by these and by each other (STRONG for BASM alone)"
 9:279E,MASI.GetLong,BASM assembler function,PROVEN,Longint result in DX:AX without a result slot (BP-ASMFN)
-9:2787,MASI.PutLong,BASM assembler procedure,HYPOTHESIS,framed; body not contrasted against a Pascal form
-9:2686,MASI.DisposeMem,Pascal with asm statement,STRONG,Pascal frame with a local; asm statement body
-6:39F0,U6_3CD7.SinMul,assembler,STRONG,"failed Pascal trial (u6_3cd7 trials.jsonl line 18): SinMul as Pascal: SinMul := (Longint(R * 2) * SinPtr^[Angle and $3FF]) shr 16 (predict LongMul+LongShr calls, no imul bx/mov ax,dx)"
-6:3A10,U6_3CD7.CosMul,assembler,STRONG,"failed Pascal trial (u6_3cd7 trials.jsonl line 22): CosMul as Pascal (redo of trial 21, whose source edit failed): CosMul := (Longint(R * 2) * SinPtr^[(Angle + $FF) and $3FF]) shr 16 (predict LongMul/LongShr calls)"
-6:225B,U6_2CB1.ReadRleChunk,asm statement,PROVEN,"hard: jcxz, movsb, rep stosb"
+9:2787,MASI.PutLong,BASM assembler procedure,PROVEN,"BPC cannot emit: never-compiled stosw; add di, word ptr [bp + 8] (9:278E)"
+9:2208,MASI.DisposeMem,Pascal with asm statement,PROVEN,"push es .. pop es around a pointer copy through AX with the store between the two loads (9:220C-221D; BPC `Q := P` loads AX and DX, then stores; push es is never paired with pop es without a transfer); the rest (if Q <> nil ..) is compiled Pascal; enter 4 = the Pascal local Q"
+6:39F0,U6_3CD7.SinMul,assembler,PROVEN,"BPC cannot emit: memory addressed through BX (6:3A05 mov bx, word ptr es:[bx + di]); and bx, 0x3ff (6:39FF); add ax, ax (6:39F6); mov bx, word ptr [bp + 6] (6:39FC). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
+6:3A10,U6_3CD7.CosMul,assembler,PROVEN,"BPC cannot emit: memory addressed through BX (6:3A29 mov bx, word ptr es:[bx + di]); and bx, 0x3ff (6:3A23); add ax, ax (6:3A16); mov bx, word ptr [bp + 6] (6:3A1C). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
 6:23DB,U6_2CB1.WaitRetrace,assembler,PROVEN,frameless; hard
-6:240D,U6_2CB1.Dissolve,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 17): Pascal attempt: Seed := Src; for K,J := 0..255 do Seed := Seed + $2B0F; Pos := Word(Longint(Seed)*$35C5); if Pos < $FA00 then Mem[SegA000:Pos] := Mem[Src:Pos]; FAIL: enter 0xc with stack locals and LongMul call; original is push bp/mov bp,sp with ds=Src, 16-bit mul dx, ax carried in a register across the loop, bl/bh counters, cx delay counter"
+6:240D,U6_2CB1.Dissolve,assembler,PROVEN,"BPC cannot emit: bl,cx,dx carried across the loop head 6:2447; memory addressed through SI (6:2432 mov dl, byte ptr [si]); segment register loaded by mov es, ax (6:2414); test al, 8 (6:2448). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 6:245B,U6_2CB1.Plot,assembler,PROVEN,hard: js
-6:25A0,U6_2CB1.CircleWipe,asm statement,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 14): Pascal attempt: replace the asm statement with while Port[$3DA] and 8 <> 0 do; while Port[$3DA] and 8 = 0 do; FAIL: BPC reloads dx per read and emits and al,8; or al,al; je/jmp instead of test al,8; jne with dx kept"
+6:25A0,U6_2CB1.CircleWipe,asm statement,PROVEN,"BPC cannot emit: dx carried across the loop head 6:25E6; test al, 8 (6:25E7); port access without reloading DX, or DX loaded before the constant value (6:25EB; Port[]/PortW[] do value, then DX, per access)"
 6:25F6,U6_2CB1.ScrollClear,assembler,PROVEN,frameless; hard: loop
 6:266B,U6_2CB1.SelectAllPlanes,assembler,PROVEN,frameless; hard
 6:2673,U6_2CB1.SetWriteMode0,assembler,PROVEN,frameless; hard
 6:267B,U6_2CB1.SetWriteMode1,assembler,PROVEN,frameless; hard
 6:2683,U6_2CB1.MoveBytes,assembler,PROVEN,hard: rep movsw
 6:269F,U6_2CB1.FillBytes,assembler,PROVEN,"hard: rep stosb, rep stosw"
-6:26B9,U6_2CB1.SetBorderColor,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 9): Pascal attempt: begin if Port[$3DA] = 0 then; Port[$3C0] := $31; Port[$3C0] := Color; end; FAIL: BPC emits 'or al,al; jne' for the discarded read and loads the value before dx (mov al,31; mov dx,3c0; out) where the original has mov dx,3c0 first, one dx for both writes"
-6:26CE,U6_2CB1.SetGcRotate,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 10): Pascal attempt: PortW[$3CE] := 3 + Value shl 8; FAIL: BPC builds ax from Value (mov al,[bp+6]; xor ah,ah; shl ax,8; add ax,3) and loads dx afterwards; original assembles al:=3, ah:=Value bytewise with dx loaded first"
-6:26DE,U6_2CB1.SelectPlane,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 11): Pascal attempt: Port[$3C4] := 2; Port[$3C5] := 1 shl Plane; FAIL: dx reloaded for each Port[] (3C5 constant) and value computed before dx; original uses inc dx after the first out and mov cl,[bp+6]; shl al,cl"
+6:26B9,U6_2CB1.SetBorderColor,assembler,PROVEN,"constant port writes load DX before AL (6:26BC-26CB) and the IN result is discarded unused; Port[c] := v always compiles the value first, then DX (probe OP.PAS T3). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+6:26CE,U6_2CB1.SetGcRotate,assembler,PROVEN,"BPC cannot emit: port access without reloading DX, or DX loaded before the constant value (6:26D9; Port[]/PortW[] do value, then DX, per access); mov ah, byte ptr [bp + 6] (6:26D6). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+6:26DE,U6_2CB1.SelectPlane,assembler,PROVEN,"BPC cannot emit: port access without reloading DX, or DX loaded before the constant value (6:26E6; Port[]/PortW[] do value, then DX, per access); inc dx (6:26E7); mov cl, byte ptr [bp + 6] (6:26EA); shl al, cl (6:26ED). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 6:26F4,U6_2CB1.CopyPlanes,assembler,PROVEN,"hard: loop, movsb"
 6:2766,U6_2CB1.Palette,assembler,PROVEN,"hard: loop, rep movsw"
-6:27B1,U6_2CB1.SetStartAddr,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 12): Pascal attempt: PortW[$3D4] := $0C + Hi(Ofs) shl 8; PortW[$3D4] := $0D + Lo(Ofs) shl 8; FAIL: BPC computes ax with xor ah,ah/shl/add before loading dx; original keeps ofs in bx and does mov ah,bh; mov al,0Ch; out dx,ax with one dx load"
-6:27C8,U6_2CB1.SetStartAddrSync,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 13): Pascal attempt: while Port[$3DA] and 8 <> 0 do; PortW writes as SetStartAddr; while Port[$3DA] and 8 = 0 do; FAIL: same value-before-dx and and/or/jmp instead of test al,8 with dx kept"
+6:27B1,U6_2CB1.SetStartAddr,assembler,PROVEN,"BPC cannot emit: port access without reloading DX, or DX loaded before the constant value (6:27BE; Port[]/PortW[] do value, then DX, per access); mov bx, word ptr [bp + 6] (6:27B7); mov ah, bh (6:27BA); mov ah, bl (6:27BF). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+6:27C8,U6_2CB1.SetStartAddrSync,assembler,PROVEN,"BPC cannot emit: dx carried across the loop head 6:27CE; test al, 8 (6:27CF); port access without reloading DX, or DX loaded before the constant value (6:27DD; Port[]/PortW[] do value, then DX, per access); mov bx, word ptr [bp + 6] (6:27D6). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 6:27EF,U6_2CB1.FadeOut,asm statement,PROVEN,hard: loop
 6:28A3,U6_2CB1.FadeIn,asm statement,PROVEN,"hard: loop, rep movsw"
 6:2972,U6_2CB1.FadeToPalette,asm statement,PROVEN,hard: loop
 6:2A33,U6_2CB1.StepFadeSync,asm statement,PROVEN,"hard: js, loop, rep movsw"
 6:2B11,U6_2CB1.StepFade,asm statement,PROVEN,"hard: js, loop, rep movsw"
 6:2BB3,U6_2CB1.SetPaletteBios,assembler,PROVEN,"hard: int, rep movsw"
-6:2BD7,U6_2CB1.MapPalette,asm statement,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 18): Pascal attempt: R,G,B := S[N*3+i]*Scale shr 8; nearest search with Abs(Integer diffs) over K, O[N] := Best (S,O absolute Src,Dest); FAIL: enter + stack locals and indexed array code; original keeps ds:si lodsb streams with ds switched in registers, 72 instructions differ"
-6:2C6C,U6_2CB1.RemapRect,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 15): Pascal attempt: Ofs := Y1*320+X1; for Y := 1 to H do begin for X := 1 to W do begin Mem[DataSeg:Ofs] := T[Mem[DataSeg:Ofs]]; Inc(Ofs) end; Inc(Ofs,320-W) end (T absolute Table) FAIL: BPC gives enter with 7 locals and stack variables; original is push bp; mov bp,sp; push ds with ds=DataSeg held across the loops and si/bx/cx/dx in registers, no loc"
+6:2BD7,U6_2CB1.MapPalette,asm statement,PROVEN,"BPC cannot emit: si,di carried across the loop head 6:2BE8; memory addressed through SI (6:2BEA mov al, byte ptr [si]); mov al, byte ptr [si + 1] (6:2BF7); add cx, ax (6:2C34)"
+6:2C6C,U6_2CB1.RemapRect,assembler,PROVEN,"BPC cannot emit: bh,cx,dx,si,di carried across the loop head 6:2C98; memory addressed through SI (6:2C98 mov bl, byte ptr [si]); segment register loaded by mov ds, word ptr [bp + 0x12] (6:2C73); mov si, word ptr [bp + 0xe] (6:2C76). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:0002,U4A.ScaleBitmap,asm statement,PROVEN,"hard: loop, movsb, rep stosb"
 4:00A9,U4A.CompileSpriteA,asm statement,PROVEN,"hard: loop, stosw"
-4:0283,U4A.CompileSpriteB,asm statement,PROVEN,frameless; hard: stosw
-4:03D0,U4A.CompileBitmap,assembler,STRONG,"failed Pascal trial (w4_u4a trials.jsonl line 6): CompileBitmap in plain Pascal (Mem[] writes, Src^ read): expect no lds/push ds/add di,2 forms, size differs"
+4:0284,U4A.CompileSpriteB,asm statement,PROVEN,"BPC cannot emit: ch,si,di carried across the loop head 4:0329; memory addressed through SI (4:0356 mov bl, byte ptr [si]); segment register loaded by mov es, ax (4:0310); never-compiled stosw"
+4:03D0,U4A.CompileBitmap,assembler,PROVEN,"BPC cannot emit: bx,dx,si,di carried across the loop head 4:041F; memory addressed through BX (4:040D mov al, byte ptr [bx + si]); segment register loaded by mov es, ax (4:03EF); mov bl, al (4:03FB). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 1:3DF7,U1C.TimerInt,asm statement,PROVEN,hard: pushf
 1:3E82,U1C.StartTimer,asm statement,PROVEN,"hard: cli, sti"
 1:3F02,U1C.StopTimer,asm statement,PROVEN,"hard: cli, sti"
 7:329E,U7_3530.KeyInt,asm statement,PROVEN,"hard: cli, pushf, sti"
-7:32F5,U7_3530.MacroKeyInt,asm statement,STRONG,failed Pascal trial (d_u7_3530 trials.jsonl line 1): MacroKeyInt Pascal first try
+7:32F5,U7_3530.MacroKeyInt,asm statement,PROVEN,"and al,al (7:3302) and an IN whose result is discarded (Port[$60] has to be consumed by a statement, and then compiles or/mov after it); parameterless but framed, so a Pascal routine (here with interrupt prologue) around one asm statement"
 4:0513,U4.ScalePlanet,asm statement,PROVEN,"hard: stosw, BP as data"
 4:05DC,U4.ScaleBanner,asm statement,PROVEN,"hard: rep stosw, stosw, BP as data"
-4:08B1,U4.PlotStar,assembler,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 4): PlotStar as plain Pascal: O:=Y*320+X; Inc(Mem[SegA000:O], Mem[SegA000:O] shr 7): oracle keeps es/di across statements (sub di,140h)"
-4:0A37,U4.UnplotStar,assembler,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 4): PlotStar as plain Pascal: O:=Y*320+X; Inc(Mem[SegA000:O], Mem[SegA000:O] shr 7): oracle keeps es/di across statements (sub di,140h)"
-4:0DB1,U4.FixBannerPalette,asm statement,STRONG,"failed Pascal trial (w4_u4 trials.jsonl line 5): FixBannerPalette as plain Pascal (P: ^Word, Lo/Hi tests): oracle uses and cx,cx / and cl,cl / redundant xor cx,cx hand idioms"
-4:0DE9,U4.ShowApproach,asm statement,PROVEN,"frameless; hard: loop, rep stosw"
+4:08B1,U4.PlotStar,assembler,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (4:08B4); add di, word ptr [bp + 8] (4:08C5); add byte ptr es:[di], al (4:08D6); add al, al (4:08E7). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+4:0A37,U4.UnplotStar,assembler,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (4:0A3A); add di, word ptr [bp + 8] (4:0A4B); sub byte ptr es:[di], al (4:0A5C); add al, al (4:0A6D). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+4:0DB1,U4.FixBannerPalette,asm statement,PROVEN,"BPC cannot emit: dx,di carried across the loop head 4:0DC2; segment register loaded by mov es, ax (4:0DB7); and cx, cx (4:0DC5); and cl, cl (4:0DC9)"
+4:0E0E,U4.ShowApproach,asm statement,PROVEN,"BPC cannot emit: cx,dx carried across the loop head 4:1259; segment register loaded by mov es, word ptr [0x164a] (4:10A7); never-compiled loop, rep stosw; test al, 8 (4:1245)"
 4:2BFF,U4C.DrawGlyph,assembler,PROVEN,hard: movsb
-4:2D14,U4C.BlankIcon,assembler,STRONG,"failed Pascal trial (w4_u4c trials.jsonl line 2): BlankIcon as Pascal: PortW[3C4]:=0F02; W:=Mem[SegA000:51]; MemW[SegA000:Dst+k]:=W. Predict: les/frame reloads per access, not ES/DI held"
+4:2D14,U4C.BlankIcon,assembler,PROVEN,"BPC cannot emit: segment register loaded by mov es, ax (4:2D1A); port access without reloading DX, or DX loaded before the constant value (4:2D25; Port[]/PortW[] do value, then DX, per access). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:2D50,U4C.BarEasy,assembler,PROVEN,"hard: js, rep stosw"
 4:2E6B,U4C.BarNormal,assembler,PROVEN,"hard: js, rep stosw"
 4:2F79,U4C.BarHard,assembler,PROVEN,"hard: js, rep stosw"
-4:307A,U4C.SparkleFill,assembler,STRONG,"failed Pascal trial (w4_u4c trials.jsonl line 3): SparkleFill as Pascal loops with PortW/MemW/Step rotate. Predict: frame locals, per-access seg reload, no DS switch, no unrolled adds"
+4:307A,U4C.SparkleFill,assembler,PROVEN,"BPC cannot emit: cx,dx,si,di carried across the loop head 4:30AD; segment register loaded by mov ds, word ptr [0x164a] (4:307F); port access without reloading DX, or DX loaded before the constant value (4:3089; Port[]/PortW[] do value, then DX, per access); rol si, 1 (4:30D5). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:3133,U4C.LoadPortrait,assembler,PROVEN,hard: movsb
 4:31CF,U4C.LoadPortraitRows,assembler,PROVEN,hard: movsb
-1:3BEE,U1B.GetPix,assembler,STRONG,failed Pascal trial (d_u1b trials.jsonl line 8): GetPix in Pascal: PortW[3CE] := Plane shl 8 or 4; Mem[SegA000:Ofs]
+1:3BEE,U1B.GetPix,assembler,PROVEN,"BPC cannot emit: segment register loaded by mov es, ax (1:3BF4); mov ah, byte ptr [bp + 6] (1:3BF9). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
 1:3C1B,U1B.SaveScreenshot,asm statement,PROVEN,hard: int
 6:2D5F,U6B.FindEntry,asm statement,PROVEN,"hard: jcxz, loop"
-6:3297,U6B.SpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: SpkFreq := (SinTab[SpkPhase and $3FF] shr SpkShift) + SpkBase instead of asm sar block; predicted: shr/LongShr, never sar"
-6:331A,U6B.StepSpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: SpkFreq := (SinTab[SpkPhase and $3FF] shr SpkShift) + SpkBase instead of asm sar block; predicted: shr/LongShr, never sar"
-4:1AA8,U4B.DrawText,asm statement,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 20): DrawText: port setup as PortW[]/Mem[] Pascal instead of asm (expect mov ax first, dx reload per access) [1AA8]"
+6:3297,U6B.SpeakerSfx,asm statement,PROVEN,"BPC cannot emit: memory addressed through BX (6:32F4 mov bx, word ptr [bx + 0xaf0]); and bx, 0x3ff (6:32EE); add bx, bx (6:32F2); sar bx, cl (6:32FC)"
+6:331A,U6B.StepSpeakerSfx,asm statement,PROVEN,"BPC cannot emit: memory addressed through BX (6:3340 mov bx, word ptr [bx + 0xaf0]); and bx, 0x3ff (6:333A); add bx, bx (6:333E); sar bx, cl (6:3348)"
+4:1AA8,U4B.DrawText,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (4:1AC6); and word ptr [bp - 0xe], 0x7f (4:1B8F); port access without reloading DX, or DX loaded before the constant value (4:1ABD; Port[]/PortW[] do value, then DX, per access); mov ds, word ptr [0x164a] (4:1BBD)"
 4:1C0E,U4B.FillRect,assembler,PROVEN,hard: rep stosb
-4:1C5C,U4B.Bevel,assembler,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 21): Bevel: Pascal attempt with Port[]/Mem[] loops instead of assembler (expect frame locals, no hand register use) [1C5C]"
+4:1C5C,U4B.Bevel,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 4:1CA3; segment register loaded by mov es, word ptr [0x164a] (4:1C5F); and cx, 3 (4:1C85); port access without reloading DX, or DX loaded before the constant value (4:1C80; Port[]/PortW[] do value, then DX, per access). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 4:1F90,U4B.VolumeBar,assembler,PROVEN,hard: rep stosw
 6:0002,U6_0994.AnimateLevelPalette,asm statement,PROVEN,"hard: jcxz, loop"
 6:05DD,U6_0994.DrawBackgroundFlat,asm statement,PROVEN,hard: lodsw
 6:07B4,U6_0994.DrawBackgroundGradient,asm statement,PROVEN,hard: lodsw
-6:0994,U6_0994.UnitInit,asm statement,STRONG,failed Pascal trial (w4_u6_0994 trials.jsonl line 11): init without the asm block (Pascal-only attempt: 'fucking rejects' bytes cannot be produced)
-6:09B4,U6_0994.ColumnCoreB,assembler,PROVEN,frameless; hard
-6:0C59,U6_0994.RightStripB,assembler,PROVEN,frameless; hard
-6:0CA1,U6_0994.LeftStripB,assembler,PROVEN,frameless; hard
-6:0CD9,U6_0994.RowCoreB,assembler,PROVEN,frameless; hard
-6:0F68,U6_0994.TopStripB,assembler,PROVEN,frameless; hard
-6:0FA0,U6_0994.BottomStripB,assembler,PROVEN,frameless; hard
-6:0FE9,U6_0994.ColumnCoreA,assembler,PROVEN,frameless; hard
-6:1168,U6_0994.RightStripA,assembler,PROVEN,frameless; hard
-6:11B0,U6_0994.LeftStripA,assembler,PROVEN,frameless; hard
-6:11E8,U6_0994.RowCoreA,assembler,PROVEN,frameless; hard
-6:135D,U6_0994.TopStripA,assembler,PROVEN,frameless; hard
-6:1395,U6_0994.BottomStripA,assembler,PROVEN,frameless; hard
-6:13DE,U6_0994.ColumnCoreC,assembler,PROVEN,frameless; hard
-6:1719,U6_0994.RightStripC,assembler,PROVEN,frameless; hard
-6:1761,U6_0994.LeftStripC,assembler,PROVEN,frameless; hard
-6:1799,U6_0994.RowCoreC,assembler,PROVEN,frameless; hard
-6:1A51,U6_0994.TopStripC,assembler,PROVEN,frameless; hard
-6:1A91,U6_0994.BottomStripC,assembler,PROVEN,frameless; hard
-6:1AE6,U6_0994.ColumnCoreD,assembler,PROVEN,frameless; hard
-6:1E30,U6_0994.RightStripD,assembler,PROVEN,frameless; hard
-6:1E82,U6_0994.LeftStripD,assembler,PROVEN,frameless; hard
-6:1EC4,U6_0994.RowCoreD,assembler,PROVEN,frameless; hard
-6:2184,U6_0994.TopStripD,assembler,PROVEN,frameless; hard
-6:21C9,U6_0994.BottomStripD,assembler,PROVEN,frameless; hard
-9:0002,U9.CellFree,assembler,STRONG,failed Pascal trial (w4_u9 trials.jsonl line 1): CellFree v1 natural
-9:1442,U9.UpdateShots,asm statement (countdown loop over DD3C table),STRONG,failed Pascal trial (w4_u9 trials.jsonl line 35): UpdateShots countdown as Pascal for loop (vs asm)
+6:0994,U6_0994.UnitInit,asm statement,PROVEN,"a text literal in the instruction stream, jumped over (jmp short over 'fucking rejects'): a Pascal literal sits before its routine and is never jumped over; asm db (inline() would be the only other Pascal source form)"
+6:09B4,U6_0994.ColumnCoreB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0C59,U6_0994.RightStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0CA1,U6_0994.LeftStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0CD9,U6_0994.RowCoreB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0F68,U6_0994.TopStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0FA0,U6_0994.BottomStripB,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:0FE9,U6_0994.ColumnCoreA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1168,U6_0994.RightStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:11B0,U6_0994.LeftStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:11E8,U6_0994.RowCoreA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:135D,U6_0994.TopStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1395,U6_0994.BottomStripA,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:13DE,U6_0994.ColumnCoreC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1719,U6_0994.RightStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1761,U6_0994.LeftStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1799,U6_0994.RowCoreC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1A51,U6_0994.TopStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1A91,U6_0994.BottomStripC,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1AE6,U6_0994.ColumnCoreD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1E30,U6_0994.RightStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1E82,U6_0994.LeftStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:1EC4,U6_0994.RowCoreD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:2184,U6_0994.TopStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+6:21C9,U6_0994.BottomStripD,TASM object routine ({$L}),PROVEN,frameless; hard; after the unit init (BP-INITEND)
+9:0002,U9.CellFree,assembler,PROVEN,"BPC cannot emit: memory addressed through SI (9:0024 mov bx, word ptr es:[si]); and bx, 0x1f (9:0035); les si, ptr [0x8df0] (9:0005); add si, ax (9:0015). Header: assembler function (result in AX/AL, no result slot, BP-ASMFN)"
+9:1442,U9.UpdateShots,asm statement (countdown loop over DD3C table),PROVEN,"BPC cannot emit: dx,di carried across the loop head 9:144F; and cl, cl (9:1451); dec cl (9:1455); mov byte ptr [di], cl (9:1457)"
 2:1B6C,U2.CopyPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
 2:1B8C,U2.ClearPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
 2:1870,U2.FillBar,assembler,PROVEN,hard: rep stosb
@@ -108,22 +107,22 @@ loc,routine,form,label,evidence
 7:007E,U7A.UnpackDelta,assembler,PROVEN,"hard: jcxz, lodsw, rep stosb"
 7:00E2,U7A.UnpackRle,assembler,PROVEN,"hard: jcxz, movsb, rep stosb"
 7:0117,U7A.UnpackRleAbove,assembler,PROVEN,"hard: jcxz, js, loop, rep stosb, rep stosw, stosw"
-7:09B0,U7A.BlitImage,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 72): BlitImage: Pascal attempt: nested for loops with Mem[] store, no assembler"
-7:0A5A,U7A.DrawGlyphColor,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 71): DrawGlyphColor: Pascal attempt: nested for loops with Mem[] store, no assembler"
-7:0AA4,U7A.DrawGlyphKey,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 73): DrawGlyphKey: Pascal attempt: nested for loops with Mem[] store, no assembler"
-7:0AEB,U7A.DrawGlyphAdd,assembler,STRONG,"failed Pascal trial (w4_u7a trials.jsonl line 74): DrawGlyphAdd: Pascal attempt: nested for loops with Mem[] store, no assembler"
-1:0053,U1A.SavePlanes,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 1): Pascal form: PortW + Move(Mem[SegA000:..]) instead of asm block (predict: calls Move, not rep movsb)"
-1:00B9,U1A.RestorePlanes,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 45): Pascal form: PortW + Move(Mem[..]) for RestorePlanes (predict: calls Move, not rep movsb)"
-1:011F,U1A.SetSplitScreen,asm statement,STRONG,"failed Pascal trial (w4_u1a trials.jsonl line 2): Pascal form: retrace wait as while Port[$3DA] and 8, PortW/Port for CRTC/attr (predict: and al,8; value-first port loads)"
-1:018C,U1A.LoadSprites,asm statement,PROVEN,"frameless; hard: rep stosw, xlatb"
-1:1359,U1A.LoadLevel,asm statement,PROVEN,frameless; hard: lodsw
-1:19B0,U1A.LoadBlocks,asm statement,PROVEN,frameless; hard
+7:09B0,U7A.BlitImage,assembler,PROVEN,"BPC cannot emit: bx,dx,si,di carried across the loop head 7:0A42; memory addressed through SI (7:09CD mov bx, word ptr [si]); segment register loaded by mov es, ax (7:09B8); never-compiled rep movsw. Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+7:0A5A,U7A.DrawGlyphColor,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0A85; memory addressed through SI (7:0A77 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0A62); and al, al (7:0A86). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+7:0AA4,U7A.DrawGlyphKey,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0ACC; memory addressed through SI (7:0AC1 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0AAC); and al, al (7:0ACD). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+7:0AEB,U7A.DrawGlyphAdd,assembler,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 7:0B13; memory addressed through SI (7:0B08 mov bx, word ptr [si]); segment register loaded by mov es, ax (7:0AF3); and al, al (7:0B14). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+1:0053,U1A.SavePlanes,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov ds, word ptr [0x164a] (1:005E); port access without reloading DX, or DX loaded before the constant value (1:006E; Port[]/PortW[] do value, then DX, per access); mov es, word ptr [bp - 2] (1:0062)"
+1:00B9,U1A.RestorePlanes,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (1:00C4); port access without reloading DX, or DX loaded before the constant value (1:00D4; Port[]/PortW[] do value, then DX, per access); mov ds, word ptr [bp - 2] (1:00C8)"
+1:011F,U1A.SetSplitScreen,asm statement,PROVEN,"BPC cannot emit: dx carried across the loop head 1:0126; test al, 8 (1:0127); port access without reloading DX, or DX loaded before the constant value (1:0135; Port[]/PortW[] do value, then DX, per access); mov ah, bh (1:0131)"
+1:01BA,U1A.LoadSprites,asm statement,PROVEN,"BPC cannot emit: cx,di carried across the loop head 1:1277; segment register loaded by mov es, ax (1:119F); never-compiled rep stosw, xlatb; sub di, 4 (1:1243)"
+1:1370,U1A.LoadLevel,asm statement,PROVEN,"BPC cannot emit: cx,dl,si carried across the loop head 1:18A9; memory addressed through SI (1:15FC lodsw ax, word ptr es:[si]); segment register loaded by mov es, ax (1:15F8); never-compiled lodsw"
+1:19C4,U1A.LoadBlocks,asm statement,PROVEN,"BPC cannot emit: cx,dx,di carried across the loop head 1:1B91; cmp byte ptr [di + 1], ah (1:1B93); inc dx (1:1B9C); dec cx (1:1BB4)"
 2:58BF,U2.TransitionEffect,asm statement,PROVEN,"hard: rep movsw, 386 operand/address size (66h/67h)"
 3:0002,U3.InitTables,assembler,PROVEN,hard: stosw
 3:0078,U3.LoadBonusMap,asm statement,PROVEN,hard: rep movsw
 3:039E,U3.PlaneMasks,assembler,PROVEN,frameless; hard
 3:03A4,U3.LoadSprites,asm statement,PROVEN,hard: rep stosb
-3:0BC0,U3.DrawFrame,asm statement,STRONG,"failed Pascal trial (w5_u3 trials.jsonl line 26): DrawFrame all-Pascal: Port[$3C5] := $11 shl Plane; procedure-variable call (cannot load DS=SegA000, SI/DI inputs for the frame code)"
+3:0BC0,U3.DrawFrame,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov ds, word ptr [0x164a] (3:0C08); port access without reloading DX, or DX loaded before the constant value (3:0C20; Port[]/PortW[] do value, then DX, per access); mov si, word ptr [bp - 2] (3:0C0C); add si, 0x80 (3:0C0F)"
 3:0DB5,U3.P3_0DB5,assembler,PROVEN,frameless; hard
 3:0F8C,U3.ProjectSprite,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 3:1136,U3.DrawSprites,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
@@ -133,31 +132,31 @@ loc,routine,form,label,evidence
 3:26EC,U3.DrawFloorFull,assembler,PROVEN,hard: BP as data
 3:376D,U3.SkyRows,assembler,PROVEN,frameless; hard
 3:3916,U3.DrawSky,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
-3:3A2B,U3.UpdateFloorTexture,asm statement,STRONG,"failed Pascal trial (w5_u3 trials.jsonl line 21): UpdateFloorTexture Pascal: repeat/for, Mem[] index operand order right-first"
+3:3A2B,U3.UpdateFloorTexture,asm statement,PROVEN,"and word ptr [TexX/TexY],n four times: BPC has no in-place and (only Include/Exclude, byte and one bit; probe OP.PAS T1); the rest is compiled Pascal"
 3:3D9A,U3.Rotate,assembler,PROVEN,hard: loop
 3:3DD3,U3.CyclePalette,asm statement,PROVEN,hard: loop
 3:3E52,U3.SetSplitLine,assembler,PROVEN,"frameless; hard: cli, sti"
 3:3ECF,U3.WarpRows,assembler,PROVEN,"hard: js, std"
-3:3F43,U3.MovePlayer,asm statement,STRONG,failed Pascal trial (w5_u3 trials.jsonl line 28): MovePlayer alone: CamAngle := CamAngle and $1FF in Pascal instead of asm statement (trial 27 was shifted by the DrawFrame trial)
-5:0002,U5.ClearWaterRow,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 1): Pascal form of 0002: PortW, Mem[SegA000:I] reads/writes in for loop; predicted: ES reloaded per access"
-5:004D,U5.SetWaterRow,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 19): Pascal form of 004D (as 0002): PortW/Mem in for loop; predicted ES reloaded per access, longer code"
+3:3F43,U3.MovePlayer,asm statement,PROVEN,"and word ptr [CamAngle],1FFh: BPC has no in-place and (only Include/Exclude, byte and one bit; probe OP.PAS T1); the rest is compiled Pascal"
+5:0002,U5.ClearWaterRow,assembler,PROVEN,"BPC cannot emit: cx,di carried across the loop head 5:0019; segment register loaded by mov es, ax (5:000F); port access without reloading DX, or DX loaded before the constant value (5:000B; Port[]/PortW[] do value, then DX, per access); mov dl, byte ptr es:[di + 0x3abc] (5:001F). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+5:004D,U5.SetWaterRow,assembler,PROVEN,"BPC cannot emit: cx,di carried across the loop head 5:0064; segment register loaded by mov es, ax (5:005A); port access without reloading DX, or DX loaded before the constant value (5:0056; Port[]/PortW[] do value, then DX, per access); mov dl, byte ptr es:[di + 0x3abc] (5:006A). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 5:0098,U5.OrLatchRect,assembler,PROVEN,hard: movsw
 5:0384,U5.RestoreSpan,asm statement,PROVEN,hard: movsb
-5:075F,U5.FillFixedElement,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 20): Pascal form of 075F: Port[]/Mem[] loops instead of the DS-switched asm; predicted: different code
-5:0811,U5.DrawDitherStrip,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 22): Pascal form of 0811: PortW and pointer loops instead of the register-held asm loop; predicted: different loop code
-5:09D5,U5.DrawEntryFF,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0B1B,U5.DrawEntryFB,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0CE7,U5.DrawEntryFD,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0E91,U5.DrawEntryFE,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:1038,U5.DrawEntryFC,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:12B7,U5.BlitTileFF,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:134E,U5.BlitTile7FMerge,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:1403,U5.BlitTile7F,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:075F,U5.FillFixedElement,asm statement,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 5:07BE; memory addressed through BX (5:07B4 mov ah, byte ptr es:[bx + 0x658]); segment register loaded by mov ds, word ptr [0x164a] (5:0796); and bx, 3 (5:07AB)"
+5:0811,U5.DrawDitherStrip,asm statement,PROVEN,"BPC cannot emit: bx,cx,dx,si,di carried across the loop head 5:0993; memory addressed through BX (5:0962 mov ah, byte ptr cs:[bx + 0x807]); segment register loaded by mov es, word ptr [0x164a] (5:0972); port access without reloading DX, or DX loaded before the constant value (5:0949; Port[]/PortW[] do value, then DX, per access)"
+5:09D5,U5.DrawEntryFF,asm statement,PROVEN,"BPC cannot emit: bx,cl,di carried across the loop head 5:0A75; memory addressed through BX (5:0A4D mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:0A3F); port access without reloading DX, or DX loaded before the constant value (5:0A38; Port[]/PortW[] do value, then DX, per access)"
+5:0B1B,U5.DrawEntryFB,asm statement,PROVEN,"BPC cannot emit: bx,ch,si,di carried across the loop head 5:0CAF; memory addressed through BX (5:0CA5 mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:0C86); port access without reloading DX, or DX loaded before the constant value (5:0C64; Port[]/PortW[] do value, then DX, per access)"
+5:0CE7,U5.DrawEntryFD,asm statement,PROVEN,"BPC cannot emit: bx,ch,si,di carried across the loop head 5:0E60; memory addressed through BX (5:0E56 mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:0E3A); port access without reloading DX, or DX loaded before the constant value (5:0E23; Port[]/PortW[] do value, then DX, per access)"
+5:0E91,U5.DrawEntryFE,asm statement,PROVEN,"BPC cannot emit: bx,ch,si,di carried across the loop head 5:1007; memory addressed through BX (5:0FDA mov al, byte ptr cs:[bx + 0x807]); segment register loaded by mov es, word ptr [0x164a] (5:0FE1); port access without reloading DX, or DX loaded before the constant value (5:0FC9; Port[]/PortW[] do value, then DX, per access)"
+5:1038,U5.DrawEntryFC,asm statement,PROVEN,"BPC cannot emit: bx,ch,dx,di carried across the loop head 5:11FD; memory addressed through BX (5:11D2 mov al, byte ptr cs:[bx + 0x807]); segment register loaded by mov es, word ptr [0x164a] (5:11D9); port access without reloading DX, or DX loaded before the constant value (5:11C1; Port[]/PortW[] do value, then DX, per access)"
+5:12B7,U5.BlitTileFF,asm statement,PROVEN,"BPC cannot emit: bx,cl,dx,si,di carried across the loop head 5:1320; memory addressed through BX (5:12ED mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:12DF); port access without reloading DX, or DX loaded before the constant value (5:130A; Port[]/PortW[] do value, then DX, per access)"
+5:134E,U5.BlitTile7FMerge,asm statement,PROVEN,"BPC cannot emit: bx,cl,si,di carried across the loop head 5:13C7; memory addressed through BX (5:1385 mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:1377); and ah, 0xf (5:13D8)"
+5:1403,U5.BlitTile7F,asm statement,PROVEN,"BPC cannot emit: bx,cl,dx,si,di carried across the loop head 5:146B; memory addressed through BX (5:1439 mov dx, word ptr [bx + 2]); segment register loaded by mov es, word ptr [0x164a] (5:142B); port access without reloading DX, or DX loaded before the constant value (5:1458; Port[]/PortW[] do value, then DX, per access)"
 5:1252,U5.FillTileAnd,asm statement,PROVEN,hard: loop
 5:0807,U5.MaskTabA,assembler,PROVEN,frameless; hard
 5:080C,U5.MaskTabB,assembler,PROVEN,frameless; hard
 3:44F7,U3.BonusLevel,asm statement,PROVEN,hard: rep stosw
-5:6271,U5.CheatInput,asm statement,STRONG,failed Pascal trial (w8_u5e trials.jsonl line 8): case 5 record loop as Pascal for I := 1 to 126 over EventDefs[I][15]/[9] (instead of si/cx asm): unit grows 19 bytes
+5:6271,U5.CheatInput,asm statement,PROVEN,"two asm statements in compiled Pascal: the jumped-over text at the start of the body (a Pascal literal is never in the instruction stream), the DOOM loop 5:6466 (cx,si carried across the loop head, memory addressed through SI) - BPC keeps no variable in a register"
 5:6828,U5.PlayLevel,asm statement,PROVEN,hard: sti
 5:18C3,U5.DrawEntry,asm statement,PROVEN,"hard: js, BP as data"
 2:051B,U2.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
@@ -167,23 +166,25 @@ loc,routine,form,label,evidence
 2:0DF8,U2.ShowLevelTitle,asm statement,PROVEN,hard: rep stosw
 2:1BEF,U2.Bevel,assembler,PROVEN,"hard: js, rep stosb, rep stosw"
 2:1EC3,U2.CopyItemBox,asm statement,PROVEN,hard: rep movsw
-2:299A,U2.AskYesNo,asm statement,STRONG,"failed Pascal trial (w8_u7u1 trials.jsonl line 1): PASCAL ATTEMPT for 'and word [bp-114h],0Fh' (81 /4): probes/P1,P2 (about 17 variants: C:=C and $F, mod 16, Succ, shl/or/xor, Word/Integer/Byte, local/global/var param) all give mov ax,[m]; and ax,imm; mov [m],ax; only asm 'and C,15' gives 81 66 fe 0f 00"
+2:29A1,U2.AskYesNo,asm statement,PROVEN,"and word ptr [bp-114h],0Fh (81 /4): the only in-place logical operations BPC has are Include/Exclude (byte, one bit); X := X and N is always mov/and/mov (probe OP.PAS T1/T2, 17 older variants); everything else in the routine is compiled Pascal"
 2:4041,U2.FillRect,assembler,PROVEN,hard: rep stosw
 2:53FF,U2.LineGradient,assembler,PROVEN,hard: BP as data
-2:56E1,U2.ScanA,assembler,STRONG,failed Pascal trial (w8_u7u1 trials.jsonl line 2): ScanA as Pascal (repeat/Mem form) vs BASM
-2:578D,U2.ScanB,assembler,STRONG,failed Pascal trial (w8_u7u1 trials.jsonl line 2): ScanA as Pascal (repeat/Mem form) vs BASM
-2:5842,U2.NextA,assembler,STRONG,failed Pascal trial (w8_u7u1 trials.jsonl line 2): ScanA as Pascal (repeat/Mem form) vs BASM
+2:56E1,U2.ScanA,assembler,PROVEN,"BPC cannot emit: cx,dx,di carried across the loop head 2:5709; memory addressed through BX (2:56FD mov bl, byte ptr [bx + 0x5bf8]); segment register loaded by mov es, ax (2:56E7); and bx, 0x7f (2:56F9). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+2:578D,U2.ScanB,assembler,PROVEN,"BPC cannot emit: cx,dx,di carried across the loop head 2:57B8; memory addressed through BX (2:57AC mov bl, byte ptr [bx + 0x5bf8]); segment register loaded by mov es, ax (2:5793); and bx, 0x7f (2:57A8). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+2:5842,U2.NextA,assembler,PROVEN,"BPC cannot emit: memory addressed through BX (2:588A mov bl, byte ptr [bx + di + 0x80]); and di, 0x7f (2:5883); add di, word ptr [0x283c] (2:587F); xor bh, bh (2:588E). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
 2:5B72,U2.DrawMasked,assembler,PROVEN,hard: lodsw
 2:65DB,U2.Blend,asm statement,PROVEN,"hard: loop, BP as data, 386 operand/address size (66h/67h)"
 2:66B9,U2.PutPicture,assembler,PROVEN,hard: rep movsw
-2:6B4E,U2.Highlight,assembler,STRONG,failed Pascal trial (w8_u7u1 trials.jsonl line 3): recheck after 68E0/6A92 fix
-1:2ED3,U1A.StartLevel,asm statement,STRONG,"failed Pascal trial (step2_u1a trials.jsonl line 3): T3 Pascal attempt for theme-0 asm loop: for I := 0 to $3FFF do WordBuf(TileMapRaw^)[I] := ... and $7FFF; predict DIFF (memory loop counter, no cx/dec/jne)"
+2:6B4E,U2.Highlight,assembler,PROVEN,"BPC cannot emit: bx,cx,dl,di carried across the loop head 2:6B83; memory addressed through BX (2:6B5A mov ax, word ptr [bx + 0x158]); segment register loaded by mov es, word ptr [0x39d0] (2:6B51); mov bx, word ptr [bp + 8] (2:6B55). Header: assembler and an asm-only Pascal body compile alike here (probe OP.PAS A1/A2)"
+1:2ED3,U1A.StartLevel,asm statement,PROVEN,"BPC cannot emit: cx,di carried across the loop head 1:2FF2; and ah, 0x7f (1:2FF5); dec cx (1:2FFE)"
 7:211F,U7A.RevealPage,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 7:223D,U7A.RunPage,asm statement,PROVEN,"hard: rep stosw, 386 operand/address size (66h/67h)"
-8:3D2B,U8.UpdateActors,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
-5:1499,U5.DrawSpanTiles,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < ScrollCol then A := ScrollCol; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
-5:284B,U5.DrawFontGlyph,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
+8:3D2B,U8.UpdateActors,asm statement,PROVEN,jmp word ptr cs:[bx+tab] with the table in the code: BPC compiles every case as a compare chain (BP-NOJUMPTAB); the arms are compiled Pascal with goto labels
+5:1499,U5.DrawSpanTiles,asm statement,PROVEN,"clip block from 5:15D4: a value stays in AX across conditional joins (cmp ax,ScrollCol / jge / mov ax,ScrollCol / cmp ax,X0 ..), sums built in BX (add bx,[mem]; cmp ax,bx) - BPC stores every intermediate result and adds only in AX; the rest of the routine is compiled Pascal"
+5:284B,U5.DrawFontGlyph,asm statement,PROVEN,"BPC cannot emit: segment register loaded by mov es, word ptr [0x164a] (5:28DB); and cl, 3 (5:28F2); port access without reloading DX, or DX loaded before the constant value (5:28D9; Port[]/PortW[] do value, then DX, per access); mov ds, word ptr [0x164a] (5:28DF)"
 5:2B54,U5.PixelDissolve,assembler,PROVEN,frameless; hard: loop
 5:2CC4,U5.FadeToColor,assembler,PROVEN,hard: stosw
-5:2CF9,U5.DetonateAllActors,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 20): Pascal-only attempt of the palette brighten tail (R := (R+15)*2 clipped to 63; G,B shr 1 over 256 entries) in probe pr/H1.PAS: BPC gives index arithmetic with a for-variable in memory and read-modify-write through registers; the oracle has les di,Ptr6304; cx=256 loop with al/stosb and shr byte es:[di],1 (memory-operand shift) and dead mov ax,3F3F/"
-5:31B8,U5.CollectPickup,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 21): case Cmd of 1..41 (34 labels, dense, also with else, Byte/Word/Integer/subrange/enum/Longint selectors, R+/G-, compound bodies) in probes pr/C*,D*,E*,F*: BPC 7.0 always emits a cmp/jne chain and never jmp word ptr cs:[bx+table]; a Pascal case therefore cannot give the oracle's dispatch (mov bx,Cmd; add bx,bx; jmp cs:[bx+tab] with the table inline)"
+5:2CF9,U5.DetonateAllActors,asm statement,PROVEN,"BPC cannot emit: cx,di carried across the loop head 5:3180; add al, 0xf (5:3183); shl al, 1 (5:3185); shr byte ptr es:[di], 1 (5:318E)"
+5:31B8,U5.CollectPickup,asm statement,PROVEN,"mov bx,Cmd / add bx,bx / jmp word ptr cs:[bx+tab] with the table in the code: BPC compiles every case as a compare chain (BP-NOJUMPTAB, 34-label probes C*-F* of w8_u5b); the arms are compiled Pascal with goto labels"
+2:1C68,U2.FillRect,asm statement,PROVEN,"(the unit-level FillRect; 2:4041 is the nested one of CalibrateJoystick) BPC cannot emit: bx,dx,si,di carried across the loop head 2:1CB1; segment register loaded by mov es, ax (2:1C87); never-compiled rep stosb, rep stosw; add di, word ptr [bp + 0xc] (2:1C96)"
+9:31E9,MASI.MASIASM,TASM object module ({$L}),PROVEN,"whole src/MASIASM.ASM (third-party driver glue): follows the MASI init block (BP-INITEND), TASM ??date banner, 386 code and TASM 33/8B encodings; tools/prove_masiasm.py"
