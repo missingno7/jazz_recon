@@ -1,0 +1,33 @@
+{
+  "area": "main",
+  "proof": [
+    "python",
+    "tools/prove_main.py"
+  ],
+  "entries": [
+    {
+      "name": "Jazz program block",
+      "oracle": "1:0002",
+      "length": 81,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/JAZZ.PAS"
+    },
+    {
+      "name": "WinAPI.GlobalAllocPtr",
+      "oracle": "1:3F30",
+      "length": 27,
+      "class": "STRICT EXACT",
+      "category": "rtl",
+      "source": "probes/lib/WINUSE.PAS"
+    },
+    {
+      "name": "WinAPI.GlobalFreePtr",
+      "oracle": "1:3F4B",
+      "length": 27,
+      "class": "STRICT EXACT",
+      "category": "rtl",
+      "source": "probes/lib/WINUSE.PAS"
+    }
+  ]
+}

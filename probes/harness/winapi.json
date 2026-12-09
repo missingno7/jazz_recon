@@ -1,0 +1,60 @@
+{
+  "comment": "Stock WinAPI proof: WinAPI.GlobalAllocPtr/GlobalFreePtr linked by WinUse; Crt placed at 9:375F as in the library proof so that System and Crt data sit at the oracle offsets.",
+  "unit": "Crt",
+  "sources": [
+    "probes/lib/WINUSE.PAS",
+    "probes/lib/LIBUSE.PAS"
+  ],
+  "placement": {
+    "seg": 9,
+    "start": "0x375F",
+    "attributes": "discardable"
+  },
+  "stock": [
+    "Crt",
+    {
+      "unit": "WinAPI",
+      "oracle_segments": [
+        1
+      ]
+    }
+  ],
+  "ds_order": [
+    "Crt",
+    "WinUse",
+    "LibUse",
+    "System"
+  ],
+  "data": [
+    {
+      "unit": "Crt",
+      "name": "CheckBreak",
+      "storage": "var",
+      "type": "Boolean",
+      "offset": "0xF470",
+      "size": 1
+    },
+    {
+      "unit": "System",
+      "name": "HInstance",
+      "storage": "const",
+      "type": "Word",
+      "offset": "0x1626",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "Input",
+      "storage": "var",
+      "type": "Text",
+      "offset": "0xF484",
+      "size": 256
+    }
+  ],
+  "statements": [
+    "WinUse.Exercise;",
+    "LibUse.Exercise;"
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable"
+}
