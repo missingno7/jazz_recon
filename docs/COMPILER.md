@@ -49,6 +49,23 @@ facts `D:\Prog\ai_decomp\skills\matching-decompilation\references\compilers\borl
 | BP-BASMJMP | In BASM a forward `jmp @label` beyond 127 bytes is emitted as near `E9`; conditional jumps are not lengthened (a `je +3; jmp` pair over a long body is Pascal output, not asm) | 7:3702, 7:37B6 | STRONG |
 | BP-LITPOOL | A string literal used in a routine (`'MACRO.' + S[1]`) is emitted as a literal pool directly before that routine and duplicated per routine using it; `Str(N, S)` on Integer goes through the Longint path (`cwd`/`cdq` then Str) | 7:353F, 7:3636 | STRONG |
 | BP-PUSHIMM | Integer argument `-128` is pushed as `6A 80` (imm8); `$80` as `68 80 00`; an Integer parameter rejects `$FF80` (Error 76) | contrast, pilot_haiku | PROVEN |
+| BP-LONGCONST | `Longint(A) * 65536 div W` emits `xor cx,cx; mov bx,1; LongMul` (constant high word in bx); `* 1` emits `mov cx,1; xor bx,bx`: the oracle's `xor cx,cx; mov bx,1` means `* 65536` | contrast t1 (w4_u4) | PROVEN |
+| BP-LOOPFORM | `repeat until X <> 0` gives `or; je back`; `while X = 0 do ;` gives `jne; jmp`. `if (not A) or B then Exit;` shares one `jmp end`; an `and` condition around a long body gives `jne +3; jmp` pairs | w4_u4, w4_u6b | PROVEN |
+| BP-BYTECMP | On a Byte, `if B <= 0` gives `cmp; ja`, `B = 0` gives `jne`. `Byte(BoolExpr)` gives `xor ah,ah`, `Ord(BoolExpr)` to an Integer gives `cwde` | w4_u4, w4_u4b | PROVEN |
+| BP-VARPARAM | A far pointer pushed as `les di,[p]; push es; push di` is an untyped `var` parameter called with `P^`; a `Pointer` value parameter pushes two words. Interface routines are far implicitly; do not repeat `far` on an interface `assembler` routine | w4_u4, w4_u7a | PROVEN |
+| BP-SHRSAR | Pascal `shr` on an Integer never gives `sar` (gives `shr` or LongShr); `sar r,cl` means an asm statement | w4_u6b trial 7 | PROVEN |
+| BP-FILLFF | `FillChar(X, N, $FF)` pushes `6A FF`; `-1` there is Error 76. A for-loop limit temp sits below the loop variable; a value-string parameter adds a 256-byte copy below the result slot | w4_u6b | PROVEN |
+| BP-ANDMEM | `X := X and $7F` always compiles mov/and/mov (Integer/Word, local/global/field); `and word [bp-n],imm` (81 /4) is BASM `and X, 7Fh` | w4_u4b probe | PROVEN |
+| BP-LONGZERO | `L := 0` on a Longint gives one `xor ax,ax` and two stores: identifies a Longint (no separate high word variable) | w4_u4b | PROVEN |
+| BP-SETCHAIN | `if not (c in [' ','0'..'9','A'..'Z'])` gives a shared `jbe ok` chain; a `case` with the same labels differs; `case c of` loads al once and compares (`mov al; cmp al`); `S[1] in ['B','b']` loads al, `(S[1]='B') or (S[1]='b')` compares memory twice | w4_u4b, w4_u7a, w4_u1a | PROVEN |
+| BP-INDEX3 | 3-byte elements `A[i]` (array of array[0..2]) compile to `mov di,ax; mov si,di; shl di,1; add di,si; add di,base`; a flat `Bytes(A)[i*3]` to `mov si,ax; shl ax,1; add ax,si; mov di,ax`: mixed `x*3+k` indices mean a flat typecast | w4_u6_0994 | PROVEN |
+| BP-LONGMIX | `Integer + Word` is Longint arithmetic (cwd, LongMul/LongShl/LongShr); `Word and 7` operand is zero-extended; `if (a<=x) and (x<=b)` on a byte loaded once is `case B of a..b:`; `mov dx, seg @Data` is the BASM DGROUP form | w4_u6_0994 | PROVEN |
+| BP-CALLFIRST | A function call in a comparison is evaluated first (`I+3 <= ParamCount`: call, then I); `Size := Hi shl 8 + Lo` evaluates Lo first, `Lo + Hi shl 8` the shift first | w4_u1a, w4_u7a | PROVEN |
+| BP-STRTEMP | A string temp stays allocated for the whole if/else-if chain whose condition created it; nested statements get the next temp. Locals end where the first temp begins | w4_u1a | PROVEN |
+| BP-NESTORDER | Nested procedures precede their parent in code; a nested routine's literal pool precedes it and the parent's pool sits between the nested routine and the parent; the parent frame is reached through `[bp+4]` | w4_u9, skel_opus | PROVEN |
+| BP-ASMNEST | `assembler` routines cannot contain nested routines (Error 36). Stub sizes: parameterless non-nested `assembler` = body + `ret`; with parameters or static link 7 bytes overhead (`55 89 E5`..`C9 C2 n`); Pascal `begin asm..end end` 5 (7 with parameters, 9 for a Boolean function) | skel_opus probes | PROVEN |
+| BP-BASMCALL | BASM `call X` to a Pascal routine assembles to E8 and counts as a smart-link reference (also forward and nested targets). BASM encodes `xor r,r`/`mov r,r` as `31`/`89` like BPC (TASM: `33`/`8B`); `db 66h; rep stosw` gives `66 F3 AB` | skel_opus | PROVEN |
+| BP-PERMSEG | A unit with `{$C MOVEABLE PRELOAD PERMANENT}` does not share a code segment with units without it (placement in another segment) | w5_u6a | PROVEN |
 
 ## TASM (objects linked with `{$L}`)
 | ID | Fact | Evidence | Status |
@@ -59,6 +76,7 @@ facts `D:\Prog\ai_decomp\skills\matching-decompilation\references\compilers\borl
 | TA-ASSUME | `assume ds:@code` plus explicit `[cs:x]` reproduces the prefixes; without it TASM adds `2E` to every code-variable access. Prefix order `66` then segment override; reg,reg `XOR`/`MOV` encode as `33`/`8B`; `ADD DI,1` = `83 C7 01` | `src/MASIASM.ASM` | PROVEN |
 | TA-DATE | `??date`/`??time` follow the DOS clock and country: MS-DOS Player gives the host locale (dd/mm/yy); DOSBox-X default US mm/dd/yy (`DATE` takes `MM/DD/YYYY`). Date banners need DOSBox-X with the clock set; check the OBJ for the requested stamp | `tools/prove_masiasm.py` | PROVEN |
 | TA-VER | TASM 2.0-5.0 give identical bytes for MASIASM (author's version unknown); TASM 3.0 makes USE32 segments if `P386` precedes `MODEL`, so write `model` then `P386` | masi_obj | PROVEN |
+| TA-EXTRN | A `{$L}` object reaches Pascal variables through `dataseg` + `extrn Name:word` with `assume ds:@data`; with `assume ds:@code` TASM adds a stray `36` prefix. Intra-unit DS operands need no relocation; the harness needs `retain` or the object is smart-linked away | w4_u6_0994 | PROVEN |
 
 ## Harness (tools/harness.py)
 | ID | Fact | Status |
@@ -69,6 +87,11 @@ facts `D:\Prog\ai_decomp\skills\matching-decompilation\references\compilers\borl
 | H-SYSANCHOR | System (and Crt) bind as a whole only when their DS data sits at the oracle offsets: anchor `System.HInstance` const 0x1626, `System.Input` var 0xF484, `Crt.CheckBreak` var 0xF470 (else 36 DS displacements differ and the binding is rejected). LibUse needs `"statements": ["LibUse.Exercise;"]` or System is too small | PROVEN (prove_masi, pilots) |
 | H-PEERS | Calls between routines of the unit under proof are "identity unproven" unless the proof passes the other ranges as `peers=` to `proofkit.check` (tools/prove_u7_38a2.py) | PROVEN (comparator rule) |
 | H-RETAIN | A harness spec unit whose routines are not referenced (statements / `retain`) is smart-linked away | STRONG (pilot_haiku) |
+| H-ODDVAR | A unit's var section starts word-aligned: a stub variable at an odd DS address needs a preceding Byte | PROVEN (w4_u4) |
+| H-RETAINDATA | `retain` must keep every routine that touches a stub's or foreign unit's data, or the data is smart-linked away and its anchor cannot be measured ("Cannot measure X"); an `absolute` alias is no reference | PROVEN (w5_u6a, U6A split) |
+| H-STUBTYPES | A stub entry's `types` lines are emitted into the stub unit's interface (`["type", "T = record ... end;"]`), so a stub can carry the owner's record types | PROVEN (u7_3530 spec) |
+| H-SKELETON | Big units: tools/skeleton.py builds every unmatched routine as a size-exact stub at its oracle offset; slices replace stubs; a call into a stub is "identity unproven" (docs/LEDGER.md near-transfer rule) | PROVEN (skel_opus, U2 demo) |
+| H-CSCONST | A foreign routine whose code carries CS-relative operands (literal-pool addresses, MASI code variables) binds only at its oracle offset; callers in a harness that places only the target unit stay PARTIAL | PROVEN (U1A, U7A, U6B, U9) |
 
 ## Do not try (measured dead ends)
 - Permutation grids over statement/declaration orders: other projects measured ~1 win per thousands of compiles
