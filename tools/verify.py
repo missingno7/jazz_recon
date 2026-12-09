@@ -145,6 +145,13 @@ def main(argv=None):
                     failures.append(f"STALE {led['area']}:{e['name']} {e['oracle']}+{e['length']}: "
                                     f"ledger {e['class']} understates proof {cls}; record the proven class")
             print(f"[verify] {led['area']}: {len(led['entries'])} entries re-proved", file=sys.stderr)
+    if not a.fast and not a.area:
+        st = subprocess.run([sys.executable, "tools/selftest_compare.py"], cwd=ROOT, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT)
+        if st.returncode:
+            failures.append("comparator self-test failed: " + st.stdout.decode("latin-1")[-1500:])
+        else:
+            print("[verify] comparator self-test OK", file=sys.stderr)
     if a.full:
         failures += verify_full()
     cov = coverage(load_ledgers())

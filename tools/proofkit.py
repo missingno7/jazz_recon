@@ -7,7 +7,11 @@
 
 `lib` maps a built segment holding stock library code (e.g. the probe's System) to the oracle segment(s)
 (int or list) of the same library; far-call targets into it are bound only by content identity (compare.content_bindings).
-`bind` adds explicit Binding objects (e.g. a unit placed at a different offset in the probe).
+`bind` adds explicit Binding objects (e.g. a unit placed at a different offset in the probe); compare.py
+verifies each one (built range byte- and relocation-shape-identical to the oracle range in this build).
+`peers` = [(baddr, oaddr, length), ...]: the other ranges of the same proof (sibling routines, the unit's
+{$L} object). Each becomes an identity binding only if it is itself identical in this build, so a call to
+a sibling is proven only while that sibling matches; a harness stub never qualifies.
 """
 from __future__ import annotations
 
@@ -31,10 +35,13 @@ def build(files, main=None, out=None, options=("-GD",)) -> NE:
 
 
 def check(built: NE, baddr: str, oaddr: str, length: int, lib: dict[int, int] | None = None,
-          bind: list[Binding] = (), name: str = "") -> dict:
+          bind: list[Binding] = (), name: str = "", peers=()) -> dict:
     bseg, boff = orc.parse_addr(baddr)
     oseg, ooff = orc.parse_addr(oaddr)
     bindings = list(bind)
+    for pb, po, pn in peers:
+        (pbs, pbo), (pos_, poo) = orc.parse_addr(pb), orc.parse_addr(po)
+        bindings.append(Binding(pbs, pbo, pn, pos_, poo))
     for lseg, olsegs in (lib or {}).items():
         targets = [(r.a, r.b) for r in built.segments[bseg - 1].relocs
                    if r.target_type == 0 and r.a == lseg and any(boff <= s < boff + length for s in r.sites)]
@@ -43,7 +50,7 @@ def check(built: NE, baddr: str, oaddr: str, length: int, lib: dict[int, int] | 
     r = compare(built, bseg, boff, oseg, ooff, length, bindings)
     cls = r["cls"] if r["cls"] != "MISMATCH" else "RECONSTRUCTED"
     out = {"oracle": f"{oseg}:{ooff:04X}", "length": length, "class": cls, "name": name}
-    for k in ("unbound", "first_diff", "reason"):
+    for k in ("unbound", "first_diff", "reason", "rejected_bindings"):
         if k in r:
             out[k] = r[k]
     print(f"[proof] {name or oaddr}: {r['cls']}", file=sys.stderr)

@@ -48,6 +48,30 @@
       "type": "Word",
       "offset": "0x1646",
       "size": 2
+    },
+    {
+      "unit": "Crt",
+      "name": "CheckBreak",
+      "storage": "var",
+      "type": "Boolean",
+      "offset": "0xF470",
+      "size": 1
+    },
+    {
+      "unit": "System",
+      "name": "HInstance",
+      "storage": "const",
+      "type": "Word",
+      "offset": "0x1626",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "Input",
+      "storage": "var",
+      "type": "Text",
+      "offset": "0xF484",
+      "size": 256
     }
   ],
   "retain": [

@@ -53,7 +53,12 @@ def main():
     sysm = next(m for m in mods if m['name'].upper() == 'SYSTEM' and m['kind'] == 'CODE')
     lib = {k: v for k, v in h.lib.items() if k != sysm['seg']}
     bind = [Binding(sysm['seg'], sysm['start'], sysm['length'], 10, 2)]
-    results = [check(h.exe, f'9:{off:04X}', f'9:{off:04X}', n, lib=lib, bind=bind, name=f'MASI.{name}')
+    # sibling routines and the {$L} object's code (9:3255-375E; its banner 31E9-3254 carries the assembly
+    # date, which this MS-DOS Player build does not reproduce - tools/prove_masiasm.py proves it) establish call-target identity only while
+    # each is itself byte-identical in this build (compare.verify_bindings)
+    peers = [(f'9:{o:04X}', f'9:{o:04X}', k) for _, o, k in ROUTINES] + [('9:3255', '9:3255', 0x375F - 0x3255)]
+    results = [check(h.exe, f'9:{off:04X}', f'9:{off:04X}', n, lib=lib, bind=bind, name=f'MASI.{name}',
+                     peers=[x for x in peers if x[0] != f'9:{off:04X}'])
                for name, off, n in ROUTINES]
     emit(results)
 

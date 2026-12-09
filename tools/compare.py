@@ -7,10 +7,16 @@ Rules (docs/LEDGER.md):
     bytes, e.g. FFFF:0000 for far pointers, and are compared raw as well);
   * the relocation sites in the range must have identical offsets, address types and target kinds;
   * imported targets must be identical (module name + ordinal);
-  * internal targets: identical seg:off  -> STRICT EXACT;
-                      identical after mapping through an explicit binding (built unit placement ->
-                      oracle unit placement, see `Binding`) -> RELOCATION EQUIVALENT;
-                      otherwise -> PARTIAL (bytes equal, relocation targets unproven) or mismatch.
+  * internal targets need an *established identity*, never mere numeric equality:
+      - inside the claimed range itself at the same relative position (self reference);
+      - the auto data segment (DGROUP) at the same offset (identity by NE header definition);
+      - inside a *verified* binding: an explicit `Binding` whose built range is byte-identical to its oracle
+        range with identical relocation sites and kinds in this same build (checked here, not trusted), or a
+        content binding produced by `content_bindings` (whole-routine identity, see `same_routine`);
+    then numerically identical seg:off -> STRICT EXACT, identical after mapping -> RELOCATION EQUIVALENT;
+    a target with no established identity -> PARTIAL ("identity unproven"), even when the numbers agree
+    (e.g. a harness stub placed at the oracle address). Movable-entry targets (seg 0xFF) are never resolved.
+  * conflicting bindings (one built address mapped to two oracle addresses) fail the comparison.
 Nothing is masked: any byte difference fails the range.
 """
 from __future__ import annotations
@@ -36,6 +42,7 @@ class Binding:
     length: int
     oseg: int
     ostart: int
+    verified: str = ""      # "" = explicit, checked by compare(); "content" = made by content_bindings
 
     def map(self, seg: int, off: int):
         if seg == self.bseg and self.bstart <= off < self.bstart + self.length:
@@ -72,6 +79,42 @@ def _near_calls(ne: NE, seg: int, off: int, n: int) -> dict[int, int]:
     return out
 
 
+import weakref
+_ENTRY_CACHE = weakref.WeakKeyDictionary()   # NE -> {seg: sorted entry offsets}
+
+
+def entry_extent(ne: NE, seg: int, off: int, limit: int = 0x2000) -> int:
+    """Length from `off` to the next entry evidence in the segment (relocation target from any segment,
+    E8 near-call target, or ENTER/`55 89 E5`/`55 8B EC` prologue), else through the first return.
+    Covers early returns and shared tails that `routine_extent` would cut off."""
+    per = _ENTRY_CACHE.setdefault(ne, {})
+    if seg not in per:
+        import capstone
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
+        d = bytes(ne.segments[seg - 1].data)
+        ents = set()
+        for sg in ne.segments:
+            for r in sg.relocs:
+                if r.target_type == 0 and r.a == seg:
+                    ents.add(r.b)
+        pos = 0
+        while pos < len(d):
+            ins = next(md.disasm(d[pos:pos + 16], pos, 1), None)
+            if ins is None:
+                pos += 1
+                continue
+            if ins.bytes[0] == 0xE8 and ins.size == 3:
+                ents.add((pos + 3 + int.from_bytes(ins.bytes[1:3], "little")) & 0xFFFF)
+            pos += ins.size
+        for i in range(len(d) - 3):
+            if (d[i] == 0xC8 and d[i + 3] == 0) or d[i:i + 3] in (b"\x55\x89\xe5", b"\x55\x8b\xec"):
+                ents.add(i)
+        per[seg] = sorted(ents)
+    nxt = [e for e in per[seg] if off < e <= off + limit]
+    first_ret = routine_extent(ne, seg, off)
+    return max(first_ret, min(nxt) - off) if nxt else first_ret
+
+
 def same_routine(built: NE, bseg: int, boff: int, o: NE, oseg: int, ooff: int, depth: int = 4, _memo=None) -> int:
     """Identity test for binding purposes (never used to classify the claimed range itself).
     The routine at built bseg:boff (entry through first return) equals oracle oseg:ooff byte for byte, with
@@ -82,7 +125,7 @@ def same_routine(built: NE, bseg: int, boff: int, o: NE, oseg: int, ooff: int, d
     if key in memo:
         return memo[key]
     memo[key] = 1  # cycle: assume identical while the outer comparison decides
-    n = routine_extent(built, bseg, boff)
+    n = entry_extent(built, bseg, boff)
     bd = built.segments[bseg - 1].data[boff:boff + n]
     od = o.segments[oseg - 1].data[ooff:ooff + n]
     ok = n > 0 and len(od) == n
@@ -96,50 +139,27 @@ def same_routine(built: NE, bseg: int, boff: int, o: NE, oseg: int, ooff: int, d
 
 
 def _diffs_explained(built, bseg, boff, bd, o, oseg, ooff, od, depth, memo) -> bool:
-    """Instruction-level check that every differing byte lies in a field explained by layout only:
-    - E8 near call whose two targets are identical routines (recursive `same_routine`);
-    - a 16-bit immediate pointing into the routine itself at the same relative place;
-    - a memory displacement or 16-bit immediate (DS address) under one consistent relabelling of DS addresses
-      (each built value maps to exactly one oracle value and vice versa, order preserved)."""
+    """Every differing byte must be the displacement of an E8 near call whose two targets are themselves
+    identical routines (recursive `same_routine`). Immediates and memory displacements must be identical:
+    a differing constant or DS address is a different routine for binding purposes (the harness anchors
+    DS data at the oracle offsets, so stock library code needs no relabelling)."""
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_16)
-    md.detail = True
-    n = len(bd)
-    fwd: dict[int, int] = {}
-    for ins in md.disasm(bd, 0):
+    diffs = {i for i in range(len(bd)) if bd[i] != od[i]}
+    explained = set()
+    for ins in md.disasm(bd, 0):          # stops at undecodable bytes: their differences stay unexplained
         a, z = ins.address, ins.address + ins.size
-        if bd[a:z] == od[a:z]:
+        d = {i for i in range(a, z) if i in diffs}
+        if not d:
             continue
-        diff = {i for i in range(a, z) if bd[i] != od[i]}
-        if ins.bytes[0] == 0xE8 and ins.size == 3 and diff <= {a + 1, a + 2}:
-            if depth <= 0:
-                return False
+        if ins.bytes[0] == 0xE8 and ins.size == 3 and d <= {a + 1, a + 2} and depth > 0:
             bt = (boff + z + int.from_bytes(bd[a + 1:z], "little")) & 0xFFFF
             ot = (ooff + z + int.from_bytes(od[a + 1:z], "little")) & 0xFFFF
-            if not same_routine(built, bseg, bt, o, oseg, ot, depth - 1, memo):
-                return False
-            continue
-        fields = []
-        if ins.disp_size == 2:
-            fields.append((a + ins.disp_offset, "disp"))
-        if ins.imm_size == 2:
-            fields.append((a + ins.imm_offset, "imm"))
-        covered = set()
-        for p, kind in fields:
-            if not diff & {p, p + 1}:
+            if same_routine(built, bseg, bt, o, oseg, ot, depth - 1, memo):
+                explained |= d
                 continue
-            bv, ov = int.from_bytes(bd[p:p + 2], "little"), int.from_bytes(od[p:p + 2], "little")
-            if kind == "imm" and bv - boff == ov - ooff and 0 <= bv - boff < n:
-                covered |= {p, p + 1}
-                continue
-            if fwd.get(bv, ov) != ov or any(v == ov and k != bv for k, v in fwd.items()):
-                return False
-            fwd[bv] = ov
-            covered |= {p, p + 1}
-        if not diff <= covered:
-            return False
-    keys = sorted(fwd)
-    return all(fwd[x] < fwd[y] for x, y in zip(keys, keys[1:]))
+        return False
+    return diffs <= explained
 
 
 def _layout_fields(code: bytes) -> set[int]:
@@ -165,7 +185,7 @@ def content_bindings(built: NE, targets, oseg: int, oracle: NE | None = None, mi
     odata = o.segments[oseg - 1].data
     out = []
     for bseg, boff in sorted(set(targets)):
-        n = routine_extent(built, bseg, boff)
+        n = entry_extent(built, bseg, boff)
         if n < min_len:
             continue
         bd = built.segments[bseg - 1].data[boff:boff + n]
@@ -176,8 +196,44 @@ def content_bindings(built: NE, targets, oseg: int, oracle: NE | None = None, mi
         cands = [m.start() for m in re.finditer(b"(?=" + pattern + b")", odata, re.S)]
         hits = [c for c in cands if same_routine(built, bseg, boff, o, oseg, c)]
         if len(hits) == 1:
-            out.append(Binding(bseg, boff, n, oseg, hits[0]))
+            out.append(Binding(bseg, boff, n, oseg, hits[0], verified="content"))
     return out
+
+
+_VERIFIED = weakref.WeakKeyDictionary()   # built NE -> {binding key: bool}
+
+
+def verify_bindings(built: NE, o: NE, bindings) -> tuple[list[Binding], list[str]]:
+    """Keep content bindings and explicit bindings whose built range is byte- and relocation-shape-identical
+    to the oracle range in this build (or the auto-DS whole-segment binding); report the rest as rejected."""
+    good, bad = [], []
+    for b in bindings:
+        if b.verified == "content":
+            good.append(b)
+            continue
+        cache = _VERIFIED.setdefault(built, {})
+        key = (b.bseg, b.bstart, b.length, b.oseg, b.ostart)
+        if key not in cache:
+            if b.bseg == built.auto_ds and b.oseg == o.auto_ds and b.bstart == b.ostart == 0:
+                cache[key] = True
+            else:
+                r = compare(built, b.bseg, b.bstart, b.oseg, b.ostart, b.length, oracle=o, _shape_only=True)
+                cache[key] = r["cls"] == "PARTIAL"
+        if cache[key]:
+            good.append(b)
+        else:
+            bad.append(f"{b.bseg}:{b.bstart:04X}+{b.length} -> {b.oseg}:{b.ostart:04X} (range differs in this build)")
+    return good, bad
+
+
+def _binding_conflict(bindings) -> str:
+    for i, x in enumerate(bindings):
+        for y in bindings[i + 1:]:
+            if x.bseg == y.bseg and x.bstart < y.bstart + y.length and y.bstart < x.bstart + x.length:
+                if (x.oseg, x.ostart - x.bstart) != (y.oseg, y.ostart - y.bstart):
+                    return (f"conflicting bindings {x.bseg}:{x.bstart:04X}+{x.length}->{x.oseg}:{x.ostart:04X} and "
+                            f"{y.bseg}:{y.bstart:04X}+{y.length}->{y.oseg}:{y.ostart:04X}")
+    return ""
 
 
 def _sites(ne: NE, seg: int, off: int, length: int):
@@ -220,23 +276,41 @@ def compare(built: NE, bseg: int, boff: int, oseg: int, ooff: int, length: int,
         same = all(bs[k][0] == os_[k][0] and bs[k][2][0] == os_[k][2][0] for k in bs)
         res["cls"] = "PARTIAL" if same else "MISMATCH"
         return res
+    conflict = _binding_conflict(list(bindings))     # contradictory bindings are a proof-script bug
+    vb, rejected = verify_bindings(built, o, bindings)
+    if conflict:
+        res.update(cls="MISMATCH", reason=conflict)
+        return res
+    if rejected:
+        res["rejected_bindings"] = rejected
     cls, unbound = "STRICT EXACT", []
     for rel in sorted(bs):
         (bt, ba, btg), (ot, oa, otg) = bs[rel], os_[rel]
         if bt != ot or ba != oa or btg[0] != otg[0]:
             res.update(cls="MISMATCH", reason=f"relocation kind differs at +{rel:04X}")
             return res
-        if btg == otg:
-            continue
-        if btg[0] == "int":
-            mapped = next((m for m in (b.map(btg[1], btg[2]) for b in bindings) if m), None)
-            if mapped == (otg[1], otg[2]):
-                cls = "RELOCATION EQUIVALENT"
+        if btg[0] != "int":
+            if btg == otg:
                 continue
-            unbound.append(f"+{rel:04X} {RELOC_ADDR[bt]} built {btg[1]}:{btg[2]:04X} oracle {otg[1]}:{otg[2]:04X}")
-        else:
             res.update(cls="MISMATCH", reason=f"import target differs at +{rel:04X}: {btg} vs {otg}")
             return res
+        (_, tbs, tbo), (_, tos, too) = btg, otg
+        ok = False
+        if tbs == 0xFF or tos == 0xFF:
+            ok = False
+        elif tbs == bseg and boff <= tbo < boff + length and tos == oseg and too - ooff == tbo - boff:
+            ok = True                                                    # self reference
+        elif tbs == built.auto_ds and tos == o.auto_ds and tbo == too:
+            ok = True                                                    # DGROUP
+        else:
+            mapped = next((m for m in (b.map(tbs, tbo) for b in vb) if m), None)
+            ok = mapped == (tos, too)
+        if ok:
+            if btg != otg:
+                cls = "RELOCATION EQUIVALENT"
+            continue
+        why = "identity unproven" if btg == otg else "unbound"
+        unbound.append(f"+{rel:04X} {RELOC_ADDR[bt]} built {tbs}:{tbo:04X} oracle {tos}:{too:04X} ({why})")
     if unbound:
         cls = "PARTIAL"
         res["unbound"] = unbound

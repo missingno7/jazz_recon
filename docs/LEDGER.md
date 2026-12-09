@@ -19,11 +19,23 @@ and fails on any regression or overlapping range.
   Use `tools/compare.py` (`compare()`) for every result.
 - `oracle`: NE segment number (decimal) and hex offset.
 - Classes (best first):
-  - **STRICT EXACT** — raw bytes identical, relocation sites/types identical, every relocation target
-    identical (same segment number and offset). Reached for whole segments when the link layout is reproduced.
-  - **RELOCATION EQUIVALENT** — raw bytes identical, relocation sites/types/imports identical, internal targets
-    identical after an explicit, recorded binding of built unit placement to oracle unit placement.
-  - **PARTIAL** — raw bytes and relocation shape identical, some internal targets not yet bound/proven.
+  - **STRICT EXACT** — raw bytes identical, relocation sites/types/imports identical, every internal target
+    numerically identical (segment number and offset) **and** of established identity (below).
+  - **RELOCATION EQUIVALENT** — as STRICT EXACT, but some internal targets equal only after mapping through a
+    verified binding (e.g. the harness's System sits in another segment than the oracle's).
+  - **PARTIAL** — raw bytes and relocation shape identical, some internal target without established identity
+    (unbound, or numerically equal but pointing at a stub / unproven range: "identity unproven").
+  - *Established identity* of an internal relocation target (tools/compare.py, since 2026-12-09):
+    (1) inside the claimed range at the same relative position; (2) the auto data segment (DGROUP) at the same
+    offset; (3) inside a binding verified **in the same build**: an explicit `Binding` or proof `peer` whose
+    built range is byte- and relocation-shape-identical to its oracle range, or a content binding (whole
+    routine to the next entry evidence, byte-identical except near-call displacements to identical routines,
+    unique in the oracle segment). Numeric equality alone never counts; contradictory bindings fail the
+    range. Movable-entry targets are never resolved (Jazz has none). Fixtures: tools/selftest_compare.py
+    (run by every default `verify.py`).
+  - *Assumptions*: DS operand offsets inside a range are raw bytes, equal because the harness anchors data at
+    the oracle offsets; which variable lives there is a placement claim checked finally by the full build
+    (`verify.py --full`). Per-range classes never imply whole-program identity.
   - **RECONSTRUCTED** — behaviour/structure understood, bytes not identical.
   - **UNKNOWN** — not understood.  **ORIGINAL DATA** — untouched source asset (not counted as code).
 - `category`: `application`, `masi` (Jensen's MASI unit + object), `rtl`, `third-party`, `data`, `padding`.
