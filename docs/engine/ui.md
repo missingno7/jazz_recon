@@ -11,9 +11,11 @@ or bonus-only), 1 LOAD GAME (`SelectSavedGame`, `ReadSaveFile`, `LevelEndFlow`),
 Menus return events as integers. RunMenu (U2) moves `Cur` itself and returns -11/11 left/right, 1111 ($457) select,
 -111 Esc, 3006 ($BBE) idle time-out; MenuInput (U4B, in-game menus) returns 1/-1 down/up, 11/-11, 1111 select,
 -1111 back. PROVEN.
-Attract cycle (700 idle menu loops): demo 1, hi-scores + demo 2, demo 3, hi-scores + demo 4, `STARTUP.0SC`, repeat; the
+Attract cycle (701 idle menu loops, 10.0 s): demo 1, hi-scores + demo 2, demo 3, hi-scores + demo 4, `STARTUP.0SC`, repeat; the
 demos run with `JoyOn` forced on and difficulty 1. v1.3 ships no MACRO.n files, so `LoadMacro` fails (N = -1) and its
-demo steps do nothing there; v0.9, v1.0 and v1.1 ship MACRO.1..4. PROVEN (MainMenuLoop, asset listing).
+demo steps show nothing there; v0.9, v1.0 and v1.1 ship MACRO.1..4. Bug: the failed load leaves `MacroNo` at -1, so after one
+idle time-out games skip the planet approaches and, with the joystick on, record a MACRO.1 (exactness.md, section 5).
+PROVEN (MainMenuLoop, asset listing).
 
 `LevelEndFlow` per level: scene `LevelScreenName`, loading banner (`ShowLevelTitle`), `StartLevel`, `PlayLevel`; then by
 `LevelResult`: 1 ESC-menu quit (back to the menu, no hi-score), 2 finished (end scene `EndScreenName`), 5 secret exit,
@@ -56,7 +58,7 @@ is only valid if the filler length is reproduced (PROVEN by data flow; no shippe
 are obfuscation against editing. Restored: level, world, difficulty, player start position, episode, world count,
 bonus map, cheat flag. Everything else is a new game (3 lives, full energy, score 0, no ammunition or shields,
 `EventSpawned` cleared). The slot menu checks that LEVEL0.<world> and SPRITES.<world> exist. PROVEN.
-**MACRO.n** (demo recording; 1032 bytes): four words `BonusMapNo` (= $FFFF in the shipped files, which makes
+**MACRO.n** (demo recording; 1032 bytes): four words `BonusMapNo` ($FFFF in a level demo, which makes
 `EnterGraphics` play a level instead of a bonus map), `LevelNo`, `WorldNo`, difficulty, then 1024 input bytes, one per
 4th game tick (`GameTick and 3 = 1`): bits 0-1 `JoyDirX + 1`, bits 2-3
 `JoyDirY + 1`, $10 fire, $20 next weapon, $40 jump, $80 last sample (level ends, demo stops). Recording (`MacroNo < 0`, started by
@@ -148,6 +150,4 @@ idea (different forms, different segments). STRONG (structure), not provable fro
 (set to $1F and $FF by `MoveCursor` and `RunMenu`) are written and never read anywhere in the binary: dead stores.
 
 ## Open for runtime checks
-- How long are 700 idle `RunMenu` loops in real time? Each loop waits in `DrawTitleFx` for `SubSecond` to change; measure
-  the period in DOSBox (relevant for the attract delay).
 - Which chunk tags RB/RC/RL loop and how the STARTUP.0SC animations advance (watch `AnimSlots[].DataPos` per frame).

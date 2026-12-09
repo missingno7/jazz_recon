@@ -25,14 +25,15 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
   `SubSecond div 7` as the tenth digit. Only Hard and Turbo end the game at 0 ("TIME UP", countdown text under 60 s).
 - The level loop is locked to the display: after drawing, it waits for the end of vertical retrace, loads the CRTC
   start address (`VisPageOfs`), waits for the next retrace and sets the pixel panning `(ScrollX and 3) * 2`. One pass =
-  one refresh (70 Hz in the 320x200 modes; HYPOTHESIS that the mode is 70 Hz, the timer value says so).
+  one refresh. The refresh is **59.7 Hz**, not the timer's 70: `SetModeX` programs 527 lines (exactness.md).
   During the level the music driver is stepped once per pass (`PollMusic`); `SongPlaying` is only True in menus,
   pause and loads, when the interrupt steps it instead.
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
-  pass (and once more when the page ring wraps) and selects the display page (`VisPageOfs += $3ABC`). Things on a divider:
+  pass (and once more when the page ring wraps, which affects play: exactness.md) and selects the display page (`VisPageOfs += $3ABC`). Things on a divider:
   every 4th pass `GameTick and 3 = 1`: demo macro byte or joystick sample; every 2nd: animation choice, status bar
   energy/score, gravity step; walking animation advances every `FrameDivTab[|HeroSpeedX|]` = 5..1 ticks.
-- `RandSeed := 0` at level start: a demo replays identically (all `Random` calls are deterministic given the inputs).
+- `RandSeed := 0` at level start. The random stream, every consumer in order and the conditions under which a demo replays
+  identically are in exactness.md.
 
 ## Pass order of PlayLevel (PROVEN)
 1 respawn / warp timers (`RespawnTimer` 31 passes after death; `CheatFadeTimer` = pending warp after a fade)
@@ -87,8 +88,8 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
 
 ## Input (PROVEN)
 Keyboard `Keys[scan]` every pass; defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Demo/record
-macro: one byte per 4th pass (17.5 per s, max $3FF = 58 s): bits 0-1 x+1, 2-3 y+1, 4 fire, 5 weapon, 6 jump, 7 end. The
-keyboard stays active during playback. Keys: Esc menu, P pause + cheat entry (Backspace, then a word), T slow motion, F5/L load,
+macro: one byte per 4th pass (14.9 per s, at most 1024 = 69 s): bits 0-1 x+1, 2-3 y+1, 4 fire, 5 weapon, 6 jump, 7 end. During
+playback the keyboard is not read: any key ends the demo (`MacroKeyInt`). Keys: Esc menu, P pause + cheat entry (Backspace, then a word), T slow motion, F5/L load,
 F6/S save, Backspace+F2 screenshot (U1B writes an LBM), F12 clear keys.
 
 ## Camera (PROVEN)
@@ -107,5 +108,4 @@ Clock, lives, score (+50 or -10 per pass), ammo (+-2 per pass), icon sparkle, en
 (`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
 
 ## Open (would matter to a reimplementation)
-`SlideMode` values other than 1, `FlyMode $8AE`, weapon slot 6, the 4th-pass sampling
-against 70 Hz timing and whether the screen mode is 70 Hz (needs one run; see notes.md experiments).
+`SlideMode` values other than 1, `FlyMode $8AE`, weapon slot 6. Ranked list of open points: exactness.md, section 6.

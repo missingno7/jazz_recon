@@ -5504,7 +5504,7 @@ end;
 
 { The bonus stage, run from LevelEndFlow (after a bonus warp or from the debug start), from the stats screen and as an
   attract demo. Sets up the video mode, drops the main game's sound, loads sprites, map and music, builds the tables
-  and the first two pages, shows "GET n GEMS", then loops once per video frame (70 Hz, page flip on the vertical
+  and the first two pages, shows "GET n GEMS", then loops once per video frame (59.7 Hz, page flip on the vertical
   retrace) until LevelEndTimer passes 60:
     1. input every 4th tick (demo macro byte, joystick) and keys every tick; the opening spin (IntroSpin) and the
        finish (LevelEndTimer > 0) bypass input;

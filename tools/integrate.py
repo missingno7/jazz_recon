@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ALLOWED = ('src/', 'probes/', 'research/data/', 'docs/notes/')
+ALLOWED = ('src/', 'probes/', 'research/data/', 'docs/notes/', 'docs/engine/')
 LEDGER = ROOT / 'config' / 'ledger'
 KB_TABLES = ('symbols', 'types', 'terms')
 

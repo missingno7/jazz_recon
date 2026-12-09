@@ -38,7 +38,6 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 | `w12_core` | U6_3CD7 shared declarations; fillers and placeholders; unit name proposals | Opus |
 | `w12_u5` | U5 U4C: drawing routines, main loop sections, locals | Sonnet |
 | `w12_review` | independent reader: correctness of comments, names, engine pages; open questions | Opus |
-| `w13_exact` | timing, arithmetic, RNG, state at level start, MACRO.n replay: docs/engine/exactness.md | Opus |
 | `w13_map` | tools/symmap.py: generated map of symbols, types and frames to original addresses | Sonnet |
 | `w13_run` | small runtime experiments with scripted macros (frame rate, determinism, jump arc, bonus sprites) | Opus |
 

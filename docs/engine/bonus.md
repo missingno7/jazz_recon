@@ -6,7 +6,7 @@ Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000`
 ## Entry, frame order, results
 `BonusLevel` is entered from `LevelEndFlow` (hidden warp, LevelResult 9; debug start `B n`), from the bonus statistics
 loop and from the attract mode (a demo macro, MacroNo > 0, replays it). It first discards the sound state and loads
-everything itself, so the caller needs no preparation. Frame (70 Hz, one page flip per frame, `GameTick` counts frames):
+everything itself, so the caller needs no preparation. Frame (59.7 Hz, one page flip per frame, `GameTick` counts frames):
 
 1. Input, only every 4th tick: demo macro byte (bit 0-1 X+1, bit 2-3 Y+1, $10 fire, $40 jump, $80 end) or joystick
    (buttons $10 fire/accelerate, $20 jump, $80 dash). Keys are read every tick. Opening spin and finish bypass input.
@@ -90,7 +90,7 @@ of it. Draw: bubble sort far first; frame = first + 31 - clamp(((600 - FloorDiv)
 the original (2.6x at the hero's depth on the ground); Size+1 copies stacked upward. The floor and sprite perspectives are separate
 formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to floor tiles was not measured (HYPOTHESIS: tuned by eye).
 
-## Player physics (frames at 70 Hz)
+## Player physics (frames at 59.7 Hz)
 | thing | rule |
 |---|---|
 | turn | key: TurnSpeed -/+1 every other frame up to +-5; joystick -/+1 every 4th frame up to +-4; release: negative side decays 1 per frame, positive side 1 per other frame (asymmetric) |

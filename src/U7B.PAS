@@ -136,7 +136,8 @@ end;
 
 { Sets up the planar 320-wide mode from mode 13h by direct register writes: chain-4 off, sequencer reset, CRTC unlocked,
   then a custom vertical timing (CRTC 6, 7, 9, 10h, 11h, 12h, 15h, 16h), doubleword off and byte mode on. UseAltRegs
-  selects ProgramModeXAlt instead. ModeKind := 2. Also used for the bonus level before it adjusts the row width. }
+  selects ProgramModeXAlt instead. ModeKind := 2. Also used for the bonus level before it adjusts the row width.
+  Registers 6 and 7 make a frame of 527 lines, so play runs at 59.7 Hz; with ProgramModeXAlt it stays at 70 Hz. }
 procedure SetModeX; assembler;
 asm
   mov ModeKind, 2
