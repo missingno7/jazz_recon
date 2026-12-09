@@ -31,7 +31,7 @@ def claude_runs():
     """worker name -> list of (transcript path, model)."""
     out = {}
     for p in PROJ.glob("*/subagents/agent-*.jsonl"):
-        meta = p.with_suffix("").with_suffix(".meta.json") if False else p.parent / (p.stem + ".meta.json")
+        meta = p.parent / (p.stem + ".meta.json")
         try:
             first = json.loads(p.open(encoding="utf-8").readline())
             text = str((first.get("message") or {}).get("content"))
@@ -62,8 +62,10 @@ def codex_runs():
     out = {}
     for r in (HOME / ".codex-dashboard" / "runs").glob("*.json"):
         j = json.loads(r.read_text())
+        if Path(j.get("cwd", "")).resolve() != ROOT.resolve():
+            continue
         roll = list((HOME / ".codex" / "sessions").glob(f"*/*/*/rollout-*{r.stem}.jsonl"))
-        if roll and Path(j.get("cwd", "")).resolve() == ROOT.resolve():
+        if roll:
             out.setdefault(j["name"], []).append(roll[0])
     return out
 
