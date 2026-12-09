@@ -1,0 +1,327 @@
+{
+ "unit": "U2",
+ "unit_id": "U2",
+ "seg": 2,
+ "end": "0x7ABA",
+ "init": "0x7AB3",
+ "source": "src/U2.PAS",
+ "routines": {
+  "2:1B6C": {
+   "name": "CopyPage",
+   "decl": "procedure CopyPage(Src, Dst: Word)"
+  },
+  "2:1B8C": {
+   "name": "ClearPage",
+   "decl": "procedure ClearPage(Sel: Word)"
+  },
+  "2:1BA4": {
+   "name": "StorePage",
+   "decl": "procedure StorePage(N: Integer)"
+  },
+  "2:1BBE": {
+   "name": "LoadPage",
+   "decl": "procedure LoadPage(N: Integer)"
+  },
+  "2:1BD8": {
+   "name": "ShowScreen",
+   "decl": "procedure ShowScreen"
+  },
+  "2:2F58": {
+   "decl": "procedure P2_2F58(S1, S2, S3: String)"
+  },
+  "2:4473": {
+   "kind": "func",
+   "result": 1,
+   "decl": "function P2_4473: Boolean"
+  },
+  "2:1870": {
+   "name": "FillBar",
+   "decl": "procedure FillBar(Ofs, Width, Color: Word)"
+  }
+ },
+ "types": [],
+ "data": [
+  {
+   "name": "C_0010",
+   "type": "Boolean",
+   "storage": "const",
+   "offset": "0x0010",
+   "size": 1,
+   "value": "True"
+  },
+  {
+   "name": "B_1684",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x1684",
+   "size": 1
+  },
+  {
+   "name": "B_1D50",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x1D50",
+   "size": 1
+  },
+  {
+   "name": "B_1D51",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x1D51",
+   "size": 1
+  },
+  {
+   "name": "B_1D54",
+   "type": "Byte",
+   "storage": "var",
+   "offset": "0x1D54",
+   "size": 1
+  }
+ ],
+ "harness": {
+  "sources": [
+   "src/U6_2CB1.PAS",
+   "src/U6_3CD7.PAS",
+   "src/U7B.PAS",
+   "src/U4E.PAS",
+   "src/MASI.PAS",
+   "probes/lib/LIBUSE.PAS"
+  ],
+  "stock": [
+   {
+    "unit": "Crt",
+    "oracle_segments": [
+     9
+    ]
+   }
+  ],
+  "ds_order": [
+   "U2",
+   "U7A",
+   "U6_2CB1",
+   "U6B",
+   "U4E",
+   "MASI",
+   "U6_3CD7",
+   "U7B",
+   "Crt",
+   "LibUse",
+   "System"
+  ],
+  "data": [
+   {
+    "unit": "System",
+    "name": "SegA000",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x164A",
+    "size": 2
+   },
+   {
+    "unit": "Crt",
+    "name": "CheckBreak",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0xF470",
+    "size": 1
+   },
+   {
+    "unit": "System",
+    "name": "HInstance",
+    "storage": "const",
+    "type": "Word",
+    "offset": "0x1626",
+    "size": 2
+   },
+   {
+    "unit": "System",
+    "name": "Input",
+    "storage": "var",
+    "type": "Text",
+    "offset": "0xF484",
+    "size": 256
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A52",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A52",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A54",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A54",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "W_789A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x789A",
+    "size": 2
+   },
+   {
+    "unit": "MASI",
+    "name": "LoadFlags",
+    "storage": "const",
+    "type": "array[0..8] of Boolean",
+    "offset": "0x0AAE",
+    "size": 9
+   },
+   {
+    "unit": "MASI",
+    "name": "MasiMode",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x78C2",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A53",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A53",
+    "size": 1
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39D0",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39D0",
+    "size": 2
+   },
+   {
+    "unit": "U6_2CB1",
+    "name": "segscr",
+    "storage": "var",
+    "type": "array[0..20] of Word",
+    "offset": "0x5ACA",
+    "size": 42
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A4C",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A4C",
+    "size": 1,
+    "value": "$A0"
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A4E",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A4E",
+    "size": 1,
+    "value": "$F0"
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A50",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A50",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "Cfg_693E",
+    "storage": "var",
+    "type": "TMasiConfig",
+    "offset": "0x693E",
+    "size": 68
+   },
+   {
+    "unit": "U6B",
+    "name": "P_6982",
+    "storage": "var",
+    "type": "PMasiInfo",
+    "offset": "0x6982",
+    "size": 4
+   },
+   {
+    "unit": "U4E",
+    "name": "CardName",
+    "storage": "var",
+    "type": "string[8]",
+    "offset": "0x78A8",
+    "size": 9
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A4D",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A4D",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A4F",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A4F",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A51",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A51",
+    "size": 1
+   }
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable",
+  "statements": [
+   "LibUse.Exercise;",
+   "U6B.B_0A52 := False;",
+   "MASI.LoadFlags[0] := True;",
+   "U6B.W_789A := 0;"
+  ],
+  "stubs": [
+   {
+    "unit": "U7A",
+    "routines": []
+   },
+   {
+    "unit": "U6B",
+    "uses": [
+     "MASI"
+    ],
+    "routines": [
+     {
+      "declaration": "procedure P6_38AC",
+      "body": ""
+     }
+    ],
+    "types": []
+   }
+  ]
+ },
+ "objects": [
+  "src/MASIASM.ASM"
+ ],
+ "comment": "U2 skeleton: matched routines from src/U2.PAS, harness-only stubs elsewhere (tools/skeleton.py). Landed owners U6_2CB1, U6_3CD7, U7B, U4E, MASI (+object) are real; U7A and U6B are harness stubs named after their owners.",
+ "bind": [
+  {
+   "public": "FreeSoundImages",
+   "oracle": "4:3F63",
+   "length": 31
+  },
+  {
+   "public": "InitDriver",
+   "oracle": "9:248F",
+   "length": 406
+  }
+ ]
+}

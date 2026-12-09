@@ -148,11 +148,26 @@ def corpus():
 
 # ---------------------------------------------------------------- Jazz routines
 
+PREFIXES = {0x26, 0x2E, 0x36, 0x3E, 0x64, 0x65, 0x66, 0x67, 0xF0, 0xF2, 0xF3}
+
+
+def size_prefix(code):
+    """True if the instruction's leading prefix bytes include 66h/67h (32-bit operand or address size)."""
+    for b in code:
+        if b not in PREFIXES:
+            return False
+        if b in (0x66, 0x67):
+            return True
+    return False
+
+
 def hard_evidence(ins):
     tells = sorted({i.mnemonic for i in ins} & PASCAL_NEVER)
     if any(i.op_str.startswith('bp,') and i.mnemonic in ('mov', 'xor', 'add', 'sub', 'inc', 'shr', 'shl')
            and 'sp' not in i.op_str for i in ins):
         tells.append('BP as data')
+    if any(size_prefix(i.bytes) for i in ins):
+        tells.append('386 operand/address size (66h/67h)')  # BPC 7 emits 8086/80286 code only ($G+), never 32-bit
     framed = bool(ins) and (norm(ins[0]) == 'enter n, n' or [norm(x) for x in ins[:2]] == ['push bp', 'mov bp, sp']
                             or [norm(x) for x in ins[:3]] == ['push ax', 'push bx', 'push cx'])  # interrupt procedure
     return framed, tells

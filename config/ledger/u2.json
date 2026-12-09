@@ -1,0 +1,89 @@
+{
+  "area": "u2",
+  "proof": [
+    "python",
+    "tools/prove_u2.py"
+  ],
+  "entries": [
+    {
+      "name": "U2.FillBar",
+      "oracle": "2:1870",
+      "length": 38,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.CopyPage",
+      "oracle": "2:1B6C",
+      "length": 32,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ClearPage",
+      "oracle": "2:1B8C",
+      "length": 24,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.StorePage",
+      "oracle": "2:1BA4",
+      "length": 26,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.LoadPage",
+      "oracle": "2:1BBE",
+      "length": 26,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ShowScreen",
+      "oracle": "2:1BD8",
+      "length": 23,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_6438",
+      "oracle": "2:6438",
+      "length": 62,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_64AA",
+      "oracle": "2:6476",
+      "length": 92,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_64E4",
+      "oracle": "2:64D2",
+      "length": 227,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_65B5",
+      "oracle": "2:65B5",
+      "length": 38,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    }
+  ]
+}

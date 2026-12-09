@@ -770,10 +770,10 @@ DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot in
 6:2CFD,proc,SetVoicesGame,U6B,; far,IMPL,S20:tools/prove_u6b.py,P6_2CFD(PROV S20),"W_7794 := 8 and DrvFn05($10,$C0) when MasiMode is 2, else 4 and DrvFn05(8,$C0)"
 6:3364,proc,PlaySfx,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,P6_3364(PROV S20),play digitized effect N (1..32) on the next of 4 voices (W_7796) via DrvFn15/DrvFn12; PC speaker when B_0A52
 DS:39CC,var,ScrPtr,U7A,Pointer,PROV,S20:tools/prove_u4.py,,set to W_78D4:7D00 by the planet screen
-DS:39D0,var,W_39D0,U7A,Word,PROV,S20:tools/prove_u4.py,,= W_78D4 in the planet screen; segment of the banner buffers
+DS:39D0,var,W_39D0,U7A,Word,PROV,S20:tools/prove_u4.py,,= W_78D4 in the planet screen; segment of the banner buffers | PROV: W_39D0 (S20:build/workers/skel_opus/u2.json)
 DS:39D8,var,W_39D8,U7A,Word,PROV,S20:tools/prove_u4.py,,set to 1 by the planet screen
 DS:0796,const,B_0796,U7_3530,Byte,PROV,S20:tools/prove_u4.py,,cleared with Keys
-DS:0A4E,const,B_0A4E,U6B,Byte,PROV,S20:tools/prove_u4.py,,music/driver argument | PROV: B_0A4E (S20:tools/prove_u6b.py)
+DS:0A4E,const,B_0A4E,U6B,Byte,PROV,S20:tools/prove_u4.py,,music/driver argument | PROV: B_0A4E (S20:tools/prove_u6b.py) | PROV: B_0A4E (S20:build/workers/skel_opus/u2.json)
 DS:6D95,var,L_6D95,U6B,Longint,PROV,S20:tools/prove_u4.py,,set to 3000 during the planet screen and restored
 DS:7796,var,W_7796,U6B,Word,PROV,S20:tools/prove_u4.py,,PROV: W_7796 (S20:tools/prove_u6b.py)
 DS:E1FE,var,B_E1FE,U6_3CD7,Byte,PROV,S20:tools/prove_u6_2cb1.py ; S20:tools/prove_u4.py,,"flag saved/cleared by the fades, set to 1 by the planet screen"
@@ -836,15 +836,15 @@ DS:C544,var,W_C544,U6_3CD7,Word,PROV,S20:tools/prove_u1b.py,,low 2 bits = first 
 6:3907,proc,FreeVoices,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"stops the voices, DrvFn28, FreeSample of Sfx[0] and VoiceA, clears B_0A5A"
 6:3971,proc,PlayVoice,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,,play VoiceA (N=1) or Sfx[0] (N=2) on the next voice
 DS:092C,const,SpkSfx,U6B,array[1..36] of TSpkSfx,PROV,S20:tools/prove_u6b.py,,"PC speaker effect table (Base, Step, Shift, Phase, Dur); 36 records of 8 bytes end at 0A4B"
-DS:0A4C,const,B_0A4C,U6B,Byte = $A0,PROV,S20:tools/prove_u6b.py,,argument of DrvFn26 (0 gives 1)
-DS:0A50,const,B_0A50,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,sound driver loaded (set by the sound init in seg 2)
+DS:0A4C,const,B_0A4C,U6B,Byte = $A0,PROV,S20:tools/prove_u6b.py,,argument of DrvFn26 (0 gives 1) | PROV: B_0A4C (S20:build/workers/skel_opus/u2.json)
+DS:0A50,const,B_0A50,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,sound driver loaded (set by the sound init in seg 2) | PROV: B_0A50 (S20:build/workers/skel_opus/u2.json)
 DS:0A54,const,B_0A54,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,sound system initialised
 DS:0A56,const,B_0A56,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,song loaded
 DS:0A58,const,B_0A58,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,digitized effects loaded
 DS:0A5A,const,B_0A5A,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,voice samples loaded (JUMPA11 and ORB10S)
 DS:6912,var,Song,U6B,TMasiSong,PROV,S20:tools/prove_u6b.py,,current PSM song
-DS:693E,var,Cfg,U6B,TMasiConfig,PROV,S20:tools/prove_u6b.py,,driver configuration passed to InitDriver by the sound init (seg 2:6513)
-DS:6982,var,Info,U6B,PMasiInfo,PROV,S20:tools/prove_u6b.py,,result of P9_3393 (seg 2:653A)
+DS:693E,var,Cfg,U6B,TMasiConfig,PROV,S20:tools/prove_u6b.py,,driver configuration passed to InitDriver by the sound init (seg 2:6513) | PROV: Cfg_693E (S20:build/workers/skel_opus/u2.json)
+DS:6982,var,Info,U6B,PMasiInfo,PROV,S20:tools/prove_u6b.py,,result of P9_3393 (seg 2:653A) | PROV: P_6982 (S20:build/workers/skel_opus/u2.json)
 DS:6986,var,CurSong,U6B,string[8],PROV,S20:tools/prove_u6b.py,,'MAINSONG' set by StartSong
 DS:6990,var,VoiceA,U6B,TMasiSample,PROV,S20:tools/prove_u6b.py,,sample JUMPA11
 DS:69F0,var,Sfx,U6B,array[0..32] of TMasiSample,PROV,S20:tools/prove_u6b.py,,effects 1..32; Sfx[0] holds ORB10S
@@ -995,3 +995,21 @@ DS:E426,var,B_E426,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
 DS:E43D,var,B_E43D,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
 DS:E444,var,B_E444,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
 DS:E46C,var,I_E46C,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,,
+2:1B6C,proc,CopyPage,U2,"(Src, Dst: Word); near; assembler",PROV,S20:build/workers/skel_opus/prove_u2.py,,copies 16000 dwords (one 320x200 page) from selector Src to Dst (rep movsd); STRICT EXACT in skeleton
+2:1B8C,proc,ClearPage,U2,(Sel: Word); near; assembler,PROV,S20:build/workers/skel_opus/prove_u2.py,,zeroes one 64000-byte page at selector Sel (rep stosd)
+2:1BA4,proc,StorePage,U2,(N: Integer); near,PROV,S20:build/workers/skel_opus/prove_u2.py,,"CopyPage(W_39D0, segscr[N+1]): work screen to page N+1"
+2:1BBE,proc,LoadPage,U2,(N: Integer); near,PROV,S20:build/workers/skel_opus/prove_u2.py,,"CopyPage(segscr[N+1], W_39D0): page N+1 to work screen"
+2:1BD8,proc,ShowScreen,U2,; near,PROV,S20:build/workers/skel_opus/prove_u2.py,,"P2_0634(W_39D0) then CopyPage(W_39D0, SegA000): work screen to VGA"
+2:1870,proc,FillBar,U2,"(Ofs, Width, Color: Word); near; assembler",PROV,S20:build/workers/skel_opus/prove_u2.py,,fills 12 rows of Width bytes at Ofs of the work screen W_39D0 (stride 320)
+2:6438,proc,P2_6438,U2,; near,PROV,S20:build/workers/skel_opus/prove_u2.py,,"resets menu flags, calls P2_1A34/P2_1DF5, clears pages segscr[6..8]"
+2:64AA,proc,P2_64AA,U2,; near; nested in P2_64E4,PROV,S20:build/workers/skel_opus/prove_u2.py,,"sound setup failure: P2_2F58('setup','PLEASE RUN SETUP TO','CONFIGURE YOUR SOUND CARD'); Halt"
+2:64E4,proc,P2_64E4,U2,; near,PROV,S20:build/workers/skel_opus/prove_u2.py,,sound card init: LoadSoundCard/LoadDriverImage/InitDriver; CardName 'NOSNDCRD'/'PCSPEAKR' special cases
+2:65B5,proc,P2_65B5,U2,; near,PROV,S20:build/workers/skel_opus/prove_u2.py,,startup sequence: if not P2_4473 then 6438/64E4/13D3/624F/481D else 64E4; C_0010 := True
+2:4473,func,P2_4473,U2,: Boolean; near,PROV,S20:build/workers/skel_opus (caller 2:65B5 tests al),,"result tested with or al,al"
+2:2F58,proc,P2_2F58,U2,"(S1, S2, S3: String); near",PROV,"S20:build/workers/skel_opus (caller 2:64AA pushes 3 literal pointers, ret 0Ch)",,value vs const string parameters not yet decided (callee body)
+DS:0010,const,C_0010,U2,Boolean,PROV,S20:build/workers/skel_opus/u2.json,,"first U2 typed const (DS image 01); set False by P2_6438, True by P2_65B5"
+DS:1684,var,B_1684,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
+DS:1D50,var,B_1D50,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
+DS:1D51,var,B_1D51,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
+DS:1D54,var,B_1D54,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
+DS:164A,const,SegA000,System,Word,ORIG,S20:build/workers/skel_opus (harness anchor measured at DS:164A),,BP 7 System typed constant

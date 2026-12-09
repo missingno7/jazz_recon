@@ -27,7 +27,7 @@ loc,len,unit,kind,framed,tells,form,label
 2:009F,321,U2,app,True,,no hard evidence: match in Pascal first,-
 2:01E0,78,U2,app,True,,no hard evidence: match in Pascal first,-
 2:022E,749,U2,app,True,,no hard evidence: match in Pascal first,-
-2:051B,46,U2,app,True,js,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:051B,46,U2,app,True,"js,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:0549,235,U2,app,True,,no hard evidence: match in Pascal first,-
 2:0634,630,U2,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:08AA,99,U2,app,True,,no hard evidence: match in Pascal first,-
@@ -45,9 +45,9 @@ loc,len,unit,kind,framed,tells,form,label
 2:18CC,160,U2,app,True,,no hard evidence: match in Pascal first,-
 2:1957,192,U2,app,True,,no hard evidence: match in Pascal first,-
 2:1A34,168,U2,app,True,,no hard evidence: match in Pascal first,-
-2:1ACF,206,U2,app,True,,no hard evidence: match in Pascal first,-
-2:1B6C,32,U2,app,True,,no hard evidence: match in Pascal first,-
-2:1B8C,24,U2,app,True,,no hard evidence: match in Pascal first,-
+2:1ACF,206,U2,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:1B6C,32,U2,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:1B8C,24,U2,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:1BA4,26,U2,app,True,,no hard evidence: match in Pascal first,-
 2:1BBE,26,U2,app,True,,no hard evidence: match in Pascal first,-
 2:1BD8,23,U2,app,True,,no hard evidence: match in Pascal first,-
@@ -93,7 +93,7 @@ loc,len,unit,kind,framed,tells,form,label
 2:56E1,172,U2,app,True,,no hard evidence: match in Pascal first,-
 2:578D,181,U2,app,True,,no hard evidence: match in Pascal first,-
 2:5842,125,U2,app,True,,no hard evidence: match in Pascal first,-
-2:58BF,691,U2,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:58BF,691,U2,app,True,"rep movsw,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:5B72,64,U2,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:5BDB,1693,U2,app,True,,no hard evidence: match in Pascal first,-
 2:624F,489,U2,app,True,,no hard evidence: match in Pascal first,-
@@ -101,7 +101,7 @@ loc,len,unit,kind,framed,tells,form,label
 2:64AA,92,U2,app,True,,no hard evidence: match in Pascal first,-
 2:64E4,227,U2,app,True,,no hard evidence: match in Pascal first,-
 2:65B5,38,U2,app,True,,no hard evidence: match in Pascal first,-
-2:65DB,222,U2,app,True,"loop,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+2:65DB,222,U2,app,True,"loop,BP as data,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:66B9,36,U2,app,True,rep movsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 2:66DD,493,U2,app,True,,no hard evidence: match in Pascal first,-
 2:68E0,456,U2,app,True,,no hard evidence: match in Pascal first,-
@@ -118,13 +118,13 @@ loc,len,unit,kind,framed,tells,form,label
 3:0C29,330,U3,app,True,,no hard evidence: match in Pascal first,-
 3:0D73,66,U3,app,True,,no hard evidence: match in Pascal first,-
 3:0DB5,471,U3,app,False,,"ASM: frameless, never Pascal",PROVEN
-3:0F8C,426,U3,app,True,,no hard evidence: match in Pascal first,-
-3:1136,622,U3,app,True,,no hard evidence: match in Pascal first,-
+3:0F8C,426,U3,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+3:1136,622,U3,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 3:13A4,1641,U3,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 3:1A0D,1082,U3,app,True,"stosw,BP as data","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 3:1E47,2213,U3,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 3:26EC,4650,U3,app,True,BP as data,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
-3:3916,277,U3,app,True,,no hard evidence: match in Pascal first,-
+3:3916,277,U3,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 3:3A2B,801,U3,app,True,,no hard evidence: match in Pascal first,-
 3:3D4C,78,U3,app,True,,no hard evidence: match in Pascal first,-
 3:3D9A,57,U3,app,True,loop,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
@@ -146,7 +146,7 @@ loc,len,unit,kind,framed,tells,form,label
 4:0A37,390,U4,app,True,,no hard evidence: match in Pascal first,-
 4:0BBD,500,U4,app,True,,no hard evidence: match in Pascal first,-
 4:0DB1,56,U4,app,True,,no hard evidence: match in Pascal first,-
-4:0E0E,1203,U4,app,True,"loop,rep stosw","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+4:0E0E,1203,U4,app,True,"loop,rep stosw,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 4:129C,50,U4,app,True,,no hard evidence: match in Pascal first,-
 4:12D6,889,U4B,app,True,,no hard evidence: match in Pascal first,-
 4:1663,982,U4B,app,True,,no hard evidence: match in Pascal first,-
@@ -237,7 +237,7 @@ loc,len,unit,kind,framed,tells,form,label
 6:05DD,471,U6_0994,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 6:07B4,448,U6_0994,app,True,lodsw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 6:0974,32,U6_0994,app,True,,no hard evidence: match in Pascal first,-
-6:0994,32,U6_0994,app,True,,no hard evidence: match in Pascal first,-
+6:0994,32,U6_0994,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 6:09B4,677,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
 6:0C59,72,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
 6:0CA1,56,U6_0994,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
@@ -272,7 +272,7 @@ loc,len,unit,kind,framed,tells,form,label
 6:245B,63,U6_2CB1,app,True,js,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 6:249A,262,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
 6:25A0,86,U6_2CB1,app,True,,no hard evidence: match in Pascal first,-
-6:25F6,117,U6_2CB1,app,False,loop,"ASM: frameless, never Pascal",PROVEN
+6:25F6,117,U6_2CB1,app,False,"loop,386 operand/address size (66h/67h)","ASM: frameless, never Pascal",PROVEN
 6:266B,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
 6:2673,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
 6:267B,8,U6_2CB1,app,False,,"ASM: frameless, never Pascal",PROVEN
@@ -299,7 +299,7 @@ loc,len,unit,kind,framed,tells,form,label
 6:2CDD,32,U6B,app,True,,no hard evidence: match in Pascal first,-
 6:2CFD,49,U6B,app,True,,no hard evidence: match in Pascal first,-
 6:2D2E,49,U6B,app,True,,no hard evidence: match in Pascal first,-
-6:2D5F,435,U6B,app,True,"jcxz,loop","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+6:2D5F,435,U6B,app,True,"jcxz,loop,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 6:2F30,692,U6B,app,True,,no hard evidence: match in Pascal first,-
 6:31C6,209,U6B,app,True,,no hard evidence: match in Pascal first,-
 6:3297,131,U6B,app,True,,no hard evidence: match in Pascal first,-
@@ -350,8 +350,8 @@ loc,len,unit,kind,framed,tells,form,label
 7:1D8D,273,U7A,app,True,,no hard evidence: match in Pascal first,-
 7:1EA5,596,U7A,app,True,,no hard evidence: match in Pascal first,-
 7:20F2,45,U7A,app,True,,no hard evidence: match in Pascal first,-
-7:211F,285,U7A,app,True,,no hard evidence: match in Pascal first,-
-7:223D,3547,U7A,app,True,rep stosw,"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:211F,285,U7A,app,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+7:223D,3547,U7A,app,True,"rep stosw,386 operand/address size (66h/67h)","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 7:301E,569,U7A,app,True,,no hard evidence: match in Pascal first,-
 7:3250,78,U7_3530,app,True,,no hard evidence: match in Pascal first,-
 7:329E,87,U7_3530,app,True,"cli,pushf,sti","ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
@@ -450,25 +450,25 @@ loc,len,unit,kind,framed,tells,form,label
 9:2FF1,384,MASI,masi,True,,no hard evidence: match in Pascal first,-
 9:3171,102,MASI,masi,True,,no hard evidence: match in Pascal first,-
 9:31D7,158,MASI,masi,True,,no hard evidence: match in Pascal first,-
-9:3275,19,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:3288,53,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:32BD,179,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3275,19,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:3288,53,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:32BD,179,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 9:3370,16,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
 9:3380,19,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
 9:3393,53,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
-9:33C8,52,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
-9:33FC,263,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:33C8,52,MASI,asm-object,False,386 operand/address size (66h/67h),"ASM: frameless, never Pascal",PROVEN
+9:33FC,263,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 9:3503,58,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
-9:353D,31,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:355C,65,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:353D,31,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:355C,65,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 9:359D,55,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
 9:35D4,118,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:364A,20,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
+9:364A,20,MASI,asm-object,False,386 operand/address size (66h/67h),"ASM: frameless, never Pascal",PROVEN
 9:365E,29,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
 9:367B,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:3695,40,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
-9:36BD,34,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
-9:36DF,55,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
+9:3695,40,MASI,asm-object,False,386 operand/address size (66h/67h),"ASM: frameless, never Pascal",PROVEN
+9:36BD,34,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
+9:36DF,55,MASI,asm-object,True,386 operand/address size (66h/67h),"ASM present: assembler routine or asm statement (decide by matching, BP-ASMFN)",PROVEN
 9:3716,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
 9:3730,26,MASI,asm-object,True,,no hard evidence: match in Pascal first,-
 9:374A,34,MASI,asm-object,False,,"ASM: frameless, never Pascal",PROVEN
