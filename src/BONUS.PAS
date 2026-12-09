@@ -23,8 +23,8 @@ const
   { Gem counter currently drawn in the HUD; follows BonusGems one step per frame. }
   GemsShown: Word = 1;
   { Set to 1 at the start of the stage and never read (a counterpart of GemsShown that is no longer used). }
-  C_0190: Word = 1;
-  C_0192: Word = 1;
+  Unread0190: Word = 1;
+  Unread0192: Word = 1;
   { Added to the camera position (times 32) to centre the 256-texel floor window: 128 texels = 4 tiles ahead. }
   FloorOrgBias: Longint = $800000;
   { Hero sprite (BONUS.000 entries 19..28 are the hero seen from eight sides) for each 64-unit sector of the heading,
@@ -53,9 +53,9 @@ var
   TexY: Word;
   CamAngle: Integer;         { heading in 1/512 turn; 0 = map up (-Y), increasing turns to +X }
   RunFrame: Integer;         { run cycle position 0..9 }
-  W_2886: Integer;           { set to CamAngle at the start and on a turntable, never read }
-  B_2888: Byte;              { cleared at the start, never read }
-  W_288A: Word;              { cleared at the start, never read }
+  Unread2886: Integer;           { set to CamAngle at the start and on a turntable, never read }
+  Unread2888: Byte;              { cleared at the start, never read }
+  Unread288A: Word;              { cleared at the start, never read }
   FloorDiv: Integer;         { camera height divisor: 600 on the ground, falls while jumping; floor step = sin / FloorDiv }
   TileSeg: Word;             { segment of the 60 tiles (32 x 32 bytes each) of the tile set }
   MapSeg: Word;              { segment of the 256 x 256 tile map (row = high byte of the offset) }
@@ -64,8 +64,8 @@ var
   DashTimer: Integer;        { frames of dash left, 60 at the start }
   Braking: Boolean;          { DOWN pressed on the ground while moving forward: braking animation }
   IntroSpin: Word;           { frames of the opening spin left (64) }
-  W_289C: Word;              { both set to $2F06 at the start and never read }
-  W_289E: Word;
+  Unread289C: Word;              { both set to $2F06 at the start and never read }
+  Unread289E: Word;
   FrameW: array[0..511] of Byte;   { width in pixels of each compiled frame }
   FrameH: array[0..511] of Byte;   { height in lines of each compiled frame }
   Hits: array[0..63] of BonusHit;  { events found in the 8 x 8 cells around the player this frame }
@@ -75,17 +75,17 @@ var
   TileSetName: string[8];   { tile set named in the map file; <name>.000 is loaded }
   SavedFrame: Word;         { GameTick on entry, restored on exit }
   IdleTicks, IdlePhase, IdleStep, BumpAnim: Word; { frames without input; idle animation phase and step; bump sequence 0..20 }
-  W_2F4C: Word;             { set to $26 on a bump, never read }
+  Unread2F4C: Word;             { set to $26 on a bump, never read }
   BumpPhase: Word;          { GameTick and 3 at the bump: BumpAnim advances on that tick }
-  W_2F50: Word;             { cleared at the start and while the joystick is centred, never read }
+  Unread2F50: Word;             { cleared at the start and while the joystick is centred, never read }
   TapTimer: Word;           { frames since UP / fire was last pressed (double tap = dash) }
-  B_2F54: Byte;             { GameTick shr 1 and 1 each frame, never read }
+  Unread2F54: Byte;             { GameTick shr 1 and 1 each frame, never read }
   GemGoal: Word;            { gems needed, from the map file }
   PauseVel: Integer;        { PAUSE text speed in the pause animation }
   WarpCounter: Integer;     { starts at -180; WarpRows wipes the opening message while it counts 1..40; pause and quit
                               are accepted once it passes 38 }
   PauseY: Integer;
-  W_2F5E: Word;             { GameTick copy kept while paused, never read }
+  Unread2F5E: Word;             { GameTick copy kept while paused, never read }
   PausePage: Byte;          { page drawn by the pause loop }
   ProjX, ProjY, ProjDepth: Integer; { screen position and depth of the last sprite ProjectSprite accepted (also scratch) }
 
@@ -5469,7 +5469,7 @@ begin
         if (ForwardSpeed > BumpSpeed) and (BumpAnim = 0) then
         begin
           BumpAnim := 1;
-          W_2F4C := $26;
+          Unread2F4C := $26;
           BumpPhase := GameTick and 3;
           ForwardSpeed := -ForwardSpeed;
           DashTimer := 0;
@@ -5504,7 +5504,7 @@ begin
         if FloorDiv > NearGroundDiv then
         begin
           Inc(CamAngle);
-          W_2886 := CamAngle;
+          Unread2886 := CamAngle;
           if TurnSpeed < 8 then Inc(TurnSpeed);
         end;
     end;
@@ -5581,10 +5581,10 @@ begin
   SlowMotion := False;
   ForwardSpeed := 0;
   TurnSpeed := 0;
-  B_2888 := 0;
+  Unread2888 := 0;
   FloorDiv := GroundDiv;
-  W_289C := $2F06;
-  W_289E := W_289C;
+  Unread289C := $2F06;
+  Unread289E := Unread289C;
   { map cell = file cell + 64. The camera starts 11 / 3 tiles before the start cell; ResetFloorTexture moves it on by
     8 tiles and the hero stands 4 tiles ahead of it, so the hero starts in the map cell (StartTileX + 64, StartTileY + 64),
     which is the file cell (StartTileX, StartTileY) itself }
@@ -5605,10 +5605,10 @@ begin
   LevelEndTimer := 0;
   BonusGems := 0;
   GemsShown := 1;
-  C_0190 := 1;
-  C_0192 := 1;
+  Unread0190 := 1;
+  Unread0192 := 1;
   FillBytes(DrawQueue, SizeOf(DrawQueue), 0);
-  W_288A := 0;
+  Unread288A := 0;
   IdleTicks := 0;
   CamAngle := $180;
   IntroSpin := $40;  { 64 frames of CamAngle - 4: a half turn that ends at heading $80 }
@@ -5654,9 +5654,9 @@ begin
   if SoundReady then
     for I := 0 to VoiceCount - 1 do
       StopVoice(Handles[I]);
-  W_2886 := CamAngle;
+  Unread2886 := CamAngle;
   FillBytes(Keys, SizeOf(Keys), 0);
-  W_2F50 := 0;
+  Unread2F50 := 0;
   TapTimer := 0;
   if Test8086 = 2 then
     DrawMode := 0
@@ -5769,8 +5769,8 @@ begin
         end
       else
       begin
-        B_2F54 := GameTick shr 1 and 1;
-        if (JoyOn = True) and (JoyDirX = 0) then W_2F50 := 0;
+        Unread2F54 := GameTick shr 1 and 1;
+        if (JoyOn = True) and (JoyDirX = 0) then Unread2F50 := 0;
         Braking := False;
         if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (BumpAnim = 0) then
         begin
@@ -5864,7 +5864,7 @@ begin
         begin
           SavedTimeLeft := TimeLeft;
           SavedSubSecond := SubSecond;
-          W_2F5E := GameTick;
+          Unread2F5E := GameTick;
           PausePage := FrameParity;
           PauseVel := -13;
           PauseY := $BB;
@@ -5893,7 +5893,7 @@ begin
               SpriteTop[1] := $21;
             Inc(PauseY, PauseVel);
             if PausePage = FrameParity then Inc(PauseVel);
-            Inc(W_2F5E);
+            Inc(Unread2F5E);
             asm xor PausePage, 1 end;
             WaitRetrace;
           until PauseVel = 0;
@@ -5923,7 +5923,7 @@ begin
           Keys[1] := 0;
           SavedTimeLeft := TimeLeft;
           SavedSubSecond := SubSecond;
-          W_2F5E := GameTick;
+          Unread2F5E := GameTick;
           PausePage := FrameParity;
           if FrameParity = 0 then
           begin

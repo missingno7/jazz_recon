@@ -46,7 +46,7 @@ const
   ScanF12 = $58;
 
   KeyPressed: Boolean = False;
-  B_0797: Boolean = False; { unreferenced DS:0797 }
+  Unused0797: Boolean = False; { unreferenced DS:0797 }
   ChainOld: Boolean = False;
 
 var

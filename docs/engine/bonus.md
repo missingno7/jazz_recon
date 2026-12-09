@@ -118,7 +118,7 @@ bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: n
 - `DrawSprites` tests `FrameInfo[First]` (compiled frame number) where `FrameInfo` is filled per sprite number: sprites 46, 47 work
   by coincidence, 48 is special-cased, 49 (exit) and 50 depend on stale FrameInfo[142]/[174] left by the main game: those are 1
   in all HH94 worlds and 0 in a fresh debug start, and both values draw, so 49 and 50 always appear (PROVEN, data).
-- Write-only state: W_2886, B_2888, W_288A, W_289C/E, C_0190/2, W_2F4C, W_2F50, B_2F54, W_2F5E; they only mark where an earlier
+- Write-only state: Unread2886, Unread2888, Unread288A, Unread289C/E, Unread0190/2, Unread2F4C, Unread2F50, Unread2F54, Unread2F5E; they only mark where an earlier
   version kept data. `Hits` has 64 entries for 64 cells; U_2EA0 behind it is unused.
 - The three floor routines are one algorithm written out 80 / 160 / 320 times per line: every pass is the same 440 lines
   (40 repetitions of an 11-line pair of samples, store offsets 0..4Eh), and the pass text is identical across `DrawFloor` (all

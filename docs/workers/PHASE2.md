@@ -24,7 +24,7 @@ COMM / PROV as docs/13. Existing descriptive names may be wrong: check them too,
 - Your scope lists the units you own; edit their whole text freely: locals, parameters, unit-level data, comments,
   labels, constants, enumerations, sub-ranges, typed records instead of raw byte indexing. Other units: only the
   call-site lines a change of yours forces.
-- Shared declarations live in `src/U6_3CD7.PAS`: change types there when your evidence supports it (the integrator
+- Shared declarations live in `src/GLOBALS.PAS`: change types there when your evidence supports it (the integrator
   merges three-way). Renames of anything used outside your own units go into `renames.csv` (format:
   tools/rename.py), not into the sources.
 - Keep genuine historical oddities (unused locals, odd constants, redundant statements); do not fix game bugs.

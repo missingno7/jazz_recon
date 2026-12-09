@@ -32,11 +32,16 @@ load-time transformations, replay); VGA, DPMI and compiled-sprite mechanics matt
 Subsystem reviews of every unit; docs/engine/ (7 pages); assembly origin audit (all 189 forms PROVEN); 134 renames.
 Findings are in the sources, docs/engine/ and docs/DEBT.md.
 
-### Running (wave 14)
+### Done (waves 12-14)
+Independent review and corrections; KB and symbol-map checkers in the gate; runtime observation (tools/observe.py); exactness and
+visual pages; comprehension test (a model of the hero against 23 000 recorded passes); unit names.
+
+### Running (wave 15: cold readers, base = the commit of this text)
 | Worker | Scope | Model |
 |---|---|---|
+| `w15_play` | read gameplay units as a newcomer: water, wind, airboard, platforms, warps, bosses, level end; local names, comments | Sonnet |
+| `w15_rest` | the same for Bonus, Menus, Scenes, Loader, Approach, InGame, Panel | Sonnet |
 
 ### Next
-1. Land wave 14.
-3. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?
-4. Retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).
+1. Land wave 15, then the final account.
+2. Optional, owner's choice: retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).

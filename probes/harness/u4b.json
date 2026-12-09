@@ -117,7 +117,7 @@
   },
   {
    "unit": "Keyboard",
-   "name": "B_0797",
+   "name": "Unused0797",
    "storage": "const",
    "type": "Boolean",
    "offset": "0x797",

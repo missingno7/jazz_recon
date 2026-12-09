@@ -152,7 +152,7 @@ Both are one original unit each: one oversized code segment with a single near-c
 (unitmap rows), Menus interface = `MainMenuLoop` plus the menu types, Scenes = text and scene player. Menus reads as several themes
 (title effect and snow, level flow, menus, configuration, save slots, difficulty and episode screens) because it is the
 program's menu unit; the `Bevel`/`FillRect` helpers it shares in name with InGame are separate implementations of one
-idea (different forms, different segments). STRONG (structure), not provable from the bytes. `B_1D58` and `B_1D5A`
+idea (different forms, different segments). STRONG (structure), not provable from the bytes. `Unread1D58` and `Unread1D5A`
 (set to $1F and $FF by `MoveCursor` and `RunMenu`) are written and never read anywhere in the binary: dead stores.
 
 ## Open for runtime checks

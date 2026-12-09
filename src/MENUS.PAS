@@ -35,7 +35,7 @@ const
   TitleFxOn: Boolean = True;
   AttractStep: Word = 1;
   EpisodeChars: array[0..10] of Char = '123456ABCXZ';
-  B_001F: Byte = 0; { unreferenced DS:001F }
+  Unused001F: Byte = 0; { unreferenced DS:001F }
   DefaultNames: array[0..9] of string[7] = ('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES');
   EpisodeName: array[0..10] of string[20] = ('TURTLE TERROR',
    'BALLISTIC BUNNY',
@@ -63,9 +63,9 @@ var
   AskEscaped: Byte;
   ColorAnimMode: Byte;
   PrevMenuJoyY: Integer;
-  B_1D58: Byte;
+  Unread1D58: Byte;
 var
-  B_1D5A: Byte;
+  Unread1D5A: Byte;
   CheatEpisode: Integer;
   CheatSceneName: string[5];
   SplatBackPages: Boolean;
@@ -1790,8 +1790,8 @@ begin
     DrawSeg := SegA000;
     TextAdd := 0;
     DrawText(M.Left + $14, M.Top + $18 + M.Prev * M.ItemH, M.Items[M.Prev]);
-    B_1D5A := $FF; { dead stores: B_1D58 and B_1D5A are written (here and in RunMenu), no code reads them }
-    B_1D58 := $1F;
+    Unread1D5A := $FF; { dead stores: Unread1D58 and Unread1D5A are written (here and in RunMenu), no code reads them }
+    Unread1D58 := $1F;
     TextAdd := 8;
     DrawText(M.Left + $14, M.Top + $18 + M.Cur * M.ItemH, M.Items[M.Cur]);
     M.Prev := M.Cur;
@@ -1909,8 +1909,8 @@ var
   Idle: Word;
 begin
   Key := 0;
-  B_1D58 := $1F;
-  B_1D5A := $FF;
+  Unread1D58 := $1F;
+  Unread1D5A := $FF;
   SavedTimeLeft := 0;
   if JoyOn = True then
   begin

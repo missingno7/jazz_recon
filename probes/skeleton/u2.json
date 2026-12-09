@@ -712,7 +712,7 @@
    },
    {
     "unit": "Menus",
-    "name": "B_1D58",
+    "name": "Unread1D58",
     "storage": "var",
     "type": "Byte",
     "offset": "0x1D58",
@@ -720,7 +720,7 @@
    },
    {
     "unit": "Menus",
-    "name": "B_1D5A",
+    "name": "Unread1D5A",
     "storage": "var",
     "type": "Byte",
     "offset": "0x1D5A",
@@ -783,7 +783,7 @@
     "unit": "Menus"
    },
    {
-    "name": "B_001F",
+    "name": "Unused001F",
     "type": "Byte",
     "storage": "const",
     "offset": "0x001F",
@@ -1050,7 +1050,7 @@
    },
    {
     "unit": "Keyboard",
-    "name": "B_0797",
+    "name": "Unused0797",
     "storage": "const",
     "type": "Boolean",
     "offset": "0x0797",

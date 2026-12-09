@@ -1035,7 +1035,7 @@ DS:164A,const,SegA000,System,Word,ORIG,S20:build/workers/skel_opus (harness anch
 1:1D7C,proc,LoadWorld,Loader,"(Episode, Level: Integer); near",IMPL,S20:tools/prove_u1a.py,,LoadLevel + sprite sets + event animation setup
 1:1FA7,proc,ResetPlayer,Loader,; far,IMPL,S20:tools/prove_u1a.py,,clears player/score state
 1:2006,proc,InitJazz,Loader,; far,IMPL,S20:tools/prove_u1a.py,,"startup: banner, VGA/CPU/Windows checks, file check, command line, memory check, screen allocation, ExitProc/HeapError, timer (entry 1:2500)"
-DS:01B0,tconst,B_01B0,Loader,Byte = 0,PROV,S20:tools/prove_u1a.py,,cleared by InitJazz
+DS:01B0,tconst,Unread01B0,Loader,Byte,IMPL,S20:tools/prove_u1a.py ; S20:src/LOADER.PAS,B_01B0(PROV S20:tools/rename.py),written but never read
 DS:01B2,tconst,DebugCode,Loader,string = 'LAMEPLAY' less $40 (256-byte slot DS 01B2-02B1),IMPL,S20:tools/prove_u1a.py,,command-line debug switch; argument letters are mapped by Chr(Ord(c)-$60+$20) before comparing
 DS:2F68,var,LevelFile,Loader,File,PROV,S20:tools/prove_u1a.py,,
 DS:2FEA,var,ExitIdx,Loader,Word,PROV,S20:tools/prove_u1a.py,,
@@ -1127,8 +1127,8 @@ DS:E634,var,PlanetName,Globals,string[17],IMPL,S20:tools/prove_u2.py (build/work
 DS:18C2,var,OptMenu,Menus,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),Menu(PROV S20:tools/prove_u2.py),options menu record (581 bytes)
 DS:1D53,var,AskEscaped,Menus,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:w10_nm4 src/MENUS.PAS AskYesNo sets it on Esc / never read in src HYPOTHESIS,B_1D53(PROV S20:tools/rename.py),set to 1 by AskYesNo when Esc closes the dialog; no reader in src
 DS:1D56,var,PrevMenuJoyY,Menus,Integer,IMPL,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:w10_nm4 src/MENUS.PAS RunMenu edge detects JoyDirY against it STRONG,W_1D56(PROV S20:tools/prove_u2.py); I_1D56(PROV S20:tools/rename.py),previous joystick Y direction in RunMenu (edge detection)
-DS:1D58,var,B_1D58,Menus,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,set to 1Fh by MoveCursor/RunMenu (text colour)
-DS:1D5A,var,B_1D5A,Menus,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,set to FFh by MoveCursor/RunMenu (text colour)
+DS:1D58,var,Unread1D58,Menus,Byte,IMPL,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src/MENUS.PAS,B_1D58(PROV S20:tools/rename.py),written but never read
+DS:1D5A,var,Unread1D5A,Menus,Byte,IMPL,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src/MENUS.PAS,B_1D5A(PROV S20:tools/rename.py),written but never read
 DS:39D6,var,TextAdd,Scenes,Word,IMPL,"S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src/SCENES.PAS DrawText calls DrawSpriteAdd_0AEB(...,W_39D6,...) when its low byte is nonzero, PlayScene command A reads it (CmdTextAdd)",W_39D6(PROV S20:tools/rename.py),palette offset added to glyph pixels (0 = plain color-keyed glyphs)
 DS:39D2,var,ShadowOn,Scenes,Boolean,IMPL,"S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src/SCENES.PAS DrawText draws a glyph pass in color B_39D4 offset by (-1,+1) when set, PlayScene command $DB reads it",B_39D2(PROV S20:tools/rename.py),drop shadow switch of DrawText
 DS:39D4,var,ShadowColor,Scenes,Byte,IMPL,"S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton) ; S20:src/SCENES.PAS passed as Color to DrawSpriteColor_0A5A for the shadow pass, set by PlayScene command $DB and Menus",B_39D4(PROV S20:tools/rename.py),palette index of the drop shadow
@@ -1217,7 +1217,7 @@ DS:287E,var,StartTileY,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS
 DS:2880,var,TexY,Bonus,Word,IMPL,S20:src/BONUS.PAS UpdateFloorTexture,,origin row of the floor window (see TexX)
 DS:2882,var,CamAngle,Bonus,Integer,IMPL,S20:src/BONUS.PAS SinTab[(angle and 511) * 2] / +128 = cosine ; S20:src/BONUS.PAS MovePlayer Inc(CamAngle by TurnSpeed),,"heading, 512 per turn; 0 steps toward -Y"
 DS:2884,var,RunFrame,Bonus,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS B_E253 := W_2884 (run) or +34 (dash),W_2884(PROV S20:tools/rename.py),animation index of the player run frames 0..9 (dash frames 34..37 use +34)
-DS:2886,var,W_2886,Bonus,Integer,PROV,S20:tools/prove_u3.py,,
+DS:2886,var,Unread2886,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_2886(PROV S20:tools/rename.py),written but never read
 DS:288C,var,FloorDiv,Bonus,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS idiv W_288C in the floor routines / $258 (600) on the ground,W_288C(PROV S20:tools/rename.py),"divisor of the sin/cos steps of the floor projection (600 on the ground, 400..600 during a jump)"
 DS:288E,var,TileSeg,Bonus,Word,IMPL,S20:src/BONUS.PAS LoadBonusMap reads the tile set into it / UpdateFloorTexture and MovePlayer index it,,segment of the tile set: tile n at n * 1024 as 32 x 32 bytes; also the floor class source of MovePlayer
 DS:2890,var,MapSeg,Bonus,Word,IMPL,S20:src/BONUS.PAS Mem[MapSeg:row shl 8 + column],,segment of the 256 x 256 tile map (file chunk expanded at $4040 with 64 KB wrap)
@@ -1234,7 +1234,7 @@ DS:2F44,var,IdleTicks,Bonus,Word,IMPL,"S20:tools/prove_u3.py ; S20:src/BONUS.PAS
 DS:2F46,var,IdlePhase,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS W_E18A mod 6 when idle starts,W_2F46(PROV S20:tools/rename.py),frame phase (GameTick mod 6) of the idle animation steps
 DS:2F48,var,IdleStep,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS case W_2F48 selects idle frames 29..33,W_2F48(PROV S20:tools/rename.py),current step of the idle animation
 DS:2F4A,var,BumpAnim,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS set to 1 on hit class 1 at speed > 12 / case selects frames 38..45,W_2F4A(PROV S20:tools/rename.py),"wall bump animation counter (0 = off; frames 38..45, controls ignored meanwhile)"
-DS:2F4C,var,W_2F4C,Bonus,Word,PROV,S20:tools/prove_u3.py,,
+DS:2F4C,var,Unread2F4C,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_2F4C(PROV S20:tools/rename.py),written but never read
 DS:2F4E,var,BumpPhase,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS W_E18A and 3 at bump start / BumpAnim advances when it matches,W_2F4E(PROV S20:tools/rename.py),frame phase (GameTick and 3) at which BumpAnim advances
 DS:2F56,var,GemGoal,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS read from the bonus map header / shown GET nn GEMS and nn/mm,W_2F56(PROV S20:tools/rename.py),number of gems to collect (map header value shown as GET nn GEMS and the mm of the HUD nn/mm)
 DS:2F5A,var,WarpCounter,Bonus,Integer,IMPL,S20:src/BONUS.PAS starts at -180 / WarpRows acts while 1..40 / pause and ESC need > 38,W_2F5A(PROV S20:tools/rename.py),frame counter of the opening message: -180 .. 40; WarpRows shears lines 19..34 (text rows y 20) away while it runs
@@ -1311,23 +1311,23 @@ DS:E1BE,var,ClipRight,Globals,Integer,IMPL,S20:tools/prove_u5.py ; S20:src/GAME.
 DS:E1C0,var,ClipRightLast,Globals,Integer,PROV,S20:tools/prove_u5.py ; S20:src/GAME.PAS Wd := I_E1C0 - X when clipped,I_E1C0(PROV S20:tools/rename.py),last visible column used to shorten clipped width (ClipRight and ClipRightLast are read with no writer outside the init)
 3:44F7,proc,BonusLevel,Bonus,; far,PROV,S20:tools/prove_u3.py,P3_44F7(PROV S20:tools/prove_u3.py),"bonus stage: sets mode/sprites/map/music/palette, frame loop (input or demo macro, steering, jump, pause, quit, timer, gem counter, floor/sky/sprites, page flip) until LevelEndTimer > 60, fades out, restores GameTick; literal pool 3:44C9; called from Menus LevelEndFlow, EnterGraphics, BonusStats"
 DS:018E,tconst,GemsShown,Bonus,Word = 1,IMPL,S20:tools/prove_u3.py,,gem count shown in the bonus HUD ('!nn/mm'); steps by one per frame toward BonusGems (capped at 999)
-DS:0190,tconst,C_0190,Bonus,Word = 1,PROV,S20:tools/prove_u3.py,,set to 1 at bonus start; not read in Bonus
-DS:0192,tconst,C_0192,Bonus,Word = 1,PROV,S20:tools/prove_u3.py,,set to 1 at bonus start; not read in Bonus
+DS:0190,tconst,Unread0190,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,C_0190(PROV S20:tools/rename.py),written but never read
+DS:0192,tconst,Unread0192,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,C_0192(PROV S20:tools/rename.py),written but never read
 DS:0194,tconst,FloorOrgBias,Bonus,Longint = $800000,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS added to CamX*32 / CamY*32,C_0194(PROV S20:tools/rename.py),bias added to CamX*32 / CamY*32 to form FloorOrgX / FloorOrgY (was FloorOrgBias/C_0196 Word halves)
 DS:2852,var,DrawMode,Bonus,Word,IMPL,S20:tools/prove_u3.py,,"floor renderer: 0 DrawFloor, 1 DrawFloorFast, else DrawFloorFull; F1 cycles; starts 0 when Test8086 = 2, else 1"
-DS:2888,var,B_2888,Bonus,Byte,PROV,S20:tools/prove_u3.py,,cleared at bonus start; not read in Bonus
-DS:288A,var,W_288A,Bonus,Word,PROV,S20:tools/prove_u3.py,,cleared at bonus start; not read in Bonus
-DS:289C,var,W_289C,Bonus,Word,PROV,S20:tools/prove_u3.py,,set to $2F06 at bonus start; not read otherwise
-DS:289E,var,W_289E,Bonus,Word,PROV,S20:tools/prove_u3.py,,copy of W_289C at bonus start
+DS:2888,var,Unread2888,Bonus,Byte,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,B_2888(PROV S20:tools/rename.py),written but never read
+DS:288A,var,Unread288A,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_288A(PROV S20:tools/rename.py),written but never read
+DS:289C,var,Unread289C,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_289C(PROV S20:tools/rename.py),written but never read
+DS:289E,var,Unread289E,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_289E(PROV S20:tools/rename.py),written but never read
 DS:2F20,var,TextBuf,Bonus,string[19],IMPL,S20:tools/prove_u3.py,,"HUD text buffer: time 'm:ss', 'GET n GEMS', gem counter '!nn/mm'"
 DS:2F34,var,NumBuf,Bonus,string[2],IMPL,S20:tools/prove_u3.py,,two-digit gems-needed text (Str(GemGoal:2))
 DS:2F42,var,SavedFrame,Bonus,Word,IMPL,S20:tools/prove_u3.py,,GameTick saved at bonus start and restored at the end
-DS:2F50,var,W_2F50,Bonus,Word,PROV,S20:tools/prove_u3.py,,cleared at start and when the joystick is centred; not read in Bonus
+DS:2F50,var,Unread2F50,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_2F50(PROV S20:tools/rename.py),written but never read
 DS:2F52,var,TapTimer,Bonus,Word,IMPL,S20:tools/prove_u3.py,,frames since the accelerate key (capped 10000 -> 1000); a press while Lo(TapTimer) in 2..5 starts the boost (DashTimer := 60)
-DS:2F54,var,B_2F54,Bonus,Byte,PROV,S20:tools/prove_u3.py,,bit 1 of GameTick each frame; not read in Bonus
+DS:2F54,var,Unread2F54,Bonus,Byte,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,B_2F54(PROV S20:tools/rename.py),written but never read
 DS:2F58,var,PauseVel,Bonus,Integer,IMPL,S20:tools/prove_u3.py,,vertical speed of the falling PAUSE text (-13 up to 0)
 DS:2F5C,var,PauseY,Bonus,Integer,IMPL,S20:tools/prove_u3.py,,Y of the PAUSE text during the pause animation
-DS:2F5E,var,W_2F5E,Bonus,Word,PROV,S20:tools/prove_u3.py,,frame count during pause (copy of GameTick); not read in Bonus
+DS:2F5E,var,Unread2F5E,Bonus,Word,IMPL,S20:tools/prove_u3.py ; S20:src/BONUS.PAS,W_2F5E(PROV S20:tools/rename.py),written but never read
 DS:2F60,var,PausePage,Bonus,Byte,IMPL,S20:tools/prove_u3.py,,screen page drawn in the pause animation (0/1; toggled with xor 1)
 DS:E21A,var,SavedSfxVolume,Globals,Byte,IMPL,S20:tools/prove_u3.py ; S20:src/KEYBOARD.PAS DrvFn27(B_E21A) / Menus UpdateSoundLabels B_0A4E=SOUND FX volume,B_E21A(PROV S20:tools/rename.py),sound effects volume copy (from SfxVolume; SetSfxVolume in VolumeKeys)
 DS:E21B,var,SavedMusicVolume,Globals,Byte,IMPL,S20:tools/prove_u3.py ; S20:src/KEYBOARD.PAS DrvFn26(B_E21B) / Menus UpdateSoundLabels B_0A4C=MUSIC volume,B_E21B(PROV S20:tools/rename.py),music volume copy (from MusicVolume; SetMusicVolume); faded to 0/1 at bonus end
@@ -1615,7 +1615,7 @@ DS:E214,var,DebugLevel,Globals,Byte,PROV,S20:src/LOADER.PAS InitJazz,,set to 2 b
 DS:E429,var,LevelKind,Globals,Byte,PROV,S20:all 54 level files + Game/Actors readers,,"level file byte: 0 ordinary, 1 sky orb, 3 boss level (hero 30 rows lower in the window, bosses stay active off screen)"
 DS:E42A,var,SkyOrbBlock,Globals,Byte,IMPL,S20:Game RenderFrame and Actors readers + level files,,first of four blocks with the sky orb shifted by 0..3 pixels
 DS:2FE8,var,Unused2FE8,Loader,Word,PROV,S20:src/LOADER.PAS ; S20:src/LOADER.PAS no reference PROVEN,W_2FE8(PROV S20:tools/rename.py),unreferenced word
-DS:001F,tconst,B_001F,Menus,Byte,PROV,S20:src/MENUS.PAS,,
+DS:001F,tconst,Unused001F,Menus,Byte,IMPL,S20:src/MENUS.PAS,B_001F(PROV S20:tools/rename.py),never referenced
 DS:2822,var,BufSeg,Menus,array[0..6] of Word,PROV,S20:src/MENUS.PAS,,
 DS:5AF8,var,XlatTab,Vga,array[0..255] of Byte,PROV,S20:src/VGA.PAS,,
 DS:5FF8,var,FadeWork,Vga,PaletteType,PROV,S20:src/VGA.PAS,,
@@ -1631,7 +1631,7 @@ DS:E447,var,SfxUnused3,Globals,Byte,PROV,S20:src/GLOBALS.PAS ; S20:src/LOADER.PA
 DS:E474,var,UnusedLevelAnim,Globals,Byte,PROV,S20:src/GLOBALS.PAS ; S20:src/LOADER.PAS LoadLevel after BirdAnimRight / 1Fh in all 129 level files / never read,B_E474(PROV S20:tools/rename.py),animation number (by its place) from the level file that nothing reads
 DS:E47E,var,EditorData,Globals,array[0..$1F] of Byte,PROV,S20:src/GLOBALS.PAS ; S20:level files: 32 bytes that are 0 in 109 and the same four records in exactly the 20 that keep the editor's file names / never read,B_E47E(PROV S20:tools/rename.py),data of the level editor that the game loads and never reads
 DS:E5EE,var,LevelSpare,Globals,array[0..13] of Byte,IMPL,S20:src/LOADER.PAS LoadLevel stores three bytes of the level file (0 in all 129 files checked) / nothing reads them / the 14 bytes are the size of one string[12] like both neighbours HYPOTHESIS,W_E5EE(PROV S20),three loaded bytes and eleven unreferenced ones between LevelScreenName and EndScreenName
-DS:0797,tconst,B_0797,Keyboard,Boolean,PROV,S20:src/KEYBOARD.PAS,,
+DS:0797,tconst,Unused0797,Keyboard,Boolean,IMPL,S20:src/KEYBOARD.PAS,B_0797(PROV S20:tools/rename.py),never referenced
 DS:0704,tconst,Tag_11,Scenes,string[2],PROV,S20:src/SCENES.PAS,,offset derived from declaration order (not a map symbol)
 DS:0708,tconst,Tag_1L,Scenes,string[2],PROV,S20:src/SCENES.PAS,,offset derived from declaration order (not a map symbol)
 DS:070C,tconst,Tag_00,Scenes,string[2],PROV,S20:src/SCENES.PAS,,offset derived from declaration order (not a map symbol)

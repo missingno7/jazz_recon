@@ -17,7 +17,7 @@ unit Loader;
 interface
 
 const
-  B_01B0: Byte = 0;
+  Unread01B0: Byte = 0;
   DebugCode: string = #12#1#13#5#16#12#1#25; { 'LAMEPLAY' less $40 }
 
 var
@@ -1358,7 +1358,7 @@ begin
     Halt(1);
   end;
   DirectVideo := True;
-  B_01B0 := 0;
+  Unread01B0 := 0;
   HeapError := @HeapFunc;
   for J := 1 to 17 do
   begin

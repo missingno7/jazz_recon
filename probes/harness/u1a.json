@@ -205,7 +205,7 @@
   },
   {
    "unit": "Loader",
-   "name": "B_01B0",
+   "name": "Unread01B0",
    "storage": "const",
    "type": "Byte",
    "offset": "0x1B0",
