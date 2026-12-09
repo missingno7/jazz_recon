@@ -91,8 +91,8 @@ procedure SkipRleChunk(var F: File; Size: Word);
 var
   W: Word;
 begin
-  P6_3B77(F, W, 2);
-  P6_3BD3(F, W + FilePos(F));
+  ReadBlock(F, W, 2);
+  SeekPos(F, W + FilePos(F));
 end;
 
 { Reads a word length and the chunk from F into the buffer at W_78D4:0, then expands it into Dest: a count byte
@@ -102,8 +102,8 @@ procedure ReadRleChunk(var F: File; var Dest; Size: Word);
 var
   W: Word;
 begin
-  P6_3B77(F, W, 2);
-  P6_3B77(F, Mem[W_78D4:0], W);
+  ReadBlock(F, W, 2);
+  ReadBlock(F, Mem[W_78D4:0], W);
   asm
     push ds
     les di, Dest

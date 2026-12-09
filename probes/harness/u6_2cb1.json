@@ -41,11 +41,11 @@
    "unit": "U6_3CD7",
    "routines": [
     {
-     "declaration": "procedure P6_3B77(var F: File; var Buf; Count: Word)",
+     "declaration": "procedure ReadBlock(var F: File; var Buf; Count: Word)",
      "body": ""
     },
     {
-     "declaration": "procedure P6_3BD3(var F: File; Pos: Longint)",
+     "declaration": "procedure SeekPos(var F: File; Pos: Longint)",
      "body": ""
     }
    ]
