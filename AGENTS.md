@@ -54,6 +54,12 @@ where they keep matching (doc 13 §13.4 lists what changes bytes).
 compiler probes and harness specs · `kb/` semantic knowledge base · `research/` evidence data and references ·
 `docs/` findings (numbered), LEDGER, QUEUE, PARKED, workers/ · `build/` generated (workers in `build/workers/`).
 
+## Git
+- Remote `origin` = github.com/missingno7/jazz_recon (private), branch `main`. The integrator commits and pushes
+  after each landing or doc update once `python tools/verify.py` passes; workers never commit.
+- Not tracked (.gitignore): `assets/`, `build/`, `research/reference/`, `research/extracted/`, compiler outputs and
+  toolchain copies. `.gitattributes` stores every file byte-for-byte (no line-ending conversion).
+
 ## Workers and integrator
 - Workers follow docs/workers/COMMON.md; briefs are docs/workers/TEMPLATE.md filled in. Final answer starts with
   `STATUS: done | partial | blocked | failed`.
