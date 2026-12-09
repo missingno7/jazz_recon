@@ -1087,7 +1087,7 @@ begin
   for I := 0 to 127 do
     with AnimDefs^[I] do
     begin
-      if Unk5 = 0 then Unk5 := 31;
+      if FootOfs = 0 then FootOfs := 31;
       if Count > 19 then Count := 19;
       if Next > 127 then Next := 0;
       for J := 0 to 18 do
@@ -1100,14 +1100,14 @@ begin
         end;
     end;
   for I := 1 to 126 do
-    with EventRec(EventDefs[I]) do
-      if (Kind = $1A) and (Code = $1D) then
+    with EventDefs[I] do
+      if (IntelType = $1A) and (Modifier = $1D) then
       begin
         for J := 0 to 18 do
-          with AnimDefs^[EventRec(EventDefs[I]).Anim1] do
+          with AnimDefs^[EventDefs[I].WalkL] do
             if Frames[J] = $FF then Frames[J] := $FE;
         for J := 0 to 18 do
-          with AnimDefs^[EventRec(EventDefs[I]).Anim2] do
+          with AnimDefs^[EventDefs[I].WalkR] do
             if Frames[J] = $FF then Frames[J] := $FE;
       end;
 end;

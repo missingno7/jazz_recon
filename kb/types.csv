@@ -386,22 +386,16 @@ TMasiConfig,DosSize,60,4,Longint,DosSize,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,,,88,record,TMasiInfo,PROV,S20:tools/prove_masi.py,MASI,record returned by P9_3393; buffers $400 and $1000 from GlobalDosAlloc
 TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,PROV,S20:tools/prove_masi.py,MASI,
-AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table AnimDefs^ (U6_3CD7)
-AnimDef,Hdr,0,2,array[0..1] of Byte,Hdr,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,Next,2,1,Byte,Next,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,DX,3,1,ShortInt,DX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,DY,4,1,ShortInt,DY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,Unk5,5,1,Byte,Unk5,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (U6_3CD7)
-DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,Tag1,6,1,Byte,Tag1,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,Tag2,7,1,Byte,Tag2,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table AnimDefs^ (U6_3CD7) | IMPL: AnimDef (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,Next,2,1,Byte,Next,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Next (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Count (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Frames (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffX (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffY (S20:src/U6_3CD7.PAS (w10_recs))
+DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (U6_3CD7) | IMPL: DrawRec (S20:src/U6_3CD7.PAS (w10_recs))
+DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosX (S20:src/U6_3CD7.PAS (w10_recs))
+DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosY (S20:src/U6_3CD7.PAS (w10_recs))
+DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: SprNo (S20:src/U6_3CD7.PAS (w10_recs))
 TSpkSfx,,,8,record,TSpkSfx,PROV,S20:tools/prove_u6b.py,U6B,PC speaker effect record (packed)
 TSpkSfx,Base,0,2,Word,Base,PROV,S20:tools/prove_u6b.py,U6B,
 TSpkSfx,Step,2,2,Word,Step,PROV,S20:tools/prove_u6b.py,U6B,
@@ -409,56 +403,17 @@ TSpkSfx,Shift,4,1,Byte,Shift,PROV,S20:tools/prove_u6b.py,U6B,
 TSpkSfx,Phase,5,2,Word,Phase,PROV,S20:tools/prove_u6b.py,U6B,
 TSpkSfx,Dur,7,1,Byte,Dur,PROV,S20:tools/prove_u6b.py,U6B,
 TMasiSample,Mode,67,1,Byte,Mode,PROV,S20:tools/prove_u6b.py,MASI,written by LoadSfxFile (7 for the effects)
-FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8)
-FxRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,
-FxRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,
-FxRec,B4,4,1,ShortInt,B4,PROV,S20:tools/prove_u9.py,,
-FxRec,B5,5,1,ShortInt,B5,PROV,S20:tools/prove_u9.py,,
-FxRec,B6,6,1,Byte,B6,PROV,S20:tools/prove_u9.py,,
-FxRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
-FxRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
-ActRec,,,14,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py)
-ActRec,B5,5,1,Byte,B5,PROV,S20:tools/prove_u9.py,,
-ActRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
-ActRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
-ActRec,Idx,20,1,Byte,Idx,PROV,S20:tools/prove_u9.py,,
-ActRec,B20,32,1,Byte,B20,PROV,S20:tools/prove_u9.py,,
-ActRec,B21,33,1,Byte,B21,PROV,S20:tools/prove_u9.py,,
-ActRec,W22,34,2,Word,W22,PROV,S20:tools/prove_u9.py,,
-ActRec,W24,36,2,Word,W24,PROV,S20:tools/prove_u9.py,,
-ActRec,W26,38,2,Word,W26,PROV,S20:tools/prove_u9.py,,
-ActRec,W28,40,2,Word,W28,PROV,S20:tools/prove_u9.py,,
-ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16
-ShotRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,
-ShotRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,
-ShotRec,B4,4,1,ShortInt,B4,PROV,S20:tools/prove_u9.py,,
-ShotRec,B5,5,1,Byte,B5,PROV,S20:tools/prove_u9.py,,
-ShotRec,B6,6,1,Byte,B6,PROV,S20:tools/prove_u9.py,,
-ShotRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
-ShotRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
-ShotRec,B9,9,1,Byte,B9,PROV,S20:tools/prove_u9.py,,
-EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld)
-EventRec,Kind,4,1,Byte,Kind,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
-EventRec,Anim1,5,1,Byte,Anim1,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
-EventRec,Anim2,6,1,Byte,Anim2,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
-EventRec,Code,10,1,Byte,Code,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
+FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/U6_3CD7.PAS (w10_recs))
+FxRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,IMPL: X (S20:src/U6_3CD7.PAS (w10_recs))
+FxRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,IMPL: Y (S20:src/U6_3CD7.PAS (w10_recs))
+ActRec,,,42,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w10_recs))
+ActRec,Idx,20,1,Byte,Idx,PROV,S20:tools/prove_u9.py,,IMPL: Idx (S20:src/U6_3CD7.PAS (w10_recs))
+ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/U6_3CD7.PAS (w10_recs))
+EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/U6_3CD7.PAS (w10_recs))
 THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,U2,"one high score entry (table DS:1D6E, file HISCORES.)"
 THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
 THiScore,Score,8,4,Longint,Score,PROV,S20:tools/prove_u2.py,HiScores,
-TMenu,,,581,record,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,"menu record: rectangle, selection, title, 16 item strings (value parameter of DrawMenu/RedrawMenu, var of MoveCursor/RunMenu)"
-TMenu,Left,0,2,Integer,Left,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Top,2,2,Integer,Top,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Right,4,2,Integer,Right,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Bottom,6,2,Integer,Bottom,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Cur,8,1,ShortInt,Cur,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,current item
-TMenu,Prev,9,1,ShortInt,Prev,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,item shown highlighted
-TMenu,Last,10,1,Byte,Last,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,index of the last item
-TMenu,ItemH,11,1,Byte,ItemH,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,row height
-TMenu,Flag,12,1,Byte,Flag,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,1 = volume bars on items 0/1; FFh = main menu picture
-TMenu,Title,13,40,string[39],Title,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Unk,53,11,array[0..10] of Byte,Unk,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,unreferenced
-TMenu,Items,64,512,array[0..15] of string[31],Items,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
-TMenu,Tail,576,5,array[0..4] of Byte,Tail,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,unreferenced
+TMenu,,,581,record,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,"menu record: rectangle, selection, title, 16 item strings (value parameter of DrawMenu/RedrawMenu, var of MoveCursor/RunMenu) | IMPL: TMenu (S20:src/U2.PAS (w10_recs))"
 BonusHit,,,8,record,BonusHit,PROV,S20:tools/prove_u3.py,,U3.Hits element
 BonusHit,Ev,0,2,Word,Ev,PROV,S20:tools/prove_u3.py,,event index
 BonusHit,X,2,2,Word,X,PROV,S20:tools/prove_u3.py,,
@@ -493,13 +448,7 @@ BridgeRec,Spr,7,1,Byte,Spr,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Step,8,1,Byte,Step,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Hgt,9,1,Byte,Hgt,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Pts,10,128,array[0..31] of BridgePt,Pts,PROV,S20:tools/prove_u8.py,,
-SpanRec,,,10,record,SpanRec,PROV,S20:tools/prove_u5.py,,"screen span record of SpanPages (U6_3CD7); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen"
-SpanRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u5.py,,
-SpanRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u5.py,,
-SpanRec,W2,2,2,Integer,W2,PROV,S20:tools/prove_u5.py,,
-SpanRec,W4,4,2,Integer,W4,PROV,S20:tools/prove_u5.py,,
-SpanRec,W6,6,2,Word,W6,PROV,S20:tools/prove_u5.py,,
-SpanRec,W8,8,2,Word,W8,PROV,S20:tools/prove_u5.py,,
+SpanRec,,,10,record,SpanRec,PROV,S20:tools/prove_u5.py,,"screen span record of SpanPages (U6_3CD7); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen | IMPL: SpanRec (S20:src/U6_3CD7.PAS (w10_recs))"
 TrailRec,,,4,record,TrailRec,PROV,S20:tools/prove_u5.py,,hero position sample of HeroTrail (U5)
 TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,PlayerX (x in quarter pixels)
 TrailRec,TY,2,2,Integer,TY,PROV,S20:tools/prove_u5.py,,y
@@ -507,12 +456,125 @@ RGBColor,,,3,record,RGBColor,PROV,S20:tools/prove_u1a.py,,"palette entry; record
 RGBColor,R,0,1,Byte,R,PROV,S20:tools/prove_u1a.py,,6-bit DAC red
 RGBColor,G,1,1,Byte,G,PROV,S20:tools/prove_u1a.py,,6-bit DAC green
 RGBColor,B,2,1,Byte,B,PROV,S20:tools/prove_u1a.py,,6-bit DAC blue
-ActRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u8.py,,
-ActRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u8.py,,shots left; decremented per shot when the kind template byte EventDefs[Idx][1] is non-zero
-ActRec,B11,17,1,Byte,B11,PROV,S20:tools/prove_u8.py,,frame delay: B7 advances when B12 exceeds it
 TileFlags,,,16384,array,TileFlags,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (EventSpawned^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
-SparkRec,,,6,record,SparkRec,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,sparkle/after-image record of SparkTab (U5)
-SparkRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,phase index into the wave tables (+1 per frame)
-SparkRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"life counter ($F at spawn, counts down; 0 = free)"
-SparkRec,W2,2,2,Word,W2,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin x (PlayerCol at spawn)
-SparkRec,W4,4,2,Word,W4,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin y (PlayerY at spawn)
+SparkRec,,,6,record,SparkRec,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,sparkle/after-image record of SparkTab (U5) | IMPL: SparkRec (S20:src/U6_3CD7.PAS (w10_recs))
+AnimDef,HotX,0,1,ShortInt,HotX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"x of the point where shots/spawned objects leave the sprite (FireShot(AnimDefs^[A].HotX + X, ...))"
+AnimDef,HotY,1,1,ShortInt,HotY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,y of that point
+AnimDef,NextDX,3,1,ShortInt,NextDX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+AnimDef,NextDY,4,1,ShortInt,NextDY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+AnimDef,FootOfs,5,1,ShortInt,FootOfs,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,distance from the animation origin to the actor base: ActY := OrgY + 32 - FootOfs; LoadLevel sets 0 to 31
+DrawRec,Mode,6,1,Byte,Mode,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"sub-pixel shift 0..3 for sprites (BuildSpan widens the span when > 0); >= $80 selects a special entry kind ($FF..$F9, $F0, $80)"
+DrawRec,Attr,7,1,Byte,Attr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bit 7: drawn after the normal sprites; bits 0..6: colour variant (DrawEntry Color := Attr and $7F)
+SpanRec,SpanW,0,1,Byte,SpanW,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,width in pixels
+SpanRec,SpanH,1,1,Byte,SpanH,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,height in pixels
+SpanRec,WorldX,2,2,Integer,WorldX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,screen x + ScrollCol
+SpanRec,WorldY,4,2,Integer,WorldY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,screen y + ScrollY
+SpanRec,BackOfs,6,2,Word,BackOfs,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,offset on the clean page (PageBaseOfs); 0 = unused; RestoreSpan copies it to VisOfs
+SpanRec,VisOfs,8,2,Word,VisOfs,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,offset on the visible page (VisPageOfs)
+FxRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+FxRec,Vy,5,1,ShortInt,Vy,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+FxRec,Anim,6,1,Byte,Anim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation number (sprite number for Motion 1); 0 = free slot
+FxRec,Frame,7,1,Byte,Frame,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+FxRec,Motion,8,1,Byte,Motion,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,motion rule 0..4 of UpdateFx (NewFx0..NewFx4)
+ShotRec,SX,0,2,Integer,SX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotRec,SY,2,2,Integer,SY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotRec,Vy,5,1,ShortInt,Vy,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotRec,Timer,6,1,Byte,Timer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotRec,State,7,1,Byte,State,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bounce count (0 = ordinary shot)
+ShotRec,Spr,8,1,Byte,Spr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"sprite number (was Kind); 0 = free slot (SprNo := Spr, FrameWidth[Spr])"
+ShotRec,Tag,9,1,Byte,Tag,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shot type in bits 0..4 (ShotTypes[Tag and $1F]); bits 5..7 = (E shl 5) + ShotType.Mode
+ShotType,,,20,record,ShotType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"weapon / enemy fire definition (ShotTypes x32); LoadLevel turns Mode[k] 0..3 into 0,$40,$80,$C0 (4 stays)"
+ShotType,Spr,0,4,array[0..3] of Byte,Spr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sprite of shot k (0 = unused)
+ShotType,VelX,4,4,array[0..3] of ShortInt,VelX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotType,VelY,8,4,array[0..3] of ShortInt,VelY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+ShotType,Mode,12,4,array[0..3] of Byte,Mode,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,class bits added to the shot Tag; 4 = SpawnActor(Spr[k]) instead of a shot
+ShotType,HitAnim,16,1,Byte,HitAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,spark animation on impact (SpawnSpark)
+ShotType,HitSfx,17,1,Byte,HitSfx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,impact sound
+ShotType,Pattern,18,1,Byte,Pattern,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"0 normal, 2..3 falling debris from the top, 4 moving shot (adds HeroSpeedX/4)"
+ShotType,FireSfx,19,1,Byte,FireSfx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound when fired
+SparkRec,Phase,0,1,Byte,Phase,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,index into BobTab/WaveTab/PhaseTab (+1 per frame)
+SparkRec,Life,1,1,Byte,Life,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"$F at spawn, counts down; 0 = free; frame = SparkFirstFrame + Life shr 2"
+SparkRec,SpX,2,2,Word,SpX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+SparkRec,SpY,4,2,Word,SpY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
+TSlot,,,16,record,TSlot,IMPL,S20:src/U7A.PAS (w10_recs),,"animation slot of the story/menu pictures (A_3B02 x8, packed)"
+TSlot,DataPos,0,4,Longint,DataPos,IMPL,S20:src/U7A.PAS (w10_recs),,file position after the first image chunk (PlaySlot seeks here)
+TSlot,Dest,4,2,Word,Dest,IMPL,S20:src/U7A.PAS (w10_recs),,screen offset (Y*320+X) the page is drawn at
+TSlot,Interval,6,2,Word,Interval,IMPL,S20:src/U7A.PAS (w10_recs),,ticks between frames: 70 div Rate
+TSlot,LoopPos,8,2,Word,LoopPos,IMPL,S20:src/U7A.PAS (w10_recs),,16-bit copy of DataPos; the animation stream is rewound to it after each frame chunk
+TSlot,ImagePos,10,2,Word,ImagePos,IMPL,S20:src/U7A.PAS (w10_recs),,start of the image chunk (tag RR restarts there)
+TSlot,Active,12,1,Byte,Active,IMPL,S20:src/U7A.PAS (w10_recs),,1 after CmdAnimPlay; cleared at the end tag
+TSlot,Stamp,13,2,Word,Stamp,IMPL,S20:src/U7A.PAS (w10_recs),,Ticks of the last frame shown
+TSlot,Pad,15,1,Byte,Pad,IMPL,S20:src/U7A.PAS (w10_recs),,unreferenced
+TMenu,Style,12,1,Byte,Style,IMPL,S20:src/U2.PAS (w10_recs),,"$FF main menu (idle time-out), 1 options menu (value column), 0 dialog (was Flag)"
+TMenu,Unk35,53,11,array[0..10] of Byte,Unk35,PROV,S20:src/U2.PAS (w10_recs),,unreferenced (was Unk)
+TMenu,Unk240,576,5,array[0..4] of Byte,Unk240,PROV,S20:src/U2.PAS (w10_recs),,unreferenced (was Tail)
+EventRec,Difficulty,0,1,Byte,Difficulty,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"difficulty gate: 3 easy only, 4 normal only, 5 easy+normal, else minimum difficulty level (ActivateTileEvent)"
+EventRec,Shots,1,1,Byte,Shots,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shots before the actor stops firing (0 = unlimited); the actor copy counts down
+EventRec,Tint,2,1,Byte,Tint,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via B_3B8E
+EventRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of NewFx2 on activation (water trigger actor)
+EventRec,IntelType,4,1,Byte,IntelType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"movement routine / actor kind (UpdateActors dispatch; $15 destructible scenery, $1C bridge ...) [label of the same role: G_EDIT 'Intel. type'; not proven]"
+EventRec,WalkL,5,1,Byte,WalkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing left (Facing < 0) [label of the same role: G_EDIT 'Left Walk'; not proven]
+EventRec,WalkR,6,1,Byte,WalkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing right [label of the same role: G_EDIT 'Right Walk'; not proven]
+EventRec,AnimFrame,7,1,Byte,AnimFrame,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current frame of the animation
+EventRec,Facing,8,1,ShortInt,Facing,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,direction -1 / 0 / 1 (SpawnActor Dir); template value also used as signed speed/strength parameter by some kinds [label of the same role: G_EDIT 'Facing [0/1]'; not proven]
+EventRec,Hitpoints,9,1,ShortInt,Hitpoints,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,hit points; <= 0 dead [label of the same role: G_EDIT 'Hitpoints'; not proven]
+EventRec,Modifier,10,1,Byte,Modifier,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"0 enemy, 1..$29 pickup effect (CollectPickup), 6 platform, 8 end-of-level boss; tile events $1C/$20 wind"
+EventRec,Score,11,1,Byte,Score,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,points when killed or collected [label of the same role: G_EDIT 'Score-Money'; not proven]
+EventRec,FireType,12,1,Byte,FireType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,ShotTypes index fired (FireShot D) [label of the same role: G_EDIT 'Fire type'; not proven]
+EventRec,FireSpeed,13,1,Byte,FireSpeed,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,FireTimer limit [label of the same role: G_EDIT 'Fire speed'; not proven]
+EventRec,FireTimer,14,1,Byte,FireTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts up to FireSpeed
+EventRec,MoveDelay,15,1,Byte,MoveDelay,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,MoveTimer limit between movement steps [label of the same role: G_EDIT 'Moving speed'; not proven]
+EventRec,MoveTimer,16,1,Byte,MoveTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,incremented every update
+EventRec,AnimSpeed,17,1,Byte,AnimSpeed,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,AnimTimer limit [label of the same role: G_EDIT 'Animation spd'; not proven]
+EventRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts up; at > AnimSpeed AnimFrame advances
+EventRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/U6_3CD7.PAS (w10_recs),,unreferenced
+EventRec,Idx,20,1,Byte,Idx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,index used for EventDefs[Idx] lookups; SpawnActor/SpawnTemplate store the slot number
+EventRec,Sample,21,1,Byte,Sample,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
+EventRec,Par16,22,1,Byte,Par16,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
+EventRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnTemplate P17: parent actor)
+EventRec,Par18,24,1,Byte,Par18,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+EventRec,Par19,25,1,Byte,Par19,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+EventRec,Par1A,26,1,Byte,Par1A,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+EventRec,Par1B,27,1,Byte,Par1B,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+EventRec,DeathSparkL,28,1,Byte,DeathSparkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,spark animation on death facing left (0 = default)
+EventRec,DeathSparkR,29,1,Byte,DeathSparkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,same facing right
+EventRec,FireL,30,1,Byte,FireL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing animation facing left [label of the same role: G_EDIT 'Left Fire'; not proven]
+EventRec,FireR,31,1,Byte,FireR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing animation facing right [label of the same role: G_EDIT 'Right Fire'; not proven]
+ActRec,Difficulty,0,1,Byte,Difficulty,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"difficulty gate: 3 easy only, 4 normal only, 5 easy+normal, else minimum difficulty level (ActivateTileEvent)"
+ActRec,Shots,1,1,Byte,Shots,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shots before the actor stops firing (0 = unlimited); the actor copy counts down
+ActRec,Tint,2,1,Byte,Tint,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,colour variant passed to QueueAnim (Attr) via B_3B8E
+ActRec,FxAnim,3,1,Byte,FxAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,effect animation of NewFx2 on activation (water trigger actor)
+ActRec,IntelType,4,1,Byte,IntelType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"movement routine / actor kind (UpdateActors dispatch; $15 destructible scenery, $1C bridge ...) [label of the same role: G_EDIT 'Intel. type'; not proven]"
+ActRec,WalkL,5,1,Byte,WalkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing left (Facing < 0) [label of the same role: G_EDIT 'Left Walk'; not proven]
+ActRec,WalkR,6,1,Byte,WalkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation while facing right [label of the same role: G_EDIT 'Right Walk'; not proven]
+ActRec,AnimFrame,7,1,Byte,AnimFrame,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current frame of the animation
+ActRec,Facing,8,1,ShortInt,Facing,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,direction -1 / 0 / 1 (SpawnActor Dir); template value also used as signed speed/strength parameter by some kinds [label of the same role: G_EDIT 'Facing [0/1]'; not proven]
+ActRec,Hitpoints,9,1,ShortInt,Hitpoints,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,hit points; <= 0 dead [label of the same role: G_EDIT 'Hitpoints'; not proven]
+ActRec,Modifier,10,1,Byte,Modifier,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"0 enemy, 1..$29 pickup effect (CollectPickup), 6 platform, 8 end-of-level boss; tile events $1C/$20 wind"
+ActRec,Score,11,1,Byte,Score,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,points when killed or collected [label of the same role: G_EDIT 'Score-Money'; not proven]
+ActRec,FireType,12,1,Byte,FireType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,ShotTypes index fired (FireShot D) [label of the same role: G_EDIT 'Fire type'; not proven]
+ActRec,FireSpeed,13,1,Byte,FireSpeed,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,FireTimer limit [label of the same role: G_EDIT 'Fire speed'; not proven]
+ActRec,FireTimer,14,1,Byte,FireTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts up to FireSpeed
+ActRec,MoveDelay,15,1,Byte,MoveDelay,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,MoveTimer limit between movement steps [label of the same role: G_EDIT 'Moving speed'; not proven]
+ActRec,MoveTimer,16,1,Byte,MoveTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,incremented every update
+ActRec,AnimSpeed,17,1,Byte,AnimSpeed,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,AnimTimer limit [label of the same role: G_EDIT 'Animation spd'; not proven]
+ActRec,AnimTimer,18,1,Byte,AnimTimer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,counts up; at > AnimSpeed AnimFrame advances
+ActRec,Unk13,19,1,Byte,Unk13,PROV,S20:src/U6_3CD7.PAS (w10_recs),,unreferenced
+ActRec,Sample,21,1,Byte,Sample,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound number played on kill / collect [label of the same role: G_EDIT 'Sample num'; not proven]
+ActRec,Par16,22,1,Byte,Par16,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"kind-dependent parameter / working byte (path number, amplitude, animation, ...)"
+ActRec,Par17,23,1,Byte,Par17,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent (SpawnTemplate P17: parent actor)
+ActRec,Par18,24,1,Byte,Par18,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+ActRec,Par19,25,1,Byte,Par19,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+ActRec,Par1A,26,1,Byte,Par1A,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+ActRec,Par1B,27,1,Byte,Par1B,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,kind-dependent
+ActRec,DeathSparkL,28,1,Byte,DeathSparkL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,spark animation on death facing left (0 = default)
+ActRec,DeathSparkR,29,1,Byte,DeathSparkR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,same facing right
+ActRec,FireL,30,1,Byte,FireL,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing animation facing left [label of the same role: G_EDIT 'Left Fire'; not proven]
+ActRec,FireR,31,1,Byte,FireR,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,firing animation facing right [label of the same role: G_EDIT 'Right Fire'; not proven]
+ActRec,StartX,32,1,Byte,StartX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,tile column the actor was placed at (X shr 3) [label: G_EDIT 'Start X'; not proven]
+ActRec,StartY,33,1,Byte,StartY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,tile row (Y shr 5) [label: G_EDIT 'Start Y'; not proven]
+ActRec,OrgX,34,2,Word,OrgX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,pixel origin x (spawn position; scratch for some kinds)
+ActRec,OrgY,36,2,Word,OrgY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,pixel origin y
+ActRec,ActX,38,2,Integer,ActX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current x (drawn at ActX)
+ActRec,ActY,40,2,Integer,ActY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,current y

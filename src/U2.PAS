@@ -10,15 +10,18 @@ type
     Name: string[7];
     Score: Longint;
   end;
+  { Menu or dialog box: frame rectangle, selected item Cur (Prev = item last drawn highlighted), index of the
+    last item, item height in pixels and Style ($FF main menu with idle time-out, 1 options menu with value
+    column, 0 dialog); Unk35 and Unk240 are never accessed. }
   TMenu = record
     Left, Top, Right, Bottom: Integer;
     Cur: ShortInt;
     Prev: ShortInt;
-    Last, ItemH, Flag: Byte;
+    Last, ItemH, Style: Byte;
     Title: string[39];
-    Unk: array[0..10] of Byte;
+    Unk35: array[0..10] of Byte;
     Items: array[0..15] of string[31];
-    Tail: array[0..4] of Byte;
+    Unk240: array[0..4] of Byte;
   end;
 const
   C_0010: Boolean = True;
@@ -1123,14 +1126,14 @@ begin
   PlayerName[0] := #0;
   MainMenu.Cur := 0;
   MainMenu.Prev := 0;
-  MainMenu.Flag := $FF;
+  MainMenu.Style := $FF;
   MainMenu.Last := 5;
   OptMenu.Left := 50;
   OptMenu.Top := 70;
   OptMenu.Right := 270;
   OptMenu.Bottom := 194;
   OptMenu.ItemH := 14;
-  OptMenu.Flag := 1;
+  OptMenu.Style := 1;
   OptMenu.Cur := 0;
   OptMenu.Prev := 0;
   OptMenu.Last := 6;
@@ -1448,7 +1451,7 @@ begin
   DrawText(M.Left + $12, Y + 1, M.Title);
   B_0702 := True;
   Inc(Y, $18);
-  if M.Flag = 1 then
+  if M.Style = 1 then
   begin
     for I := 0 to M.Last do
     begin
@@ -1500,7 +1503,7 @@ begin
   Y := M.Top;
   W_39D6 := 0;
   Inc(Y, $18);
-  if M.Flag = 1 then
+  if M.Style = 1 then
   begin
     for I := 0 to M.Last do
     begin
@@ -1761,7 +1764,7 @@ begin
   Idle := 0;
   repeat
     DrawTitleFx(SegA000);
-    if M.Flag = $FF then
+    if M.Style = $FF then
       ShowMenu
     else
       MoveCursor(M);
@@ -1860,7 +1863,7 @@ begin
       Keys[$39] := 0;
       Keys[$1C] := 0;
     end;
-    if (Idle > $2BC) and (M.Flag = $FF) then
+    if (Idle > $2BC) and (M.Style = $FF) then
     begin
       M.Cur := 0;
       Key := $BBE;
@@ -1871,7 +1874,7 @@ begin
   else
     PlayVoice(1);
   RetraceBlip;
-  if (M.Flag <> $FF) and (M.Cur <> M.Prev) then
+  if (M.Style <> $FF) and (M.Cur <> M.Prev) then
   begin
     W_39D0 := SegA000;
     W_39D6 := 8;
@@ -2301,7 +2304,7 @@ begin
   Dlg.Top := 60;
   Dlg.Right := 200;
   Dlg.Bottom := 194;
-  Dlg.Flag := 0;
+  Dlg.Style := 0;
   Dlg.ItemH := 14;
   Dlg.Cur := 0;
   Dlg.Prev := 0;
@@ -2584,7 +2587,7 @@ begin
   Dlg.Right := $118;
   Dlg.Bottom := $C3;
   Dlg.ItemH := 14;
-  Dlg.Flag := 0;
+  Dlg.Style := 0;
   Dlg.Cur := 0;
   Dlg.Prev := 0;
   Dlg.Last := 8;
@@ -2676,7 +2679,7 @@ begin
   Dlg.Top := $28;
   Dlg.Bottom := $92;
   Dlg.Last := 4;
-  Dlg.Flag := 0;
+  Dlg.Style := 0;
   Dlg.ItemH := 14;
   Dlg.Cur := 0;
   Dlg.Prev := Dlg.Cur;
@@ -3375,7 +3378,7 @@ begin
   Dlg.Top := $3C;
   Dlg.Bottom := $B4;
   Dlg.Last := 3;
-  Dlg.Flag := $F0;
+  Dlg.Style := $F0;
   Dlg.ItemH := 14;
   Dlg.Cur := 1;
   Dlg.Prev := Dlg.Cur;

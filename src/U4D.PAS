@@ -38,16 +38,16 @@ var
           SprNo := Frames[Idx];
           PosX := OffX[Idx] + X;
           PosY := OffY[Idx] + Y;
-          Tag1 := Attr1;
-          Tag2 := Attr2;
+          Mode := Attr1;
+          Attr := Attr2;
           Inc(DrawQueueLen);
         end;
         if (Next > 0) and (Cnt < 9) then
         begin
           Inc(Cnt);
           Anim := Next;
-          Inc(X, DX);
-          Inc(Y, DY);
+          Inc(X, NextDX);
+          Inc(Y, NextDY);
           Step;
         end;
       end;
@@ -88,8 +88,8 @@ var
       begin
         Inc(Cnt);
         Anim := Next;
-        Inc(X, DX);
-        Inc(Y, DY);
+        Inc(X, NextDX);
+        Inc(Y, NextDY);
         Step;
       end;
     end;
@@ -133,8 +133,8 @@ var
       begin
         Inc(Cnt);
         Anim := Next;
-        Inc(X, DX);
-        Inc(Y, DY);
+        Inc(X, NextDX);
+        Inc(Y, NextDY);
         Step;
       end;
     end;
@@ -190,8 +190,8 @@ var
       begin
         Inc(Cnt);
         Spr := Next;
-        Inc(X, DX);
-        Inc(Y, DY);
+        Inc(X, NextDX);
+        Inc(Y, NextDY);
         Step;
       end;
     end;

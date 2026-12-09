@@ -7,12 +7,16 @@ unit U7A;
 interface
 
 type
+  { Page animation slot of the story/menu pictures: DataPos/LoopPos are the file positions after the first image
+    (the animation chunks follow; LoopPos is its 16-bit copy rewound to after each frame), ImagePos the start of
+    the image chunk (restart), Dest the screen offset, Interval the ticks between frames, Active an animation
+    started by CmdAnimPlay and Stamp the tick count of the last frame shown. }
   TSlot = packed record
-    Pos: Longint;
-    W4, W6, W8, WA: Word;
-    FlagC: Byte;
-    StampD: Word;
-    PadF: Byte;
+    DataPos: Longint;
+    Dest, Interval, LoopPos, ImagePos: Word;
+    Active: Byte;
+    Stamp: Word;
+    Pad: Byte;
   end;
 
 var
@@ -361,10 +365,10 @@ var
   B1: Byte;
   Pal: PaletteType;
 begin
-  A_3B02[Slot].W4 := Dest;
-  A_3B02[Slot].W6 := 70 div Rate;
-  A_3B02[Slot].FlagC := 0;
-  A_3B02[Slot].StampD := 0;
+  A_3B02[Slot].Dest := Dest;
+  A_3B02[Slot].Interval := 70 div Rate;
+  A_3B02[Slot].Active := 0;
+  A_3B02[Slot].Stamp := 0;
   repeat
     Done := False;
     ReadBlock(F_3A6E, Tag[1], 4);
@@ -410,21 +414,21 @@ begin
     end
     else if Tag = Tag_11 then
     begin
-      A_3B02[Slot].WA := FilePos(F_3A6E) - 4;
+      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_00E2(0, Seg, W_39D0);
       Done := True;
     end
     else if Tag = Tag_1L then
     begin
-      A_3B02[Slot].WA := FilePos(F_3A6E) - 4;
+      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_0117(Seg, W_39D0);
       Done := True;
     end
     else if Tag = Tag_FF then
     begin
-      A_3B02[Slot].WA := FilePos(F_3A6E) - 4;
+      A_3B02[Slot].ImagePos := FilePos(F_3A6E) - 4;
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_0002(0, Seg);
       Done := True;
@@ -432,8 +436,8 @@ begin
     else
       SeekPos(F_3A6E, FilePos(F_3A6E) + Size);
   until Done;
-  A_3B02[Slot].W8 := FilePos(F_3A6E);
-  A_3B02[Slot].Pos := FilePos(F_3A6E);
+  A_3B02[Slot].LoopPos := FilePos(F_3A6E);
+  A_3B02[Slot].DataPos := FilePos(F_3A6E);
 end;
 
 procedure PlaySlot(Slot: Integer; Seg: Word);
@@ -452,8 +456,8 @@ var
   U4: Byte;
   Pal: PaletteType;
 begin
-  SeekPos(F_3A6E, A_3B02[Slot].Pos);
-  Pos := A_3B02[Slot].W4;
+  SeekPos(F_3A6E, A_3B02[Slot].DataPos);
+  Pos := A_3B02[Slot].Dest;
   U4 := 0;
   Done := False;
   repeat
@@ -472,31 +476,31 @@ begin
     else if Tag = Tag_UE then
     begin
       Done := True;
-      A_3B02[Slot].FlagC := 0;
+      A_3B02[Slot].Active := 0;
     end
     else if Tag = Tag_RB then
     begin
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_007E(Pos, Seg);
-      SeekPos(F_3A6E, A_3B02[Slot].W8);
+      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RC then
     begin
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_0002(0, Seg);
-      SeekPos(F_3A6E, A_3B02[Slot].W8);
+      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RL then
     begin
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
       Unpack_0117(Seg, SegA000);
-      SeekPos(F_3A6E, A_3B02[Slot].W8);
+      SeekPos(F_3A6E, A_3B02[Slot].LoopPos);
       Played := True;
     end
     else if Tag = Tag_RR then
-      SeekPos(F_3A6E, A_3B02[Slot].WA)
+      SeekPos(F_3A6E, A_3B02[Slot].ImagePos)
     else if (Tag = Tag_11) or (Tag = Tag_RN) then
     begin
       ReadBlock(F_3A6E, Mem[Seg: 0], Size);
@@ -526,7 +530,7 @@ begin
     else
       SeekPos(F_3A6E, FilePos(F_3A6E) + Size);
   until Played or Done;
-  A_3B02[Slot].Pos := FilePos(F_3A6E);
+  A_3B02[Slot].DataPos := FilePos(F_3A6E);
 end;
 
 function ScanSlots(Seg: Word): Boolean;
@@ -539,14 +543,14 @@ begin
   Any := False;
   Saved := FilePos(F_3A6E);
   for I := 0 to 7 do
-    if A_3B02[I].FlagC <> 0 then
+    if A_3B02[I].Active <> 0 then
     begin
       Any := True;
       Diff := Ticks;
-      Dec(Diff, A_3B02[I].StampD);
-      if Abs(Diff) > A_3B02[I].W6 then
+      Dec(Diff, A_3B02[I].Stamp);
+      if Abs(Diff) > A_3B02[I].Interval then
       begin
-        A_3B02[I].StampD := Ticks;
+        A_3B02[I].Stamp := Ticks;
         PlaySlot(I, Seg);
       end;
     end;
@@ -1422,7 +1426,7 @@ var
     ResumeMusic := False;
     StopMusic := False;
     for I := 0 to 7 do
-      A_3B02[I].FlagC := 0;
+      A_3B02[I].Active := 0;
     Hold := False;
     FadeNeeded := True;
     W_3AF6 := 0;
@@ -1612,7 +1616,7 @@ var
       else if Cmd = CmdAnimPlay then
       begin
         ReadBlock(F_3A6E, Slot, 1);
-        A_3B02[Slot].FlagC := 1;
+        A_3B02[Slot].Active := 1;
         Anim := True;
       end
       else if Cmd = CmdFont then

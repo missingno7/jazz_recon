@@ -8,69 +8,100 @@ unit U6_3CD7;
 interface
 
 type
+  { Animation: up to 19 frames (sprite number, $FF = none) with per-frame offsets, and an optional chained animation
+    Next drawn at (NextDX, NextDY) from this one; HotX/HotY is the point where shots and spawned objects leave the
+    sprite, FootOfs the distance from the animation origin to the actor's base (0 is loaded as 31). }
   AnimDef = record
-    SprX, SprY: ShortInt;
+    HotX, HotY: ShortInt;
     Next: Byte;
-    DX, DY: ShortInt;
-    Unk5: ShortInt;
+    NextDX, NextDY: ShortInt;
+    FootOfs: ShortInt;
     Count: Byte;
     Frames: array[0..18] of Byte;
     OffX: array[0..18] of ShortInt;
     OffY: array[0..18] of ShortInt;
   end;
   AnimArr = array[0..128] of AnimDef;
+  { One queued sprite: world position, frame number, mode: sub-pixel shift 0..3 (or an entry type $F0..$FF drawn by
+    its own routine) and attributes (bit 7 = drawn after the normal sprites, bits 0..6 = colour variant). }
   DrawRec = record
     PosX, PosY, SprNo: Integer;
-    Tag1, Tag2: Byte;
+    Mode, Attr: Byte;
   end;
+  { Screen area covered by one drawn sprite, kept per page to restore the background (0 BackOfs = unused). }
   SpanRec = record
-    B0, B1: Byte;
-    W2, W4: Integer;
-    W6, W8: Word;
+    SpanW, SpanH: Byte;
+    WorldX, WorldY: Integer;
+    BackOfs, VisOfs: Word;
   end;
   SinArr = array[0..1023] of Integer;
+  { Event template (32 bytes, one per event number in the level file); the first 32 bytes of ActRec are a copy of
+    it. Field names follow the editor's event fields where the role matches; Par16..Par1B are kind-dependent. }
   EventRec = record
-    E0: array[0..3] of Byte;
-    Kind: Byte;
-    Anim1, Anim2: Byte;
-    E7: array[7..9] of Byte;
-    Code: Byte;
-    E11: array[11..31] of Byte;
+    Difficulty, Shots, Tint, FxAnim: Byte;
+    IntelType: Byte;
+    WalkL, WalkR: Byte;
+    AnimFrame: Byte;
+    Facing, Hitpoints: ShortInt;
+    Modifier, Score: Byte;
+    FireType, FireSpeed, FireTimer: Byte;
+    MoveDelay, MoveTimer: Byte;
+    AnimSpeed, AnimTimer: Byte;
+    Unk13, Idx: Byte;
+    Sample: Byte;
+    Par16, Par17, Par18, Par19, Par1A, Par1B: Byte;
+    DeathSparkL, DeathSparkR: Byte;
+    FireL, FireR: Byte;
   end;
   Buf32K = array[0..$7FFF] of Byte;
+  { Short-lived effect (spark, debris, bubble) in one of 8 slots: position, velocity, animation (Anim 0 = slot free;
+    for Motion 1 the sprite number itself), current frame and the motion rule 0..4 used by UpdateFx. }
   FxRec = record
     X, Y: Integer;
-    B4, B5: ShortInt;
-    B6, B7, B8: Byte;
+    Vx, Vy: ShortInt;
+    Anim, Frame, Motion: Byte;
   end;
+  { Active actor (enemy, pickup, platform, boss): bytes 0..31 are the EventRec template it was started from, then
+    runtime state. IntelType selects the movement routine, Modifier the pickup effect (0 = enemy, 6 = platform,
+    8 = boss); FireTimer/MoveTimer/AnimTimer count up to FireSpeed/MoveDelay/AnimSpeed; Par16..Par1B are
+    kind-dependent parameters and working bytes (amplitude, speed, phase, path position, state). StartX/StartY
+    are the tile column/row, OrgX/OrgY the pixel origin and ActX/ActY the current position. }
   ActRec = record
-    B0, B1: Byte;
-    B2, B3: Byte;
-    B4, B5, B6, B7: Byte;
-    B8, B9: ShortInt;
-    BA, BB: Byte;
-    BC, B0D, BE, BF, B10, B11: Byte;
-    B12: Byte;
-    U13: Byte;
-    Idx, B15, B16, B17: Byte;
-    B18: Byte;
-    B19, B1A, B1B, B1C, B1D: Byte;
-    B1E, B1F: Byte;
-    B20, B21: Byte;
-    W22, W24: Word;
-    W26, W28: Integer;
+    Difficulty, Shots, Tint, FxAnim: Byte;
+    IntelType: Byte;
+    WalkL, WalkR: Byte;
+    AnimFrame: Byte;
+    Facing, Hitpoints: ShortInt;
+    Modifier, Score: Byte;
+    FireType, FireSpeed, FireTimer: Byte;
+    MoveDelay, MoveTimer: Byte;
+    AnimSpeed, AnimTimer: Byte;
+    Unk13, Idx: Byte;
+    Sample: Byte;
+    Par16, Par17, Par18, Par19, Par1A, Par1B: Byte;
+    DeathSparkL, DeathSparkR: Byte;
+    FireL, FireR: Byte;
+    StartX, StartY: Byte;
+    OrgX, OrgY: Word;
+    ActX, ActY: Integer;
   end;
+  { Shot in flight (16 slots; Spr = 0 is a free slot): position, velocity, a countdown (Timer), bounce count
+    (State, 0 = ordinary shot) and Tag = shot type in bits 0..4 plus class bits from ShotType.Mode. }
   ShotRec = record
     SX, SY: Integer;
     Vx, Vy: ShortInt;
-    Timer, State, Kind, Tag: Byte;
+    Timer, State, Spr, Tag: Byte;
   end;
+  { Weapon / enemy fire definition, 32 types: up to four shots per firing, each with sprite Spr[k] (0 = unused),
+    velocity VelX[k], VelY[k] and Mode[k] (class bits loaded as 0, $40, $80 or $C0; 4 = start an actor instead);
+    HitAnim/HitSfx are the spark animation and sound on impact, Pattern selects how the shots are spread
+    (2..3 falling debris, 4 moving with the shooter) and FireSfx is played when firing. }
   ShotType = record
-    B0, B1, B2, B3: Byte;
-    S4, S5, S6, S7: ShortInt;
-    S8, S9, SA, SB: ShortInt;
-    BC, BD, BE, BF: Byte;
-    B10, B11, B12, B13: Byte;
+    Spr: array[0..3] of Byte;
+    VelX: array[0..3] of ShortInt;
+    VelY: array[0..3] of ShortInt;
+    Mode: array[0..3] of Byte;
+    HitAnim, HitSfx, Pattern, FireSfx: Byte;
   end;
   TileMap = array[0..255] of array[0..63] of Word;
   TileFlags = array[0..255] of array[0..63] of Byte;
@@ -261,7 +292,7 @@ var
   ScrollCol: Word;
   ScrollY: Integer;
   StripPlaneNo: Word;
-  EventDefs: array[0..126] of array[0..31] of Byte;
+  EventDefs: array[0..126] of EventRec;
   ActorUsed: array[0..47] of Byte;
   ActorTab: array[0..47] of ActRec;
   ActorHitTimer: array[0..47] of Byte;

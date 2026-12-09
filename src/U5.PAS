@@ -10,9 +10,10 @@ type
   TrailRec = record
     TX, TY: Integer;
   end;
+  { Sparkle of the invincibility effect: wave table phase, remaining life (counts down from 15) and position. }
   SparkRec = record
-    B0, B1: Byte;
-    W2, W4: Word;
+    Phase, Life: Byte;
+    SpX, SpY: Word;
   end;
 const
   WaveTab: array[0..255] of ShortInt = (15, 17, 18, 19, 21, 22, 22, 23, 23, 23, 22, 22, 21, 19, 18, 17,
@@ -396,11 +397,11 @@ begin
   K := FrameParity * 128 + N;
   with SpanPages[K] do
     begin
-      if (W6 = 0) or (B0 <= 0) then Exit;
-      X := W4;
-      A := B0;
-      B := B1;
-      Ofs := W8 - Mul84[X - ScrollY];
+      if (BackOfs = 0) or (SpanW <= 0) then Exit;
+      X := WorldY;
+      A := SpanW;
+      B := SpanH;
+      Ofs := VisOfs - Mul84[X - ScrollY];
       if (ScrollY + $A7 < X) or (X + B < WaterLevel) then Exit;
       if (X < WaterLevel) and (X + B >= WaterLevel) then
       begin
@@ -453,12 +454,12 @@ begin
   K := Page * 128 + N;
   with SpanPages[K] do
   begin
-    Src := W6;
+    Src := BackOfs;
     if Src = 0 then Exit;
-    Wd := B0;
-    Ht := B1;
-    Dst := W8;
-    Y := W4;
+    Wd := SpanW;
+    Ht := SpanH;
+    Dst := VisOfs;
+    Y := WorldY;
     if Y < ScrollY then
     begin
       Skip := ScrollY - Y;
@@ -475,14 +476,14 @@ begin
     end
     else if ScrollY + $A7 < Y then
     begin
-      W6 := 0;
+      BackOfs := 0;
       Exit;
     end
     else if Y + Ht > ScrollY + $A7 then
       Ht := ScrollY + $A7 - Y;
     if (Ht <= 0) or (Wd <= 0) then
     begin
-      W6 := 0;
+      BackOfs := 0;
       Exit;
     end;
     Span := Mul84[Ht];
@@ -546,16 +547,16 @@ begin
   begin
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
-    if Tag1 >= $FD then
+    if Mode >= $FD then
     begin
-      if Tag1 = $FF then
+      if Mode = $FF then
       begin
         W := 8;
         H := $20;
       end
       else
       begin
-        SpanPages[K].W6 := 0;
+        SpanPages[K].BackOfs := 0;
         Exit;
       end;
     end
@@ -563,7 +564,7 @@ begin
     begin
       W := FrameWidth[SprNo];
       H := FrameHeight[SprNo];
-      if Tag1 > 0 then
+      if Mode > 0 then
         case Lo(FrameInfo[SprNo]) of
           1, 3: Inc(W);
         end;
@@ -571,7 +572,7 @@ begin
   end;
   if (Y >= $A7) or (X > ClipRight) or (X + W < 0) or (Y + H <= 0) then
   begin
-    SpanPages[K].W6 := 0;
+    SpanPages[K].BackOfs := 0;
     Exit;
   end;
   if X < 0 then
@@ -590,15 +591,15 @@ begin
   begin
     if (W <= 0) or (H <= 0) then
     begin
-      W6 := 0;
+      BackOfs := 0;
       Exit;
     end;
-    W8 := VisPageOfs + X + Mul84[Y];
-    W6 := PageBaseOfs + X + Mul84[Y];
-    B0 := W;
-    B1 := H;
-    W4 := Y + ScrollY;
-    W2 := X + ScrollCol;
+    VisOfs := VisPageOfs + X + Mul84[Y];
+    BackOfs := PageBaseOfs + X + Mul84[Y];
+    SpanW := W;
+    SpanH := H;
+    WorldY := Y + ScrollY;
+    WorldX := X + ScrollCol;
   end;
 end;
 
@@ -612,15 +613,15 @@ begin
   X := $46;
   with SpanPages[K] do
   begin
-    W8 := VisPageOfs + X + Mul84[Y];
-    W6 := PageBaseOfs + X + Mul84[Y];
+    VisOfs := VisPageOfs + X + Mul84[Y];
+    BackOfs := PageBaseOfs + X + Mul84[Y];
     if (ScrollX and 3) = 0 then
-      B0 := 3
+      SpanW := 3
     else
-      B0 := 4;
-    B1 := BossEnergy;
-    W4 := Y + ScrollY;
-    W2 := X + ScrollCol;
+      SpanW := 4;
+    SpanH := BossEnergy;
+    WorldY := Y + ScrollY;
+    WorldX := X + ScrollCol;
   end;
 end;
 
@@ -631,7 +632,7 @@ var
   Ofs: Word;
 begin
   K := FrameParity * 128 + DrawQueueLen;
-  Ofs := SpanPages[K].W8;
+  Ofs := SpanPages[K].VisOfs;
   if ActorHitTimer[BossActorNo] > 1 then
     Fill := 0
   else
@@ -717,12 +718,12 @@ begin
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
     Spr := SprNo;
-    if Tag1 = $FA then
+    if Mode = $FA then
       Fill := $2020
     else
       Fill := $3030;
   end;
-  SpanPages[FrameParity * 128 + N].W6 := 0;
+  SpanPages[FrameParity * 128 + N].BackOfs := 0;
   Ofs := VisPageOfs + X + Y * 84;
   if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $10 <= 0) then Exit;
   U := 0;
@@ -1551,17 +1552,17 @@ var
   Tx, Ty, PX1, PX2, PY1, PY2: Word;
 begin
   with DrawQueue[N] do
-    if (Tag1 >= $FD) or (FrameInfo[SprNo] = 3) then Exit;
+    if (Mode >= $FD) or (FrameInfo[SprNo] = 3) then Exit;
   Idx := FrameParity shl 7 + N;
   with SpanPages[Idx] do
   begin
-    if W6 = 0 then Exit;
-    X0 := W2;
-    Wm1 := B0 - 1;
-    Hm1 := B1 - 1;
+    if BackOfs = 0 then Exit;
+    X0 := WorldX;
+    Wm1 := SpanW - 1;
+    Hm1 := SpanH - 1;
     Xr := (X0 + Wm1 + 7) shr 3;
     if Xr > $FF then Xr := $FF;
-    Y0 := W4;
+    Y0 := WorldY;
     Yr := (Y0 + Hm1 + $1F) shr 5;
     if Yr > $3F then Yr := $3F;
   end;
@@ -1570,7 +1571,7 @@ begin
     begin
       Tile := LevelTiles^[Tx][Ty];
       TileIdx := Hi(Tile) and $7F;
-      Attr := EventDefs[TileIdx][4];
+      Attr := EventDefs[TileIdx].IntelType;
       if (Byte(TileIdx) in [$7B..$7D]) or (Byte(Attr) in [$25..$26, $28, $2D]) then
       begin
       asm
@@ -1642,10 +1643,10 @@ begin
         if TileIdx = $7B then
         begin
           if FrameParity <> 0 then
-            BlitTile7F(EventDefs[$7B][22], VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+            BlitTile7F(EventDefs[$7B].Par16, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
           else
-            BlitTile7F(EventDefs[$7B][23], VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+            BlitTile7F(EventDefs[$7B].Par17, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
         end
         else if Attr = $28 then
@@ -1682,8 +1683,8 @@ var
 begin
   with DrawQueue[N] do
   begin
-    if Tag1 >= $80 then
-      case Tag1 of
+    if Mode >= $80 then
+      case Mode of
         $FF:
           begin
             DrawEntryFF(N);
@@ -1714,14 +1715,14 @@ begin
             DrawDitherStrip(N);
             Exit;
           end;
-        $F0: SpanPages[FrameParity * 128 + N].W6 := 0;
+        $F0: SpanPages[FrameParity * 128 + N].BackOfs := 0;
         $80: Exit;
       end;
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
     Spr := SprNo;
-    Tag := Tag1;
-    Color := Tag2 and $7F;
+    Tag := Mode;
+    Color := Attr and $7F;
   end;
   if Spr > $124 then Exit;
   Wd := FrameWidth[Spr];
@@ -2505,7 +2506,7 @@ begin
         PosX := X;
         Inc(X, FrameWidth[Idx]);
         PosY := Row;
-        Tag1 := ScrollX and 3;
+        Mode := ScrollX and 3;
         Inc(DrawQueueLen);
       end;
   end;
@@ -2539,7 +2540,7 @@ begin
       SprNo := Idx;
       PosX := Col;
       PosY := Row;
-      Tag1 := ScrollX and 3;
+      Mode := ScrollX and 3;
     end;
     Inc(DrawQueueLen);
   end;
@@ -2728,79 +2729,79 @@ begin
   ShakeFrames := $A;
   I := 0;
   repeat
-    if (ActorUsed[I] <> 0) and (ActorTab[I].B9 > 0) then
+    if (ActorUsed[I] <> 0) and (ActorTab[I].Hitpoints > 0) then
       with ActorTab[I] do
       begin
         ActorHitTimer[I] := 4;
-        Dec(B9);
-        if B9 > 0 then Dec(B9);
-        if B9 = 0 then
+        Dec(Hitpoints);
+        if Hitpoints > 0 then Dec(Hitpoints);
+        if Hitpoints = 0 then
         begin
-          if (B4 = 7) and (B17 > 0) then
+          if (IntelType = 7) and (Par17 > 0) then
           begin
-            NewFx0(W26, W28, 1, 0, B19);
-            Dec(B17);
+            NewFx0(ActX, ActY, 1, 0, Par19);
+            Dec(Par17);
             ActorUsed[I] := 1;
-            B9 := EventDefs[Idx][9];
+            Hitpoints := EventDefs[Idx].Hitpoints;
           end
           else
           begin
-            if (BA = 0) or (B4 = $15) or (BA = 6) then
+            if (Modifier = 0) or (IntelType = $15) or (Modifier = 6) then
             begin
-              if (B8 < 0) and (B1C <> 0) then
-                SpawnSpark(W26, W28, B1C, 0)
-              else if (B8 >= 0) and (B1D <> 0) then
-                SpawnSpark(W26, W28, B1D, 0)
+              if (Facing < 0) and (DeathSparkL <> 0) then
+                SpawnSpark(ActX, ActY, DeathSparkL, 0)
+              else if (Facing >= 0) and (DeathSparkR <> 0) then
+                SpawnSpark(ActX, ActY, DeathSparkR, 0)
               else
-                SpawnSpark(W26, W28, DeathSparkAnim, 0);
-              if B4 <> $15 then Inc(EnemiesKilled);
-              Inc(PlayerScore, BB);
+                SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
+              if IntelType <> $15 then Inc(EnemiesKilled);
+              Inc(PlayerScore, Score);
               ActorUsed[I] := 0;
             end
             else
-              SpawnSpark(W26, W28, DeathSparkAnim, 0);
-            PlaySfxPan(B15, W26 - ScrollCol);
-            B9 := -99;
-            B7 := 0;
-            B12 := 0;
-            LevelTiles^[B20][B21] := LevelTiles^[B20][B21] and $80FF;
-            if B4 = $15 then
+              SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
+            PlaySfxPan(Sample, ActX - ScrollCol);
+            Hitpoints := -99;
+            AnimFrame := 0;
+            AnimTimer := 0;
+            LevelTiles^[StartX][StartY] := LevelTiles^[StartX][StartY] and $80FF;
+            if IntelType = $15 then
             begin
-              SavedBlockUsed[B1B] := 0;
-              LevelTiles^[B20][B21] := B16 + (LevelTiles^[B20][B21] and $FF00);
-              BlockPtrs[B1A] := SavedBlockPtr[B1B];
+              SavedBlockUsed[Par1B] := 0;
+              LevelTiles^[StartX][StartY] := Par16 + (LevelTiles^[StartX][StartY] and $FF00);
+              BlockPtrs[Par1A] := SavedBlockPtr[Par1B];
               with DrawQueue[DrawQueueLen] do
               begin
-                SprNo := B16;
-                PosX := W22;
-                PosY := W24;
-                Tag1 := $FC;
+                SprNo := Par16;
+                PosX := OrgX;
+                PosY := OrgY;
+                Mode := $FC;
               end;
               Inc(DrawQueueLen);
             end
-            else if (B4 = $18) and (B1B = 1) then
+            else if (IntelType = $18) and (Par1B = 1) then
             begin
-              B1B := 0;
+              Par1B := 0;
               ActorUsed[I] := 1;
-              B9 := 1;
+              Hitpoints := 1;
             end;
           end;
         end
-        else if (B4 = $15) and (B17 <> 0) then
+        else if (IntelType = $15) and (Par17 <> 0) then
         begin
-          BlockPtrs[B1B + $F0] := BlockPtrs[B17];
-          Move(BlockMask[B17], BlockMask[B1B + $F0], 8);
+          BlockPtrs[Par1B + $F0] := BlockPtrs[Par17];
+          Move(BlockMask[Par17], BlockMask[Par1B + $F0], 8);
           with DrawQueue[DrawQueueLen] do
           begin
-            SprNo := B17;
-            PosX := W22;
-            PosY := W24;
-            Tag1 := $FC;
+            SprNo := Par17;
+            PosX := OrgX;
+            PosY := OrgY;
+            Mode := $FC;
           end;
           Inc(DrawQueueLen);
         end
         else
-          SpawnSpark(W26, W28, DeathSparkAnim, 0);
+          SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
       end;
     Inc(I);
   until I > $2F;
@@ -2842,14 +2843,14 @@ var
 begin
   with A do
   begin
-    Inc(PlayerScore, BB);
-    PlaySfxPan(B15, W26 - ScrollCol);
-    if BA <= $29 then
+    Inc(PlayerScore, Score);
+    PlaySfxPan(Sample, ActX - ScrollCol);
+    if Modifier <= $29 then
     begin
       Flag := False;
       if (Weapon = 0) and (WeaponAmmo[1] = 0) and (WeaponAmmo[2] = 0) and (WeaponAmmo[3] = 0) and (WeaponAmmo[4] = 0) then
         Flag := True;
-      Cmd := BA;
+      Cmd := Modifier;
       asm
         mov bx,Cmd
         add bx,bx
@@ -2900,8 +2901,8 @@ begin
       end;
       L1:
         begin
-          InvincibleTime := B16 * 60;
-          InvincibleWarnSfx := B15;
+          InvincibleTime := Par16 * 60;
+          InvincibleWarnSfx := Sample;
         end;
         goto Done;
       L2:
@@ -2932,8 +2933,8 @@ begin
         begin
           CheckpointCamX := ScrollX;
           CheckpointCamY := ScrollY;
-          CheckpointX := W26 shl 2;
-          CheckpointY := W28 - $28;
+          CheckpointX := ActX shl 2;
+          CheckpointY := ActY - $28;
         end;
         goto Done;
       L11:
@@ -2955,8 +2956,8 @@ begin
           CheatFadeTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
           WarpTargetFound := True;
-          WarpTargetX := B16 shl 5;
-          WarpTargetY := B17 shl 5;
+          WarpTargetX := Par16 shl 5;
+          WarpTargetY := Par17 shl 5;
         end;
         goto Done;
       L14:
@@ -3033,16 +3034,16 @@ begin
             FadeToColor($F, 0, $3F, $3F);
             CheatFadeTimer := $A;
           end;
-          if SpeedBoostTime <> $FA00 then SpeedBoostTime := B16 * 60;
+          if SpeedBoostTime <> $FA00 then SpeedBoostTime := Par16 * 60;
         end;
         goto Done;
       L27:
-        CalcLevelStats(W28 - $64, W26 shl 2 - $94);
+        CalcLevelStats(ActY - $64, ActX shl 2 - $94);
         goto Done;
       L30:
         begin
           Inc(WeaponAmmo[5]);
-          DeathSparkAnim := B16;
+          DeathSparkAnim := Par16;
         end;
         goto Done;
       L33:
@@ -3053,15 +3054,15 @@ begin
         begin
           OrbitShield := $457;
           TrailPos := $1F;
-          W26 := W26 shl 2;
-          StepX := PlayerX - W26;
+          ActX := ActX shl 2;
+          StepX := PlayerX - ActX;
           AccX := 0;
-          StepY := PlayerY - W28;
+          StepY := PlayerY - ActY;
           AccY := 0;
           for I := 0 to $1F do
           begin
-            MemW[segscr[1]:$F000 + I * 4] := AccX div 64 + W26;
-            MemW[segscr[1]:$F002 + I * 4] := AccY div 64 + W28;
+            MemW[segscr[1]:$F000 + I * 4] := AccX div 64 + ActX;
+            MemW[segscr[1]:$F002 + I * 4] := AccY div 64 + ActY;
             Inc(AccX, StepX);
             Inc(AccY, StepY);
           end;
@@ -3099,8 +3100,8 @@ begin
         goto Done;
       L41:
         begin
-          NextLevel := B16;
-          NextPlanet := B17;
+          NextLevel := Par16;
+          NextPlanet := Par17;
           LevelResult := 5;
           LevelEndTimer := $3C;
           FillBytes(FadePal, $300, 0);
@@ -3130,15 +3131,15 @@ begin
   for I := 0 to 47 do
     if ActorUsed[I] <> 0 then
       with ActorTab[I] do
-        if BA = 6 then
+        if Modifier = 6 then
         begin
           if OnPlatform then Continue;
           PlatformActor := I;
-            with AnimDefs^[B5] do
+            with AnimDefs^[WalkL] do
             begin
-              X := OffX[B7] + W26;
-              Y := OffY[B7] + W28;
-              W := FrameWidth[Frames[B7]] - 2;
+              X := OffX[AnimFrame] + ActX;
+              Y := OffY[AnimFrame] + ActY;
+              W := FrameWidth[Frames[AnimFrame]] - 2;
             end;
             if (PlayerCol + 6 > X) and (X + W > PlayerCol) and (Y + 5 > PlayerY) and (PlayerY + $1E > Y) then
               OnPlatform := True
@@ -3157,75 +3158,75 @@ begin
         end
         else
         begin
-          if B9 < 0 then
+          if Hitpoints < 0 then
             Hit := True
-          else if B8 < 0 then
-            Hit := AnimHitsBox(B5, W26, W28, B7)
+          else if Facing < 0 then
+            Hit := AnimHitsBox(WalkL, ActX, ActY, AnimFrame)
           else
-            Hit := AnimHitsBox(B6, W26, W28, B7);
+            Hit := AnimHitsBox(WalkR, ActX, ActY, AnimFrame);
           if Hit then
           begin
-            if (InvincibleTime = 0) and ((I_E456 > 0) or (ShieldOneHit = $457)) and (B4 <> $15) and (BA = 0) then
+            if (InvincibleTime = 0) and ((I_E456 > 0) or (ShieldOneHit = $457)) and (IntelType <> $15) and (Modifier = 0) then
             begin
-              Dec(B9);
-              if (B9 = 0) and (BA <> 8) then
+              Dec(Hitpoints);
+              if (Hitpoints = 0) and (Modifier <> 8) then
               begin
                 ActorHitTimer[I] := 4;
-                Inc(PlayerScore, BB);
+                Inc(PlayerScore, Score);
                 ActorUsed[I] := 0;
                 Inc(EnemiesKilled);
-                B9 := -99;
-                B12 := 0;
-                LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
-                if B8 < 0 then
-                  B12 := B5
+                Hitpoints := -99;
+                AnimTimer := 0;
+                LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
+                if Facing < 0 then
+                  AnimTimer := WalkL
                 else
-                  B12 := B6;
-                B12 := AnimDefs^[B12].Frames[B7];
+                  AnimTimer := WalkR;
+                AnimTimer := AnimDefs^[AnimTimer].Frames[AnimFrame];
                 if HeroSpeedX = 0 then
-                  V := -B8
+                  V := -Facing
                 else if HeroSpeedX > 0 then
                   V := HeroSpeedX div 4 + 1
                 else
                   V := HeroSpeedX div 4 + (-1);
-                NewFx1(W26, W28, V, -1, B12);
+                NewFx1(ActX, ActY, V, -1, AnimTimer);
                 if I_E456 > 0 then
                   Dec(I_E456)
                 else if ShieldOneHit = $457 then
                   ShieldOneHit := 0;
-                B12 := 0;
-                B7 := 0;
-                PlaySfxPan(B15, W26 - ScrollCol);
+                AnimTimer := 0;
+                AnimFrame := 0;
+                PlaySfxPan(Sample, ActX - ScrollCol);
               end;
             end
-            else if (B9 > 0) and ((BA = 0) or (BA = 8)) then
+            else if (Hitpoints > 0) and ((Modifier = 0) or (Modifier = 8)) then
               Proc9_0056
-            else if B9 <= 0 then
-              case BA of
+            else if Hitpoints <= 0 then
+              case Modifier of
                 $0D:
                   begin
-                    Inc(PlayerScore, BB);
+                    Inc(PlayerScore, Score);
                     CheatFadeTimer := $0F;
                     FadeToColor($0F, 0, $3F, $3F);
                     WarpTargetFound := True;
-                    WarpTargetX := B16 shl 5;
-                    WarpTargetY := B17 shl 5;
+                    WarpTargetX := Par16 shl 5;
+                    WarpTargetY := Par17 shl 5;
                   end;
                 $1D:
                   begin
                     LookCounter := 0;
                     LookOffset := 0;
-                    B17 := 1;
-                    PlayerVy := ShortInt(EventDefs[Idx][8]);
+                    Par17 := 1;
+                    PlayerVy := EventDefs[Idx].Facing;
                     Dec(PlayerY, 4);
                     B_E1F0 := False;
                     B_E1F2 := False;
                     IdleTimer := 0;
-                    PlaySfx(B15);
-                    if B1B = 1 then
+                    PlaySfx(Sample);
+                    if Par1B = 1 then
                     begin
-                      LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
-                      B9 := -99;
+                      LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
+                      Hitpoints := -99;
                       ActorUsed[I] := 0;
                     end;
                   end;
@@ -3233,44 +3234,44 @@ begin
                   begin
                     LookCounter := 0;
                     LookOffset := 0;
-                    PlayerVy := ShortInt(EventDefs[Idx][8]);
+                    PlayerVy := EventDefs[Idx].Facing;
                     Dec(PlayerY, 4);
                     B_E1F0 := False;
                     B_E1F2 := False;
                     IdleTimer := 0;
-                    PlaySfx(B15);
+                    PlaySfx(Sample);
                   end;
                 7:
-                  if B9 < 0 then
+                  if Hitpoints < 0 then
                   begin
-                    LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
+                    LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                     ActorUsed[I] := 0;
                   end;
                 $1F:
                   if WaterBase < $7FF then
                   begin
-                    LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
-                    B9 := -99;
+                    LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
+                    Hitpoints := -99;
                     ActorUsed[I] := 0;
-                    if (B8 < 0) and (B1C <> 0) then
-                      SpawnSpark(W26, W28, B1C, 0)
-                    else if (B8 >= 0) and (B1D <> 0) then
-                      SpawnSpark(W26, W28, B1D, 0);
-                    PlaySfxPan(B15, W26 - ScrollCol);
-                    if B3 <> 0 then NewFx2(W26, W28, B3);
-                    WaterTarget := W28;
+                    if (Facing < 0) and (DeathSparkL <> 0) then
+                      SpawnSpark(ActX, ActY, DeathSparkL, 0)
+                    else if (Facing >= 0) and (DeathSparkR <> 0) then
+                      SpawnSpark(ActX, ActY, DeathSparkR, 0);
+                    PlaySfxPan(Sample, ActX - ScrollCol);
+                    if FxAnim <> 0 then NewFx2(ActX, ActY, FxAnim);
+                    WaterTarget := ActY;
                   end;
               else
-                if BA <> 8 then
+                if Modifier <> 8 then
                 begin
-                  LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
-                  B9 := -99;
+                  LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
+                  Hitpoints := -99;
                   ActorUsed[I] := 0;
-                  if (B8 < 0) and (B1C <> 0) then
-                    SpawnSpark(W26, W28, B1C, 0)
-                  else if (B8 >= 0) and (B1D <> 0) then
-                    SpawnSpark(W26, W28, B1D, 0);
-                  if B3 <> 0 then NewFx2(W26, W28, B3);
+                  if (Facing < 0) and (DeathSparkL <> 0) then
+                    SpawnSpark(ActX, ActY, DeathSparkL, 0)
+                  else if (Facing >= 0) and (DeathSparkR <> 0) then
+                    SpawnSpark(ActX, ActY, DeathSparkR, 0);
+                  if FxAnim <> 0 then NewFx2(ActX, ActY, FxAnim);
                   CollectPickup(ActorTab[I]);
                 end;
               end;
@@ -3526,17 +3527,17 @@ begin
   if (X < 0) or (X > $FF) or (Y < 0) or (Y > $3F) then Exit;
   Ev := Hi(LevelTiles^[X][Y]) and $7F;
   if (Ev = 0) or (Ev >= $7A) then Exit;
-  with EventRec(EventDefs[Ev]) do
+  with EventDefs[Ev] do
   begin
-    if (EventDefs[Ev][0] = 3) and (DifficultyLevel = 0) then
+    if (EventDefs[Ev].Difficulty = 3) and (DifficultyLevel = 0) then
       goto Spawn
-    else if (EventDefs[Ev][0] = 4) and (DifficultyLevel = 1) then
+    else if (EventDefs[Ev].Difficulty = 4) and (DifficultyLevel = 1) then
       goto Spawn
-    else if (DifficultyLevel < 2) and (EventDefs[Ev][0] = 5) then
+    else if (DifficultyLevel < 2) and (EventDefs[Ev].Difficulty = 5) then
       goto Spawn
-    else if EventDefs[Ev][0] > DifficultyLevel then Exit;
+    else if EventDefs[Ev].Difficulty > DifficultyLevel then Exit;
   Spawn:
-    if EventDefs[Ev][4] in [$19, $25..$26, $28, $2D] then Exit;
+    if EventDefs[Ev].IntelType in [$19, $25..$26, $28, $2D] then Exit;
   end;
   if EventSpawned^[X][Y] <> 0 then Exit;
   I := -1;
@@ -3549,7 +3550,7 @@ begin
   ActorUsed[I] := 1;
   MoveBytes(EventDefs[Ev], ActorTab[I], 32);
   with ActorTab[I] do
-    if B4 = $15 then
+    if IntelType = $15 then
     begin
       I := -1;
       repeat
@@ -3562,40 +3563,40 @@ begin
         Exit;
       end;
       SavedBlockUsed[I] := 1;
-      B1A := LevelTiles^[X][Y] and $FF;
-      SavedBlockPtr[I] := BlockPtrs[B1A];
-      BlockPtrs[I + $F0] := BlockPtrs[B1A];
+      Par1A := LevelTiles^[X][Y] and $FF;
+      SavedBlockPtr[I] := BlockPtrs[Par1A];
+      BlockPtrs[I + $F0] := BlockPtrs[Par1A];
       LevelTiles^[X][Y] := (I + $F0) + (LevelTiles^[X][Y] and $FF00);
-      MoveBytes(BlockMask[B1A], BlockMask[I + $F0], 8);
-      W22 := X shl 3;
-      W24 := Y shl 5;
-      W26 := W22;
-      W28 := W24;
-      B20 := X;
-      B21 := Y;
-      B1B := I;
+      MoveBytes(BlockMask[Par1A], BlockMask[I + $F0], 8);
+      OrgX := X shl 3;
+      OrgY := Y shl 5;
+      ActX := OrgX;
+      ActY := OrgY;
+      StartX := X;
+      StartY := Y;
+      Par1B := I;
     end
-    else if B4 = $1C then
+    else if IntelType = $1C then
     begin
-      W26 := X shl 3;
-      W28 := Y shl 5 + $20 - AnimDefs^[B5].Unk5;
-      B20 := X;
-      B21 := Y;
-      W22 := X shl 3;
-      W24 := Y shl 5;
+      ActX := X shl 3;
+      ActY := Y shl 5 + $20 - AnimDefs^[WalkL].FootOfs;
+      StartX := X;
+      StartY := Y;
+      OrgX := X shl 3;
+      OrgY := Y shl 5;
       StartBridge(I);
     end
     else
     begin
       PlatformActor := I;
-      B7 := Random(31);
-      I := AnimDefs^[B5].Frames[B7 mod AnimDefs^[B5].Count];
-      W22 := X shl 3;
-      W24 := Y shl 5;
-      W26 := W22;
-      W28 := W24 + $20 - AnimDefs^[B5].Unk5;
-      B20 := X;
-      B21 := Y;
+      AnimFrame := Random(31);
+      I := AnimDefs^[WalkL].Frames[AnimFrame mod AnimDefs^[WalkL].Count];
+      OrgX := X shl 3;
+      OrgY := Y shl 5;
+      ActX := OrgX;
+      ActY := OrgY + $20 - AnimDefs^[WalkL].FootOfs;
+      StartX := X;
+      StartY := Y;
     end;
 end;
 
@@ -3669,25 +3670,25 @@ begin
     if HurtTimer = 0 then
       with SparkTab[SparkHead] do
       begin
-        B1 := $F;
-        W2 := PlayerCol;
-        W4 := PlayerY;
-        B0 := SparkHead * $43;
+        Life := $F;
+        SpX := PlayerCol;
+        SpY := PlayerY;
+        Phase := SparkHead * $43;
       end;
     N := $FF;
     for I := 0 to N do
       with SparkTab[I] do
-        if B1 > 0 then
+        if Life > 0 then
         begin
-          Dec(B1);
-          B0 := (B0 + 1) and $FF;
+          Dec(Life);
+          Phase := (Phase + 1) and $FF;
           if DrawQueueLen < $7F then
             with DrawQueue[DrawQueueLen] do
             begin
-              SprNo := SparkFirstFrame + B1 shr 2;
-              PosX := FrameOffX[SprNo] + (W2 + BobTab[B0]);
-              PosY := FrameOffY[SprNo] + (W4 + WaveTab[B0]);
-              Tag1 := (PhaseTab[B0] + PlayerX) and 3;
+              SprNo := SparkFirstFrame + Life shr 2;
+              PosX := FrameOffX[SprNo] + (SpX + BobTab[Phase]);
+              PosY := FrameOffY[SprNo] + (SpY + WaveTab[Phase]);
+              Mode := (PhaseTab[Phase] + PlayerX) and 3;
               Inc(DrawQueueLen);
             end
           else
@@ -4006,7 +4007,7 @@ begin
       SprNo := B_E42A + (ScrollX and 3);
       PosX := ScrollCol + $40;
       PosY := ScrollY + $14;
-      Tag1 := $FF;
+      Mode := $FF;
       Inc(DrawQueueLen);
     end;
   UpdateSparkles;
@@ -4066,7 +4067,7 @@ begin
     if BossEnergy > 0 then BuildFixedElementSpan(DrawQueueLen + 1);
     N := 0;
     for I := 0 to SpritePassLast do
-      if DrawQueue[I].Tag2 and $80 = 0 then
+      if DrawQueue[I].Attr and $80 = 0 then
         DrawEntry(I)
       else
       begin
@@ -4078,7 +4079,7 @@ begin
     SetWriteMode1;
     if (Test8086 <> 2) or (DetailLevel <> 0) then
       for I := 0 to SpritePassLast do
-        if DrawQueue[I].Tag2 and $80 = 0 then DrawSpanTiles(I);
+        if DrawQueue[I].Attr and $80 = 0 then DrawSpanTiles(I);
     if OverlayDrawn then
     begin
       SetWriteMode0;
@@ -4118,37 +4119,37 @@ begin
       InTile7A := True;
     end;
   HeroEvent := Hi(LevelTiles^[(PlayerCol + 3) shr 3, (PlayerY + $13) shr 5]) and $7F;
-  with EventRec(EventDefs[HeroEvent]) do
-    if (not FeetFree and (Code = $1C)) or (Code = $20) or (Kind = $25) or (Kind = $26) then
+  with EventDefs[HeroEvent] do
+    if (not FeetFree and (Modifier = $1C)) or (Modifier = $20) or (IntelType = $25) or (IntelType = $26) then
     begin
       IdleTimer := 0;
       if not InWind then
       begin
         WindSfxFrame := GameTick;
         if FacingRight then
-          PlaySfxPan(EventDefs[HeroEvent][$15], $14)
+          PlaySfxPan(EventDefs[HeroEvent].Sample, $14)
         else
-          PlaySfxPan(EventDefs[HeroEvent][$15], $3C);
+          PlaySfxPan(EventDefs[HeroEvent].Sample, $3C);
         InWind := True;
       end
       else if (GameTick and $1F) = (WindSfxFrame and $1F) then
       begin
         if FacingRight then
-          PlaySfxPan(EventDefs[HeroEvent][$15], $14)
+          PlaySfxPan(EventDefs[HeroEvent].Sample, $14)
         else
-          PlaySfxPan(EventDefs[HeroEvent][$15], $3C);
+          PlaySfxPan(EventDefs[HeroEvent].Sample, $3C);
       end;
-      WindX := ShortInt(E7[8]);
-      if E11[$17] = 1 then
-        WindY := -E11[$16]
+      WindX := Facing;
+      if Par17 = 1 then
+        WindY := -Par16
       else
-        WindY := E11[$16];
-      if ((Kind = $25) or (Kind = $26)) and (WindX = 0) then
+        WindY := Par16;
+      if ((IntelType = $25) or (IntelType = $26)) and (WindX = 0) then
       begin
         PlayerX := (PlayerX + $10) and $FFE0;
         PlayerCol := PlayerX shr 2;
       end;
-      WindSnap := E11[$18];
+      WindSnap := Par18;
     end
     else
     begin
@@ -5102,9 +5103,9 @@ begin
       begin
         OrbitShotFrame := GameTick;
         if FacingRight then
-          with AnimDefs^[B_E473] do FireShot(SprX + ExtraShotX, SprY + ExtraShotY, 1, B_E252, 1)
+          with AnimDefs^[B_E473] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, 1, B_E252, 1)
         else
-          with AnimDefs^[B_E472] do FireShot(SprX + ExtraShotX, SprY + ExtraShotY, -1, B_E252, 1);
+          with AnimDefs^[B_E472] do FireShot(HotX + ExtraShotX, HotY + ExtraShotY, -1, B_E252, 1);
       end;
       if ((Keys[KeyCfg[4]] <> 0) or FirePressed) and (DeathTimer = 0) then
       begin
@@ -5143,14 +5144,14 @@ begin
           else if Crouching and (HeroSpeedX = 0) then
           begin
             if FacingRight then
-              with AnimDefs^[HeroAnimTab[9]] do FireShot(SprX + PlayerCol, SprY + PlayerY, 1, Shot, 1)
+              with AnimDefs^[HeroAnimTab[9]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
             else
-              with AnimDefs^[HeroAnimTab[8]] do FireShot(SprX + PlayerCol, SprY + PlayerY, -1, Shot, 1);
+              with AnimDefs^[HeroAnimTab[8]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
           end
           else if FacingRight then
-            with AnimDefs^[HeroAnimTab[7]] do FireShot(SprX + PlayerCol, SprY + PlayerY, 1, Shot, 1)
+            with AnimDefs^[HeroAnimTab[7]] do FireShot(HotX + PlayerCol, HotY + PlayerY, 1, Shot, 1)
           else
-            with AnimDefs^[HeroAnimTab[6]] do FireShot(SprX + PlayerCol, SprY + PlayerY, -1, Shot, 1);
+            with AnimDefs^[HeroAnimTab[6]] do FireShot(HotX + PlayerCol, HotY + PlayerY, -1, Shot, 1);
         end;
       end
       else

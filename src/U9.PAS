@@ -124,14 +124,14 @@ begin
       begin
         Idx := I;
         PlatformActor := I;
-        B7 := 0;
-        B8 := Dir;
-        W22 := PX;
-        W24 := PY;
-        W26 := W22;
-        W28 := W24 + $20 - AnimDefs^[B5].Unk5;
-        B20 := PX shr 3;
-        B21 := PY shr 5;
+        AnimFrame := 0;
+        Facing := Dir;
+        OrgX := PX;
+        OrgY := PY;
+        ActX := OrgX;
+        ActY := OrgY + $20 - AnimDefs^[WalkL].FootOfs;
+        StartX := PX shr 3;
+        StartY := PY shr 5;
       end;
     end;
   end;
@@ -142,14 +142,14 @@ begin
   LoopIdx := 0;
   repeat
     with FxSlots[LoopIdx] do
-      if B6 = 0 then
+      if Anim = 0 then
       begin
         X := PX;
         Y := PY;
-        B5 := 0;
-        B6 := Life;
-        B8 := 2;
-        B7 := 0;
+        Vy := 0;
+        Anim := Life;
+        Motion := 2;
+        Frame := 0;
         Exit;
       end;
     Inc(LoopIdx);
@@ -161,15 +161,15 @@ begin
   LoopIdx := 0;
   repeat
     with FxSlots[LoopIdx] do
-      if B6 = 0 then
+      if Anim = 0 then
       begin
         X := PX;
         Y := PY;
-        B4 := P4;
-        B5 := P5;
-        B6 := P6;
-        B8 := 1;
-        B7 := 0;
+        Vx := P4;
+        Vy := P5;
+        Anim := P6;
+        Motion := 1;
+        Frame := 0;
         Exit;
       end;
     Inc(LoopIdx);
@@ -181,15 +181,15 @@ begin
   LoopIdx := 0;
   repeat
     with FxSlots[LoopIdx] do
-      if B6 = 0 then
+      if Anim = 0 then
       begin
         X := PX;
         Y := PY;
-        B4 := P4;
-        B5 := P5;
-        B6 := P6 and $7F;
-        B8 := 4;
-        B7 := 0;
+        Vx := P4;
+        Vy := P5;
+        Anim := P6 and $7F;
+        Motion := 4;
+        Frame := 0;
         Exit;
       end;
     Inc(LoopIdx);
@@ -201,15 +201,15 @@ begin
   LoopIdx := 0;
   repeat
     with FxSlots[LoopIdx] do
-      if B6 = 0 then
+      if Anim = 0 then
       begin
         X := PX;
         Y := PY;
-        B4 := P4;
-        B5 := P5;
-        B6 := P6 and $7F;
-        B8 := 0;
-        B7 := 0;
+        Vx := P4;
+        Vy := P5;
+        Anim := P6 and $7F;
+        Motion := 0;
+        Frame := 0;
         Exit;
       end;
     Inc(LoopIdx);
@@ -221,15 +221,15 @@ begin
   LoopIdx := 0;
   repeat
     with FxSlots[LoopIdx] do
-      if B6 = 0 then
+      if Anim = 0 then
       begin
         X := PX;
         Y := PY;
-        B4 := P4;
-        B5 := P5;
-        B6 := P6 and $7F;
-        B8 := 3;
-        B7 := 0;
+        Vx := P4;
+        Vy := P5;
+        Anim := P6 and $7F;
+        Motion := 3;
+        Frame := 0;
         Exit;
       end;
     Inc(LoopIdx);
@@ -245,34 +245,34 @@ begin
   begin
     for I := 0 to 7 do
       with FxSlots[I] do
-        if B6 <> 0 then
-          case B8 of
+        if Anim <> 0 then
+          case Motion of
             0:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 6 then Inc(B5, GravityTick);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 6 then Inc(Vy, GravityTick);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
-                  QueueAnim(B6, X, Y, B7, 0, $80);
-                  Inc(B7);
-                  if AnimDefs^[B6].Count <= B7 then B6 := 0;
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  Inc(Frame);
+                  if AnimDefs^[Anim].Count <= Frame then Anim := 0;
                 end;
               end;
             1:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 6 then Inc(B5);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 6 then Inc(Vy);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
                   with DrawQueue[DrawQueueLen] do
                   begin
-                    SprNo := B6;
+                    SprNo := Anim;
                     PosX := X;
                     PosY := Y;
                   end;
@@ -281,94 +281,94 @@ begin
               end;
             2:
               begin
-                Dec(Y, B5);
-                if B5 < 6 then Inc(B5, GravityTick);
+                Dec(Y, Vy);
+                if Vy < 6 then Inc(Vy, GravityTick);
                 if Y + $A < ScrollY then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
-                  QueueAnim(B6, X, Y, B7, 0, $80);
-                  Inc(B7);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  Inc(Frame);
                 end;
               end;
             3:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 4 then Inc(B5, GravityTick);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 4 then Inc(Vy, GravityTick);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
-                  QueueAnim(B6, X, Y, B7, 0, $80);
-                  Inc(B7);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  Inc(Frame);
                 end;
               end;
             4:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 6 then Inc(B5);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 6 then Inc(Vy);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
-                  QueueAnim(B6, X, Y, B7, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
               end;
           end;
   end
   else
     for I := 0 to 7 do
       with FxSlots[I] do
-        if B6 <> 0 then
-          case B8 of
+        if Anim <> 0 then
+          case Motion of
             0:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 6 then Inc(B5, GravityTick);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 6 then Inc(Vy, GravityTick);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
-                  QueueAnim(B6, X, Y, B7, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
               end;
             1:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
-                if B5 < 6 then Inc(B5);
+                Inc(X, Vx);
+                Inc(Y, Vy);
+                if Vy < 6 then Inc(Vy);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
                   with DrawQueue[DrawQueueLen] do
                   begin
-                    SprNo := B6;
+                    SprNo := Anim;
                     PosX := X;
                     PosY := Y;
-                    Tag2 := $80;
+                    Attr := $80;
                   end;
                   Inc(DrawQueueLen);
                 end;
               end;
             2:
               begin
-                Dec(Y, B5);
-                if B5 < 6 then Inc(B5, GravityTick);
+                Dec(Y, Vy);
+                if Vy < 6 then Inc(Vy, GravityTick);
                 if Y + $A < ScrollY then
-                  B6 := 0
+                  Anim := 0
                 else
-                  QueueAnim(B6, X, Y, B7, 0, $80);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
               end;
             3:
               begin
-                Inc(X, B4);
-                Inc(Y, B5);
+                Inc(X, Vx);
+                Inc(Y, Vy);
                 if ScrollY + $A7 < Y then
-                  B6 := 0
+                  Anim := 0
                 else
                 begin
-                  QueueAnim(B6, X, Y, B7, 0, $80);
-                  Inc(B7);
+                  QueueAnim(Anim, X, Y, Frame, 0, $80);
+                  Inc(Frame);
                 end;
               end;
           end;
@@ -430,7 +430,7 @@ var
   begin
     Slot := 0;
     repeat
-      if ShotTab[Slot].Kind = 0 then Exit;
+      if ShotTab[Slot].Spr = 0 then Exit;
       Inc(Slot);
     until Slot > 15;
     Slot := $FF;
@@ -450,14 +450,14 @@ begin
   end
   else
   begin
-    if (ShotTypes[D].B12 <> 0) or (C = 0) then Flag := 0 else Flag := $80;
+    if (ShotTypes[D].Pattern <> 0) or (C = 0) then Flag := 0 else Flag := $80;
     C := Flag and C;
-    Mul := ShotTypes[D].S4;
-    Divr := ShotTypes[D].S8;
+    Mul := ShotTypes[D].VelX[0];
+    Divr := ShotTypes[D].VelY[0];
     Off1 := Dy * Mul div Divr;
     if not E then
-      if ShotTypes[D].B0 <> 0 then
-        if ShotTypes[D].S4 and Flag = C then
+      if ShotTypes[D].Spr[0] <> 0 then
+        if ShotTypes[D].VelX[0] and Flag = C then
         begin
           FindFreeShot;
           if (Slot <> $FF) and (A + Off1 > PlayerCol) and (A + Off1 < PlayerCol + 10) then
@@ -465,18 +465,18 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B0;
+              Spr := ShotTypes[D].Spr[0];
               Vx := Mul;
               Vy := Divr;
-              Tag := ShotTypes[D].BC + D;
+              Tag := ShotTypes[D].Mode[0] + D;
             end;
         end;
-    Mul := ShotTypes[D].S5;
-    Divr := ShotTypes[D].S9;
+    Mul := ShotTypes[D].VelX[1];
+    Divr := ShotTypes[D].VelY[1];
     Off2 := Dy * Mul div Divr;
     if not E then
-      if ShotTypes[D].B1 <> 0 then
-        if ShotTypes[D].S5 and Flag = C then
+      if ShotTypes[D].Spr[1] <> 0 then
+        if ShotTypes[D].VelX[1] and Flag = C then
         begin
           FindFreeShot;
           if (Slot <> $FF) and (A + Off2 > PlayerCol) and (A + Off2 < PlayerCol + 10) then
@@ -484,10 +484,10 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B1;
-              Vx := ShotTypes[D].S5;
-              Vy := ShotTypes[D].S9;
-              Tag := ShotTypes[D].BD + D;
+              Spr := ShotTypes[D].Spr[1];
+              Vx := ShotTypes[D].VelX[1];
+              Vy := ShotTypes[D].VelY[1];
+              Tag := ShotTypes[D].Mode[1] + D;
             end;
         end;
     Off1 := (A + Off1 - (PlayerCol + 4)) div 2;
@@ -508,7 +508,7 @@ var
   begin
     Slot := 0;
     repeat
-      if ShotTab[Slot].Kind = 0 then Exit;
+      if ShotTab[Slot].Spr = 0 then Exit;
       Inc(Slot);
     until Slot > 15;
     Slot := $FF;
@@ -516,8 +516,8 @@ var
 
 begin
   Code := (E shl 5) + D;
-  if (ShotTypes[D].B12 <> 0) or (C = 0) then Flag := 0 else Flag := $80;
-  case ShotTypes[D].B12 of
+  if (ShotTypes[D].Pattern <> 0) or (C = 0) then Flag := 0 else Flag := $80;
+  case ShotTypes[D].Pattern of
   2..3:
   begin
     FindFreeShot;
@@ -527,15 +527,15 @@ begin
         SX := A;
         SY := B;
         case Random(4) of
-          0: Kind := ShotTypes[D].B1;
-          1: Kind := ShotTypes[D].B2;
-          2: Kind := ShotTypes[D].B3;
+          0: Spr := ShotTypes[D].Spr[1];
+          1: Spr := ShotTypes[D].Spr[2];
+          2: Spr := ShotTypes[D].Spr[3];
         else
-          Kind := ShotTypes[D].B0;
+          Spr := ShotTypes[D].Spr[0];
         end;
-        Dec(SX, FrameWidth[Kind] shr 1);
-        if ShotTypes[D].B12 = 3 then Vx := 0 else Vx := C;
-        Vy := -1 - Random(Abs(ShotTypes[D].S8));
+        Dec(SX, FrameWidth[Spr] shr 1);
+        if ShotTypes[D].Pattern = 3 then Vx := 0 else Vx := C;
+        Vy := -1 - Random(Abs(ShotTypes[D].VelY[0]));
         Tag := Code + $40;
         Timer := 0;
         State := 0;
@@ -543,7 +543,7 @@ begin
   end
   else
   begin
-    if ShotTypes[D].B12 = 4 then
+    if ShotTypes[D].Pattern = 4 then
     begin
       Flag := $80;
       Moving := 1;
@@ -551,10 +551,10 @@ begin
     else
       Moving := 0;
     C := Flag and C;
-    if ShotTypes[D].B0 <> 0 then
-      if (ShotTypes[D].S4 = 0) or (ShotTypes[D].S4 and Flag = C) then
-        if ShotTypes[D].BC = 4 then
-          SpawnActor(ShotTypes[D].B0, A, B, C)
+    if ShotTypes[D].Spr[0] <> 0 then
+      if (ShotTypes[D].VelX[0] = 0) or (ShotTypes[D].VelX[0] and Flag = C) then
+        if ShotTypes[D].Mode[0] = 4 then
+          SpawnActor(ShotTypes[D].Spr[0], A, B, C)
         else
         begin
           FindFreeShot;
@@ -563,21 +563,21 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B0;
-              Dec(SY, FrameHeight[Kind] shr 1);
-              Vx := ShotTypes[D].S4;
-              if Vx < 0 then Dec(SX, FrameWidth[Kind]);
-              Tag := ShotTypes[D].BC + Code;
-              Vy := ShotTypes[D].S8;
+              Spr := ShotTypes[D].Spr[0];
+              Dec(SY, FrameHeight[Spr] shr 1);
+              Vx := ShotTypes[D].VelX[0];
+              if Vx < 0 then Dec(SX, FrameWidth[Spr]);
+              Tag := ShotTypes[D].Mode[0] + Code;
+              Vy := ShotTypes[D].VelY[0];
               Timer := 0;
               State := Moving;
               if State <> 0 then Inc(Vx, HeroSpeedX div 4);
             end;
         end;
-    if ShotTypes[D].B1 <> 0 then
-      if (ShotTypes[D].S5 = 0) or (ShotTypes[D].S5 and Flag = C) then
-        if ShotTypes[D].BD = 4 then
-          SpawnActor(ShotTypes[D].B1, A, B, C)
+    if ShotTypes[D].Spr[1] <> 0 then
+      if (ShotTypes[D].VelX[1] = 0) or (ShotTypes[D].VelX[1] and Flag = C) then
+        if ShotTypes[D].Mode[1] = 4 then
+          SpawnActor(ShotTypes[D].Spr[1], A, B, C)
         else
         begin
           FindFreeShot;
@@ -586,21 +586,21 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B1;
-              Dec(SY, FrameHeight[Kind] shr 1);
-              Vx := ShotTypes[D].S5;
-              if Vx < 0 then Dec(SX, FrameWidth[Kind]);
-              Vy := ShotTypes[D].S9;
-              Tag := ShotTypes[D].BD + Code;
+              Spr := ShotTypes[D].Spr[1];
+              Dec(SY, FrameHeight[Spr] shr 1);
+              Vx := ShotTypes[D].VelX[1];
+              if Vx < 0 then Dec(SX, FrameWidth[Spr]);
+              Vy := ShotTypes[D].VelY[1];
+              Tag := ShotTypes[D].Mode[1] + Code;
               Timer := 0;
               State := Moving;
               if State <> 0 then Inc(Vx, HeroSpeedX div 4);
             end;
         end;
-    if ShotTypes[D].B2 <> 0 then
-      if (ShotTypes[D].S6 = 0) or (ShotTypes[D].S6 and Flag = C) then
-        if ShotTypes[D].BE = 4 then
-          SpawnActor(ShotTypes[D].B2, A, B, C)
+    if ShotTypes[D].Spr[2] <> 0 then
+      if (ShotTypes[D].VelX[2] = 0) or (ShotTypes[D].VelX[2] and Flag = C) then
+        if ShotTypes[D].Mode[2] = 4 then
+          SpawnActor(ShotTypes[D].Spr[2], A, B, C)
         else
         begin
           FindFreeShot;
@@ -609,21 +609,21 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B2;
-              Dec(SY, FrameHeight[Kind] shr 1);
-              Vx := ShotTypes[D].S6;
-              if Vx < 0 then Dec(SX, FrameWidth[Kind]);
-              Vy := ShotTypes[D].SA;
-              Tag := ShotTypes[D].BE + Code;
+              Spr := ShotTypes[D].Spr[2];
+              Dec(SY, FrameHeight[Spr] shr 1);
+              Vx := ShotTypes[D].VelX[2];
+              if Vx < 0 then Dec(SX, FrameWidth[Spr]);
+              Vy := ShotTypes[D].VelY[2];
+              Tag := ShotTypes[D].Mode[2] + Code;
               Timer := 0;
               State := Moving;
               if State <> 0 then Inc(Vx, HeroSpeedX div 4);
             end;
         end;
-    if ShotTypes[D].B3 <> 0 then
-      if (ShotTypes[D].S7 = 0) or (ShotTypes[D].S7 and Flag = C) then
-        if ShotTypes[D].BF = 4 then
-          SpawnActor(ShotTypes[D].B3, A, B, C)
+    if ShotTypes[D].Spr[3] <> 0 then
+      if (ShotTypes[D].VelX[3] = 0) or (ShotTypes[D].VelX[3] and Flag = C) then
+        if ShotTypes[D].Mode[3] = 4 then
+          SpawnActor(ShotTypes[D].Spr[3], A, B, C)
         else
         begin
           FindFreeShot;
@@ -632,21 +632,21 @@ begin
             begin
               SX := A;
               SY := B;
-              Kind := ShotTypes[D].B3;
-              Dec(SY, FrameHeight[Kind] shr 1);
-              Vx := ShotTypes[D].S7;
-              if Vx < 0 then Dec(SX, FrameWidth[Kind]);
-              Vy := ShotTypes[D].SB;
-              Tag := ShotTypes[D].BF + Code;
+              Spr := ShotTypes[D].Spr[3];
+              Dec(SY, FrameHeight[Spr] shr 1);
+              Vx := ShotTypes[D].VelX[3];
+              if Vx < 0 then Dec(SX, FrameWidth[Spr]);
+              Vy := ShotTypes[D].VelY[3];
+              Tag := ShotTypes[D].Mode[3] + Code;
               Timer := 0;
               State := Moving;
               if State <> 0 then Inc(Vx, HeroSpeedX div 4);
             end;
         end;
     if C >= 0 then
-      PlaySfxPan(ShotTypes[D].B13, $14)
+      PlaySfxPan(ShotTypes[D].FireSfx, $14)
     else
-      PlaySfxPan(ShotTypes[D].B13, $14);
+      PlaySfxPan(ShotTypes[D].FireSfx, $14);
   end;
   end;
 end;
@@ -678,11 +678,11 @@ begin
   end;
   for I := 0 to 15 do
     with ShotTab[I] do
-      if Kind > 0 then
+      if Spr > 0 then
       begin
         with DrawQueue[DrawQueueLen] do
         begin
-          SprNo := Kind;
+          SprNo := Spr;
           PosX := SX;
           PosY := SY;
         end;
@@ -692,11 +692,11 @@ begin
         begin
           if Timer <= 0 then
           begin
-            V := AnimDefs^[ShotTypes[Tag and $1F].B10].Frames[0];
+            V := AnimDefs^[ShotTypes[Tag and $1F].HitAnim].Frames[0];
             if V > 0 then
               if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, V, SX, SY) then Proc9_0056;
-            SpawnSpark(SX + FrameWidth[Kind] shr 1, SY + FrameHeight[Kind] shr 1, ShotTypes[Tag and $1F].B10, 0);
-            PlaySfxPan(ShotTypes[Tag and $1F].B11, SX - ScrollCol);
+            SpawnSpark(SX + FrameWidth[Spr] shr 1, SY + FrameHeight[Spr] shr 1, ShotTypes[Tag and $1F].HitAnim, 0);
+            PlaySfxPan(ShotTypes[Tag and $1F].HitSfx, SX - ScrollCol);
           end
           else
           begin
@@ -705,9 +705,9 @@ begin
               Dec(Timer);
               if (Vy > 0) and (Vy < 7) and (Tag and $40 = $40) then Inc(Vy);
             end;
-            if not CellFree(SX + FrameWidth[Kind] shr 1, SY + FrameHeight[Kind] shr 1) then Vy := 0;
+            if not CellFree(SX + FrameWidth[Spr] shr 1, SY + FrameHeight[Spr] shr 1) then Vy := 0;
             if Vy > 3 then
-              if not CellFree(SX + FrameWidth[Kind] shr 1, SY + 4 + FrameHeight[Kind] shr 1) then
+              if not CellFree(SX + FrameWidth[Spr] shr 1, SY + 4 + FrameHeight[Spr] shr 1) then
               begin
                 Vy := 0;
                 Inc(SY, 4);
@@ -720,106 +720,106 @@ begin
         begin
           J := 0;
           if (SY + $20 < ScrollY) or (ScrollY + $A7 < SY) or (SX + 0 < ScrollCol) { literal 0 kept }
-            or (SX > ScrollCol + $50 - FrameWidth[Kind]) then
-            Kind := 0;
+            or (SX > ScrollCol + $50 - FrameWidth[Spr]) then
+            Spr := 0;
           repeat
-            if (ActorUsed[J] <> 0) and (ActorTab[J].B9 > 0) then
+            if (ActorUsed[J] <> 0) and (ActorTab[J].Hitpoints > 0) then
               with ActorTab[J] do
               begin
                 if V > 0 then
                 begin
-                  if B8 < 0 then
-                    Hit := AnimHitsRectB(B5, W26, W28, B7, V, SX, SY)
+                  if Facing < 0 then
+                    Hit := AnimHitsRectB(WalkL, ActX, ActY, AnimFrame, V, SX, SY)
                   else
-                    Hit := AnimHitsRectB(B6, W26, W28, B7, V, SX, SY);
+                    Hit := AnimHitsRectB(WalkR, ActX, ActY, AnimFrame, V, SX, SY);
                 end
-                else if B8 < 0 then
-                  Hit := AnimHitsRectB(B5, W26, W28, B7, Kind, SX, SY)
+                else if Facing < 0 then
+                  Hit := AnimHitsRectB(WalkL, ActX, ActY, AnimFrame, Spr, SX, SY)
                 else
-                  Hit := AnimHitsRectB(B6, W26, W28, B7, Kind, SX, SY);
+                  Hit := AnimHitsRectB(WalkR, ActX, ActY, AnimFrame, Spr, SX, SY);
                 if Hit then
                 begin
                   ActorHitTimer[J] := 4;
-                  if V = 0 then Kind := 0;
-                  Dec(B9);
-                  if BA = 8 then
+                  if V = 0 then Spr := 0;
+                  Dec(Hitpoints);
+                  if Modifier = 8 then
                   begin
                     if B_E198 <> 0 then B_E198 := 0 else BossDeathTimer := $7E;
                   end
-                  else if B9 = 0 then
+                  else if Hitpoints = 0 then
                   begin
-                    if (B4 = 7) and (B17 > 0) then
+                    if (IntelType = 7) and (Par17 > 0) then
                     begin
                       if Vx > 0 then
-                        NewFx0(W26, W28, 1, 0, B19)
+                        NewFx0(ActX, ActY, 1, 0, Par19)
                       else
-                        NewFx0(W26, W28, -1, 0, B19);
-                      Dec(B17);
+                        NewFx0(ActX, ActY, -1, 0, Par19);
+                      Dec(Par17);
                       ActorUsed[J] := 1;
-                      B9 := EventDefs[Idx][9];
+                      Hitpoints := EventDefs[Idx].Hitpoints;
                     end
                     else
                     begin
-                      if (BA = 0) or (B4 = $15) or (BA = 6) then
+                      if (Modifier = 0) or (IntelType = $15) or (Modifier = 6) then
                       begin
-                        if (B8 < 0) and (B1C <> 0) then
-                          SpawnSpark(W26, W28, B1C, 0)
-                        else if (B8 >= 0) and (B1D <> 0) then
-                          SpawnSpark(W26, W28, B1D, 0)
+                        if (Facing < 0) and (DeathSparkL <> 0) then
+                          SpawnSpark(ActX, ActY, DeathSparkL, 0)
+                        else if (Facing >= 0) and (DeathSparkR <> 0) then
+                          SpawnSpark(ActX, ActY, DeathSparkR, 0)
                         else
-                          SpawnSpark(FrameWidth[Kind] + SX, SY, ShotTypes[B4 and $1F].B10, 0);
-                        if B4 <> $15 then Inc(EnemiesKilled);
-                        Inc(PlayerScore, BB);
+                          SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
+                        if IntelType <> $15 then Inc(EnemiesKilled);
+                        Inc(PlayerScore, Score);
                         ActorUsed[J] := 0;
                       end
                       else
-                        SpawnSpark(FrameWidth[Kind] + SX, SY, ShotTypes[B4 and $1F].B10, 0);
-                      PlaySfxPan(B15, SX - ScrollCol);
-                      B9 := -99;
-                      B7 := 0;
-                      B12 := 0;
-                      LevelTiles^[B20, B21] := LevelTiles^[B20, B21] and $80FF;
-                      if B4 = $15 then
+                        SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
+                      PlaySfxPan(Sample, SX - ScrollCol);
+                      Hitpoints := -99;
+                      AnimFrame := 0;
+                      AnimTimer := 0;
+                      LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
+                      if IntelType = $15 then
                       begin
-                        SavedBlockUsed[B1B] := 0;
-                        LevelTiles^[B20, B21] := B16 + (LevelTiles^[B20, B21] and $FF00);
-                        BlockPtrs[B1A] := SavedBlockPtr[B1B];
+                        SavedBlockUsed[Par1B] := 0;
+                        LevelTiles^[StartX, StartY] := Par16 + (LevelTiles^[StartX, StartY] and $FF00);
+                        BlockPtrs[Par1A] := SavedBlockPtr[Par1B];
                         with DrawQueue[DrawQueueLen] do
                         begin
-                          SprNo := B16;
-                          PosX := W22;
-                          PosY := W24;
-                          Tag1 := $FC;
+                          SprNo := Par16;
+                          PosX := OrgX;
+                          PosY := OrgY;
+                          Mode := $FC;
                         end;
                         Inc(DrawQueueLen);
                       end
-                      else if (B4 = $18) and (B1B = 1) then
+                      else if (IntelType = $18) and (Par1B = 1) then
                       begin
-                        B1B := 0;
+                        Par1B := 0;
                         ActorUsed[J] := 1;
-                        B9 := 1;
+                        Hitpoints := 1;
                       end;
                     end;
                   end
                   else
                   begin
-                    if (B4 = $15) and (B17 <> 0) then
+                    if (IntelType = $15) and (Par17 <> 0) then
                     begin
-                      BlockPtrs[B1B + $F0] := BlockPtrs[B17];
-                      Move(BlockMask[B17], BlockMask[B1B + $F0], 8);
+                      BlockPtrs[Par1B + $F0] := BlockPtrs[Par17];
+                      Move(BlockMask[Par17], BlockMask[Par1B + $F0], 8);
                       with DrawQueue[DrawQueueLen] do
                       begin
-                        SprNo := B17;
-                        PosX := W22;
-                        PosY := W24;
-                        Tag1 := $FC;
+                        SprNo := Par17;
+                        PosX := OrgX;
+                        PosY := OrgY;
+                        Mode := $FC;
                       end;
                       Inc(DrawQueueLen);
                     end
                     else
                     begin
-                      SpawnSpark(FrameWidth[Kind] + SX, SY, ShotTypes[B4 and $1F].B10, 0);
-                      PlaySfxPan(ShotTypes[B4 and $1F].B11, SX - ScrollCol);
+                      SpawnSpark(FrameWidth[Spr] + SX, SY, ShotTypes[IntelType and $1F].HitAnim, 0);
+                      PlaySfxPan(ShotTypes[IntelType and $1F].HitSfx, SX - ScrollCol);
                     end;
                   end;
                   J := $2F;
@@ -827,13 +827,13 @@ begin
                 end;
               end;
             Inc(J);
-          until (Kind = 0) or (J > $2F);
+          until (Spr = 0) or (J > $2F);
           if State > 0 then
           begin
-            Right := CellFree(SX + FrameWidth[Kind], SY);
+            Right := CellFree(SX + FrameWidth[Spr], SY);
             Left := CellFree(SX, SY);
-            Top := CellFree(SX + FrameWidth[Kind] shr 1, SY);
-            Bottom := CellFree(SX + FrameWidth[Kind] shr 1, SY + FrameHeight[Kind]);
+            Top := CellFree(SX + FrameWidth[Spr] shr 1, SY);
+            Bottom := CellFree(SX + FrameWidth[Spr] shr 1, SY + FrameHeight[Spr]);
             Saved := State;
             if (Vy < 0) and not Top then
             begin
@@ -855,30 +855,30 @@ begin
               Inc(State);
               Vx := -Vx;
             end;
-            if Saved <> State then PlaySfxPan(ShotTypes[Tag and $1F].B11, SX - ScrollCol);
+            if Saved <> State then PlaySfxPan(ShotTypes[Tag and $1F].HitSfx, SX - ScrollCol);
             if State > $10 then
             begin
-              if Vx > 0 then X := SX + FrameWidth[Kind] else X := SX;
-              if Vy > 0 then Y := SY + FrameHeight[Kind] else Y := SY;
-              SpawnSpark(X, Y, ShotTypes[Tag and $1F].B10, 0);
-              Kind := 0;
+              if Vx > 0 then X := SX + FrameWidth[Spr] else X := SX;
+              if Vy > 0 then Y := SY + FrameHeight[Spr] else Y := SY;
+              SpawnSpark(X, Y, ShotTypes[Tag and $1F].HitAnim, 0);
+              Spr := 0;
             end;
             Inc(SX, Vx);
             Inc(SY, Vy);
           end
           else
           begin
-            if Kind <> 0 then
+            if Spr <> 0 then
             begin
-              if Vx > 0 then X := SX - 1 + FrameWidth[Kind] else X := SX + 1;
-              if Vy > 0 then Y := SY - 1 + FrameHeight[Kind] else Y := SY + 1;
+              if Vx > 0 then X := SX - 1 + FrameWidth[Spr] else X := SX + 1;
+              if Vy > 0 then Y := SY - 1 + FrameHeight[Spr] else Y := SY + 1;
               if not CellFree(X, Y) then
               begin
                 if V = 0 then
                 begin
-                  SpawnSpark(X, Y, ShotTypes[Tag and $1F].B10, 0);
-                  PlaySfxPan(ShotTypes[Tag and $1F].B11, X - ScrollCol);
-                  Kind := 0;
+                  SpawnSpark(X, Y, ShotTypes[Tag and $1F].HitAnim, 0);
+                  PlaySfxPan(ShotTypes[Tag and $1F].HitSfx, X - ScrollCol);
+                  Spr := 0;
                 end
                 else
                   Vy := 0;
@@ -887,7 +887,7 @@ begin
             if V = 0 then
               Inc(SX, Vx + ScrollDX div 4)
             else if Timer <= 0 then
-              Kind := 0;
+              Spr := 0;
             Inc(SY, Vy);
           end;
         end
@@ -897,25 +897,25 @@ begin
           begin
             if (SY < 0) or (SY + $3C < ScrollY) or (ScrollY + $A7 + $3C < SY) or (SX + $14 < ScrollCol)
               or (SX > ScrollCol + $63) then
-              Kind := 0;
-            if Kind > 0 then
+              Spr := 0;
+            if Spr > 0 then
             begin
-              if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, Kind, SX, SY) then
+              if AnimHitsRectA(HeroAnim, PlayerCol, PlayerY, PlayerFrame, Spr, SX, SY) then
               begin
                 Proc9_0056;
-                SpawnSpark(FrameWidth[Kind] shr 1 + SX, FrameHeight[Kind] shr 1 + SY, ShotTypes[Tag and $1F].B10, 0);
-                PlaySfx(ShotTypes[Tag and $1F].B11);
-                Kind := 0;
+                SpawnSpark(FrameWidth[Spr] shr 1 + SX, FrameHeight[Spr] shr 1 + SY, ShotTypes[Tag and $1F].HitAnim, 0);
+                PlaySfx(ShotTypes[Tag and $1F].HitSfx);
+                Spr := 0;
               end
               else
               begin
-                if Vx > 0 then X := SX + FrameWidth[Kind] else X := SX;
-                if Vy > 0 then Y := SY + FrameHeight[Kind] else Y := SY;
+                if Vx > 0 then X := SX + FrameWidth[Spr] else X := SX;
+                if Vy > 0 then Y := SY + FrameHeight[Spr] else Y := SY;
                 if not CellFree(X, Y) then
                 begin
-                  SpawnSpark(X, Y, ShotTypes[Tag and $1F].B10, 0);
-                  PlaySfxPan(ShotTypes[Tag and $1F].B11, X - ScrollCol);
-                  Kind := 0;
+                  SpawnSpark(X, Y, ShotTypes[Tag and $1F].HitAnim, 0);
+                  PlaySfxPan(ShotTypes[Tag and $1F].HitSfx, X - ScrollCol);
+                  Spr := 0;
                 end;
               end;
             end;

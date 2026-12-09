@@ -33,7 +33,7 @@ assembler export external far forward interrupt near private public virtual'''.s
 def targets():
     pats = ['src/*.PAS', 'src/*.ASM', 'src/*.INC', 'probes/harness/*.json', 'probes/skeleton/*.json',
             'probes/main/*.PAS', 'probes/lib/*.PAS', 'tools/prove_*.py', 'config/ledger/*.json',
-            'research/data/source_forms.csv', 'docs/DEBT.md', 'docs/QUEUE.md']
+            'probes/masiasm/*.PAS', 'probes/masiasm/*.ASM', 'probes/masiasm/*.json', 'probes/masi_iface/*', 'research/data/source_forms.csv', 'docs/DEBT.md', 'docs/QUEUE.md']
     out = []
     for p in pats:
         out += sorted(ROOT.glob(p))
