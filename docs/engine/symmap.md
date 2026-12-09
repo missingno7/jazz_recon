@@ -22,13 +22,10 @@ from `bp` in declaration order, objects over one byte word-aligned; temporaries 
 them inside `frame` (the `enter` operand). A function whose result is kept in the frame (9 of them, chosen by fit
 against the code, field `result_slot`) has it as first local. `locals_partial` marks routines with an unsized type.
 
-**Finding DGROUP in a running game (HYPOTHESIS, not run).** The DPMI host assigns selectors and addresses per run;
-nothing but the NE order of segments is fixed. Scan emulated physical (or the process's linear) memory for the 32-byte
-runs in `signature.windows` (all three; each avoids relocated words and covers typed constants the source never
-writes, e.g. `123456ABCXZ.ARJAN.CLIFF.NIC` at DS:0014); a window must match exactly once. DGROUP base = match address
-minus the window's `off`; any global is then at base + `off`, a field at + the field offset (`symmap.py` prints it).
-Check a second window at its own offset before trusting the base. Reading through the DPMI LDT instead (selector in DS)
-gives the same base.
+**Finding DGROUP in a running game (PROVEN, tools/observe.py, DOSBox-X, 20 of 20 runs).** The DPMI host assigns selectors and
+addresses per run. Scan the emulator process's memory for the 16 initialised bytes at DS:01B2 (`DebugCode`), or for any of the
+32-byte runs in `signature.windows`; the hit minus its offset is DS:0000, and the right copy is the one whose `Ticks` advances. Any
+global is then at base + `off`. The recipe, including scripted input through MACRO.1, is in docs/notes/runtime_experiments.md.
 
 **Dynamic memory (not in the map).** `Screens[1..17]`/`segscr[1..17]` (`U6_2CB1`) hold 17 pages allocated at start:
 1..2 = `GlobalDosAlloc($10000)`, 3..5 = `GlobalAllocPtr($10000)`, 6..17 = `GlobalAllocPtr($FA00)`; the values are

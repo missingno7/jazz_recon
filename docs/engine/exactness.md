@@ -16,7 +16,7 @@ BPC), RUN (also seen in the running original, traces of 1 700 passes), STRONG, H
 Why 59.7: `SetModeX` (U7B) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keeps mode 13h's 25.175 MHz / 800 dots. The switch `/VGA`
 (`ProgramModeXAlt`) keeps 449 lines: 70.09 Hz (RUN: 70.0). On Turbo `UnchainMode13` also gives 70 Hz, but only when the mode is set
 by `SetUpVideoMode`; the planet approach always ends in `SetModeX`. So Turbo starts a planet at 59.7 Hz and goes to 70 Hz after the
-next scene screen (code PROVEN, not measured). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
+next scene screen (RUN: 59.7 in 50/0 and 51/0, which have no scene between; 70.1 in a level without approach). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
 
 - A pass that misses a refresh costs a whole refresh: nothing is skipped or caught up. Play and music slow down; `TimeLeft` does not.
   If drawing ends inside the retrace the rest of that retrace plus a full refresh is waited. SlowMotion (T) adds one refresh.
@@ -157,7 +157,7 @@ Carried over by accident (neither reset nor meant; a fresh start of the program 
 | `LastJumpFrame` | 0 | gravity phase until the first jump |
 | `JoyDirX`, `JoyDirY` | 0 | applied in pass 0, before the first sample; see section 5 |
 | `Bridges[].Used` | 0 | bridges alive at level end are never released; with all 4 entries taken every bridge shares entry 3 (v1.0 levels have bridges, HH94 none) |
-| bird trail (`segscr[1]:$F000`) | - | overwritten by loading: a carried bird has garbage positions for 32 passes, which decide `EnemyInRange` and its shots (STRONG) |
+| bird trail (`segscr[1]:$F000`) | - | overwritten by loading: a carried bird has garbage positions for 32 passes, which decide `EnemyInRange` and its shots (RUN: far left of the map until pass 31, on the hero from pass 33) |
 | `LookOffset`, `ShakeFrames` | 0 | camera only, but `ShakeFrames` draws random numbers |
 | `HurtTimer`, `ActorHitTimer`, `BossDeathTimer`, `PlatformActor`, `ActorsPrevFrame` | 0 | a few passes at most |
 
@@ -197,19 +197,17 @@ once; with no joystick fitted (port reads $FF) the poll times out with x = -3276
 They name worlds and maps HH94 does not ship (it would stop with "file not found"). With older data files they would load, but v1.3 plays them at
 difficulty 1 and nothing shows that older physics were identical: staying in sync is HYPOTHESIS.
 
-**v1.3 bug**: the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches, and with the joystick on
+**v1.3 bug**: the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches (RUN), and with the joystick on
 the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $FFFF, so the next bonus warp fails.
 
 ## 6 Gaps, by importance to play
 
 | # | Open point | What settles it |
 |---|---|---|
-| 1 | Turbo at 70 Hz after a scene screen (17 % faster) | observe `GameTick` against `Ticks` in the second level of a planet on Turbo |
-| 2 | whether music tempo follows the poll rate (59.7 per s in levels, 70 in menus and loads) | listen / log driver request 4 in both; needs the driver's timing code |
-| 3 | start value of `FrameParity` and of the pre-level random stream for an authentic first level | trace of a normal start through the menus (not LAMEPLAY) |
-| 4 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
-| 5 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |
-| 6 | bird positions after a level change (section 4) | trace `BirdX`, `BirdY` with a bird carried over |
-| 7 | owl boss hang (actors.md), kinds $36..$3F | CD level files, which we do not hold |
-| 8 | behaviour on queue overflow: `DrawQueue` (128) is not checked; a 129th sprite overwrites `SpanLast0` and following variables | count of `DrawQueueLen` in the busiest levels |
-| 9 | Hard / Turbo time-up against a pass-counted clock: `TimeLeft` depends on machine speed | choose: real 70 Hz clock (authentic) or 58.8 passes |
+| 1 | whether music tempo follows the poll rate (59.7 per s in levels, 70 in menus and loads) | listen / log driver request 4 in both; needs the driver's timing code |
+| 2 | first level from the menus: settled (RUN). Pass 0 starts with `FrameParity` 1, `RandSeed` 0; parity at `GameTick` 1, 2, 3 is 1, 1, 0 because the ring wraps in passes 0 and 1 | - |
+| 3 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
+| 4 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |
+| 5 | owl boss hang (actors.md), kinds $36..$3F | CD level files, which we do not hold |
+| 6 | behaviour on queue overflow: `DrawQueue` (128) is not checked; a 129th sprite overwrites `SpanLast0` and following variables | count of `DrawQueueLen` in the busiest levels |
+| 7 | Hard / Turbo time-up against a pass-counted clock: `TimeLeft` depends on machine speed | choose: real 70 Hz clock (authentic) or 58.8 passes |

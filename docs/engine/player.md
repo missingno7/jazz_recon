@@ -27,7 +27,8 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 - The level loop is locked to the display: after drawing, it waits for the end of vertical retrace, loads the CRTC
   start address (`VisPageOfs`), waits for the next retrace and sets the pixel panning `(ScrollX and 3) * 2`. One pass =
   one refresh. The refresh is **59.7 Hz**, not the timer's 70: `SetModeX` programs 527 lines (exactness.md). Difficulty
-  Turbo sets `UseUnchain`, hence 70.1 Hz (17% faster) whenever `SetUpVideoMode` sets the mode; a loaded save does not.
+  Turbo sets `UseUnchain`, hence 70.1 Hz whenever `SetUpVideoMode` sets the mode; on HH94's normal route the planet approaches
+  set it last, so Turbo measured 59.7 Hz too.
   During the level the music driver is stepped once per pass (`PollMusic`); `SongPlaying` is only True in menus,
   pause and loads, when the interrupt steps it instead.
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
@@ -55,15 +56,15 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
 - x acceleration: first step +-1 at once, then +-1 each 8th pass; no input: speed decays 1 per 4 passes (`SlideMode` 1: per 8,
   accel per 8/4); water (y > `WaterLevel`): accel per 16, decay per 2. Pressing against the motion brakes 1 per 2 passes **and**
   the no-input decay of the other direction runs too: together 3 per 4 passes (`SlideMode` 1: 3 per 8). Speed boost: +-1
-  when `FrameParity` = 1. Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); on slopes 5.
+  when `FrameParity` = 1. Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); 5 uphill.
 - x move: probes at column +0/+8, y+6 and y+$12; blocked only when both are solid. After the move a solid foot probe
   (y+$1E) lifts the hero by |speed| (45-degree slopes); when walking down it drops up to |speed| px to keep the floor.
 - Jump (key/pad when `HeroSpeedY >= 0`, above water, `HeadFree`, not `NoFloorNear`: the floor may be up to 3 px away):
   `PlayerVy := JumpPower` (-11 in all four level files) `- |HeroSpeedX| div 2` (`- 2` boosted); `PlayerVy` +1 every 2nd pass
   (every 4th in water); rising speed is capped at -5 in a jump, -12 otherwise (springs); the loops move |speed|+1 px per pass
   and stop when **both** probes (+3 and +6; at y-1 rising, y+$20 falling) are solid. `FeetFree`/`HeadFree`, which start the
-  move, use +3/+5 and need both free. Inside a one-way tile the rise is exactly |speed| px without any test. Releasing the key early adds +1 per pass. Hand simulation (not measured): about 100 px rise
-  standing, about 136 px at speed 6. Fall: speed +1 every 2nd pass, cap 5 (8 boosted/wind), |speed|+1 px per pass. Water: no
+  move, use +3/+5 and need both free. Inside a one-way tile the rise is exactly |speed| px without any test. Releasing the key early adds +1 per pass. Measured: 100 px rise standing (20 passes up, 41 in
+  the air), 136 px at speed 6 (26 passes up); a held key jumps again on landing. Fall: speed +1 every 2nd pass, cap 5 (8 boosted/wind), |speed|+1 px per pass. Water: no
   gravity; `HeroSpeedY := FrameParity` (+1 holding down; boosted 2 * `FrameParity`), so the hero sinks 2 px every second
   pass, holding down 2 and 3 px alternately; a stroke below 10 px depth gives `JumpPower div 3`.
 - Airboard (`FlyMode = $457`): up/down set speed -+2 (4 boosted), no gravity; costume pickup 23 sets `FlyMode := $8AE`
@@ -78,7 +79,7 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
   A hit is absorbed by the bird (it leaves), else by the one-hit shield, else by `ShieldHits`, else costs energy; only
   `ShieldHits` >= 1 prevents the knockback (even when another absorber takes the hit).
 - Death: `UpdateHero` re-arms `DeathTimer` to 120 on every dying pass until the HeroDie animation, one frame per 8 passes
-  (`GameTick and 7 = 0`), has shown all its frames; so dying lasts about 8 x its `Count` passes, counted from the end of a
+  (`GameTick and 7 = 0`), has shown all its frames; so dying lasts about 8 x its `Count` passes (measured: 80 in world 50), counted from the end of a
   knockback. Neither 120 nor the 60 set below y $7E0 is a duration. The hero sinks; y > $7FF ends it at once. Then
   `LivesLeft - 1`; below 0 the game ends, else `LoadLevelMap` reloads the level (items, kills, ammo, weapon, costume, bird, shield, fast fire, boost are
   lost; `JumpPower := SavedJumpPower`), a 31-pass fade (black; red when `DeathFadeKind` = 1), then respawn at the checkpoint
