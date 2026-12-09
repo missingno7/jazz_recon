@@ -1,5 +1,7 @@
 unit U4A;
-{ Sprite scaling and sprite-to-code compilers (provisional names). }
+{ Bitmap scaler and the three compilers that turn a sprite or glyph bitmap into a 286 routine drawing it into planar
+  video memory (provisional names). The routines end in RETF; callers set the sequencer map-mask register
+  (DX = 3C5h) and DI/SI, see DrawEntry. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
@@ -15,6 +17,9 @@ implementation
 
 uses U6_3CD7;
 
+{ Nearest-neighbour scaling of an 8-bit bitmap: the SrcW x SrcH pixels at Src (rows of 320 bytes, as read from the
+  sprite files) become DstW x DstH pixels at Dest, whose rows are padded with zeros to 128 bytes. StepX and StepY are
+  the source advance per destination pixel, 16.16 fixed point. }
 procedure ScaleBitmap(var Src, Dest; SrcW, SrcH: Byte; DstW, DstH: Word);
 var
   Unused: Integer; { keeps frame size }
@@ -62,64 +67,71 @@ begin
 end;
 
 
+{ Compiles sprite Frame whose pixel planes live in video memory (FrameInfo[Frame] >= $BB08 is the address) into code
+  at DestSeg:DestOfs; returns its size. FrameData is a mask bitmap (one byte per 4-pixel group, 0 = transparent, 1..15
+  = the planes to copy). The code loads SI with the video address and, for every mask value in turn, sets the map
+  mask and performs one MOVSB per group with that mask (the latches carry the four planes, so the graphics controller
+  must be in the latch-copy write mode that SetWriteMode0 programs), stepping SI and DI by the cheapest ADD or INC.
+  Entry: ES = DS = A000h, DX = 3C5h, AX = 1, CX = 53h (row pitch 84 - 1), DI = destination. The sprite is W columns
+  wide and H rows high. }
 function CompileSpriteA(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
-  Prev: Byte;
+  PrevMask: Byte;
   H: Byte;
   W: Byte;
-  Col: Byte;
-  SkipW: Word;
+  Mask: Byte;
+  RowSkip: Word;
   Area: Word;
-  Pos: Word;
-  FrameW: Word;
-  Cur: Word;
+  DstPos: Word;
+  VramOfs: Word;
+  OutPos: Word;
   SrcSeg: Word;
   SrcOfs: Word;
-  PosB: Word;
-  L1: Word;
-  L2: Word;
+  SrcPos: Word;
+  LastDst: Word;
+  LastSrc: Word;
 begin
-  FrameW := FrameInfo[Frame];
+  VramOfs := FrameInfo[Frame];
   SrcSeg := Seg(FrameData[Frame]^);
   SrcOfs := Ofs(FrameData[Frame]^);
   H := FrameHeight[Frame];
   W := FrameWidth[Frame];
-  SkipW := $54 - W;
+  RowSkip := $54 - W;
   Area := Word(H) * W;
   asm
     xor ax, ax
-    mov L1, ax
-    mov L2, ax
-    mov Pos, ax
-    mov PosB, ax
+    mov LastDst, ax
+    mov LastSrc, ax
+    mov DstPos, ax
+    mov SrcPos, ax
     mov Size, ax
     inc ax
-    mov Prev, al
+    mov PrevMask, al
     mov di, DestOfs
-    mov Cur, di
+    mov OutPos, di
     mov ax, DestSeg
     mov es, ax
     mov al, 0BEh
     stosb
-    mov ax, FrameW
+    mov ax, VramOfs
     stosw
-    mov PosB, ax
-    mov L2, ax
-    mov Cur, di
+    mov SrcPos, ax
+    mov LastSrc, ax
+    mov OutPos, di
     push ds
     mov ax, SrcSeg
     mov ds, ax
     cld
-    mov Col, 1
+    mov Mask, 1
   @L9D:
     xor ax, ax
-    mov Pos, ax
-    mov ax, FrameW
-    mov PosB, ax
+    mov DstPos, ax
+    mov ax, VramOfs
+    mov SrcPos, ax
     mov cx, Area
     mov si, SrcOfs
-    mov ah, Col
+    mov ah, Mask
   @LB1:
     lodsb
     cmp al, ah
@@ -127,9 +139,9 @@ begin
     loop @LB1
     jmp @L1B7
   @LBB:
-    mov di, Cur
-    mov al, Col
-    sub al, Prev
+    mov di, OutPos
+    mov al, Mask
+    sub al, PrevMask
     je @LE4
     cmp al, 1
     jne @LCF
@@ -152,8 +164,8 @@ begin
     xor al, al
     stosb
   @LE4:
-    mov al, Col
-    mov Prev, al
+    mov al, Mask
+    mov PrevMask, al
     mov si, SrcOfs
     mov ch, H
     mov al, 0EEh
@@ -166,12 +178,12 @@ begin
     jne @LFE
     jmp @L19D
   @LFE:
-    cmp al, Col
+    cmp al, Mask
     je @L106
     jmp @L19A
   @L106:
-    mov dx, Pos
-    sub dx, L1
+    mov dx, DstPos
+    sub dx, LastDst
     and dx, dx
     je @L14A
     cmp dx, 53h
@@ -190,7 +202,7 @@ begin
     jg @L143
     cmp dx, -80h
     jl @L143
-    cmp dl, Col
+    cmp dl, Mask
     je @L13D
     mov ax, 0C783h
     stosw
@@ -207,8 +219,8 @@ begin
     mov ax, dx
     stosw
   @L14A:
-    mov dx, PosB
-    sub dx, L2
+    mov dx, SrcPos
+    sub dx, LastSrc
     and dx, dx
     je @L183
     cmp dx, 1
@@ -221,7 +233,7 @@ begin
     jg @L17C
     cmp dx, -80h
     jl @L17C
-    cmp dl, Col
+    cmp dl, Mask
     je @L176
     mov ax, 0C683h
     stosw
@@ -240,31 +252,31 @@ begin
   @L183:
     mov al, 0A4h
     stosb
-    inc PosB
-    inc Pos
-    mov ax, Pos
-    mov L1, ax
-    mov ax, PosB
-    mov L2, ax
+    inc SrcPos
+    inc DstPos
+    mov ax, DstPos
+    mov LastDst, ax
+    mov ax, SrcPos
+    mov LastSrc, ax
     jmp @L1A0
   @L19A:
-    inc PosB
+    inc SrcPos
   @L19D:
-    inc Pos
+    inc DstPos
   @L1A0:
-    mov Cur, di
+    mov OutPos, di
     dec cl
     je @L1AA
     jmp @LF6
   @L1AA:
-    mov ax, SkipW
-    add Pos, ax
+    mov ax, RowSkip
+    add DstPos, ax
     dec ch
     je @L1B7
     jmp @LF3
   @L1B7:
-    inc Col
-    cmp Col, 0Fh
+    inc Mask
+    cmp Mask, 0Fh
     jg @L1C3
     jmp @L9D
   @L1C3:
@@ -277,34 +289,40 @@ begin
   CompileSpriteA := Size;
 end;
 
+{ Compiles sprite or font glyph Frame (FrameInfo 1 or 3: four lane copies of Rows x Cols pixels, 0FEh = transparent,
+  one lane per VGA plane, each lane Area bytes) into code at DestSeg:DestOfs; returns its size. The code expects
+  AL = map-mask value, DX = 3C5h and DI = SI = destination + 80h; per lane it stores the opaque pixels as immediate
+  bytes or words (MOV [SI+disp], imm), adding to SI when the displacement leaves -128..127, then rotates the mask
+  to the next plane and carries into DI (the high nibble of AL makes ROL set the carry after plane 3). A zero
+  width or height is the fatal error 4. The names Rows and Cols hold FrameHeight and FrameWidth. }
 function CompileSpriteB(Frame, DestSeg, DestOfs: Word): Word;
 var
   Size: Word;
-  W: Byte;
-  H: Byte;
-  Phase: Byte;
-  Last: Word;
+  Rows: Byte;
+  Cols: Byte;
+  Lane: Byte;
+  LastDst: Word;
   Stride: Word;
   Area: Word;
-  Pos: Word;
-  Cur: Word;
+  DstPos: Word;
+  OutPos: Word;
   SrcSeg: Word;
   SrcOfs: Word;
 begin
   SrcSeg := Seg(FrameData[Frame]^);
   SrcOfs := Ofs(FrameData[Frame]^);
-  W := FrameHeight[Frame];
-  if W = 0 then Fatal(4, '');
-  H := FrameWidth[Frame];
-  if H = 0 then Fatal(4, '');
-  Stride := $54 - H;
-  Area := Word(W) * H + 1;
+  Rows := FrameHeight[Frame];
+  if Rows = 0 then Fatal(4, '');
+  Cols := FrameWidth[Frame];
+  if Cols = 0 then Fatal(4, '');
+  Stride := $54 - Cols;
+  Area := Word(Rows) * Cols + 1;
   asm
     xor ax, ax
     mov Size, ax
-    mov Phase, al
+    mov Lane, al
     mov di, DestOfs
-    mov Cur, di
+    mov OutPos, di
     mov ax, DestSeg
     mov es, ax
     push ds
@@ -312,18 +330,18 @@ begin
     mov ds, ax
     cld
   @L95:
-    mov Pos, 0
-    mov Last, 80h
+    mov DstPos, 0
+    mov LastDst, 80h
     mov si, SrcOfs
-    mov ch, W
+    mov ch, Rows
   @LA5:
-    mov cl, H
+    mov cl, Cols
   @LA8:
     lodsb
     cmp al, 0FEh
     je @LFA
-    mov dx, Pos
-    sub dx, Last
+    mov dx, DstPos
+    sub dx, LastDst
     cmp dx, 7Fh
     jle @LCD
     mov bx, ax
@@ -332,7 +350,7 @@ begin
     stosw
     mov ax, dx
     stosw
-    add Last, dx
+    add LastDst, dx
     mov dx, 0FF80h
     mov ax, bx
   @LCD:
@@ -360,16 +378,16 @@ begin
     xchg ah, al
     stosw
     dec cl
-    inc Pos
+    inc DstPos
   @LFA:
-    inc Pos
+    inc DstPos
     dec cl
     jne @LA8
     mov ax, Stride
-    add Pos, ax
+    add DstPos, ax
     dec ch
     jne @LA5
-    cmp Phase, 3
+    cmp Lane, 3
     je @L123
     mov ax, 0C0D0h
     stosw
@@ -384,8 +402,8 @@ begin
   @L123:
     mov ax, Area
     add SrcOfs, ax
-    inc Phase
-    cmp Phase, 3
+    inc Lane
+    cmp Lane, 3
     jg @L135
     jmp @L95
   @L135:
@@ -398,6 +416,11 @@ begin
   CompileSpriteB := Size;
 end;
 
+{ Compiles the W x H bitmap Src (pixels equal to Key are transparent) into code at DstSeg:0 like CompileSpriteB, but
+  from one chunky bitmap: lane k takes the pixels k, k+4, ...; a pixel is stored at [SI + Pos + Idx - Skip], Pos
+  advancing by the 84-byte screen row, and two neighbouring opaque pixels of a lane become one word store. Planes
+  without pixels are skipped by ROL/ADC/OUT only. Returns the code size. Used for the font glyphs and the
+  scaled bonus-level bitmaps. }
 function CompileBitmap(var Src; W, H, Key: Byte; Skip, DstSeg: Word): Word; assembler;
 var
   Width: Integer;

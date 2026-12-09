@@ -352,8 +352,8 @@ TMasiSong,Patterns,28,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSong,Samples,32,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSong,Work,36,4,Pointer,Work,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSong,Comment,40,4,Pointer,Comment,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSongData,,,34,record,TMasiSongData,PROV,S20:tools/prove_masi.py,MASI,SONG node body (after a 4-byte next link)
-TMasiSongData,Kind,0,8,array[0..7] of Char,Kind,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,,,34,record,TMasiSongData,PROV,S20:tools/prove_masi.py,MASI,SONG node body (after a 4-byte next link) | IMPL: TMasiSongData (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
+TMasiSongData,Kind,0,8,array[0..7] of Char,Kind,PROV,S20:tools/prove_masi.py,MASI,IMPL: Kind (S20:src/MASIASM.ASM FindSongNode compares node+4..+0Bh with the 8-character key of StartPsm (Jazz: MAINSONG))
 TMasiSongData,Date,8,6,array[0..5] of Char,Date,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSongData,Options,14,2,Word,Options,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSongData,Channels,16,1,Byte,Channels,PROV,S20:tools/prove_masi.py,MASI,
@@ -362,11 +362,11 @@ TMasiSongData,Title,18,4,Pointer,Title,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSongData,Opl,22,4,Pointer,Opl,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSongData,Patterns,26,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSongData,Samples,30,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,,,96,record,TMasiSample,PROV,S20:tools/prove_masi.py,MASI,"DSMP chunk body (PsmSampleChunk_file minus 8); Data overlays file bytes 2D-30 (pointer or driver handle, -1 = none); Flags bit 4 skips DeltaDecode"
+TMasiSample,,,96,record,TMasiSample,PROV,S20:tools/prove_masi.py,MASI,"DSMP chunk body (PsmSampleChunk_file minus 8); Data overlays file bytes 2D-30 (pointer or driver handle, -1 = none); Flags bit 4 skips DeltaDecode | IMPL: TMasiSample (S20:src/U6B.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
 TMasiSample,Flags,0,1,Byte,Flags,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,FileName,1,8,array[0..7] of Char,FileName,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,InsName,9,4,TChunkId,InsName,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Name,13,32,array[0..31] of Char,Name,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Name,13,32,array[0..31] of Char,Name,PROV,S20:tools/prove_masi.py,MASI,"IMPL: Name (S20:src/U6B.PAS Move(Name, Smp.Name, 13) copies a length-prefixed string, Name[0] = FFh marks a shared sample)"
 TMasiSample,Data,45,4,Longint,Data,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Reserved,49,3,array[0..2] of Byte,Reserved,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Instrument,52,2,Word,Instrument,PROV,S20:tools/prove_masi.py,MASI,
@@ -378,7 +378,7 @@ TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Unknown45,69,4,array[0..3] of Byte,Unknown45,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Padding,77,19,array[0..18] of Byte,Padding,PROV,S20:tools/prove_masi.py,MASI,
-TMasiConfig,,,68,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,InitDriver Cfg; Size := $44 before DriverSetup; size $44 also from U4E LoadSoundCard Move count (pilot u4e_opus)
+TMasiConfig,,,68,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,"InitDriver Cfg; Size := $44 before DriverSetup; size $44 also from U4E LoadSoundCard Move count (pilot u4e_opus) | IMPL: TMasiConfig (S20:MDRV004D.MUS parameter block at ParamOfs+1 (SB: +18h port 0220h, +1Ch IRQ 7, +28h DMA 1, +30h rate 20100, +3Ch DosSize 7000h), SETUP.INT QualityRate list 44100/32100/20100/12100)"
 TMasiConfig,Size,0,4,Longint,Size,PROV,S20:tools/prove_masi.py,MASI,
 TMasiConfig,Unknown40,64,4,Longint,Unknown40,PROV,S20:tools/prove_masi.py,MASI,last 4 bytes of the $44-byte record; role unknown
 TMasiConfig,DosBlock,52,4,Pointer,DosBlock,PROV,S20:tools/prove_masi.py,MASI,
@@ -392,22 +392,22 @@ AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3c
 AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: Frames (S20:src/U6_3CD7.PAS (w10_recs))
 AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffX (S20:src/U6_3CD7.PAS (w10_recs))
 AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: OffY (S20:src/U6_3CD7.PAS (w10_recs))
-DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (U6_3CD7) | IMPL: DrawRec (S20:src/U6_3CD7.PAS (w10_recs))
+DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (U6_3CD7) | IMPL: DrawRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: DrawRec (S20:w11_shots engine_shots.md RenderFrame/DrawEntry PROVEN)
 DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosX (S20:src/U6_3CD7.PAS (w10_recs))
 DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: PosY (S20:src/U6_3CD7.PAS (w10_recs))
 DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,IMPL: SprNo (S20:src/U6_3CD7.PAS (w10_recs))
-TSpkSfx,,,8,record,TSpkSfx,PROV,S20:tools/prove_u6b.py,U6B,PC speaker effect record (packed)
-TSpkSfx,Base,0,2,Word,Base,PROV,S20:tools/prove_u6b.py,U6B,
-TSpkSfx,Step,2,2,Word,Step,PROV,S20:tools/prove_u6b.py,U6B,
-TSpkSfx,Shift,4,1,Byte,Shift,PROV,S20:tools/prove_u6b.py,U6B,
-TSpkSfx,Phase,5,2,Word,Phase,PROV,S20:tools/prove_u6b.py,U6B,
-TSpkSfx,Dur,7,1,Byte,Dur,PROV,S20:tools/prove_u6b.py,U6B,
+TSpkSfx,,,8,record,TSpkSfx,PROV,S20:tools/prove_u6b.py,U6B,PC speaker effect record (packed) | IMPL: TSpkSfx (S20:src/U6B.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
+TSpkSfx,Base,0,2,Word,Base,PROV,S20:tools/prove_u6b.py,U6B,IMPL: Base (S20:src/U6B.PAS StepSpeakerSfx: Freq = Base + (SinTab[Phase and 3FFh] sar Shift))
+TSpkSfx,Step,2,2,Word,Step,PROV,S20:tools/prove_u6b.py,U6B,IMPL: Step (S20:src/U6B.PAS StepSpeakerSfx)
+TSpkSfx,Shift,4,1,Byte,Shift,PROV,S20:tools/prove_u6b.py,U6B,IMPL: Shift (S20:src/U6B.PAS StepSpeakerSfx)
+TSpkSfx,Phase,5,2,Word,Phase,PROV,S20:tools/prove_u6b.py,U6B,IMPL: Phase (S20:src/U6B.PAS SpeakerSfx)
+TSpkSfx,Dur,7,1,Byte,Dur,PROV,S20:tools/prove_u6b.py,U6B,IMPL: Dur (S20:src/U6B.PAS SpeakerSfx: entries with Dur = 0 are never started)
 TMasiSample,Mode,67,1,Byte,Mode,PROV,S20:tools/prove_u6b.py,MASI,written by LoadSfxFile (7 for the effects)
-FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/U6_3CD7.PAS (w10_recs))
+FxRec,,,9,record,FxRec,PROV,S20:tools/prove_u9.py,,effect slot (DS:E0CC x8) | IMPL: FxRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: FxRec (S20:w11_shots engine_shots.md UpdateFx PROVEN)
 FxRec,X,0,2,Integer,X,PROV,S20:tools/prove_u9.py,,IMPL: X (S20:src/U6_3CD7.PAS (w10_recs))
 FxRec,Y,2,2,Integer,Y,PROV,S20:tools/prove_u9.py,,IMPL: Y (S20:src/U6_3CD7.PAS (w10_recs))
 ActRec,,,42,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: ActRec (S20:src/U6_3CD7.PAS (w11_actors))
-ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/U6_3CD7.PAS (w10_recs))
+ShotRec,,,10,record,ShotRec,PROV,S20:tools/prove_u9.py,,shot list entry (DS:DDAC x16 | IMPL: ShotRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: ShotRec (S20:w11_shots engine_shots.md FireShot/UpdateShots PROVEN)
 EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld) | IMPL: EventRec (S20:src/U6_3CD7.PAS (w10_recs)) | IMPL: EventRec (S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors))
 THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,U2,"one high score entry (table DS:1D6E, file HISCORES.)"
 THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
@@ -463,7 +463,7 @@ AnimDef,NextDX,3,1,ShortInt,NextDX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 AnimDef,NextDY,4,1,ShortInt,NextDY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 AnimDef,FootOfs,5,1,ShortInt,FootOfs,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,distance from the animation origin to the actor base: ActY := OrgY + 32 - FootOfs; LoadLevel sets 0 to 31
 DrawRec,Mode,6,1,Byte,Mode,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"sub-pixel shift 0..3 for sprites (BuildSpan widens the span when > 0); >= $80 selects a special entry kind ($FF..$F9, $F0, $80)"
-DrawRec,Attr,7,1,Byte,Attr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bit 7: drawn after the normal sprites; bits 0..6: colour variant (DrawEntry Color := Attr and $7F)
+DrawRec,Attr,7,1,Byte,Attr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bit 7: drawn after the normal sprites; bits 0..6: colour variant (DrawEntry Color := Attr and $7F) | IMPL: Attr (S20:w11_shots engine_shots.md RenderFrame/DrawEntry PROVEN)
 SpanRec,SpanW,0,1,Byte,SpanW,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,width in pixels
 SpanRec,SpanH,1,1,Byte,SpanH,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,height in pixels
 SpanRec,WorldX,2,2,Integer,WorldX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,screen x + ScrollCol
@@ -474,23 +474,23 @@ FxRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 FxRec,Vy,5,1,ShortInt,Vy,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 FxRec,Anim,6,1,Byte,Anim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,animation number (sprite number for Motion 1); 0 = free slot
 FxRec,Frame,7,1,Byte,Frame,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
-FxRec,Motion,8,1,Byte,Motion,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,motion rule 0..4 of UpdateFx (NewFx0..NewFx4)
+FxRec,Motion,8,1,Byte,Motion,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,motion rule 0..4 of UpdateFx (NewFx0..NewFx4) | IMPL: Motion (S20:w11_shots engine_shots.md UpdateFx PROVEN)
 ShotRec,SX,0,2,Integer,SX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotRec,SY,2,2,Integer,SY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotRec,Vx,4,1,ShortInt,Vx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotRec,Vy,5,1,ShortInt,Vy,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
-ShotRec,Timer,6,1,Byte,Timer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
-ShotRec,State,7,1,Byte,State,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bounce count (0 = ordinary shot)
+ShotRec,Timer,6,1,Byte,Timer,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,IMPL: Timer (S20:w11_shots engine_shots.md PROVEN)
+ShotRec,State,7,1,Byte,State,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,bounce count (0 = ordinary shot) | IMPL: State (S20:w11_shots engine_shots.md PROVEN)
 ShotRec,Spr,8,1,Byte,Spr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"sprite number (was Kind); 0 = free slot (SprNo := Spr, FrameWidth[Spr])"
-ShotRec,Tag,9,1,Byte,Tag,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shot type in bits 0..4 (ShotTypes[Tag and $1F]); bits 5..7 = (E shl 5) + ShotType.Mode
-ShotType,,,20,record,ShotType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"weapon / enemy fire definition (ShotTypes x32); LoadLevel turns Mode[k] 0..3 into 0,$40,$80,$C0 (4 stays)"
+ShotRec,Tag,9,1,Byte,Tag,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,shot type in bits 0..4 (ShotTypes[Tag and $1F]); bits 5..7 = (E shl 5) + ShotType.Mode | IMPL: Tag (S20:w11_shots engine_shots.md FireShot/UpdateShots PROVEN)
+ShotType,,,20,record,ShotType,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"weapon / enemy fire definition (ShotTypes x32); LoadLevel turns Mode[k] 0..3 into 0,$40,$80,$C0 (4 stays) | IMPL: ShotType (S20:w11_shots engine_shots.md FireShot PROVEN)"
 ShotType,Spr,0,4,array[0..3] of Byte,Spr,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sprite of shot k (0 = unused)
 ShotType,VelX,4,4,array[0..3] of ShortInt,VelX,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
 ShotType,VelY,8,4,array[0..3] of ShortInt,VelY,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,
-ShotType,Mode,12,4,array[0..3] of Byte,Mode,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,class bits added to the shot Tag; 4 = SpawnActor(Spr[k]) instead of a shot
+ShotType,Mode,12,4,array[0..3] of Byte,Mode,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"class bits added to the shot Tag; 4 = SpawnActor(Spr[k]) instead of a shot | IMPL: Mode (S20:w11_shots engine_shots.md U1A LoadLevel asm, UpdateShots PROVEN)"
 ShotType,HitAnim,16,1,Byte,HitAnim,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,spark animation on impact (SpawnSpark)
 ShotType,HitSfx,17,1,Byte,HitSfx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,impact sound
-ShotType,Pattern,18,1,Byte,Pattern,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"0 normal, 2..3 falling debris from the top, 4 moving shot (adds HeroSpeedX/4)"
+ShotType,Pattern,18,1,Byte,Pattern,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"0 normal, 2..3 falling debris from the top, 4 moving shot (adds HeroSpeedX/4) | IMPL: Pattern (S20:w11_shots engine_shots.md FireShot PROVEN)"
 ShotType,FireSfx,19,1,Byte,FireSfx,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,sound when fired
 SparkRec,Phase,0,1,Byte,Phase,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,index into BobTab/WaveTab/PhaseTab (+1 per frame)
 SparkRec,Life,1,1,Byte,Life,IMPL,S20:src/U6_3CD7.PAS (w10_recs),,"$F at spawn, counts down; 0 = free; frame = SparkFirstFrame + Life shr 2"
@@ -649,3 +649,4 @@ EventRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the eve
 EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
 ActRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
 ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
+TMasiSample,PlayRate,69,4,Longint,PlayRate,IMPL,"S20:src/U6B.PAS LoadSfxFile Rate, src/U4.PAS Sfx[9] 3000, src/U7A.PAS pitch",MASI,"sampling rate in Hz of a digitized effect, stored by Jazz at +69 (PSM files keep the rate in Rate at +73; which one the drivers read is HYPOTHESIS)"

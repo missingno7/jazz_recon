@@ -1,5 +1,6 @@
 unit U6A;
-{ File RLE chunk reader and the chunky-to-planar rectangle blit (provisional unit name). }
+{ Reader of the RLE chunks of the game's data files, and the chunky-to-planar rectangle copy to video memory
+  (provisional unit name). }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 {$C MOVEABLE PRELOAD PERMANENT}
@@ -11,6 +12,7 @@ procedure ReadRleChunk(var F: File; var Dest; Size: Word);
 function BlitToPlanes(SrcSeg, X1, Y1, X2, Y2, DstOfs: Word): Integer;
 
 const
+  { Offset of each row of a 320 x 200 chunky bitmap (row * 320). }
   RowOfs: array[0..199] of Word = (
     0, 320, 640, 960, 1280, 1600, 1920, 2240, 2560, 2880,
     3200, 3520, 3840, 4160, 4480, 4800, 5120, 5440, 5760, 6080,
@@ -38,7 +40,8 @@ implementation
 
 uses U6_3CD7, U6_2CB1;
 
-{ Reads a word length from F and seeks over that many bytes; Size (the chunk size callers expect) is not used. }
+{ Skips one RLE chunk: reads its word length (the stored, compressed size) and seeks over that many bytes. Size (the
+  decoded size callers expect) is not used. }
 procedure SkipRleChunk(var F: File; Size: Word);
 var
   W: Word;
@@ -47,9 +50,10 @@ begin
   SeekPos(F, W + FilePos(F));
 end;
 
-{ Reads a word length and the chunk from F into the buffer at ScratchSeg:0, then expands it into Dest: a count byte
-  1..127 copies that many literal bytes, 128..255 repeats the next byte (count-128) times, 0 ends (one more byte
-  is copied). Size is not used. }
+{ Reads one RLE chunk of F: a word with the stored size, then the data, which is read into the buffer at ScratchSeg:0
+  and expanded into Dest. A count byte 1..127 copies that many literal bytes, 128..255 repeats the following byte
+  (count - 128) times, and 0 ends the chunk after copying one more literal byte. Size (the decoded size callers
+  expect) is not used, so Dest must be large enough; the stored size is at most one segment. }
 procedure ReadRleChunk(var F: File; var Dest; Size: Word);
 var
   W: Word;
@@ -84,46 +88,48 @@ begin
   end;
 end;
 
-{ Copies a chunky (320-byte-pitch) rectangle from SrcSeg to video memory, one plane at a time (every fourth
-  source byte per plane). Returns the plane width in bytes. The unused locals keep the original frame layout. }
+{ Copies the pixels X1..X2-1 of the rows Y1..Y2 (inclusive) of a chunky 8-bit bitmap with 320-byte rows at SrcSeg to
+  planar video memory at A000:DstOfs. Plane p receives the source pixels X1+p, X1+p+4, ...; the rows of one plane
+  are packed with a pitch equal to the plane width (X2 - X1) div 4, which is also the result. The unused local U
+  keeps the frame layout. }
 function BlitToPlanes(SrcSeg, X1, Y1, X2, Y2, DstOfs: Word): Integer;
 var
   Plane: Integer;
   J: Integer;
-  Dst: Word;
-  Src: Word;
+  DstPtr: Word;
+  SrcPtr: Word;
   U: Integer;
-  W4: Integer;
-  SrcOfs: Word;
+  PlaneWidth: Integer;
+  PlaneSrc: Word;
 
-  procedure Step;
+  procedure CopyPlane;
   var
-    K, I: Integer;
+    Row, Col: Integer;
   begin
     SelectPlane(Plane);
-    Src := SrcOfs;
-    Dst := DstOfs;
-    for K := 0 to Y2 do
+    SrcPtr := PlaneSrc;
+    DstPtr := DstOfs;
+    for Row := 0 to Y2 do
     begin
-      for I := 0 to W4 - 1 do
-        Mem[SegA000:Dst + I] := Mem[SrcSeg:Src + I * 4];
-      Inc(Dst, W4);
-      Inc(Src, 320);
+      for Col := 0 to PlaneWidth - 1 do
+        Mem[SegA000:DstPtr + Col] := Mem[SrcSeg:SrcPtr + Col * 4];
+      Inc(DstPtr, PlaneWidth);
+      Inc(SrcPtr, 320);
     end;
-    Inc(SrcOfs);
+    Inc(PlaneSrc);
     Inc(Plane);
   end;
 
 begin
   SelectAllPlanes;
   Plane := 0;
-  SrcOfs := RowOfs[Y1] + X1;
+  PlaneSrc := RowOfs[Y1] + X1;
   X2 := X2 - X1;
-  W4 := X2 shr 2;
+  PlaneWidth := X2 shr 2;
   Y2 := Y2 - Y1;
   for J := 0 to 3 do
-    Step;
-  BlitToPlanes := W4;
+    CopyPlane;
+  BlitToPlanes := PlaneWidth;
 end;
 
 end.

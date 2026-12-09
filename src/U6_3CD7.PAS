@@ -8,9 +8,10 @@ unit U6_3CD7;
 interface
 
 type
-  { Animation: up to 19 frames (sprite number, $FF = none) with per-frame offsets, and an optional chained animation
-    Next drawn at (NextDX, NextDY) from this one; HotX/HotY is the point where shots and spawned objects leave the
-    sprite, FootOfs the distance from the animation origin to the actor's base (0 is loaded as 31). }
+  { Animation: up to 19 frames (sprite number, $FF = none) with per-frame offsets (OffX in columns, OffY in pixels), and
+    an optional chained animation Next drawn at (NextDX, NextDY) from this one (QueueAnim and the hit tests follow at
+    most 9 links); HotX/HotY is the point where shots and spawned objects leave the sprite, FootOfs the distance from
+    the animation origin to the actor's base (0 is loaded as 31). }
   AnimDef = record
     HotX, HotY: ShortInt;
     Next: Byte;
@@ -22,8 +23,11 @@ type
     OffY: array[0..18] of ShortInt;
   end;
   AnimArr = array[0..128] of AnimDef;
-  { One queued sprite: world position, frame number, mode: sub-pixel shift 0..3 (or an entry type $F0..$FF drawn by
-    its own routine) and attributes (bit 7 = drawn after the normal sprites, bits 0..6 = colour variant). }
+  { One queued sprite of DrawQueue (128 entries, cleared every frame; the order of the queue is the drawing order):
+    PosX in columns, PosY in pixels, SprNo; Mode: the pixel within the column 0..3 where the sprite starts (the VGA
+    plane of its first pixel), or an entry type $F0..$FF drawn by its own routine; Attr: bit 7 = in front of the
+    foreground tiles (drawn after the other sprites and not overdrawn by them), bits 0..6 <> 0 draw the sprite as a
+    silhouette in that palette colour (UpdateActors adds ActorHitTimer to an actor's Tint for its hit flash). }
   DrawRec = record
     PosX, PosY, SprNo: Integer;
     Mode, Attr: Byte;
@@ -75,8 +79,9 @@ type
     FireL, FireR: Byte;
   end;
   Buf32K = array[0..$7FFF] of Byte;
-  { Short-lived effect (spark, debris, bubble) in one of 8 slots: position, velocity, animation (Anim 0 = slot free;
-    for Motion 1 the sprite number itself), current frame and the motion rule 0..4 used by UpdateFx. }
+  { Short-lived effect (spark, debris, bubble) in one of 8 slots: position (X column, Y pixel), velocity, animation
+    (Anim 0 = slot free; for Motion 1 the sprite number itself), current frame and the motion rule used by UpdateFx:
+    0 plays its animation once, 1 single sprite, 2 rises, 3 drifts and loops, 4 first frame only (NewFx0..NewFx4). }
   FxRec = record
     X, Y: Integer;
     Vx, Vy: ShortInt;
@@ -144,17 +149,20 @@ type
       18: (TurnDelay, TurnTimer: Byte);
       19: (BurstLen: Byte; Fill19: array[0..3] of Byte; BurstTimer: Byte);
   end;
-  { Shot in flight (16 slots; Spr = 0 is a free slot): position, velocity, a countdown (Timer), bounce count
-    (State, 0 = ordinary shot) and Tag = shot type in bits 0..4 plus class bits from ShotType.Mode. }
+  { Shot in flight (16 slots; Spr = 0 is a free slot): position (SX column, SY pixel), velocity in columns and pixels
+    per frame, Timer (counts down every 4th tick; FireShot always starts it at 0), State (bounce count, 0 = ordinary
+    shot, > 16 ends it) and Tag: shot type in bits 0..4, bit 5 = fired by the hero, bits 6..7 = class from
+    ShotType.Mode (bit 6 falls, bit 7 timed). }
   ShotRec = record
     SX, SY: Integer;
     Vx, Vy: ShortInt;
     Timer, State, Spr, Tag: Byte;
   end;
-  { Weapon / enemy fire definition, 32 types: up to four shots per firing, each with sprite Spr[k] (0 = unused),
-    velocity VelX[k], VelY[k] and Mode[k] (class bits loaded as 0, $40, $80 or $C0; 4 = start an actor instead);
-    HitAnim/HitSfx are the spark animation and sound on impact, Pattern selects how the shots are spread
-    (2..3 falling debris, 4 moving with the shooter) and FireSfx is played when firing. }
+  { Weapon / enemy fire definition, 32 types (the bullet block of the level file): up to four shots per firing, each
+    with sprite Spr[k] (0 = unused), velocity VelX[k], VelY[k] (columns and pixels per frame) and Mode[k] (the file's
+    gravity value 0..3 turned into the class bits 0, $40, $80 or $C0; 4 = start an actor instead); HitAnim/HitSfx are
+    the animation and sound on impact, Pattern selects how the entries are used (0 by direction, 1 all, 2..3 falling
+    debris, 4 bouncing and carried by the shooter) and FireSfx is played when firing. }
   ShotType = record
     Spr: array[0..3] of Byte;
     VelX: array[0..3] of ShortInt;
