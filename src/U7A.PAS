@@ -418,7 +418,7 @@ begin
     begin
       ReadBlock(SceneFile, B1, 1);
       ReadBlock(SceneFile, W, 2);
-      Longint(Sfx[B1].Unknown45) := W;
+      Longint(Sfx[B1].PlayRate) := W;
       if not SpeakerOnly then
         PlaySfx(B1);
     end
@@ -481,7 +481,7 @@ begin
     begin
       ReadBlock(SceneFile, B1, 1);
       ReadBlock(SceneFile, W, 2);
-      Longint(Sfx[B1].Unknown45) := W;
+      Longint(Sfx[B1].PlayRate) := W;
       if not SpeakerOnly then
         PlaySfx(B1);
     end

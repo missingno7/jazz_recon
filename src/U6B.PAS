@@ -1,6 +1,20 @@
 unit U6B;
 { Sound and music: PC speaker effects, digitized effects from SAMPLES\ or the SOUNDS.00x archive, PSM songs
-  (provisional name). }
+  (provisional unit name).
+
+  Effects are numbered 1..32 (0 = none). The level file names them (SfxName[1..32], 8-character archive entry names)
+  and gives each a sampling rate (SfxRate); LoadSfx loads all 32 into Sfx. Events and actors only carry the number.
+  Numbers 33..36 exist only for the PC speaker (SpkSfx): U3 plays them directly when SpeakerOnly is set, or maps a
+  digitized effect N to N + 32.
+
+  Sound configuration (set by U2.InitSoundCard from the card driver name in SOUNDCRD.INF):
+    SoundReady   the MASI driver is loaded (also true for the PC speaker "card")
+    SpeakerOnly  card PCSPEAKR: no digital effects and no music, effects come from the SpkSfx table
+    neither      a real card; NOSNDCRD (no sound) clears SoundReady
+
+  A digitized effect starts on one of four rotating voice slots (NextVoice 0..3): the slot's previous voice is
+  stopped first, so at most four effects sound at once. Handles[] holds the driver's voice handle of each slot
+  (FFFFh = free). Menu feedback uses two extra samples (JUMPA11 on cursor movement, ORB10S on selection). }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 {$C MOVEABLE PRELOAD PERMANENT}
@@ -10,12 +24,15 @@ interface
 uses MASI;
 
 type
+  { One PC speaker effect: a tone whose frequency follows a sine sweep, advanced once per frame:
+      Freq = Base + (SinTab[Phase and 3FFh] sar Shift);  Phase := Phase + Step.
+    Dur is the length in frames; Dur = 0 marks an unused entry (never played). }
   TSpkSfx = record
-    Base: Word;
-    Step: Word;
-    Shift: Byte;
-    Phase: Word;
-    Dur: Byte;
+    Base: Word;      { centre frequency in Hz }
+    Step: Word;      { sine phase increment per frame (1024 steps per period) }
+    Shift: Byte;     { sine amplitude reduction: SinTab (+-32767) shifted right by Shift }
+    Phase: Word;     { starting phase }
+    Dur: Byte;       { frames }
   end;
 
 const
@@ -56,45 +73,46 @@ const
     (Base: 274; Step: 256; Shift: 8; Phase: 0; Dur: 10),
     (Base: 600; Step: 100; Shift: 8; Phase: 0; Dur: 6),
     (Base: 100; Step: 10; Shift: 8; Phase: 0; Dur: 60));
-{ MusicVolume and SfxVolume are the arguments of DrvFn26 and DrvFn27 (0 is replaced by 1) }
+{ MusicVolume and SfxVolume are the arguments of DrvFn26 and DrvFn27 (0 is replaced by 1); both range 0..F0h }
 const
   MusicVolume: Byte = $A0;
 const
   SfxVolume: Byte = $F0;
 const
-  DriverLoaded: Boolean = False;
+  DriverLoaded: Boolean = False;  { InitDriver succeeded; UnloadDriver undoes it }
 const
-  SpeakerOnly: Boolean = False;
+  SpeakerOnly: Boolean = False;   { PC speaker card: SpkSfx effects only }
 const
-  SoundReady: Boolean = False;
+  SoundReady: Boolean = False;    { sound is available at all }
 const
-  SongLoaded: Boolean = False;
+  SongLoaded: Boolean = False;    { Song holds a loaded PSM }
 const
-  SfxLoaded: Boolean = False;
+  SfxLoaded: Boolean = False;     { Sfx holds the level's 32 effects }
 const
-  VoicesLoaded: Boolean = False;
+  VoicesLoaded: Boolean = False;  { the two menu samples are loaded }
 
 var
   Song: TMasiSong;
   Cfg: TMasiConfig;
-  Info: PMasiInfo;
-  CurSong: string[8];
-  VoiceA: TMasiSample;
-  Sfx: array[0..32] of TMasiSample;
-  Handles: array[0..32] of Word;
-  LoadResult: Integer;
+  Info: PMasiInfo;               { player state record of the driver (GetDriverInfo) }
+  CurSong: string[8];            { name of the song block StartPsm looks up ('MAINSONG') }
+  MenuMoveSmp: TMasiSample;      { JUMPA11, PlayVoice(1): cursor movement }
+  MenuSelectSmp: TMasiSample;    { ORB10S, PlayVoice(2): selection }
+  Sfx: array[1..32] of TMasiSample;
+  Handles: array[0..32] of Word; { voice handle per slot (only 0..3 are used), FFFFh = free }
+  LoadResult: Integer;           { last LoadPsm / LoadSfxFile result }
   NameBuf: string;
-  VoiceCount: Integer;
-  NextVoice: Word;
-  MenuSongOn: Boolean;
-  SongName: string;
-  SpeakerSfxOn: Word;
-  SpkBase: Word;
+  VoiceCount: Integer;           { slots examined when stopping effects: 8 with an Ultrasound, else 4 }
+  NextVoice: Word;               { slot the next effect uses, rotates 0..3 }
+  MenuSongOn: Boolean;           { the menu song is running (U2) }
+  SongName: string;              { upper-case file name of the loaded song }
+  SpeakerSfxOn: Word;            { PC speaker effects enabled (saved in CONFIG.000) }
+  SpkBase: Word;                 { state of the running PC speaker effect, see TSpkSfx }
   SpkStep: Word;
   SpkPhase: Word;
   SpkShift: Word;
-  SpkTicks: Integer;
-  SpkFreq: Word;
+  SpkTicks: Integer;             { frames left, 0 = silent }
+  SpkFreq: Word;                 { frequency of the current frame (the main loop re-sounds it every frame) }
 
 procedure UnloadDriver;
 procedure SetVoicesGame;
@@ -118,6 +136,7 @@ implementation
 
 uses Crt, U4E, U6_3CD7;
 
+{ Shuts the sound driver down and releases the driver images (no-op when it was not loaded). }
 procedure UnloadDriver;
 begin
   if DriverLoaded then
@@ -129,6 +148,8 @@ begin
   end;
 end;
 
+{ Mixer setup for the in-game song: DrvFn05(16, C0h) on an Ultrasound, else DrvFn05(8, C0h); the first argument is
+  presumably the number of channels. Sets VoiceCount (8 or 4). }
 procedure SetVoicesGame;
 begin
   if GetDriverMode = 2 then
@@ -143,6 +164,7 @@ begin
   end;
 end;
 
+{ As SetVoicesGame for the menu song, which uses DrvFn05(12, C0h) instead of 8 on the other cards. }
 procedure SetVoicesMenu;
 begin
   if GetDriverMode = 2 then
@@ -157,6 +179,19 @@ begin
   end;
 end;
 
+{ Loads one digitized effect into Smp and fills its header by hand (PSM files carry the header; the archive does not).
+  Name containing 'SAMPLES\' is a plain file; any other name is looked up in the episode's archive SOUNDS.00n (n =
+  first digit of EpisodeNo, so 999 gives SOUNDS.009).
+
+  Archive layout (PROVEN from SOUNDS.000/.009): the last 4 bytes of the file hold the offset of the directory, which
+  runs up to those 4 bytes. A directory entry is 18 bytes: 12-byte name padded with zero bytes, Longint offset of the
+  sample data, Word length. A negative offset means 'the entry of SOUNDS.000 at the absolute value': the episode
+  archives hold only a directory of such references. Offset 0 = not found (the data of the first entry starts at 4).
+  The name search compares only as many characters as the key has, so a key matches any entry it is a prefix of
+  (first one wins).
+
+  Result: -1 nothing loaded (empty name, entry or file missing); otherwise the LoadSample result (0 ok). Smp.PlayRate
+  is Rate (Hz); on any failure Smp.Instrument = FFFFh and Smp.Data = -1. }
 function LoadSfxFile(Name: string; var Smp: TMasiSample; Flags, Mode, Volume: Byte; Rate: Word): Integer;
 var
   Spare: Longint; { unused local, keeps frame layout }
@@ -168,6 +203,9 @@ var
   Size, Ofs, DirStart: Longint;
   DirLen: Word;
 
+  { Looks Key up in the directory at DirStart (read into the scratch segment): upper-cases Key in place, then sets Ofs
+    and Size from the first entry Key is a prefix of (Ofs = 0 when there is none). In assembler; the original used 32-bit
+    loads that BASM cannot encode, hence the db 66h prefixes. }
   procedure FindEntry(Key: string);
   var
     P: ^string;
@@ -353,7 +391,7 @@ begin
     Res := LoadSample(F, Smp);
     Smp.Mode := Mode;
     Smp.Volume := Volume;
-    Longint(Smp.Unknown45) := Rate;
+    Smp.PlayRate := Rate;
     Move(Name, Smp.Name, 13);
     Close(F);
     if (Res <> 0) or (IOResult <> 0) then
@@ -366,7 +404,9 @@ begin
 end;
 
 
-{ Reuses the data of an earlier sample with the same name (never matches in practice, see the Tmp[0] test). }
+{ Meant to share the data of an earlier effect with the same file name (several effect numbers use one sample): copies
+  its header, keeps this Rate and marks the copy with Name[0] = FFh so FreeSfx skips it. The comparison tests the length
+  byte of the stored name against the whole Name string, so it never succeeds in practice. }
 function SameSample(Idx: Integer; Rate: Word; Name: string): Boolean;
 var
   J: Integer;
@@ -381,7 +421,7 @@ begin
       if Tmp[0] = Name then { compares the length byte as a Char, as the original code does }
       begin
         Move(Sfx[J], Sfx[Idx], $60);
-        Longint(Sfx[Idx].Unknown45) := Rate;
+        Sfx[Idx].PlayRate := Rate;
         Sfx[Idx].Name[0] := #$FF;
         Found := True;
         Break;
@@ -390,6 +430,8 @@ begin
   SameSample := Found;
 end;
 
+{ Starts PC speaker effect N (1..36) when speaker effects are enabled: loads the SpkSfx entry into the Spk* state and
+  sounds its first tone. Entries with Dur = 0 are ignored. A running effect is replaced. }
 procedure SpeakerSfx(N: Word);
 var
   Spare: Word; { unused local, keeps frame layout }
@@ -421,6 +463,8 @@ begin
   end;
 end;
 
+{ Once per frame: counts the running PC speaker effect down, silences the speaker when it ends, otherwise sounds the next
+  tone of the sweep. }
 procedure StepSpeakerSfx;
 begin
   if SpkTicks > 0 then
@@ -446,6 +490,8 @@ begin
   end;
 end;
 
+{ Plays effect N (1..32; speaker table up to 36 when SpeakerOnly) with no stereo position: the next voice slot is
+  stopped and reused. }
 procedure PlaySfx(N: Word);
 var
   Spare: Word; { unused local, keeps frame layout }
@@ -462,6 +508,9 @@ begin
   end;
 end;
 
+{ PlaySfx with a stereo position. Pan is the effect's horizontal position relative to the left edge of the view in
+  the units of ActX - ScrollCol: 29h is the screen centre, and the driver pan (DrvFn17, -7Fh..7Fh) is (Pan - 29h) * 3
+  clamped, so positions below 0 / above 52h are fully left / right. Numbers above 32 are ignored. }
 procedure PlaySfxPan(N: Word; Pan: Integer);
 var
   Spare: Word; { unused local, keeps frame layout }
@@ -484,7 +533,7 @@ begin
   end;
 end;
 
-{ Digitized effects 1..32; Sfx[0] and VoiceA hold the two extra voice samples (LoadVoices). }
+{ Stops the effect voices and frees the 32 samples of the level (the menu samples are separate: FreeVoices). }
 procedure FreeSfx;
 var
   I: Integer;
@@ -503,6 +552,7 @@ begin
   SfxLoaded := False;
 end;
 
+{ Stops the song and frees the loaded PSM. }
 procedure FreeSong;
 begin
   if SoundReady and SongLoaded then
@@ -513,6 +563,8 @@ begin
   end;
 end;
 
+{ Loads the PSM song Name (extension .PSM when none is given) unless sound is off or the PC speaker is selected; a
+  loaded song is freed first. A load error stops the game with Fatal code 11. SongName is the upper-cased file name. }
 procedure LoadSong(Name: string);
 var
   S: string[6];
@@ -535,6 +587,9 @@ begin
     SongLoaded := True;
 end;
 
+{ Loads the level's 32 effects (SfxName/SfxRate from the level file) as digitized samples (Flags 10h: not delta coded;
+  Mode 7; Volume 40h), after freeing the previous ones; resets the voice rotation. A failed effect is left empty
+  (Data = -1, Instrument = FFFFh). }
 procedure LoadSfx;
 var
   I: Integer;
@@ -558,6 +613,9 @@ begin
     SfxLoaded := False;
 end;
 
+{ Starts the loaded song: sets the mixer for the menu song or the game, then StartPsm of the song block 'MAINSONG', the
+  normal and fast tempo bytes (SongSpeed[0] = 7Dh = 125, [2] = A0h = 160; DrvFn06 switches between them for the speed
+  boost) and the music volume; also sets the effect volume. Volumes of 0 are passed as 1. }
 procedure StartSong;
 begin
   if SoundReady and not SpeakerOnly then
@@ -585,6 +643,7 @@ begin
   end;
 end;
 
+{ Silences everything: the PC speaker, or the song, the effect voices and the driver (DrvFn28). }
 procedure StopSound;
 var
   I: Integer;
@@ -601,6 +660,7 @@ begin
   end;
 end;
 
+{ Frees all sound resources and the driver; SoundReady := False. }
 procedure ShutdownSound;
 begin
   if SoundReady then
@@ -613,18 +673,20 @@ begin
   end;
 end;
 
+{ Loads the two menu feedback samples (JUMPA11 at 13000 Hz, ORB10S at 10000 Hz) from the archive; once per run. }
 procedure LoadVoices;
 begin
   if SoundReady and not VoicesLoaded then
   begin
-    LoadSfxFile('JUMPA11', VoiceA, $10, 7, $40, 13000);
-    LoadSfxFile('ORB10S', Sfx[0], $10, 7, $40, 10000);
+    LoadSfxFile('JUMPA11', MenuMoveSmp, $10, 7, $40, 13000);
+    LoadSfxFile('ORB10S', MenuSelectSmp, $10, 7, $40, 10000);
     VoicesLoaded := True;
     NextVoice := 0;
     FillChar(Handles, SizeOf(Handles), $FF);
   end;
 end;
 
+{ Stops the voices and frees the two menu samples. }
 procedure FreeVoices;
 var
   I: Integer;
@@ -634,12 +696,14 @@ begin
     for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
     DrvFn28;
-    FreeSample(Sfx[0]);
-    FreeSample(VoiceA);
+    FreeSample(MenuSelectSmp);
+    FreeSample(MenuMoveSmp);
     VoicesLoaded := False;
   end;
 end;
 
+{ Plays a menu sound: 1 = cursor movement (JUMPA11), 2 = selection (ORB10S); other values are ignored. Uses the same voice
+  slots as the effects. }
 procedure PlayVoice(N: Word);
 begin
   if (N <> 1) and (N <> 2) then Exit;
@@ -649,9 +713,9 @@ begin
     if NextVoice > 3 then NextVoice := 0;
     if Handles[NextVoice] <> $FFFF then DrvFn15(Handles[NextVoice]);
     if N = 1 then
-      Handles[NextVoice] := DrvFn12(VoiceA)
+      Handles[NextVoice] := DrvFn12(MenuMoveSmp)
     else
-      Handles[NextVoice] := DrvFn12(Sfx[0]);
+      Handles[NextVoice] := DrvFn12(MenuSelectSmp);
   end;
 end;
 

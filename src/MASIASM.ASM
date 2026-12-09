@@ -1,16 +1,25 @@
-; MASIASM.ASM - Generic MASI Interface Routines v1.14a, assembler part of the MASI unit.
+; MASIASM.ASM - Generic MASI Interface Routines v1.14a (Joshua C. Jensen), the assembler part of the MASI unit.
 ;
-; Driver interface: the loaded MASI driver exports two far entry points (DrvEntry, DrvEntry2);
-; every request passes its function number in BX.  The stubs below switch DS to this code
-; segment through the code alias selector (protected mode) so the driver finds its variables.
+; How the pieces fit.  JAZZ loads two driver modules into DOS-addressable memory and hands them to DriverSetup:
+;   MLPR      MDRV000D.MUS  "16-bit Protected Mode MASI Line Processing Routines": the song player.  It owns the
+;                           player state record (PlayerState, TMasiInfo) and 32 voice records (VoiceTable).
+;   card      MDRV00nD.MUS  one per sound card, named by SOUNDCRD.INF: the hardware driver (PC speaker, Sound
+;                           Blaster series, Gravis Ultrasound, Pro Audio Spectrum).
+; Both modules have the same shape: a header whose word at +28h is the offset of a far-callable dispatcher.  Every
+; request passes its function number in BX (0 = initialise, 1 = shut down, 2..28 see the stubs below) and the
+; arguments in AX/CX/DX/ESI.  CardEntry is the card's dispatcher, MlprEntry the player's; the Drv stubs below
+; call the card.  Protected mode: the modules are reached through code-alias selectors, so every stub first loads
+; DS from CodeAlias (this object's own alias, set by SetCodeAlias) because the driver addresses its variables
+; through DS.
 ;
-; Build: TASM /ml MASIASM.ASM  (the banner carries the assembly date and time).
+; Build: TASM /ml /m MASIASM.ASM  (the banner carries the assembly date and time; tools/build_full.py fixes the clock).
 
 	jumps
 	ideal
 	model	large,pascal
 	P386
 
+; DS := the alias selector of this code segment (the stubs' variables live here).
 macro	CodeDS
 	mov	ax,[cs:CodeAlias]
 	mov	ds,ax
@@ -30,17 +39,19 @@ MasiBanner	db	"Generic MASI Interface Routines v1.14a",0
 		db	"Copyright 1992,93,94 Joshua C. Jensen",0
 		db	"Compiled on: ",??date," ",??time,0
 
-Var3255		dd	0
-DrvEntry	dd	0
-DrvEntry2	dd	0
-Var3261		dd	0
-Var3265		dw	0
-Var3267		dd	0
-Var326B		dw	0
-Var326D		dd	0
-Var3271		dw	0
-CodeAlias	dw	0
+; Code-segment variables, set by DriverSetup and read by the stubs.
+PlayerState	dd	0	; far pointer to the MLPR player state record (TMasiInfo, 5Ch bytes at MLPR+160h)
+CardEntry	dd	0	; far entry of the card module (alias selector : offset from card header +28h)
+MlprEntry	dd	0	; far entry of the MLPR module (offset from MLPR header +28h)
+MlprHook	dd	0	; far pointer to MLPR header +2Ch (a second MLPR routine; passed to the card in EAX at init)
+CardMode	dw	0	; card class returned in SI by card function 0: 0 PC speaker, 1 DMA digital, 2 Gravis Ultrasound
+CardResult2	dd	0	; EDI returned by card function 0
+CardStatus	dw	0	; AX returned by card function 0
+VoiceTable	dd	0	; far pointer to the 32 voice records of the MLPR module (MLPR header +58h)
+VoiceSize	dw	0	; size of one voice record (MLPR header +54h, 24h bytes)
+CodeAlias	dw	0	; code-alias selector of this segment (SetCodeAlias)
 
+; SetCodeAlias(Alias): remembers the alias selector and makes it DS (protected mode only).
 proc	SetCodeAlias
 	arg	Alias:dword
 	uses	ds
@@ -50,6 +61,8 @@ proc	SetCodeAlias
 	ret
 endp	SetCodeAlias
 
+; DeltaDecode(var Buf; Count: Longint; SelInc: Word): converts a delta-coded 8-bit sample in place (running sum of the
+; bytes, modulo 256).  Crosses 64 KB segment boundaries by adding SelInc to the selector (Windows/DPMI SelectorInc).
 proc	DeltaDecode
 	arg	Buf:dword, Count:dword, SelInc:word
 	uses	ds,es
@@ -75,6 +88,13 @@ proc	DeltaDecode
 	ret
 endp	DeltaDecode
 
+; DriverSetup(var Cfg; CardAlias, CardSeg, MlprAlias, MlprSeg: Word): Integer.  Wires up the two modules:
+;   1. CardEntry := CardAlias : [CardSeg:28h]; the card header's +48h/+4Ch receive its own alias and data selector.
+;   2. MlprEntry := MlprAlias : [MlprSeg:28h], MlprHook := MlprAlias : [+2Ch], PlayerState := MlprSeg : [+50h],
+;      VoiceSize := [+54h], VoiceTable := MlprSeg : [+58h]; the MLPR header gets its selectors at +48h/+4Ch too.
+;   3. MLPR function 0 (EDX = card alias : 0) initialises the player; then card function 0 (EAX = MlprHook,
+;      ECX = PlayerState, ESI = Cfg) initialises the hardware and returns SI = card class, EDI, AX = status.
+; Returns the card class (also CardMode).
 proc	DriverSetup
 	arg	A1:dword, A2:word, A3:word, A4:word, A5:word
 	uses	ds
@@ -82,9 +102,9 @@ proc	DriverSetup
 	mov	ax,[A3]
 	mov	es,ax
 	mov	di,[es:28h]
-	mov	[word DrvEntry],di
+	mov	[word CardEntry],di
 	mov	ax,[A2]
-	mov	[word DrvEntry+2],ax
+	mov	[word CardEntry+2],ax
 	mov	[es:48h],ax
 	mov	ax,[A3]
 	mov	[es:4Ch],ax
@@ -92,93 +112,103 @@ proc	DriverSetup
 	mov	bx,[A5]
 	shl	eax,16
 	shl	ebx,16
-	mov	[DrvEntry2],eax
-	mov	[Var3261],eax
-	mov	[Var3255],ebx
-	mov	[Var326D],ebx
+	mov	[MlprEntry],eax
+	mov	[MlprHook],eax
+	mov	[PlayerState],ebx
+	mov	[VoiceTable],ebx
 	mov	ax,[A5]
 	mov	es,ax
 	mov	[es:4Ch],ax
 	mov	ax,[A4]
 	mov	[es:48h],ax
 	mov	ax,[es:28h]
-	mov	[word DrvEntry2],ax
+	mov	[word MlprEntry],ax
 	mov	ax,[es:2Ch]
-	mov	[word Var3261],ax
+	mov	[word MlprHook],ax
 	mov	ax,[es:50h]
-	mov	[word Var3255],ax
+	mov	[word PlayerState],ax
 	mov	ax,[es:54h]
-	mov	[Var3271],ax
+	mov	[VoiceSize],ax
 	mov	ax,[es:58h]
-	mov	[word Var326D],ax
+	mov	[word VoiceTable],ax
 	mov	bx,0
 	mov	dx,[A2]
 	shl	edx,16
-	call	[DrvEntry2]
-	mov	eax,[Var3261]
-	mov	ecx,[Var3255]
+	call	[MlprEntry]
+	mov	eax,[MlprHook]
+	mov	ecx,[PlayerState]
 	mov	esi,[A1]
 	mov	bx,0
-	call	[DrvEntry]
-	mov	[Var3265],si
-	mov	[Var3267],edi
-	mov	[Var326B],ax
-	mov	ax,[Var3265]
+	call	[CardEntry]
+	mov	[CardMode],si
+	mov	[CardResult2],edi
+	mov	[CardStatus],ax
+	mov	ax,[CardMode]
 	ret
 endp	DriverSetup
 
+; Card function 1: shuts the hardware driver down.
 proc	DrvFn01
 	uses	ds
 	CodeDS
 	mov	bx,1
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn01
 
+; GetDriverMode: Word - card class: 0 PC speaker, 1 DMA digital card (Sound Blaster, Pro Audio Spectrum), 2 Gravis Ultrasound.
 proc	GetDriverMode
-	mov	ax,[cs:Var3265]
+	mov	ax,[cs:CardMode]
 	ret
 endp	GetDriverMode
 
+; GetDriverResult2: Longint - EDI returned by card initialisation.
 proc	GetDriverResult2
-	mov	ax,[word cs:Var3267]
-	mov	dx,[word cs:Var3267+2]
+	mov	ax,[word cs:CardResult2]
+	mov	dx,[word cs:CardResult2+2]
 	ret
 endp	GetDriverResult2
 
+; GetVersion: Word - the library version, 114Ah (v1.14a).
 proc	GetVersion
 	mov	ax,114Ah
 	ret
 endp	GetVersion
 
+; GetDriverInfo: PMasiInfo - the MLPR player state record.
 proc	GetDriverInfo
-	mov	ax,[word cs:Var3255]
-	mov	dx,[word cs:Var3255+2]
+	mov	ax,[word cs:PlayerState]
+	mov	dx,[word cs:PlayerState+2]
 	ret
 endp	GetDriverInfo
 
+; GetDriverEntry: Pointer - far entry of the card dispatcher.
 proc	GetDriverEntry
-	mov	ax,[word cs:DrvEntry]
-	mov	dx,[word cs:DrvEntry+2]
+	mov	ax,[word cs:CardEntry]
+	mov	dx,[word cs:CardEntry+2]
 	ret
 endp	GetDriverEntry
 
+; GetVoiceRec(Index: Word): Pointer - address of voice record Index (VoiceTable + Index * VoiceSize).
 proc	GetVoiceRec
 	arg	Index:word
-	mov	ax,[cs:Var3271]
+	mov	ax,[cs:VoiceSize]
 	mul	[Index]
-	mov	bx,[word cs:Var326D]
+	mov	bx,[word cs:VoiceTable]
 	add	bx,ax
 	mov	ax,bx
-	mov	dx,[word cs:Var326D+2]
+	mov	dx,[word cs:VoiceTable+2]
 	ret
 endp	GetVoiceRec
 
-ListHead	dd	0
+ChainHead	dd	0	; first node of the list being searched by FindSongNode
 
-proc	P9_33C8	near
-	mov	[word ListHead],di
-	mov	[word ListHead+2],es
+; FindSongNode (near; ES:DI = first node of a song list, EAX/ECX = the 8-character name): walks the list linked
+; through the first dword of each node and returns EAX = pointer to the node's song data (node + 4) with the name
+; at +4..+0Bh.  When no node matches it returns the first node (the head), so a bad name starts the first song.
+proc	FindSongNode	near
+	mov	[word ChainHead],di
+	mov	[word ChainHead+2],es
 @@Compare:
 	cmp	eax,[es:di+4]
 	jne	@@NextNode
@@ -193,31 +223,36 @@ proc	P9_33C8	near
 @@NextNode:
 	cmp	[dword es:di],0
 	jne	@@Link
-	les	di,[ListHead]
+	les	di,[ChainHead]
 	jmp	@@Found
 @@Link:
 	les	di,[es:di]
 	jmp	@@Compare
-endp	P9_33C8
+endp	FindSongNode
 
+; StartPsm(var Rec: TMasiSong; var Key): Integer.  Starts the song whose 8-character name is at Key: stops the
+; current song (card function 8), finds the song node in Rec.Songs (FindSongNode), fills the player state record
+; (song data, channel count, OPL data, sample and pattern tables, work area, playback fields cleared), has MLPR
+; start it (MLPR functions 1 and 4) and starts the card (card function 7).  Always returns 0 (the `Fail` path
+; that returns 1 is never jumped to).
 proc	StartPsm
 	arg	Rec:dword, Key:dword
 	uses	ds,es
 	CodeDS
 	mov	bx,8
-	call	[DrvEntry]
+	call	[CardEntry]
 	les	di,[Key]
 	mov	eax,[es:di]
 	mov	ecx,[es:di+4]
 	les	di,[Rec]
 	les	di,[es:di+18h]
-	call	P9_33C8
+	call	FindSongNode
 	mov	dx,[es:di+10h]
 	mov	ebx,[es:di+16h]
 	les	di,[es:di+16h]
 	add	di,4
 	mov	cx,[es:di]
-	les	di,[cs:Var3255]
+	les	di,[cs:PlayerState]
 	mov	[es:di+8],eax
 	mov	[es:di+18h],ebx
 	mov	[es:di+4],dx
@@ -245,13 +280,13 @@ proc	StartPsm
 	mov	eax,[es:di+8]
 	mov	ecx,[es:di+54h]
 	mov	bx,1
-	call	[DrvEntry2]
+	call	[MlprEntry]
 	mov	[es:di+4Ch],eax
 	mov	bx,4
-	call	[DrvEntry2]
+	call	[MlprEntry]
 	CodeDS
 	mov	bx,7
-	call	[DrvEntry]
+	call	[CardEntry]
 	xor	ax,ax
 	ret
 @@Fail:
@@ -259,32 +294,36 @@ proc	StartPsm
 	ret
 endp	StartPsm
 
+; Card function 8: stops the song.
 proc	DrvFn08
 	uses	ds
 	CodeDS
 	mov	bx,8
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn08
 
+; Card function 9 (unused by Jazz): AX := A.
 proc	DrvFn09
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,9
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn09
 
+; Card function 10 (unused by Jazz).
 proc	DrvFn10
 	uses	ds
 	CodeDS
 	mov	bx,10
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn10
 
+; Card function 18 (A = sample record, B = sample data): hands a loaded sample to the card (EAX = B, ECX = A).
 proc	DrvFn18
 	arg	A:dword, B:dword
 	uses	ds
@@ -292,10 +331,11 @@ proc	DrvFn18
 	mov	eax,[B]
 	mov	ecx,[A]
 	mov	bx,18
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn18
 
+; Card function 12: starts playing the sample record A (ECX) once; returns the voice handle (AL).
 proc	DrvFn12
 	arg	A:dword
 	uses	ds
@@ -304,11 +344,12 @@ proc	DrvFn12
 	mov	ecx,[A]
 	mov	dx,1
 	mov	bx,12
-	call	[DrvEntry]
+	call	[CardEntry]
 	xor	ah,ah
 	ret
 endp	DrvFn12
 
+; Card function 13 (unused by Jazz).
 proc	DrvFn13
 	arg	A:word, B:dword
 	uses	ds
@@ -316,20 +357,22 @@ proc	DrvFn13
 	mov	ax,[A]
 	mov	ecx,[B]
 	mov	bx,13
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn13
 
+; Card function 15: stops the voice with handle A (AX).
 proc	DrvFn15
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,15
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn15
 
+; Card function 16 (unused by Jazz).
 proc	DrvFn16
 	arg	A:word, B:word
 	uses	ds
@@ -337,10 +380,11 @@ proc	DrvFn16
 	mov	ax,[A]
 	mov	cx,[B]
 	mov	bx,16
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn16
 
+; Card function 17: sets voice A (AX) stereo position B (CX, -127 .. +127, presumably left to right).
 proc	DrvFn17
 	arg	A:word, B:word
 	uses	ds
@@ -348,21 +392,23 @@ proc	DrvFn17
 	mov	ax,[A]
 	mov	cx,[B]
 	mov	bx,17
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn17
 
+; Card function 19 (unused by Jazz), returns AL.
 proc	DrvFn19
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,19
-	call	[DrvEntry]
+	call	[CardEntry]
 	xor	ah,ah
 	ret
 endp	DrvFn19
 
+; Card function 20 (unused by Jazz).
 proc	DrvFn20
 	arg	A:word, B:word
 	uses	ds
@@ -370,36 +416,40 @@ proc	DrvFn20
 	mov	ax,[A]
 	mov	cx,[B]
 	mov	bx,20
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn20
 
+; Card function 2 (unused by Jazz).
 proc	DrvFn02
 	uses	ds
 	CodeDS
 	mov	bx,2
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn02
 
+; Card function 3 (unused by Jazz).
 proc	DrvFn03
 	uses	ds
 	CodeDS
 	mov	bx,3
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn03
 
+; Card function 4 (timer tick): advances the song; called from the INT 8 handler and from long waits. All registers are kept.
 proc	DrvFn04
 	uses	ds
 	CodeDS
 	pushad
 	mov	bx,4
-	call	[DrvEntry]
+	call	[CardEntry]
 	popad
 	ret
 endp	DrvFn04
 
+; Card function 5(A: AX, B: CX): voice setup, see SetVoicesGame/SetVoicesMenu (A = voice count, B = C0h).
 proc	DrvFn05
 	arg	A:word, B:word
 	uses	ds
@@ -407,51 +457,56 @@ proc	DrvFn05
 	mov	ax,[A]
 	mov	cx,[B]
 	mov	bx,5
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn05
 
+; Card function 6: sets the song tempo to A (AX; 7Dh = 125 normal, A0h = 160 fast).
 proc	DrvFn06
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,6
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn06
 
+; Card function 21: called once at the end of InitDriver.
 proc	DrvFn21
 	uses	ds
 	CodeDS
 	mov	bx,21
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn21
 
+; Card function 22 (unused by Jazz): returns a Longint (CX).
 proc	DrvFn22
 	uses	ds
 	CodeDS
 	mov	bx,22
-	call	[DrvEntry]
+	call	[CardEntry]
 	mov	ax,cx
 	shr	ecx,16
 	mov	dx,cx
 	ret
 endp	DrvFn22
 
+; Card function 23(Len: Longint): allocates Len bytes of card memory; returns the handle, -1 when out of memory.
 proc	DrvFn23
 	arg	A:dword
 	uses	ds
 	CodeDS
 	mov	ecx,[A]
 	mov	bx,23
-	call	[DrvEntry]
+	call	[CardEntry]
 	mov	edx,eax
 	shr	edx,16
 	ret
 endp	DrvFn23
 
+; Card function 24(Handle, Len: Longint): releases card memory.
 proc	DrvFn24
 	arg	A:dword, B:dword
 	uses	ds
@@ -459,51 +514,56 @@ proc	DrvFn24
 	mov	ecx,[B]
 	mov	eax,[A]
 	mov	bx,24
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn24
 
+; Card function 25 (unused by Jazz): returns a Longint (CX).
 proc	DrvFn25
 	uses	ds
 	CodeDS
 	mov	bx,25
-	call	[DrvEntry]
+	call	[CardEntry]
 	mov	ax,cx
 	shr	ecx,16
 	mov	dx,cx
 	ret
 endp	DrvFn25
 
+; Card function 26: music volume A (AX, 1..F0h).
 proc	DrvFn26
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,26
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn26
 
+; Card function 27: sound effect volume A (AX, 1..F0h).
 proc	DrvFn27
 	arg	A:word
 	uses	ds
 	CodeDS
 	mov	ax,[A]
 	mov	bx,27
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn27
 
+; Card function 28: called after the song and the voices were stopped (HYPOTHESIS: resets the card to silence).
 proc	DrvFn28
 	uses	ds
 	CodeDS
 	mov	bx,28
-	call	[DrvEntry]
+	call	[CardEntry]
 	ret
 endp	DrvFn28
 
+; GetDriverStatus: Word - AX returned by card initialisation.
 proc	GetDriverStatus
-	mov	ax,[cs:Var326B]
+	mov	ax,[cs:CardStatus]
 	ret
 endp	GetDriverStatus
 

@@ -536,7 +536,7 @@
   },
   {
    "unit": "U6B",
-   "name": "VoiceA",
+   "name": "MenuMoveSmp",
    "storage": "var",
    "type": "array[0..95] of Byte",
    "offset": "0x6990",
@@ -544,11 +544,19 @@
   },
   {
    "unit": "U6B",
+   "name": "MenuSelectSmp",
+   "storage": "var",
+   "type": "array[0..95] of Byte",
+   "offset": "0x69f0",
+   "size": 96
+  },
+  {
+   "unit": "U6B",
    "name": "Sfx",
    "storage": "var",
-   "type": "array[0..3167] of Byte",
-   "offset": "0x69f0",
-   "size": 3168
+   "type": "array[0..3071] of Byte",
+   "offset": "0x6a50",
+   "size": 3072
   },
   {
    "unit": "U6B",

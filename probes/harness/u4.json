@@ -703,11 +703,19 @@
   },
   {
    "unit": "U6B",
+   "name": "MenuSelectSmp",
+   "storage": "var",
+   "type": "TMasiSample",
+   "offset": "0x69f0",
+   "size": 96
+  },
+  {
+   "unit": "U6B",
    "name": "Sfx",
    "storage": "var",
-   "type": "array[0..32] of TMasiSample",
-   "offset": "0x69f0",
-   "size": 3168
+   "type": "array[1..32] of TMasiSample",
+   "offset": "0x6a50",
+   "size": 3072
   }
  ],
  "retain": [

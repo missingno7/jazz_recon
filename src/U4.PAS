@@ -606,8 +606,8 @@ begin
       DrvFn27(SfxVolume);
     NextVoice := 0;
     SongPlaying := True;
-    Saved := Longint(Sfx[9].Unknown45);
-    Longint(Sfx[9].Unknown45) := 3000;
+    Saved := Longint(Sfx[9].PlayRate);
+    Longint(Sfx[9].PlayRate) := 3000;
   end;
   asm
     mov es, SegA000
@@ -699,7 +699,7 @@ begin
   end;
   Keys[1] := 0;
   if SoundReady and not SpeakerOnly then
-    Longint(Sfx[9].Unknown45) := Saved;
+    Longint(Sfx[9].PlayRate) := Saved;
   NoSound;
 end;
 
