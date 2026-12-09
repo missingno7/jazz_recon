@@ -32,7 +32,7 @@ var
   Dummy: Integer; { keeps frame size }
 begin
   Inc(Ticks);
-  if SoundReady and (B_E1FE <> 0) then DrvFn04;
+  if SoundReady and (SongPlaying <> 0) then DrvFn04;
   Dec(I_3E48);
   if I_3E48 <= 0 then
   begin

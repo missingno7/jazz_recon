@@ -35,9 +35,9 @@ implementation
 
 uses U6_2CB1, U6_3CD7;
 
-{ Level palette animation, selected by the theme byte B_E428: scales or rebuilds the colour ranges of the shadow
+{ Level palette animation, selected by the theme byte LevelTheme: scales or rebuilds the colour ranges of the shadow
   palette PalA from the tables LevelPal/BlockPal/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)
-  unless a fade is running; B_E200 enables the extra colour-cycling range (colours 70h.. and F0h..). }
+  unless a fade is running; FrameParity enables the extra colour-cycling range (colours 70h.. and F0h..). }
 procedure AnimateLevelPalette;
 type
   PalBytes = array[0..767] of Byte;
@@ -49,10 +49,10 @@ var
   Spare: Word; { keeps frame size }
   I, J: Word;
 begin
-  if (B_427A = 0) or ((Test8086 = 2) and (C_148A = 0)) then Exit;
-  if B_E428 = 11 then
+  if (B_427A = 0) or ((Test8086 = 2) and (DetailLevel = 0)) then Exit;
+  if LevelTheme = 11 then
   begin
-    G := I_C548 - W_E180;
+    G := ScrollY - WaterLevel;
     if G >= 0 then
     begin
       if G > 510 then G := 0 else G := 255 - G shr 1;
@@ -118,12 +118,12 @@ begin
         end;
     end;
   end
-  else if ((B_C538 <> 0) or FadeOn) and (B_E428 = 2) then
+  else if ((ScrollDirty <> 0) or FadeOn) and (LevelTheme = 2) then
   begin
-    F := I_C548 - 10;
+    F := ScrollY - 10;
     if F < 0 then F := 0;
     A := Ofs(BlockPal[0][F div 3]);
-    C := B_78E6[F];
+    C := RowShade[F];
     D := $300 - C * 2 - C;
     E := $12C - D;
     if not FadeOn then
@@ -170,14 +170,14 @@ begin
   end
   else
   begin
-    if B_E428 = 8 then
+    if LevelTheme = 8 then
     begin
       A := Ofs(PalA[128]);
       for D := 0 to 7 do
         for E := 0 to 7 do
           Move(Pal517C[D + $80 + E shl 3],
-            PalBytes(PalA)[(((E + I_C548 shr 2) and 7) * 8 + ((W_C544 shr 2 + D) and 7)) * 3 + $180], 3);
-      C := (W_E18A and $1F) + $C0;
+            PalBytes(PalA)[(((E + ScrollY shr 2) and 7) * 8 + ((ScrollX shr 2 + D) and 7)) * 3 + $180], 3);
+      C := (GameTick and $1F) + $C0;
       E := $240;
       for D := 0 to 31 do
       begin
@@ -207,11 +207,11 @@ begin
         @done:
         end;
     end;
-    if B_E428 = 9 then
+    if LevelTheme = 9 then
     begin
       A := Ofs(PalA[128]);
       for D := 0 to 31 do
-        Move(Pal517C[D + $80], PalBytes(PalA)[((W_C544 shr 1 + D + I_C548) and $1F) * 3 + $180], 3);
+        Move(Pal517C[D + $80], PalBytes(PalA)[((ScrollX shr 1 + D + ScrollY) and $1F) * 3 + $180], 3);
       if not FadeOn then
         asm
           mov si, A
@@ -233,11 +233,11 @@ begin
         @done:
         end;
     end;
-    case B_E428 of
+    case LevelTheme of
       9..10:
     begin
       A := Ofs(PalA[160]);
-      C := (W_E18A and $1F) + $C0;
+      C := (GameTick and $1F) + $C0;
       E := $240;
       for D := 0 to 31 do
       begin
@@ -246,7 +246,7 @@ begin
         Inc(E, 3);
         if C > $DF then C := $C0;
       end;
-      C := (W_E18A and $1F) + $A0;
+      C := (GameTick and $1F) + $A0;
       E := $1E0;
       for D := 0 to 31 do
       begin
@@ -277,10 +277,10 @@ begin
         end;
     end;
     end;
-    if B_E428 = 10 then
+    if LevelTheme = 10 then
     begin
       A := Ofs(PalA[128]);
-      C := (W_E18A and $1F) + $80;
+      C := (GameTick and $1F) + $80;
       E := $180;
       for D := 0 to 31 do
       begin
@@ -311,7 +311,7 @@ begin
         end;
     end;
   end;
-  if B_E200 <> 0 then
+  if FrameParity <> 0 then
   begin
     Inc(CycleStep, $10);
     if CycleStep > $70 then CycleStep := 0;
@@ -337,8 +337,8 @@ begin
       @done:
       end;
     MoveBytes(Mem[DSeg:B], PalA[112], $2D);
-    if ((B_E428 >= 3) and (B_E428 < 8)) or (B_E428 = 11) then
-      if I_C548 + $A7 >= W_E180 then
+    if ((LevelTheme >= 3) and (LevelTheme < 8)) or (LevelTheme = 11) then
+      if ScrollY + $A7 >= WaterLevel then
       begin
         B := Ofs(Pal547C[CycleStep + $80]);
         if not FadeOn then
@@ -377,19 +377,19 @@ var
   Hi: Byte;
 begin
   SaveA := W_8DFE;
-  SaveOfs := W_8E50;
-  SetStartAddrSync(W_8E50);
-  B_C538 := 1;
-  Src := P_8DF0;
+  SaveOfs := PageBaseOfs;
+  SetStartAddrSync(PageBaseOfs);
+  ScrollDirty := 1;
+  Src := TileMapRaw;
   for I := 0 to 166 do
   begin
-    Lin := ((I_C548 + I) and 31) shl 5;
-    Col := ((I_C548 + I) shr 5) shl 1;
-    Shade := B_78E6[I_C548 + I];
-    if W_E180 <= I_C548 + I then Hi := $80 else Hi := 0;
-    for W_C54A := 0 to 3 do
+    Lin := ((ScrollY + I) and 31) shl 5;
+    Col := ((ScrollY + I) shr 5) shl 1;
+    Shade := RowShade[ScrollY + I];
+    if WaterLevel <= ScrollY + I then Hi := $80 else Hi := 0;
+    for StripPlaneNo := 0 to 3 do
     begin
-      if W_C54A = 0 then
+      if StripPlaneNo = 0 then
         asm
           mov dx, 3C5h
           mov al, 0Fh
@@ -399,17 +399,17 @@ begin
         asm
           mov dx, 3C5h
           mov al, 1
-          mov cx, W_C54A
+          mov cx, StripPlaneNo
           shl al, cl
           out dx, al
         end;
-      Cell := W_C546 shr 3;
-      Sub := (W_C546 and 7) shl 2;
+      Cell := ScrollCol shr 3;
+      Sub := (ScrollCol and 7) shl 2;
       asm
         push ds
         mov ax, SegA000
         mov es, ax
-        mov di, W_8E50
+        mov di, PageBaseOfs
         mov ch, Hi
         mov cl, 54h
         lds si, Src
@@ -424,7 +424,7 @@ begin
         shl bx, 2
         mov dx, seg @Data
         mov ds, dx
-        add bx, offset A_89E6
+        add bx, offset BlockPtrs
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
@@ -448,7 +448,7 @@ begin
         shl bx, 2
         mov dx, seg @Data
         mov ds, dx
-        add bx, offset A_89E6
+        add bx, offset BlockPtrs
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
@@ -482,12 +482,12 @@ begin
       end;
       Inc(Lin);
     end;
-    Inc(W_8E50, $54);
+    Inc(PageBaseOfs, $54);
   end;
-  W_8E50 := SaveOfs;
+  PageBaseOfs := SaveOfs;
 end;
 
-{ As DrawBackgroundFlat, with a uniform shade (ClipTab entry B_78E6) instead of the row flag; runs the
+{ As DrawBackgroundFlat, with a uniform shade (ClipTab entry RowShade) instead of the row flag; runs the
  palette routine AnimateLevelPalette
   before (PalBefore) or after the strip is drawn. }
 procedure DrawBackgroundGradient(PalBefore: Boolean);
@@ -498,20 +498,20 @@ var
   Src: Pointer;
   Hi: Byte;
 begin
-  Src := P_8DF0;
+  Src := TileMapRaw;
   SaveA := W_8DFE;
-  SaveOfs := W_8E50;
-  SetStartAddrSync(W_8E50);
-  B_C538 := 1;
+  SaveOfs := PageBaseOfs;
+  SetStartAddrSync(PageBaseOfs);
+  ScrollDirty := 1;
   if PalBefore then AnimateLevelPalette;
   for I := 0 to 166 do
   begin
-    Lin := ((I_C548 + I) and 31) shl 5;
-    Col := ((I_C548 + I) shr 5) shl 1;
-    Shade := B_78E6[I_C548 + I];
-    for W_C54A := 0 to 3 do
+    Lin := ((ScrollY + I) and 31) shl 5;
+    Col := ((ScrollY + I) shr 5) shl 1;
+    Shade := RowShade[ScrollY + I];
+    for StripPlaneNo := 0 to 3 do
     begin
-      if W_C54A = 0 then
+      if StripPlaneNo = 0 then
         asm
           mov dx, 3C5h
           mov al, 0Fh
@@ -521,17 +521,17 @@ begin
         asm
           mov dx, 3C5h
           mov al, 1
-          mov cx, W_C54A
+          mov cx, StripPlaneNo
           shl al, cl
           out dx, al
         end;
-      Cell := W_C546 shr 3;
-      Sub := (W_C546 and 7) shl 2;
+      Cell := ScrollCol shr 3;
+      Sub := (ScrollCol and 7) shl 2;
       asm
         push ds
         mov ax, SegA000
         mov es, ax
-        mov di, W_8E50
+        mov di, PageBaseOfs
         mov ch, Shade
         mov cl, 54h
         lds si, Src
@@ -546,7 +546,7 @@ begin
         shl bx, 2
         mov dx, seg @Data
         mov ds, dx
-        add bx, offset A_89E6
+        add bx, offset BlockPtrs
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
@@ -570,7 +570,7 @@ begin
         shl bx, 2
         mov dx, seg @Data
         mov ds, dx
-        add bx, offset A_89E6
+        add bx, offset BlockPtrs
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
@@ -604,16 +604,16 @@ begin
       end;
       Inc(Lin);
     end;
-    Inc(W_8E50, $54);
+    Inc(PageBaseOfs, $54);
   end;
-  W_8E50 := SaveOfs;
+  PageBaseOfs := SaveOfs;
   if not PalBefore then AnimateLevelPalette;
 end;
 
 { Chooses the strip variant by the scroll row. }
 procedure RedrawBackground(Flag: Boolean);
 begin
-  if I_C548 >= W_E17C then DrawBackgroundFlat(Flag) else DrawBackgroundGradient(Flag);
+  if ScrollY >= WaterShadeRow then DrawBackgroundFlat(Flag) else DrawBackgroundGradient(Flag);
 end;
 
 {$L U6_0994.OBJ}

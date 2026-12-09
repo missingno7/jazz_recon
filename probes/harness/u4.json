@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U4 placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs U7A, U7_3530, U1C, U6B stand for unreconstructed owners (harness only); U6_3CD7 copy adds B_E1FE/B_E218.",
+ "comment": "Jazz unit U4 placed at 4:0513 (typed const Speed DS:02B2, vars 2FF0-2FFF). Stubs U7A, U7_3530, U1C, U6B stand for unreconstructed owners (harness only); U6_3CD7 copy adds SongPlaying/KeysInstalled.",
  "unit": "U4",
  "sources": [
   "src/U4.PAS",
@@ -359,7 +359,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_1484",
+   "name": "DeathSparkAnim",
    "storage": "const",
    "type": "Word",
    "offset": "0x1484",
@@ -383,7 +383,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_148A",
+   "name": "DetailLevel",
    "storage": "const",
    "type": "Integer",
    "offset": "0x148A",
@@ -399,7 +399,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_14C8",
+   "name": "MaxSpeedX",
    "storage": "const",
    "type": "Integer",
    "offset": "0x14C8",
@@ -407,7 +407,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_14CA",
+   "name": "MaxSpeedY",
    "storage": "const",
    "type": "Integer",
    "offset": "0x14CA",
@@ -415,7 +415,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78D4",
@@ -423,7 +423,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_78D6",
+   "name": "LoopIdx",
    "storage": "var",
    "type": "Word",
    "offset": "0x78D6",
@@ -431,7 +431,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78D8",
+   "name": "LevelTiles",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78D8",
@@ -439,7 +439,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78DC",
+   "name": "AnimDefs",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78DC",
@@ -447,7 +447,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78E0",
+   "name": "EventSpawned",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78E0",
@@ -455,7 +455,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_8DF0",
+   "name": "TileMapRaw",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x8DF0",
@@ -463,7 +463,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_8DFC",
+   "name": "BlockMaskOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x8DFC",
@@ -471,7 +471,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_C536",
+   "name": "PlayerFrame",
    "storage": "var",
    "type": "Word",
    "offset": "0xC536",
@@ -487,7 +487,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E186",
+   "name": "PlayerCol",
    "storage": "var",
    "type": "Integer",
    "offset": "0xE186",
@@ -495,7 +495,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E188",
+   "name": "PlayerY",
    "storage": "var",
    "type": "Integer",
    "offset": "0xE188",
@@ -503,7 +503,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "L_E1B6",
+   "name": "MemAllocated",
    "storage": "var",
    "type": "Longint",
    "offset": "0xE1B6",
@@ -511,7 +511,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D4",
+   "name": "WorldNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D4",
@@ -519,7 +519,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1D6",
+   "name": "LevelNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D6",
@@ -527,7 +527,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E21C",
+   "name": "DrawQueueLen",
    "storage": "var",
    "type": "Word",
    "offset": "0xE21C",
@@ -535,7 +535,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E253",
+   "name": "HeroAnim",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE253",
@@ -543,7 +543,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E41C",
+   "name": "DifficultyLevel",
    "storage": "var",
    "type": "Word",
    "offset": "0xE41C",
@@ -551,7 +551,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E44A",
+   "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE44A",
@@ -567,7 +567,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1FE",
+   "name": "SongPlaying",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe1fe",
@@ -575,7 +575,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E218",
+   "name": "KeysInstalled",
    "storage": "var",
    "type": "Boolean",
    "offset": "0xe218",
@@ -655,7 +655,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_148C",
+   "name": "LastLevel",
    "storage": "const",
    "type": "Byte",
    "offset": "0x148C",
@@ -663,7 +663,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_148E",
+   "name": "LastWorld",
    "storage": "const",
    "type": "Byte",
    "offset": "0x148E",
@@ -760,8 +760,8 @@
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
-  "U6_3CD7.C_148C := 0;",
-  "U6_3CD7.C_148E := 0;",
+  "U6_3CD7.LastLevel := 0;",
+  "U6_3CD7.LastWorld := 0;",
   "LibUse.Exercise;"
  ]
 }

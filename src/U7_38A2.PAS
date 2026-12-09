@@ -36,10 +36,10 @@ begin
   Str(N:0, S);
   Assign(F, 'MACRO.' + S[1]);
   Reset(F, 1);
-  BlockRead(F, W_E44A, 2);
-  BlockRead(F, W_E1D6, 2);
-  BlockRead(F, I_E1D4, 2);
-  BlockRead(F, W_E41C, 2);
+  BlockRead(F, BonusMapNo, 2);
+  BlockRead(F, LevelNo, 2);
+  BlockRead(F, WorldNo, 2);
+  BlockRead(F, DifficultyLevel, 2);
   BlockRead(F, MacroBuf, 1024);
   Close(F);
   if IOResult <> 0 then
@@ -60,10 +60,10 @@ begin
   Str(N:0, S);
   Assign(F, 'MACRO.' + S[1]);
   Rewrite(F, 1);
-  WriteBlock(F, W_E44A, 2);
-  WriteBlock(F, W_E1D6, 2);
-  WriteBlock(F, I_E1D4, 2);
-  WriteBlock(F, W_E41C, 2);
+  WriteBlock(F, BonusMapNo, 2);
+  WriteBlock(F, LevelNo, 2);
+  WriteBlock(F, WorldNo, 2);
+  WriteBlock(F, DifficultyLevel, 2);
   WriteBlock(F, MacroBuf, 1024);
   Close(F);
   NoSound;

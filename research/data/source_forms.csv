@@ -157,7 +157,7 @@ loc,routine,form,label,evidence
 5:0807,U5.MaskTabA,assembler,PROVEN,frameless; hard
 5:080C,U5.MaskTabB,assembler,PROVEN,frameless; hard
 3:44F7,U3.BonusLevel,asm statement,PROVEN,hard: rep stosw
-5:6271,U5.CheatInput,asm statement,STRONG,failed Pascal trial (w8_u5e trials.jsonl line 8): case 5 record loop as Pascal for I := 1 to 126 over A_C54C[I][15]/[9] (instead of si/cx asm): unit grows 19 bytes
+5:6271,U5.CheatInput,asm statement,STRONG,failed Pascal trial (w8_u5e trials.jsonl line 8): case 5 record loop as Pascal for I := 1 to 126 over EventDefs[I][15]/[9] (instead of si/cx asm): unit grows 19 bytes
 5:6828,U5.PlayLevel,asm statement,PROVEN,hard: sti
 5:18C3,U5.DrawEntry,asm statement,PROVEN,"hard: js, BP as data"
 2:051B,U2.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
@@ -177,11 +177,11 @@ loc,routine,form,label,evidence
 2:65DB,U2.Blend,asm statement,PROVEN,"hard: loop, BP as data, 386 operand/address size (66h/67h)"
 2:66B9,U2.PutPicture,assembler,PROVEN,hard: rep movsw
 2:6B4E,U2.Highlight,assembler,STRONG,failed Pascal trial (w8_u7u1 trials.jsonl line 3): recheck after 68E0/6A92 fix
-1:2ED3,U1A.StartLevel,asm statement,STRONG,"failed Pascal trial (step2_u1a trials.jsonl line 3): T3 Pascal attempt for theme-0 asm loop: for I := 0 to $3FFF do WordBuf(P_8DF0^)[I] := ... and $7FFF; predict DIFF (memory loop counter, no cx/dec/jne)"
+1:2ED3,U1A.StartLevel,asm statement,STRONG,"failed Pascal trial (step2_u1a trials.jsonl line 3): T3 Pascal attempt for theme-0 asm loop: for I := 0 to $3FFF do WordBuf(TileMapRaw^)[I] := ... and $7FFF; predict DIFF (memory loop counter, no cx/dec/jne)"
 7:211F,U7A.RevealPage,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 7:223D,U7A.RunPage,asm statement,PROVEN,"hard: rep stosw, 386 operand/address size (66h/67h)"
 8:3D2B,U8.UpdateActors,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
-5:1499,U5.DrawSpanTiles,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < W_C546 then A := W_C546; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
+5:1499,U5.DrawSpanTiles,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < ScrollCol then A := ScrollCol; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
 5:284B,U5.DrawFontGlyph,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
 5:2B54,U5.PixelDissolve,assembler,PROVEN,frameless; hard: loop
 5:2CC4,U5.FadeToColor,assembler,PROVEN,hard: stosw

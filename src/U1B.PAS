@@ -59,10 +59,10 @@ begin
   WriteBlock(F, Buf, $300);
   S := 'BODY'#0#0#$FA#0;
   WriteBlock(F, S[1], 8);
-  A := W_8E52;
+  A := VisPageOfs;
   for I := 0 to 166 do
   begin
-    Pl := W_C544 and 3;
+    Pl := ScrollX and 3;
     K := 0;
     for J := 0 to 319 do
     begin

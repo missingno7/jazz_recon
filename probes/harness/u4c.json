@@ -55,8 +55,8 @@
    ],
    "types": [
     "var",
-    "W_78D4: Word;",
-    "B_E1FE: Byte;"
+    "ScratchSeg: Word;",
+    "SongPlaying: Byte;"
    ]
   }
  ],
@@ -130,7 +130,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_8DF8",
+   "name": "PortraitBank",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x8df8",
@@ -138,7 +138,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E18A",
+   "name": "GameTick",
    "storage": "var",
    "type": "Word",
    "offset": "0xe18a",
@@ -146,7 +146,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "L_E18C",
+   "name": "PlayerScore",
    "storage": "var",
    "type": "Longint",
    "offset": "0xe18c",
@@ -154,7 +154,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1C4",
+   "name": "EnergyShown",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1c4",
@@ -162,7 +162,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1C6",
+   "name": "LivesLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1c6",
@@ -170,7 +170,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1C8",
+   "name": "PlayerEnergy",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1c8",
@@ -178,7 +178,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1D6",
+   "name": "LevelNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1d6",
@@ -186,7 +186,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1DA",
+   "name": "WorldCount",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1da",
@@ -202,7 +202,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E200",
+   "name": "FrameParity",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe200",
@@ -210,7 +210,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E212",
+   "name": "CamMode",
    "storage": "var",
    "type": "Word",
    "offset": "0xe212",
@@ -218,7 +218,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "A_E234",
+   "name": "WeaponAmmo",
    "storage": "var",
    "type": "array[0..7] of Word",
    "offset": "0xe234",
@@ -226,7 +226,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E42C",
+   "name": "Weapon",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe42c",
@@ -234,7 +234,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E41C",
+   "name": "DifficultyLevel",
    "storage": "var",
    "type": "Word",
    "offset": "0xe41c",
@@ -242,7 +242,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E450",
+   "name": "WeaponIconId",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe450",
@@ -250,7 +250,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E452",
+   "name": "WeaponIconRows",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe452",
@@ -258,7 +258,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E45A",
+   "name": "ShownLives",
    "storage": "var",
    "type": "Word",
    "offset": "0xe45a",
@@ -266,7 +266,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "L_E45C",
+   "name": "ShownScore",
    "storage": "var",
    "type": "Longint",
    "offset": "0xe45c",
@@ -274,7 +274,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E460",
+   "name": "ShownTime",
    "storage": "var",
    "type": "Word",
    "offset": "0xe460",

@@ -53,7 +53,7 @@ var
   Y: Integer;
   Unused2, Unused3, Unused4, Unused5: Integer;
 begin
-  if B_E668 then
+  if HolidaySeason then
     for I := 0 to 511 do
     begin
       Y := A_1FE8[I];
@@ -118,7 +118,7 @@ var
   Y: Integer;
   Unused2, Unused3, Unused4, Unused5: Integer;
 begin
-  if B_E668 then
+  if HolidaySeason then
   begin
     Inc(W_1DE6);
     for I := 0 to 511 do
@@ -252,7 +252,7 @@ begin
     Inc(Ofs);
   end;
   I_1678 := 0;
-  if B_E668 then
+  if HolidaySeason then
     InitDrops;
 end;
 
@@ -397,7 +397,7 @@ begin
       pop ds
     end;
     Inc(I_1678);
-    if B_E668 then
+    if HolidaySeason then
       StepDrops;
   end;
 end;
@@ -428,13 +428,13 @@ end;
 procedure AnimUntilKey;
 begin
   FillChar(Keys, SizeOf(Keys), 0);
-  I_78D6 := 0;
+  LoopIdx := 0;
   repeat
-    Inc(I_78D6);
-    if I_78D6 > 88 then
+    Inc(LoopIdx);
+    if LoopIdx > 88 then
     begin
       DrawTitleFx(SegA000);
-      I_78D6 := 0;
+      LoopIdx := 0;
       if JoyOn = True then
       begin
         PollJoystick;
@@ -442,7 +442,7 @@ begin
           Break;
       end;
     end;
-  until Keys[I_78D6] <> 0;
+  until Keys[LoopIdx] <> 0;
   FillChar(Keys, SizeOf(Keys), 0);
 end;
 
@@ -452,13 +452,13 @@ var
 begin
   FillChar(Keys, SizeOf(Keys), 0);
   Limit := I_3E4A - N;
-  I_78D6 := 0;
+  LoopIdx := 0;
   repeat
-    Inc(I_78D6);
-    if I_78D6 > 88 then
+    Inc(LoopIdx);
+    if LoopIdx > 88 then
     begin
       DrawTitleFx(SegA000);
-      I_78D6 := 0;
+      LoopIdx := 0;
       if JoyOn = True then
       begin
         PollJoystick;
@@ -466,7 +466,7 @@ begin
           Break;
       end;
     end;
-  until (Keys[I_78D6] <> 0) or (I_3E4A < Limit);
+  until (Keys[LoopIdx] <> 0) or (I_3E4A < Limit);
   FillChar(Keys, SizeOf(Keys), 0);
 end;
 
@@ -561,11 +561,11 @@ begin
   FreeVoices;
   SetTextMode;
   OpenFile('ENDING.000', F);
-  ReadBlock(F, Mem[W_78D4:0], 4000);
+  ReadBlock(F, Mem[ScratchSeg:0], 4000);
   Close(F);
   asm
     push ds
-    mov es,W_78D4
+    mov es,ScratchSeg
     mov ds,SegB800
     xor si,si
     mov cx,4000
@@ -633,34 +633,34 @@ begin
   case Kind of
     0:
       begin
-        Str(Integer(I_E1D4), Num);
+        Str(Integer(WorldNo), Num);
         if Length(Num) = 1 then
           Num := '00' + Num
         else if Length(Num) = 2 then
           Num := '0' + Num;
         OpenFile('PLANET.' + Num, F);
         SeekPos(F, 2);
-        ReadBlock(F, S_E634, 1);
-        ReadBlock(F, S_E634[1], Length(S_E634));
+        ReadBlock(F, PlanetName, 1);
+        ReadBlock(F, PlanetName[1], Length(PlanetName));
         Close(F);
-        LowerCase(S_E634);
-        if I_E1D4 = $32 then
+        LowerCase(PlanetName);
+        if WorldNo = $32 then
         begin
-          if W_E1D6 = 0 then
-            Title := Title + S_E634 + ' level one'
+          if LevelNo = 0 then
+            Title := Title + PlanetName + ' level one'
           else
             Title := 'secret level';
         end
-        else if I_E1D4 = $33 then
-          Title := Title + S_E634 + ' level two'
-        else if I_E1D4 = $34 then
-          Title := Title + S_E634 + ' level three'
-        else if Copy(S_E634, 1, 4) = 'boss' then
+        else if WorldNo = $33 then
+          Title := Title + PlanetName + ' level two'
+        else if WorldNo = $34 then
+          Title := Title + PlanetName + ' level three'
+        else if Copy(PlanetName, 1, 4) = 'boss' then
           Title := Title + 'boss level'
         else
         begin
-          Title := Title + S_E634 + ' level ';
-          I := W_E1D6;
+          Title := Title + PlanetName + ' level ';
+          I := LevelNo;
           case I of
             0: Num := 'one';
             1: Num := 'two';
@@ -688,7 +688,7 @@ begin
         A := $17A0;
         SetStartAddr(0);
         B := $888;
-        I := W_E44A mod 3;
+        I := BonusMapNo mod 3;
         case I of
           0: Title := Title + 'one';
           1: Title := Title + 'two';
@@ -794,11 +794,11 @@ begin
     for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then
         DrvFn15(Handles[I]);
-    B_E1FE := 0;
+    SongPlaying := 0;
     LoadSong('MENUSNG.PSM');
     StartSong;
     MenuSongOn := True;
-    B_E1FE := 1;
+    SongPlaying := 1;
   end;
 end;
 
@@ -806,7 +806,7 @@ procedure StopMenuSong;
 begin
   if MenuSongOn and not SpeakerOnly then
   begin
-    B_E1FE := 0;
+    SongPlaying := 0;
     StopSound;
     MenuSongOn := False;
     FreeSong;
@@ -819,46 +819,46 @@ procedure LevelEndFlow;
 var
   Unused1, Unused2, Unused3, Unused4, Unused5, Unused6, Unused7: Integer;
 begin
-  if I_E1D8 = 999 then
+  if EpisodeNo = 999 then
   begin
     BonusStats;
     Exit;
   end;
   SetUpVideoMode;
-  B_E41A := 0;
-  if B_E44C <> 0 then
+  LevelResult := 0;
+  if BonusStart <> 0 then
   begin
     ShowLevelTitle(2);
     BonusLevel;
-    if B_E41A = 0 then
+    if LevelResult = 0 then
     begin
-      Inc(I_E1C6);
-      Inc(W_E44A);
+      Inc(LivesLeft);
+      Inc(BonusMapNo);
       P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
       if B_39EA <> 0 then
         SetUpVideoMode;
     end;
     if SoundReady and SongLoaded then
       DrvFn26(0);
-    B_E44C := 0;
-    W_E1D6 := 0;
-    I_E1D4 := 0;
+    BonusStart := 0;
+    LevelNo := 0;
+    WorldNo := 0;
     Halt;
   end;
   B_39EC := 0;
   repeat
-    P7_301E(S_E5E0, segscr[4], segscr[3], segscr[2]);
+    P7_301E(LevelScreenName, segscr[4], segscr[3], segscr[2]);
     if B_39EA <> 0 then
       SetUpVideoMode;
-    if B_E41A = 5 then
+    if LevelResult = 5 then
       ShowLevelTitle(1)
-    else if B_E41A = 6 then
+    else if LevelResult = 6 then
       ShowLevelTitle(3)
     else
       ShowLevelTitle(0);
     P1_2ED3;
     PlayLevel;
-    if I_E1C6 < 0 then
+    if LivesLeft < 0 then
     begin
       if SoundReady and SongLoaded then
         DrvFn26(0);
@@ -866,90 +866,90 @@ begin
       if B_39EC <> 0 then
       begin
         ResetPlayer;
-        B_E41A := 0;
+        LevelResult := 0;
         B_39EC := 0;
-        C_148C := W_E1D6;
-        C_148E := I_E1D4;
-        B_E244 := W_E1D6;
-        B_E245 := I_E1D4;
+        LastLevel := LevelNo;
+        LastWorld := WorldNo;
+        NextLevel := LevelNo;
+        NextPlanet := WorldNo;
       end;
       if B_39EA <> 0 then
         SetUpVideoMode;
     end
     else
-      case B_E41A of
+      case LevelResult of
         2, 4:
           begin
             if SoundReady and SongLoaded then
               DrvFn26(0);
-            C_148C := W_E1D6;
-            C_148E := I_E1D4;
-            W_E1D6 := B_E244;
-            I_E1D4 := B_E245;
-            if B_E41A = 2 then
+            LastLevel := LevelNo;
+            LastWorld := WorldNo;
+            LevelNo := NextLevel;
+            WorldNo := NextPlanet;
+            if LevelResult = 2 then
             begin
-              P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
+              P7_301E(EndScreenName, segscr[4], segscr[3], segscr[2]);
               if B_39EA <> 0 then
                 SetUpVideoMode;
             end;
           end;
       else
-        if (B_E41A = 5) or (B_E41A = 6) then
+        if (LevelResult = 5) or (LevelResult = 6) then
         begin
           if SoundReady and SongLoaded then
             DrvFn26(0);
-          W_E1D6 := B_E244;
-          I_E1D4 := B_E245;
-          C_148C := W_E1D6;
-          C_148E := I_E1D4;
+          LevelNo := NextLevel;
+          WorldNo := NextPlanet;
+          LastLevel := LevelNo;
+          LastWorld := WorldNo;
         end
-        else if B_E41A = 9 then
+        else if LevelResult = 9 then
         begin
           if SoundReady and SongLoaded then
             DrvFn26(0);
-          P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
+          P7_301E(EndScreenName, segscr[4], segscr[3], segscr[2]);
           if B_39EA <> 0 then
             SetUpVideoMode;
           ShowLevelTitle(2);
           BonusLevel;
-          if B_E41A = 0 then
+          if LevelResult = 0 then
           begin
-            Inc(I_E1C6);
-            Inc(W_E44A);
+            Inc(LivesLeft);
+            Inc(BonusMapNo);
             P7_301E('BONUS.0SC', segscr[4], segscr[3], segscr[2]);
             if B_39EA <> 0 then
               SetUpVideoMode;
           end;
           if SoundReady and SongLoaded then
             DrvFn26(0);
-          C_148C := W_E1D6;
-          C_148E := I_E1D4;
-          W_E1D6 := B_E244;
-          I_E1D4 := B_E245;
+          LastLevel := LevelNo;
+          LastWorld := WorldNo;
+          LevelNo := NextLevel;
+          WorldNo := NextPlanet;
         end;
       end;
-  until (B_E41A = 1) or (I_E1C6 < 0) or ((B_E244 = $63) and (B_E245 = $63));
-  if (B_E41A = 2) and (C_148E = $12) and (B_E244 = $63) and (B_E245 = $63) then
+  until (LevelResult = 1) or (LivesLeft < 0) or ((NextLevel = $63) and (NextPlanet = $63));
+  if (LevelResult = 2) and (LastWorld = $12) and (NextLevel = $63) and (NextPlanet = $63) then
   begin
-    if B_E216 <> 0 then
+    if CheatUsed <> 0 then
       P7_301E('CHEAT.0SC', segscr[4], segscr[3], segscr[2]);
     P7_301E('ENDE1', segscr[4], segscr[3], segscr[2]);
     if not FileExist('LEVEL0.004') and not FileExist('LEVEL0.010') then
       P7_301E('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
   end
-  else if B_E41A <> 1 then
+  else if LevelResult <> 1 then
   begin
-    if I_E1C6 < 0 then
+    if LivesLeft < 0 then
       P7_301E('DEAD.0SC', segscr[4], segscr[3], segscr[2]);
-    W_E1D6 := 0;
-    I_E1D4 := 0;
+    LevelNo := 0;
+    WorldNo := 0;
   end;
 end;
 
 procedure EnterGraphics(Dummy: Word);
 begin
   SetUpVideoMode;
-  if W_E44A = $FFFF then
+  if BonusMapNo = $FFFF then
   begin
     P1_2ED3;
     StartSong;
@@ -996,12 +996,12 @@ end;
 procedure UpdateDetailLabel;
 begin
   OptMenu.Items[4] := 'GRAPHICS DETAIL ';
-  case C_148A of
+  case DetailLevel of
     1: OptMenu.Items[4] := OptMenu.Items[4] + 'MEDIUM';
     2: OptMenu.Items[4] := OptMenu.Items[4] + 'HIGH';
   else
     begin
-      C_148A := 0;
+      DetailLevel := 0;
       OptMenu.Items[4] := OptMenu.Items[4] + 'LOW';
     end;
   end;
@@ -1159,8 +1159,8 @@ var
   F: File;
 begin
   OpenFile('MENU.000', F);
-  W_78D4 := segscr[1];
-  if B_E668 then
+  ScratchSeg := segscr[1];
+  if HolidaySeason then
   begin
     SkipRleChunk(F, $300);
     SkipRleChunk(F, $FA00);
@@ -1425,43 +1425,43 @@ var
   A: array[0..26] of Integer;
   Sum, I, N, Avg: Integer;
 begin
-  I_E1D8 := 0;
-  W_E44A := 0;
+  EpisodeNo := 0;
+  BonusMapNo := 0;
   N := 0;
   Sum := 0;
   SetUpVideoMode;
   repeat
-    Str(W_E44A, S);
+    Str(BonusMapNo, S);
     if Length(S) = 1 then
       S := '0' + S;
     S := 'BONUSMAP.0' + S;
     if not FileExist(S) then
       repeat
-        Inc(W_E44A);
-        Str(W_E44A, S);
+        Inc(BonusMapNo);
+        Str(BonusMapNo, S);
         if Length(S) = 1 then
           S := '0' + S;
         S := 'BONUSMAP.0' + S;
-      until FileExist(S) or (W_E44A > $3C);
-    if W_E44A > $3C then
+      until FileExist(S) or (BonusMapNo > $3C);
+    if BonusMapNo > $3C then
     begin
-      B_E41A := 0;
+      LevelResult := 0;
       Break;
     end;
     I_3E4A := $78;
     I_3E4C := I_3E4A;
     ShowLevelTitle(2);
     BonusLevel;
-    if B_E41A = 0 then
+    if LevelResult = 0 then
     begin
-      Inc(W_E44A);
+      Inc(BonusMapNo);
       A[N] := I_3E4C;
       Inc(N);
-      Inc(Sum, W_78E4);
+      Inc(Sum, BonusGems);
     end;
     if SoundReady and SongLoaded then
       DrvFn26(0);
-  until B_E41A = 8;
+  until LevelResult = 8;
   MainMenu.Cur := 0;
   B_1D50 := 1;
   B_1D51 := 0;
@@ -1497,7 +1497,7 @@ begin
   C_0010 := True;
   W_39D6 := 8;
   DrawText(56, 140, 'press any key to continue');
-  I_E1D8 := $3E7;
+  EpisodeNo := $3E7;
   ShowScreen;
   CopyPage(W_39D0, segscr[4]);
   AnimUntilKey;
@@ -2009,13 +2009,13 @@ var
 
 begin
   LoadHiScores;
-  if (I_E1D8 < 0) or (I_E1D8 > 9) then
+  if (EpisodeNo < 0) or (EpisodeNo > 9) then
   begin
     Write(#7);
     Exit;
   end;
   Higher := False;
-  if L_E18C > HiScores[I_E1D8].Score then
+  if PlayerScore > HiScores[EpisodeNo].Score then
     Higher := True;
   if not Higher then
     ShowHiScores
@@ -2023,12 +2023,12 @@ begin
   begin
     if Length(PlayerName) > 7 then
       PlayerName[0] := #7;
-    HiScores[I_E1D8].Score := L_E18C;
-    HiScores[I_E1D8].Name := PlayerName;
+    HiScores[EpisodeNo].Score := PlayerScore;
+    HiScores[EpisodeNo].Name := PlayerName;
     DrawHiScores;
     W_39D6 := 8;
     X := $5E;
-    Y := I_E1D8 * 12 + $3C;
+    Y := EpisodeNo * 12 + $3C;
     DrawField(X, Y, 2, PlayerName);
     ShowScreen;
     W_39D0 := SegA000;
@@ -2063,7 +2063,7 @@ begin
     if Enter then
     begin
       PlayerName := Name;
-      HiScores[I_E1D8].Name := PlayerName;
+      HiScores[EpisodeNo].Name := PlayerName;
       SaveHiScores;
     end;
     PlaySfx(10);
@@ -2261,9 +2261,9 @@ begin
     LoadPage(2);
     Done := AskYesNo('do you have a gravis gamepad ?');
     if Done = 1 then
-      B_C53A := 1
+      GravisPad := 1
     else
-      B_C53A := 0;
+      GravisPad := 0;
   end;
   FillBytes(Keys, 96, 0);
   U7_3530.KeyPressed := False;
@@ -2285,8 +2285,8 @@ var
     MusicVolume := $8C;
     SfxVolume := $B4;
     JoyOn := False;
-    B_C53A := 0;
-    C_148A := 2;
+    GravisPad := 0;
+    DetailLevel := 2;
     B_1D54 := 0;
     B_427A := 0;
     B_427B := 0;
@@ -2294,7 +2294,7 @@ var
 
 begin
   Sig := 'END.0SC';
-  if B_C53C then
+  if SetupRequested then
   begin
     SetDefaultConfig;
     Exit;
@@ -2317,7 +2317,7 @@ begin
     end;
     Seek(F, 0);
     BlockRead(F, JoyOn, 1);
-    BlockRead(F, B_C53A, 1);
+    BlockRead(F, GravisPad, 1);
     if JoyOn = True then
     begin
       Button1 := ButtonDown($10);
@@ -2343,7 +2343,7 @@ begin
     BlockRead(F, MusicVolume, 1);
     BlockRead(F, SfxVolume, 1);
     BlockRead(F, SpeakerSfxOn, 2);
-    BlockRead(F, C_148A, 2);
+    BlockRead(F, DetailLevel, 2);
     BlockRead(F, Check, 1);
     if Check <> Test8086 then
     begin
@@ -2376,7 +2376,7 @@ begin
   Assign(F, SoundDir + 'CONFIG.000');
   Rewrite(F, 1);
   BlockWrite(F, JoyOn, 1);
-  BlockWrite(F, B_C53A, 1);
+  BlockWrite(F, GravisPad, 1);
   BlockWrite(F, KeyCfg[2], 1);
   BlockWrite(F, KeyCfg[3], 1);
   BlockWrite(F, KeyCfg[0], 1);
@@ -2395,7 +2395,7 @@ begin
   BlockWrite(F, MusicVolume, 1);
   BlockWrite(F, SfxVolume, 1);
   BlockWrite(F, SpeakerSfxOn, 2);
-  BlockWrite(F, C_148A, 2);
+  BlockWrite(F, DetailLevel, 2);
   BlockWrite(F, Test8086, 1);
   Pos := FilePos(F);
   BlockWrite(F, Pos, 4);
@@ -3333,7 +3333,7 @@ begin
   W_39D0 := segscr[6];
   ClearPage(W_39D0);
   Done := False;
-  Byte(W_E41C) := 1;
+  Byte(DifficultyLevel) := 1;
   Dir := 0;
   DrawMenuBox(Dlg.Left, Dlg.Top, Dlg.Right, Dlg.Bottom);
   W_39D8 := 0;
@@ -3347,14 +3347,14 @@ begin
   ShowScreen;
   CopyPage(W_39D0, segscr[4]);
   W_39D6 := 8;
-  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
   W_39D0 := SegA000;
-  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
   W_39D6 := 0;
   DrawMasked(Dlg.Right - $72 + (Dlg.Top + $A) * 320, segscr[9],
-    (Byte(W_E41C) and 1) * $A0 + $14 + ((Byte(W_E41C) and 3) shr 1) * $64 * 320);
+    (Byte(DifficultyLevel) and 1) * $A0 + $14 + ((Byte(DifficultyLevel) and 3) shr 1) * $64 * 320);
   RestoreDrops;
-  Prev := Byte(W_E41C);
+  Prev := Byte(DifficultyLevel);
   FadeIn(BlockPal[0], $1F);
   repeat
     Act := 0;
@@ -3405,7 +3405,7 @@ begin
       else if Keys[1] <> 0 then
       begin
         Done := True;
-        Byte(W_E41C) := $FF;
+        Byte(DifficultyLevel) := $FF;
         Dir := 0;
         Act := -$6F;
         Keys[1] := 0;
@@ -3422,28 +3422,28 @@ begin
     begin
       PlayVoice(1);
       RetraceBlip;
-      Prev := Byte(W_E41C) and 3;
+      Prev := Byte(DifficultyLevel) and 3;
       if Dir = -1 then
-        if Byte(W_E41C) > 0 then Dec(Byte(W_E41C)) else Byte(W_E41C) := 3;
+        if Byte(DifficultyLevel) > 0 then Dec(Byte(DifficultyLevel)) else Byte(DifficultyLevel) := 3;
       if Dir = 1 then
-        if Byte(W_E41C) < 3 then Inc(Byte(W_E41C)) else Byte(W_E41C) := 0;
+        if Byte(DifficultyLevel) < 3 then Inc(Byte(DifficultyLevel)) else Byte(DifficultyLevel) := 0;
       Dir := 0;
       W_39D0 := segscr[6];
       CopyPage(segscr[4], W_39D0);
       W_39D6 := 8;
-      DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(W_E41C) * $E, Dlg.Items[Byte(W_E41C)]);
+      DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
       W_39D6 := 0;
       TransitionEffect(0, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
         (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320,
-        (Byte(W_E41C) and 1) * $A0 + $14 + ((Byte(W_E41C) and 3) shr 1) * $64 * 320);
+        (Byte(DifficultyLevel) and 1) * $A0 + $14 + ((Byte(DifficultyLevel) and 3) shr 1) * $64 * 320);
       RestoreDrops;
-      Prev := Byte(W_E41C);
+      Prev := Byte(DifficultyLevel);
     end;
   until Done;
   PlayVoice(2);
   RetraceBlip;
-  if Byte(W_E41C) = 3 then UseUnchain := True else UseUnchain := False;
-  if Byte(W_E41C) = $FF then
+  if Byte(DifficultyLevel) = 3 then UseUnchain := True else UseUnchain := False;
+  if Byte(DifficultyLevel) = $FF then
   begin
     TransitionEffect(1, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
       (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
@@ -3517,11 +3517,11 @@ begin
           begin
             if Ev < 0 then
             begin
-              if C_148A = 0 then C_148A := 2 else Dec(C_148A);
+              if DetailLevel = 0 then DetailLevel := 2 else Dec(DetailLevel);
             end
             else if Ev > 0 then
             begin
-              if C_148A = 2 then C_148A := 0 else Inc(C_148A);
+              if DetailLevel = 2 then DetailLevel := 0 else Inc(DetailLevel);
             end;
             UpdateDetailLabel;
           end;
@@ -3781,66 +3781,66 @@ var
   var
     S: string[3];
   begin
-    if I_E1D8 < 0 then
-      I_E1D8 := 9
-    else if I_E1D8 > 9 then
-      I_E1D8 := 0;
-    case I_E1D8 of
+    if EpisodeNo < 0 then
+      EpisodeNo := 9
+    else if EpisodeNo > 9 then
+      EpisodeNo := 0;
+    case EpisodeNo of
       0:
         begin
-          I_E1D4 := 0;
-          W_E44A := I_E1D4;
+          WorldNo := 0;
+          BonusMapNo := WorldNo;
         end;
       1:
         begin
-          I_E1D4 := 3;
-          W_E44A := I_E1D4;
+          WorldNo := 3;
+          BonusMapNo := WorldNo;
         end;
       2:
         begin
-          I_E1D4 := 6;
-          W_E44A := I_E1D4;
+          WorldNo := 6;
+          BonusMapNo := WorldNo;
         end;
       3:
         begin
-          I_E1D4 := 9;
-          W_E44A := I_E1D4;
+          WorldNo := 9;
+          BonusMapNo := WorldNo;
         end;
       4:
         begin
-          I_E1D4 := 12;
-          W_E44A := I_E1D4;
+          WorldNo := 12;
+          BonusMapNo := WorldNo;
         end;
       5:
         begin
-          I_E1D4 := 15;
-          W_E44A := 15;
+          WorldNo := 15;
+          BonusMapNo := 15;
         end;
       6:
         begin
-          I_E1D4 := 30;
-          W_E44A := 18;
+          WorldNo := 30;
+          BonusMapNo := 18;
         end;
       7:
         begin
-          I_E1D4 := 33;
-          W_E44A := 21;
+          WorldNo := 33;
+          BonusMapNo := 21;
         end;
       8:
         begin
-          I_E1D4 := 36;
-          W_E44A := 24;
+          WorldNo := 36;
+          BonusMapNo := 24;
         end;
       9:
         begin
-          I_E1D4 := 50;
-          W_E44A := 27;
+          WorldNo := 50;
+          BonusMapNo := 27;
         end;
     else
-      I_E1D4 := -1;
+      WorldNo := -1;
     end;
-    W_E1DA := 0;
-    Str(I_E1D4, S);
+    WorldCount := 0;
+    Str(WorldNo, S);
     if Length(S) = 1 then
       S := '00' + S
     else if Length(S) = 2 then
@@ -3914,7 +3914,7 @@ begin
   B_1D64 := 0;
   ClearPage(SegA000);
   OpenFile('MENU.000', F);
-  W_78D4 := segscr[1];
+  ScratchSeg := segscr[1];
   SkipRleChunk(F, $300);
   SkipRleChunk(F, $FA00);
   SkipRleChunk(F, $FA00);
@@ -3953,15 +3953,15 @@ begin
   Y := $A0 - TextWidth('episodes') div 2;
   DrawText(Y, $10, 'episodes');
   B_0702 := True;
-  for I_E1D8 := 0 to 9 do
-    Avail[I_E1D8] := EpisodeAvailable;
-  I_E1D8 := 0;
+  for EpisodeNo := 0 to 9 do
+    Avail[EpisodeNo] := EpisodeAvailable;
+  EpisodeNo := 0;
   if (not Avail[0]) and (Avail[9] = True) then
-    I_E1D8 := 9;
+    EpisodeNo := 9;
   if FileExist('BONUS.000') then
     Avail[10] := True;
   RestoreDrops;
-  Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+  Img := Ptr(segscr[EpisodeNo div 4 + 2], (EpisodeNo and 3) * $3E80);
   PutPicture(Img^, W_39D0);
   Bevel($A3, $31, $88, $70, $F2, $F1);
   Sel := -1;
@@ -3975,13 +3975,13 @@ begin
       W_39D6 := 8;
     DrawText(MenuX[I] + 6, MenuY[I] + 4, EpisodeChars[I]);
     DrawText(MenuX[I] + $18, MenuY[I] + 4, EpisodeName[I]);
-    if I_E1D8 = I then
+    if EpisodeNo = I then
       if Avail[I] then
-        Highlight(I_E1D8, -9)
+        Highlight(EpisodeNo, -9)
       else
-        Highlight(I_E1D8, -1);
+        Highlight(EpisodeNo, -1);
   end;
-  Sel := I_E1D8;
+  Sel := EpisodeNo;
   W_39D6 := 0;
   DrawTitleFx(W_39D0);
   DrawTitleFx(W_39D0);
@@ -4043,7 +4043,7 @@ begin
       else if Keys[1] <> 0 then
       begin
         Dir := 0;
-        Byte(W_E41C) := $FF;
+        Byte(DifficultyLevel) := $FF;
         Done := True;
         Action := -111;
         Keys[1] := 0;
@@ -4127,8 +4127,8 @@ begin
       begin
         Write(#7);
         Action := $457;
-        if Avail[I_E1D8] then
-          W_1D5C := I_E1D8 + $FF;
+        if Avail[EpisodeNo] then
+          W_1D5C := EpisodeNo + $FF;
         Keys[$58] := 0;
         Keys[$57] := 0;
         Keys[$44] := 0;
@@ -4144,19 +4144,19 @@ begin
     begin
       PlayVoice(1);
       RetraceBlip;
-      Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+      Img := Ptr(segscr[EpisodeNo div 4 + 2], (EpisodeNo and 3) * $3E80);
       PutPicture(Img^, segscr[8]);
       if Action <> $AF then
       begin
-        Inc(I_E1D8, Dir);
-        if I_E1D8 > 10 then
-          I_E1D8 := 0
-        else if I_E1D8 < 0 then
-          I_E1D8 := 10;
+        Inc(EpisodeNo, Dir);
+        if EpisodeNo > 10 then
+          EpisodeNo := 0
+        else if EpisodeNo < 0 then
+          EpisodeNo := 10;
       end
       else
-        I_E1D8 := Dir - 1;
-      Img := Ptr(segscr[I_E1D8 div 4 + 2], (I_E1D8 and 3) * $3E80);
+        EpisodeNo := Dir - 1;
+      Img := Ptr(segscr[EpisodeNo div 4 + 2], (EpisodeNo and 3) * $3E80);
       PutPicture(Img^, segscr[9]);
       RestoreDrops;
       for I := 0 to 10 do
@@ -4169,13 +4169,13 @@ begin
           W_39D6 := 8;
         DrawText(MenuX[I] + 6, MenuY[I] + 4, EpisodeChars[I]);
         DrawText(MenuX[I] + $18, MenuY[I] + 4, EpisodeName[I]);
-        if I_E1D8 = I then
+        if EpisodeNo = I then
           if Avail[I] then
-            Highlight(I_E1D8, -9)
+            Highlight(EpisodeNo, -9)
           else
-            Highlight(I_E1D8, -1);
+            Highlight(EpisodeNo, -1);
       end;
-      Sel := I_E1D8;
+      Sel := EpisodeNo;
       W_39D6 := 0;
       DrawTitleFx(SegA000);
       GrayPalette;
@@ -4204,10 +4204,10 @@ begin
       end;
       RestoreDrops;
     end;
-    if (Byte(W_E41C) <> $FF) and Done then
+    if (Byte(DifficultyLevel) <> $FF) and Done then
     begin
-      if I_E1D8 = 10 then
-        I_E1D8 := $3E7
+      if EpisodeNo = 10 then
+        EpisodeNo := $3E7
       else if not EpisodeAvailable then
       begin
         PlayVoice(2);
@@ -4220,7 +4220,7 @@ begin
   until Done;
   PlayVoice(2);
   RetraceBlip;
-  W_E1D6 := 0;
+  LevelNo := 0;
   FadeOut($1F);
   B_1D50 := 1;
   B_1D51 := 0;
@@ -4232,7 +4232,7 @@ var
   Evt: Integer;
   Quit: Boolean;
 begin
-  B_E1FE := 0;
+  SongPlaying := 0;
   MenuSongOn := False;
   StartupSetup;
   if MacroMark >= 0 then
@@ -4246,10 +4246,10 @@ begin
     end
     else
     begin
-      Byte(W_E41C) := 1;
+      Byte(DifficultyLevel) := 1;
       UseUnchain := False;
     end;
-    if Byte(W_E41C) <> $FF then
+    if Byte(DifficultyLevel) <> $FF then
     begin
       MacroNo := -MacroMark;
       MacroState := 0;
@@ -4259,7 +4259,7 @@ begin
     end;
   end;
   StartMenuSong;
-  if B_E248 = 0 then
+  if DebugMode = 0 then
   begin
     P7_301E('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
     B_1D51 := 0;
@@ -4289,8 +4289,8 @@ begin
       begin
         if (C_0012 = 2) or (C_0012 = 4) then
         begin
-          I_E1D8 := 0;
-          L_E18C := 0;
+          EpisodeNo := 0;
+          PlayerScore := 0;
           EnterHiScore;
         end;
         MacroNo := C_0012;
@@ -4303,7 +4303,7 @@ begin
           JoyOn := True;
           HookMacroKey;
           ResetPlayer;
-          Byte(W_E41C) := 1;
+          Byte(DifficultyLevel) := 1;
           UseUnchain := False;
           EnterGraphics(1);
           HookKeys;
@@ -4322,13 +4322,13 @@ begin
       case MainMenu.Cur of
         0:
           begin
-            if B_E248 = 0 then
+            if DebugMode = 0 then
             begin
-              W_E1D6 := 0;
-              I_E1D4 := 0;
+              LevelNo := 0;
+              WorldNo := 0;
             end;
             SelectDifficulty;
-            if (Byte(W_E41C) <> $FF) and (B_E248 = 0) then
+            if (Byte(DifficultyLevel) <> $FF) and (DebugMode = 0) then
             begin
               EpisodeMenu;
               if W_1D5C > 0 then
@@ -4351,14 +4351,14 @@ begin
                 Continue;
               end;
             end;
-            B_E666 := 0;
+            LevelEndTimer := 0;
             C_1486 := 0;
             ResetPlayer;
-            if Byte(W_E41C) = $FF then
+            if Byte(DifficultyLevel) = $FF then
               B_1D51 := 0
             else
             begin
-              if (B_E1FE <> 0) and SoundReady then
+              if (SongPlaying <> 0) and SoundReady then
               begin
                 StopMenuSong;
                 LevelEndFlow;
@@ -4367,11 +4367,11 @@ begin
               else
                 LevelEndFlow;
               B_1D50 := 1;
-              if (B_E41A <> 1) and (I_E1D8 <> $3E7) then
+              if (LevelResult <> 1) and (EpisodeNo <> $3E7) then
               begin
                 B_1D51 := 0;
                 ShowMenu;
-                L_E18C := L_E18C * 10;
+                PlayerScore := PlayerScore * 10;
                 EnterHiScore;
               end
               else
@@ -4387,8 +4387,8 @@ begin
               if ReadSaveFile(Byte(W_281C)) = 0 then
               begin
                 if SoundReady and not SpeakerOnly then
-                  B_E1FE := 1;
-                if (B_E1FE <> 0) and SoundReady then
+                  SongPlaying := 1;
+                if (SongPlaying <> 0) and SoundReady then
                 begin
                   StopMenuSong;
                   LevelEndFlow;
@@ -4411,7 +4411,7 @@ begin
           begin
             OptionsMenu;
             SaveConfig;
-            if B_E668 then
+            if HolidaySeason then
               ClearSnowCols;
           end;
         4:
@@ -4427,7 +4427,7 @@ begin
     if B_1D51 = 0 then
       ShowMenu;
   until Quit;
-  if B_E248 = 0 then
+  if DebugMode = 0 then
   begin
     FadeOut($1F);
     P7_301E('END.0SC', segscr[4], segscr[3], segscr[2]);

@@ -62,7 +62,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78DC",
+   "name": "AnimDefs",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78DC",
@@ -70,7 +70,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_A09E",
+   "name": "FrameWidth",
    "storage": "var",
    "type": "array[0..292] of Byte",
    "offset": "0xA09E",
@@ -78,7 +78,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_A1C4",
+   "name": "FrameHeight",
    "storage": "var",
    "type": "array[0..292] of Byte",
    "offset": "0xA1C4",
@@ -86,7 +86,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_C536",
+   "name": "PlayerFrame",
    "storage": "var",
    "type": "Word",
    "offset": "0xC536",
@@ -94,7 +94,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E186",
+   "name": "PlayerCol",
    "storage": "var",
    "type": "Integer",
    "offset": "0xE186",
@@ -102,7 +102,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E188",
+   "name": "PlayerY",
    "storage": "var",
    "type": "Integer",
    "offset": "0xE188",
@@ -110,7 +110,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E21C",
+   "name": "DrawQueueLen",
    "storage": "var",
    "type": "Word",
    "offset": "0xE21C",
@@ -118,7 +118,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E253",
+   "name": "HeroAnim",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE253",
@@ -126,7 +126,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "A_E66A",
+   "name": "DrawQueue",
    "storage": "var",
    "type": "array[0..127] of DrawRec",
    "offset": "0xE66A",

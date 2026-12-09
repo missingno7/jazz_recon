@@ -2,7 +2,7 @@
 ;
 ; Eight scan-converters ("cores") draw a sprite column strip of 32-pixel-wide cells into the three
 ; mode-X page copies of the screen (plane masks via port 3C5h).  Each core is reached through two
-; far entry points that set up the cell/column variables from the scroll position (W_C546, I_C548) and
+; far entry points that set up the cell/column variables from the scroll position (ScrollCol, ScrollY) and
 ; call it.  The far entries are installed as procedure variables by another unit.
 ;
 ; Build: TASM /ml /m U6_0994.ASM
@@ -14,11 +14,11 @@
 
 	; foreign DS variables (owned by other units; offsets in DGROUP)
 SegA000	equ	164Ah
-P_8DF0		equ	8DF0h
-W_8E50		equ	8E50h
-W_C546		equ	0C546h
-I_C548		equ	0C548h
-A_89E6		equ	89E6h
+TileMapRaw		equ	8DF0h
+PageBaseOfs		equ	8E50h
+ScrollCol		equ	0C546h
+ScrollY		equ	0C548h
+BlockPtrs		equ	89E6h
 
 	dataseg
 	extrn	StripColOfs:word, StripCellRow:word, StripLineOfs:word, StripCellCol:word
@@ -42,7 +42,7 @@ L09C1:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -53,7 +53,7 @@ L09C1:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -143,7 +143,7 @@ L0AC0:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -313,7 +313,7 @@ L0C4C:
 endp	ColumnCoreB
 
 proc	RightStripB	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
@@ -321,16 +321,16 @@ proc	RightStripB	far
 	mov	[StripColOfs],ax
 	shr	bx,3
 	mov	[StripCellRow],bx
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,50h
 	cmp	di,4590h
 	jbe	L0C9D
@@ -341,23 +341,23 @@ L0C9D:
 endp	RightStripB
 
 proc	LeftStripB	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	ColumnCoreB
 	retf
 endp	LeftStripB
@@ -371,7 +371,7 @@ L0CE6:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -382,7 +382,7 @@ L0CE6:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -472,7 +472,7 @@ L0DDE:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripLineOfs]
@@ -642,36 +642,36 @@ L0F5B:
 endp	RowCoreB
 
 proc	TopStripB	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	RowCoreB
 	retf
 endp	TopStripB
 
 proc	BottomStripB	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
@@ -681,7 +681,7 @@ proc	BottomStripB	far
 	shl	bx,5
 	mov	[StripLineOfs],bx
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,3678h
 	cmp	di,4590h
 	jbe	L0FE5
@@ -700,7 +700,7 @@ L0FF6:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -711,7 +711,7 @@ L0FF6:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -757,7 +757,7 @@ L1094:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -839,7 +839,7 @@ L115B:
 endp	ColumnCoreA
 
 proc	RightStripA	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
@@ -847,16 +847,16 @@ proc	RightStripA	far
 	mov	[StripColOfs],ax
 	shr	bx,3
 	mov	[StripCellRow],bx
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,50h
 	cmp	di,4590h
 	jbe	L11AC
@@ -867,23 +867,23 @@ L11AC:
 endp	RightStripA
 
 proc	LeftStripA	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	ColumnCoreA
 	retf
 endp	LeftStripA
@@ -897,7 +897,7 @@ L11F5:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -908,7 +908,7 @@ L11F5:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -954,7 +954,7 @@ L1290:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripLineOfs]
@@ -1036,36 +1036,36 @@ L1350:
 endp	RowCoreA
 
 proc	TopStripA	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	RowCoreA
 	retf
 endp	TopStripA
 
 proc	BottomStripA	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
@@ -1075,7 +1075,7 @@ proc	BottomStripA	far
 	shl	bx,5
 	mov	[StripLineOfs],bx
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,3678h
 	cmp	di,4590h
 	jbe	L13DA
@@ -1090,14 +1090,14 @@ proc	ColumnCoreC	near
 	mov	dx,3C5h
 	mov	[StripPlane],4
 L13EB:
-	mov	bx,[word ptr I_C548]
+	mov	bx,[word ptr ScrollY]
 	mov	[StripRun],bx
 	mov	ch,[byte ptr bx+78E6h]
 	mov	di,[StripDest]
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -1108,7 +1108,7 @@ L13EB:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -1122,7 +1122,7 @@ L13EB:
 	mov	ch,al
 	test	ah,80h
 	jne	L14D0
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1
 	and	ax,ax
 	mov	ah,55h
@@ -1229,7 +1229,7 @@ L1532:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -1440,7 +1440,7 @@ L170C:
 endp	ColumnCoreC
 
 proc	RightStripC	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
@@ -1448,16 +1448,16 @@ proc	RightStripC	far
 	mov	[StripColOfs],ax
 	shr	bx,3
 	mov	[StripCellRow],bx
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,50h
 	cmp	di,4590h
 	jbe	L175D
@@ -1468,23 +1468,23 @@ L175D:
 endp	RightStripC
 
 proc	LeftStripC	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	ColumnCoreC
 	retf
 endp	LeftStripC
@@ -1498,7 +1498,7 @@ L17A6:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -1509,7 +1509,7 @@ L17A6:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -1609,7 +1609,7 @@ L18AE:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripLineOfs]
@@ -1795,38 +1795,38 @@ L1A44:
 endp	RowCoreC
 
 proc	TopStripC	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
-	mov	bx,[word ptr I_C548]
+	mov	bx,[word ptr ScrollY]
 	mov	ch,[byte ptr bx+78E6h]
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	RowCoreC
 	retf
 endp	TopStripC
 
 proc	BottomStripC	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
@@ -1835,11 +1835,11 @@ proc	BottomStripC	far
 	and	bx,1Fh
 	shl	bx,5
 	mov	[StripLineOfs],bx
-	mov	bx,[word ptr I_C548]
+	mov	bx,[word ptr ScrollY]
 	add	bx,0A6h
 	mov	ch,[byte ptr bx+78E6h]
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,3678h
 	cmp	di,4590h
 	jbe	L1AE2
@@ -1860,7 +1860,7 @@ L1AF3:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -1871,7 +1871,7 @@ L1AF3:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -1981,7 +1981,7 @@ L1C2E:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -2191,7 +2191,7 @@ L1E23:
 endp	ColumnCoreD
 
 proc	RightStripD	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
@@ -2199,19 +2199,19 @@ proc	RightStripD	far
 	mov	[StripColOfs],ax
 	shr	bx,3
 	mov	[StripCellRow],bx
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
-	sub	ax,[word ptr I_C548]
+	sub	ax,[word ptr ScrollY]
 	mov	[StripCountInit],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,50h
 	cmp	di,4590h
 	jbe	L1E7E
@@ -2222,26 +2222,26 @@ L1E7E:
 endp	RightStripD
 
 proc	LeftStripD	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
-	sub	ax,[word ptr I_C548]
+	sub	ax,[word ptr ScrollY]
 	mov	[StripCountInit],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	ColumnCoreD
 	retf
 endp	LeftStripD
@@ -2255,7 +2255,7 @@ L1ED1:
 	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
-	lgs	si,[P_8DF0]
+	lgs	si,[TileMapRaw]
 	mov	ax,[StripCellRow]
 	shl	ax,7
 	add	ax,[StripCellCol]
@@ -2266,7 +2266,7 @@ L1ED1:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripColOfs]
@@ -2360,7 +2360,7 @@ L1FD9:
 	xor	bh,bh
 	mov	bl,al
 	shl	bx,2
-	add	bx,A_89E6
+	add	bx,BlockPtrs
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
 	add	bx,[StripLineOfs]
@@ -2538,40 +2538,40 @@ L2177:
 endp	RowCoreD
 
 proc	TopStripD	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	shr	ax,5
 	shl	ax,1
 	mov	[StripCellCol],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	and	ax,1Fh
 	shl	ax,5
 	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
-	sub	ax,[word ptr I_C548]
+	sub	ax,[word ptr ScrollY]
 	and	ax,80FFh
 	mov	[StripCount],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	call	RowCoreD
 	retf
 endp	TopStripD
 
 proc	BottomStripD	far
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	and	ax,7
 	shl	ax,2
 	mov	[StripColOfs],ax
-	mov	ax,[word ptr W_C546]
+	mov	ax,[word ptr ScrollCol]
 	shr	ax,3
 	mov	[StripCellRow],ax
-	mov	ax,[word ptr I_C548]
+	mov	ax,[word ptr ScrollY]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
@@ -2582,11 +2582,11 @@ proc	BottomStripD	far
 	mov	[StripLineOfs],bx
 	mov	ax,[word ptr 0E180h]
 	sub	ax,0A6h
-	sub	ax,[word ptr I_C548]
+	sub	ax,[word ptr ScrollY]
 	and	ax,80FFh
 	mov	[StripCount],ax
 	mov	es,[word ptr SegA000]
-	mov	di,[word ptr W_8E50]
+	mov	di,[word ptr PageBaseOfs]
 	add	di,3678h
 	cmp	di,4590h
 	jbe	L221E

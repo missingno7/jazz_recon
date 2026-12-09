@@ -27,11 +27,11 @@ var
   procedure Step;
   begin
     if (Anim < 0) or (Anim > 127) then Exit;
-    with P_78DC^[Anim] do
+    with AnimDefs^[Anim] do
     begin
       if Count = 0 then Exit;
       Idx := Frame mod Count;
-      with A_E66A[W_E21C] do
+      with DrawQueue[DrawQueueLen] do
       begin
         if Frames[Idx] <> $FF then
         begin
@@ -40,7 +40,7 @@ var
           PosY := OffY[Idx] + Y;
           Tag1 := Attr1;
           Tag2 := Attr2;
-          Inc(W_E21C);
+          Inc(DrawQueueLen);
         end;
         if (Next > 0) and (Cnt < 9) then
         begin
@@ -70,7 +70,7 @@ var
     Idx, Fr, A, B: Integer;
   begin
     if (Anim < 0) or (Anim > 128) then Exit;
-    with P_78DC^[Anim] do
+    with AnimDefs^[Anim] do
     begin
       Idx := Frame mod Count;
       Fr := Frames[Idx];
@@ -78,7 +78,7 @@ var
       begin
         A := OffX[Idx] + X + 1;
         B := OffY[Idx] + Y;
-        if (RR > A) and (A - 1 + B_A09E[Fr] > RX) and (RB > B) and (B_A1C4[Fr] + B > RY) then
+        if (RR > A) and (A - 1 + FrameWidth[Fr] > RX) and (RB > B) and (FrameHeight[Fr] + B > RY) then
         begin
           Hit := True;
           Exit;
@@ -98,8 +98,8 @@ var
 begin
   Hit := False;
   Cnt := 0;
-  RR := B_A09E[Spr] + RX;
-  RB := B_A1C4[Spr] + RY;
+  RR := FrameWidth[Spr] + RX;
+  RB := FrameHeight[Spr] + RY;
   Step;
   AnimHitsRectA := Hit;
 end;
@@ -115,7 +115,7 @@ var
     Idx, Fr, A, B: Integer;
   begin
     if (Anim < 0) or (Anim > 128) then Exit;
-    with P_78DC^[Anim] do
+    with AnimDefs^[Anim] do
     begin
       Idx := Frame mod Count;
       Fr := Frames[Idx];
@@ -123,7 +123,7 @@ var
       begin
         A := OffX[Idx] + X;
         B := OffY[Idx] + Y;
-        if (RR >= A) and (B_A09E[Fr] + A > RX) and (RB > B) and (B_A1C4[Fr] + B > RY) then
+        if (RR >= A) and (FrameWidth[Fr] + A > RX) and (RB > B) and (FrameHeight[Fr] + B > RY) then
         begin
           Hit := True;
           Exit;
@@ -143,8 +143,8 @@ var
 begin
   Hit := False;
   Cnt := 0;
-  RR := B_A09E[Spr] + RX;
-  RB := B_A1C4[Spr] + RY;
+  RR := FrameWidth[Spr] + RX;
+  RB := FrameHeight[Spr] + RY;
   Step;
   AnimHitsRectB := Hit;
 end;
@@ -153,13 +153,13 @@ procedure SetAnimBox;
 var
   Idx: Integer;
 begin
-  with P_78DC^[B_E253] do
+  with AnimDefs^[HeroAnim] do
   begin
-    Idx := W_C536 mod Count;
-    BoxL := OffX[Idx] + I_E186 + 1;
-    BoxR := BoxL - 2 + B_A09E[Frames[Idx]];
-    BoxT := OffY[Idx] + I_E188;
-    BoxB := B_A1C4[Frames[Idx]] + BoxT;
+    Idx := PlayerFrame mod Count;
+    BoxL := OffX[Idx] + PlayerCol + 1;
+    BoxR := BoxL - 2 + FrameWidth[Frames[Idx]];
+    BoxT := OffY[Idx] + PlayerY;
+    BoxB := FrameHeight[Frames[Idx]] + BoxT;
   end;
 end;
 
@@ -172,7 +172,7 @@ var
   var
     Idx, Fr, A, B: Integer;
   begin
-    with P_78DC^[Spr] do
+    with AnimDefs^[Spr] do
     begin
       Idx := Frame mod Count;
       Fr := Frames[Idx];
@@ -180,7 +180,7 @@ var
       begin
         A := OffX[Idx] + X;
         B := OffY[Idx] + Y;
-        if (BoxR > A) and (B_A09E[Fr] + A > BoxL) and (BoxB > B) and (B_A1C4[Fr] + B > BoxT) then
+        if (BoxR > A) and (FrameWidth[Fr] + A > BoxL) and (BoxB > B) and (FrameHeight[Fr] + B > BoxT) then
         begin
           Hit := True;
           Exit;

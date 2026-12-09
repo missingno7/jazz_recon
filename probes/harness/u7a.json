@@ -336,7 +336,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78d4",
@@ -672,7 +672,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D8",
+   "name": "EpisodeNo",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1d8",
@@ -680,7 +680,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "Rgb_E47A",
+   "name": "SongSpeed",
    "storage": "var",
    "type": "array[0..2] of Byte",
    "offset": "0xe47a",
@@ -1008,8 +1008,8 @@
   "if Ofs(U4E.CardName)=0 then;",
   "if Ofs(U1C.TimerOn)=0 then;",
   "if Ofs(U6A.RowOfs)=0 then;",
-  "if Ofs(U6_3CD7.C_148C)=0 then;",
-  "if Ofs(U6_3CD7.C_148E)=0 then;"
+  "if Ofs(U6_3CD7.LastLevel)=0 then;",
+  "if Ofs(U6_3CD7.LastWorld)=0 then;"
  ],
  "options": []
 }

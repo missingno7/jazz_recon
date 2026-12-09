@@ -174,7 +174,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D4",
+   "name": "WorldNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D4",
@@ -182,7 +182,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1D6",
+   "name": "LevelNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D6",
@@ -190,7 +190,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E41C",
+   "name": "DifficultyLevel",
    "storage": "var",
    "type": "Word",
    "offset": "0xE41C",
@@ -198,7 +198,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E44A",
+   "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE44A",

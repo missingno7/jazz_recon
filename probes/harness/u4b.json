@@ -585,7 +585,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "C_148A",
+   "name": "DetailLevel",
    "storage": "const",
    "type": "Word",
    "offset": "0x148a",
@@ -593,7 +593,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78d4",
@@ -601,7 +601,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78E0",
+   "name": "EventSpawned",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78e0",
@@ -609,7 +609,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_8E50",
+   "name": "PageBaseOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x8e50",
@@ -617,7 +617,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_8E52",
+   "name": "VisPageOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x8e52",
@@ -625,7 +625,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_9C10",
+   "name": "GlyphCode",
    "storage": "var",
    "type": "array[0..63] of Pointer",
    "offset": "0x9c10",
@@ -633,7 +633,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_9E10",
+   "name": "GlyphWidth",
    "storage": "var",
    "type": "array[0..63] of Byte",
    "offset": "0x9e10",
@@ -641,7 +641,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_C544",
+   "name": "ScrollX",
    "storage": "var",
    "type": "Word",
    "offset": "0xc544",
@@ -649,7 +649,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E178",
+   "name": "EnemiesKilled",
    "storage": "var",
    "type": "Word",
    "offset": "0xe178",
@@ -657,7 +657,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "L_E18C",
+   "name": "PlayerScore",
    "storage": "var",
    "type": "Longint",
    "offset": "0xe18c",
@@ -665,7 +665,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1C2",
+   "name": "MaxEnergy",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe1c2",
@@ -673,7 +673,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1C6",
+   "name": "LivesLeft",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1c6",
@@ -681,7 +681,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1C8",
+   "name": "PlayerEnergy",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1c8",
@@ -689,7 +689,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D4",
+   "name": "WorldNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1d4",
@@ -697,7 +697,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1D6",
+   "name": "LevelNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1d6",
@@ -705,7 +705,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D8",
+   "name": "EpisodeNo",
    "storage": "var",
    "type": "Integer",
    "offset": "0xe1d8",
@@ -713,7 +713,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1DA",
+   "name": "WorldCount",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1da",
@@ -721,7 +721,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1F1",
+   "name": "FacingRight",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe1f1",
@@ -729,7 +729,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E204",
+   "name": "InvincibleTime",
    "storage": "var",
    "type": "Word",
    "offset": "0xe204",
@@ -737,7 +737,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E208",
+   "name": "OrbitShield",
    "storage": "var",
    "type": "Word",
    "offset": "0xe208",
@@ -745,7 +745,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E20A",
+   "name": "FlyMode",
    "storage": "var",
    "type": "Word",
    "offset": "0xe20a",
@@ -753,7 +753,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E20C",
+   "name": "ShieldOneHit",
    "storage": "var",
    "type": "Word",
    "offset": "0xe20c",
@@ -761,7 +761,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E210",
+   "name": "SlowMotion",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe210",
@@ -769,7 +769,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E216",
+   "name": "CheatUsed",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe216",
@@ -777,7 +777,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E21A",
+   "name": "SavedSfxVolume",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe21a",
@@ -785,7 +785,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E21B",
+   "name": "SavedMusicVolume",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe21b",
@@ -793,7 +793,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E22A",
+   "name": "PlayerStartX",
    "storage": "var",
    "type": "Word",
    "offset": "0xe22a",
@@ -801,7 +801,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E22C",
+   "name": "PlayerStartY",
    "storage": "var",
    "type": "Word",
    "offset": "0xe22c",
@@ -809,7 +809,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "A_E234",
+   "name": "WeaponAmmo",
    "storage": "var",
    "type": "array[0..7] of Word",
    "offset": "0xe234",
@@ -817,7 +817,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E418",
+   "name": "SpeedBoostTime",
    "storage": "var",
    "type": "Word",
    "offset": "0xe418",
@@ -825,7 +825,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E41C",
+   "name": "DifficultyLevel",
    "storage": "var",
    "type": "Word",
    "offset": "0xe41c",
@@ -833,7 +833,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E448",
+   "name": "BonusWarp",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe448",
@@ -841,7 +841,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E44A",
+   "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xe44a",
@@ -865,7 +865,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "A_E66A",
+   "name": "DrawQueue",
    "storage": "var",
    "type": "array[0..127] of DrawRec",
    "offset": "0xe66a",

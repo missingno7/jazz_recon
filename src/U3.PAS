@@ -91,7 +91,7 @@ const
   CellKind: array[0..15] of Byte = (0, 0, 0, 0, 5, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 8);
 
 const
-  Page2 = $4440;  { start offset of the second screen page (W_8E52 page flipping) }
+  Page2 = $4440;  { start offset of the second screen page (VisPageOfs page flipping) }
 
 type
   BonusTables = record
@@ -119,14 +119,14 @@ type
   end;
 
 var
-  Tabs: BonusTables absolute A_80E6;
-  FramePtr: array[0..511] of Pointer absolute A_D55C;
-  Events: array[0..15] of BonusEvent absolute A_C54C;
-  DrawList: array[0..255] of BonusDrawRec absolute A_E66A;
+  Tabs: BonusTables absolute BlockMask;
+  FramePtr: array[0..511] of Pointer absolute ActorTab;
+  Events: array[0..15] of BonusEvent absolute EventDefs;
+  DrawList: array[0..255] of BonusDrawRec absolute DrawQueue;
   W_A536: array[0..83] of Word absolute Paths;
 
 { Fills the perspective tables: row distances W_A536, the doubled ramp at DS:89EB and the row offsets
-  (multiples of 84) at DS:80F0 derived from it; the game's A_80E6/A_89E6 memory is reused. }
+  (multiples of 84) at DS:80F0 derived from it; the game's BlockMask/BlockPtrs memory is reused. }
 procedure InitTables; assembler;
 var
   Unused: Word; { keeps frame size }
@@ -144,7 +144,7 @@ asm
   sub cx, 5
   dec bx
   jne @1
-  mov di, offset A_89E6
+  mov di, offset BlockPtrs
   add di, 5
   mov bx, 171
   mov al, 0FFh
@@ -155,13 +155,13 @@ asm
   inc al
   dec bx
   jne @2
-  mov di, offset A_80E6
+  mov di, offset BlockMask
   add di, 10
   mov si, 5
   mov bx, 600
 @3:
   xor ah, ah
-  mov al, byte ptr A_89E6[si]
+  mov al, byte ptr BlockPtrs[si]
   shl ax, 5
   shr ax, 8
   mov cx, ax
@@ -185,7 +185,7 @@ var
   W: Word;
   S: string;
 begin
-  Str(W_E44A, S);
+  Str(BonusMapNo, S);
   if Length(S) = 1 then S := '0' + S;
   S := 'BONUSMAP.0' + S;
   if not FileExist(S) then Fatal(1, S);
@@ -193,11 +193,11 @@ begin
   SeekPos(F, FilePos(F) + 90);
   ReadBlock(F, TileSetName, 9);
   SeekPos(F, FilePos(F) + 9 + 13);
-  ReadBlock(F, S_E5D2, 13);
-  ReadBlock(F, P_78DC^, $800);
+  ReadBlock(F, LevelSongName, 13);
+  ReadBlock(F, AnimDefs^, $800);
   ReadBlock(F, Mem[MapSeg:0], $200);
   ReadRleChunk(F, Mem[MapSeg:$4040], $FFFF);
-  ReadRleChunk(F, A_C54C, $100);
+  ReadRleChunk(F, EventDefs, $100);
   ReadRleChunk(F, Mem[EventSeg:$4040], $FFFF);
   ReadBlock(F, SfxRate, $20);
   FillBytes(SfxName, $120, 0);
@@ -276,16 +276,16 @@ begin
   VidOfs := $A900;
   W_C540 := 0;
   W_C53E := 0;
-  L_E1B2 := 0;
+  SpriteBytes := 0;
   SegNo := 6;
   DstSeg := segscr[SegNo];
   DstOfs := 0;
   FillBytes(FramePtr, $800, 0);
   FrameCount := 0;
-  L_E1AE := 0;
-  ReadBlock(F, W_E174, 2);
-  ReadBlock(F, W_E176, 2);
-  for I := 0 to W_E174 - 1 do
+  CodeBytes := 0;
+  ReadBlock(F, FrameOffCount, 2);
+  ReadBlock(F, BonusFontBase, 2);
+  for I := 0 to FrameOffCount - 1 do
   begin
     ReadBlock(F, Mem[segscr[2]:0], 8);
     asm
@@ -299,19 +299,19 @@ begin
       mov ax, es:[6]
       mov Size, ax
     end;
-    B_A09E[I] := W;
-    B_A1C4[I] := H;
+    FrameWidth[I] := W;
+    FrameHeight[I] := H;
     if Kind = $FFFF then
     begin
       P_8E54[I] := nil;
-      P_92E8[I] := Ptr(segscr[2], 0);
-      ReadBlock(F, P_92E8[I]^, Size);
-      W_9E54[I] := 1;
+      FrameData[I] := Ptr(segscr[2], 0);
+      ReadBlock(F, FrameData[I]^, Size);
+      FrameInfo[I] := 1;
       CopySeg := segscr[2];
       CopyOfs := 0;
-      sseg := W_78D4;
-      W := B_A09E[I];
-      H := B_A1C4[I];
+      sseg := ScratchSeg;
+      W := FrameWidth[I];
+      H := FrameHeight[I];
       asm
         push ds
         mov ax, sseg
@@ -336,7 +336,7 @@ begin
       end;
       Tabs.FirstFrame[I] := FrameCount;
       Src := Ptr(sseg, 0);
-      Dst := Ptr(W_78D4, $7D00);
+      Dst := Ptr(ScratchSeg, $7D00);
       for Scale := 1 to 32 do
       begin
         SW := Scale * W div 10 + 1;
@@ -353,24 +353,24 @@ begin
           if SegNo > 15 then Fatal(0, '');
           DstSeg := segscr[SegNo];
           DstOfs := 0;
-          Inc(L_E1B2, $FA00);
+          Inc(SpriteBytes, $FA00);
         end;
         FrameW[FrameCount] := SW;
         FrameH[FrameCount] := SH;
-        FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+        FramePtr[FrameCount] := Ptr(SegCodeAlias[SegNo], DstOfs);
         Inc(FrameCount);
         if FrameCount > $1FF then Fatal(0, '');
         Move(Mem[segscr[3]:0], Mem[DstSeg:DstOfs], Size);
         Inc(DstOfs, Size);
-        Inc(L_E1AE, Size);
+        Inc(CodeBytes, Size);
       end;
     end
-    else if I >= W_E176 then
+    else if I >= BonusFontBase then
     begin
       Scale := Kind;
       Kind := Size;
       Size := Scale;
-      P_92E8[I] := Ptr(segscr[2], 0);
+      FrameData[I] := Ptr(segscr[2], 0);
       SrcSeg := segscr[2];
       SrcOfs := 0;
       ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
@@ -380,13 +380,13 @@ begin
       ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
       Inc(SrcOfs, Size + 1);
       ReadBlock(F, Mem[SrcSeg:SrcOfs], Size);
-      W_9E54[I] := 3;
-      Scale := B_A09E[I];
-      B_A09E[I] := Scale shr 2;
-      if Scale and 3 <> 0 then Inc(B_A09E[I]);
-      Size := CompileSpriteB(I, W_78D4, 0);
+      FrameInfo[I] := 3;
+      Scale := FrameWidth[I];
+      FrameWidth[I] := Scale shr 2;
+      if Scale and 3 <> 0 then Inc(FrameWidth[I]);
+      Size := CompileSpriteB(I, ScratchSeg, 0);
       if Size = 0 then Fatal(4, '');
-      B_A09E[I] := Scale;
+      FrameWidth[I] := Scale;
       EndA := DstOfs;
       Inc(EndA, Size);
       if EndA >= $FA00 then
@@ -395,22 +395,22 @@ begin
         if SegNo > 15 then Fatal(0, '');
         DstSeg := segscr[SegNo];
         DstOfs := 0;
-        Inc(L_E1B2, $FA00);
+        Inc(SpriteBytes, $FA00);
       end;
       Tabs.FirstFrame[I] := FrameCount;
-      FrameW[FrameCount] := B_A09E[I];
-      FrameH[FrameCount] := B_A1C4[I];
-      FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+      FrameW[FrameCount] := FrameWidth[I];
+      FrameH[FrameCount] := FrameHeight[I];
+      FramePtr[FrameCount] := Ptr(SegCodeAlias[SegNo], DstOfs);
       Inc(FrameCount);
       if FrameCount > $1FF then Fatal(0, '');
-      MoveBytes(Mem[W_78D4:0], Mem[DstSeg:DstOfs], Size);
+      MoveBytes(Mem[ScratchSeg:0], Mem[DstSeg:DstOfs], Size);
       Inc(DstOfs, Size);
-      Inc(L_E1AE, Size);
+      Inc(CodeBytes, Size);
     end
     else
     begin
-      P_92E8[I] := Ptr(segscr[2], 0);
-      ReadBlock(F, P_92E8[I]^, Size);
+      FrameData[I] := Ptr(segscr[2], 0);
+      ReadBlock(F, FrameData[I]^, Size);
       EndA := VidOfs;
       Inc(EndA, Kind);
       if EndA > $FFFF then Fatal(0, '');
@@ -422,10 +422,10 @@ begin
       ReadBlock(F, Mem[SegA000:VidOfs], Kind);
       SelectPlane(3);
       ReadBlock(F, Mem[SegA000:VidOfs], Kind);
-      W_9E54[I] := VidOfs;
+      FrameInfo[I] := VidOfs;
       Inc(W_C540, Kind);
       Inc(VidOfs, Kind);
-      Size := CompileSpriteA(I, W_78D4, 0);
+      Size := CompileSpriteA(I, ScratchSeg, 0);
       if Size = 0 then Fatal(0, '');
       EndA := DstOfs;
       Inc(EndA, Size);
@@ -435,21 +435,21 @@ begin
         if SegNo > 15 then Fatal(0, '');
         DstSeg := segscr[SegNo];
         DstOfs := 0;
-        Inc(L_E1B2, $FA00);
+        Inc(SpriteBytes, $FA00);
       end;
       Tabs.FirstFrame[I] := FrameCount;
-      FrameW[FrameCount] := B_A09E[I] shl 2;
-      FrameH[FrameCount] := B_A1C4[I];
-      FramePtr[FrameCount] := Ptr(W_E60A[SegNo], DstOfs);
+      FrameW[FrameCount] := FrameWidth[I] shl 2;
+      FrameH[FrameCount] := FrameHeight[I];
+      FramePtr[FrameCount] := Ptr(SegCodeAlias[SegNo], DstOfs);
       Inc(FrameCount);
       if FrameCount > $1FF then Fatal(0, '');
-      Move(Mem[W_78D4:0], Mem[DstSeg:DstOfs], Size);
+      Move(Mem[ScratchSeg:0], Mem[DstSeg:DstOfs], Size);
       Inc(DstOfs, Size);
-      Inc(L_E1AE, Size);
+      Inc(CodeBytes, Size);
     end;
   end;
   Close(F);
-  Inc(L_E1B2, DstOfs);
+  Inc(SpriteBytes, DstOfs);
 end;
 
 { Draws compiled frame Frame (FramePtr) at byte column X, row Y of the current page; Plane selects the first plane
@@ -459,7 +459,7 @@ var
   Ofs: Word;
   P: Pointer;
 begin
-  Ofs := W_8E52 + X + Mul84[Y];
+  Ofs := VisPageOfs + X + Mul84[Y];
   P := FramePtr[Frame];
   if P <> nil then
   asm
@@ -478,7 +478,7 @@ begin
   end;
 end;
 
-{ Draws S with the bonus font (frames after W_E176: a..z, 0..9, ':', '!', '/', '.'); other characters advance
+{ Draws S with the bonus font (frames after BonusFontBase: a..z, 0..9, ':', '!', '/', '.'); other characters advance
   X by 12 pixels. }
 procedure DrawText(X, Y: Integer; S: string);
 var
@@ -504,24 +504,24 @@ begin
         Inc(X, 12);
         Continue;
       end;
-    Frame := Tabs.FirstFrame[W_E176 + C];
+    Frame := Tabs.FirstFrame[BonusFontBase + C];
     DrawFrame(X shr 2, Y, Frame, X and 3);
-    Inc(X, B_A09E[W_E176 + C]);
+    Inc(X, FrameWidth[BonusFontBase + C]);
   end;
 end;
 
 { Appends a sprite to the bonus draw list (at most 128 entries). }
 procedure QueueDraw(X, Y, Z: Integer; Spr, A: Byte);
 begin
-  if W_E21C <= $7F then
-    with DrawList[W_E21C] do
+  if DrawQueueLen <= $7F then
+    with DrawList[DrawQueueLen] do
     begin
       PosX := X;
       PosY := Y;
       Depth := Z;
       Sprite := Spr;
       Attr := A;
-      Inc(W_E21C);
+      Inc(DrawQueueLen);
     end;
 end;
 
@@ -531,7 +531,7 @@ asm
   push ds
   mov ds, word ptr SegA000
   pop es
-  mov di, word ptr es:W_8E52
+  mov di, word ptr es:VisPageOfs
   add di, 35F5h
   mov dx, 3CEh
   mov ax, 803h
@@ -756,7 +756,7 @@ asm
   inc dx
   out dx, al
   mov di, 35F4h
-  add di, word ptr es:W_8E52
+  add di, word ptr es:VisPageOfs
   mov ah, byte ptr [di]
   mov byte ptr [di], bl
   mov al, 3
@@ -882,7 +882,7 @@ begin
 end;
 
 { Sorts the draw list by depth (far first) and draws it: scaled sprites (Attr+1 copies stacked upwards, the
-  topmost row per B_E200 kept in SpriteTop) or, for Attr = $FF, unscaled planar sprites. }
+  topmost row per FrameParity kept in SpriteTop) or, for Attr = $FF, unscaled planar sprites. }
 procedure DrawSprites;
 var
   Y, X, H: Integer;
@@ -898,7 +898,7 @@ var
   P: Pointer;
   U20: array[0..3] of Integer;
 begin
-  N := W_E21C - 1;
+  N := DrawQueueLen - 1;
   if N > 0 then
   asm
     mov dx, 1
@@ -931,7 +931,7 @@ begin
     with DrawList[I] do
     begin
       First := Tabs.FirstFrame[Sprite];
-      if (Sprite = $30) or (W_9E54[First] <= 3) then
+      if (Sprite = $30) or (FrameInfo[First] <= 3) then
       begin
         if Depth < 100 then
           Scale := 0
@@ -965,7 +965,7 @@ begin
             mov ax, X
             sar ax, 2
             add si, ax
-            add si, W_8E52
+            add si, VisPageOfs
             mov dx, 3C4h
             mov al, 2
             out dx, al
@@ -983,11 +983,11 @@ begin
             sub Y, ax
           @Skip:
           end;
-        if SpriteTop[B_E200] > Y then SpriteTop[B_E200] := Y;
+        if SpriteTop[FrameParity] > Y then SpriteTop[FrameParity] := Y;
       end
       else if Attr = $FF then
       begin
-        Ofs := W_8E52 + PosX + Mul84[PosY];
+        Ofs := VisPageOfs + PosX + Mul84[PosY];
         P := FramePtr[First];
         if P <> nil then
         asm
@@ -1024,7 +1024,7 @@ var
   N: Integer;
   U1E: array[0..2] of Integer;
 begin
-  W_E21C := 0;
+  DrawQueueLen := 0;
   MapX := (CamTileX - 4) and $FF;
   MapY := (CamTileY - 4) and $FF;
   asm
@@ -1080,11 +1080,11 @@ begin
   if N >= 0 then
     for HitIdx := 0 to N do
       with Events[Hits[HitIdx].Ev] do
-        if Level <= Byte(W_E41C) then
+        if Level <= Byte(DifficultyLevel) then
         begin
-          Inc(Frame, B_E200);
-          if P_78DC^[Anim].Count <= Frame then Frame := 0;
-          R := ProjectSprite(Hits[HitIdx].X, Hits[HitIdx].Y, P_78DC^[Anim].Frames[Frame], Size);
+          Inc(Frame, FrameParity);
+          if AnimDefs^[Anim].Count <= Frame then Frame := 0;
+          R := ProjectSprite(Hits[HitIdx].X, Hits[HitIdx].Y, AnimDefs^[Anim].Frames[Frame], Size);
           if (R = 1) and (ProjDepth < 180) and ((FloorDiv > 530) or (Size > 1)) and (ProjX > 96) and
             (ProjX < 204) and (ProjY > 150) and (ProjY < 190) then
           begin
@@ -1101,11 +1101,11 @@ begin
                     Inc(I_3E4A, 60);
                     if I_3E4A > 599 then I_3E4A := 599;
                   end;
-                2: Inc(W_78E4);
+                2: Inc(BonusGems);
                 7:
                   begin
-                    B_E666 := 1;
-                    B_E41A := 2;
+                    LevelEndTimer := 1;
+                    LevelResult := 2;
                     FillBytes(FadePal, $300, 0);
                     StartFade(@FadePal, @PalA, $3F);
                   end;
@@ -1125,27 +1125,27 @@ begin
           end;
         end;
   if IntroSpin > 0 then
-    B_E253 := C_0198[((640 - CamAngle) and $1FF) div 64]
-  else if B_E666 > 0 then
-    B_E253 := C_0198[((512 - CamAngle) and $1FF) div 64]
+    HeroAnim := C_0198[((640 - CamAngle) and $1FF) div 64]
+  else if LevelEndTimer > 0 then
+    HeroAnim := C_0198[((512 - CamAngle) and $1FF) div 64]
   else if DashTimer > 0 then
   begin
-    if W_E18A and 3 = 0 then Inc(RunFrame);
+    if GameTick and 3 = 0 then Inc(RunFrame);
     if RunFrame > 3 then RunFrame := 0;
-    B_E253 := RunFrame + 34;
+    HeroAnim := RunFrame + 34;
   end
   else if FloorDiv < 600 then
   begin
     if JumpVel < -3 then
-      B_E253 := 10
+      HeroAnim := 10
     else if JumpVel < 0 then
-      B_E253 := 11
+      HeroAnim := 11
     else if JumpVel < 2 then
-      B_E253 := 12
+      HeroAnim := 12
     else if JumpVel < 4 then
-      B_E253 := 13
+      HeroAnim := 13
     else
-      B_E253 := 19;
+      HeroAnim := 19;
   end
   else if ForwardSpeed <> 0 then
   begin
@@ -1155,11 +1155,11 @@ begin
       ForwardSpeed := -64;
     if Braking then
       case ForwardSpeed of
-        10..65: B_E253 := 15;
-        9, 6, 3, 0: B_E253 := 18;
-        8, 5, 2: B_E253 := 16;
+        10..65: HeroAnim := 15;
+        9, 6, 3, 0: HeroAnim := 18;
+        8, 5, 2: HeroAnim := 16;
       else
-        B_E253 := 17;
+        HeroAnim := 17;
       end
     else
     begin
@@ -1167,88 +1167,88 @@ begin
       begin
         if ForwardSpeed <= -12 then
         begin
-          if W_E18A and 1 = 0 then Dec(RunFrame);
+          if GameTick and 1 = 0 then Dec(RunFrame);
         end
         else if ForwardSpeed < -7 then
         begin
-          if W_E18A mod 3 = 0 then Dec(RunFrame);
+          if GameTick mod 3 = 0 then Dec(RunFrame);
         end
         else if ForwardSpeed < 0 then
-          if W_E18A mod 6 = 0 then Dec(RunFrame);
+          if GameTick mod 6 = 0 then Dec(RunFrame);
         if RunFrame < 0 then RunFrame := 9;
       end
       else
       begin
         if ForwardSpeed >= 10 then
         begin
-          if W_E18A mod 3 = 0 then Inc(RunFrame);
+          if GameTick mod 3 = 0 then Inc(RunFrame);
         end
         else if ForwardSpeed > 5 then
         begin
-          if W_E18A mod 6 = 0 then Inc(RunFrame);
+          if GameTick mod 6 = 0 then Inc(RunFrame);
         end
         else if ForwardSpeed > 0 then
-          if W_E18A and 15 = 0 then Inc(RunFrame);
+          if GameTick and 15 = 0 then Inc(RunFrame);
       end;
       if RunFrame >= 10 then RunFrame := 0;
-      B_E253 := RunFrame;
+      HeroAnim := RunFrame;
     end;
   end
   else if IdleTicks > 200 then
   begin
     if IdleTicks = 201 then
     begin
-      IdlePhase := W_E18A mod 6;
+      IdlePhase := GameTick mod 6;
       IdleStep := 0;
     end
-    else if W_E18A mod 6 = IdlePhase then
+    else if GameTick mod 6 = IdlePhase then
       Inc(IdleStep);
     IdleTicks := 400;
     case IdleStep of
-      0: B_E253 := 29;
-      1, 5, 9: B_E253 := 30;
-      2, 6, 10: B_E253 := 31;
-      3, 7, 11: B_E253 := 32;
-      4, 8, 12: B_E253 := 33;
-      13: B_E253 := 29;
+      0: HeroAnim := 29;
+      1, 5, 9: HeroAnim := 30;
+      2, 6, 10: HeroAnim := 31;
+      3, 7, 11: HeroAnim := 32;
+      4, 8, 12: HeroAnim := 33;
+      13: HeroAnim := 29;
     else
       IdleTicks := 0;
     end;
   end
   else if TurnSpeed < -3 then
-    B_E253 := 28
+    HeroAnim := 28
   else if TurnSpeed > 3 then
-    B_E253 := 21
+    HeroAnim := 21
   else
-    B_E253 := 19;
+    HeroAnim := 19;
   if BumpAnim > 0 then
   begin
-    if W_E18A and 3 = BumpPhase then Inc(BumpAnim);
+    if GameTick and 3 = BumpPhase then Inc(BumpAnim);
     case BumpAnim of
-      0..2: B_E253 := 38;
-      3: B_E253 := 39;
-      4: B_E253 := 40;
-      5: B_E253 := 41;
-      6: B_E253 := 42;
-      7: B_E253 := 43;
-      8: B_E253 := 44;
+      0..2: HeroAnim := 38;
+      3: HeroAnim := 39;
+      4: HeroAnim := 40;
+      5: HeroAnim := 41;
+      6: HeroAnim := 42;
+      7: HeroAnim := 43;
+      8: HeroAnim := 44;
       9..20:
         begin
           ForwardSpeed := 0;
-          B_E253 := 45;
+          HeroAnim := 45;
         end;
     else
       BumpAnim := 0;
     end;
   end;
-  QueueDraw(31, JumpY + 94, 90, B_E253, $FF);
-  SpriteTop[B_E200] := JumpY + 94;
+  QueueDraw(31, JumpY + 94, 90, HeroAnim, $FF);
+  SpriteTop[FrameParity] := JumpY + 94;
   P3_0DB5;
   DrawSprites;
-  if (B_E666 = 0) and (W_78E4 >= GemGoal) then
+  if (LevelEndTimer = 0) and (BonusGems >= GemGoal) then
   begin
-    B_E41A := 0;
-    B_E666 := 1;
+    LevelResult := 0;
+    LevelEndTimer := 1;
     asm
       les di, Ptr6304
       mov cx, 180h
@@ -1300,7 +1300,7 @@ asm
   neg ax
   mov StepV, ax
   mov di, 414Ch
-  add di, W_8E52
+  add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, 54h
@@ -1839,7 +1839,7 @@ asm
   neg ax
   mov StepV, ax
   mov di, 414Ch
-  add di, W_8E52
+  add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, 54h
@@ -2840,7 +2840,7 @@ asm
   neg ax
   mov StepV, ax
   mov di, 414Ch
-  add di, W_8E52
+  add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
   mov Rows, 54h
@@ -4759,7 +4759,7 @@ asm
   jle @Clip
   mov Horizon, 50h
 @Clip:
-  mov di, W_8E52
+  mov di, VisPageOfs
   mov ax, Horizon
   mov bx, 54h
   mul bx
@@ -5101,7 +5101,7 @@ asm
   mov ax, 0F02h
   out dx, ax
   mov dx, 63Ch
-  add dx, W_8E52
+  add dx, VisPageOfs
   push ds
   mov ax, SegA000
   mov es, ax
@@ -5251,7 +5251,7 @@ begin
         begin
           BumpAnim := 1;
           W_2F4C := $26;
-          BumpPhase := W_E18A and 3;
+          BumpPhase := GameTick and 3;
           ForwardSpeed := -ForwardSpeed;
           DashTimer := 0;
           Keys[KeyCfg[4]] := 0;
@@ -5274,7 +5274,7 @@ begin
             JumpY := 0;
             FloorDivVel := -8;
             JumpVel := -4;
-            JumpPhase := W_E18A and 7;
+            JumpPhase := GameTick and 7;
             if SpeakerOnly then
               PlaySfx($21)
             else
@@ -5307,8 +5307,8 @@ var
   T: Byte;
   U16: array[0..7] of Byte;  { unused: keeps frame size }
 begin
-  SavedFrame := W_E18A;
-  W_78D4 := segscr[1];
+  SavedFrame := GameTick;
+  ScratchSeg := segscr[1];
   FloorTexSeg := segscr[3];
   TileSeg := segscr[5];
   MapSeg := segscr[2];
@@ -5339,17 +5339,17 @@ begin
   LoadBonusMap;
   if SoundReady then
   begin
-    LoadSong(S_E5D2);
+    LoadSong(LevelSongName);
     LoadSfx;
-    B_E21B := MusicVolume;
-    B_E21A := SfxVolume;
+    SavedMusicVolume := MusicVolume;
+    SavedSfxVolume := SfxVolume;
     StartSong;
   end
   else
     SongLoaded := False;
   InitTables;
   CamAngle := 0;
-  B_E210 := 0;
+  SlowMotion := 0;
   ForwardSpeed := 0;
   TurnSpeed := 0;
   B_2888 := 0;
@@ -5362,20 +5362,20 @@ begin
   CamY := Longint(CamTileY) shl 16 - $8000;
   ResetFloorTexture;
   FloorDivVel := 20;
-  W_E18A := 0;
+  GameTick := 0;
   JumpY := 0;
   JumpVel := 5;
   DashTimer := 0;
   BumpAnim := 0;
   I_3E48 := $45;
   I_3E4C := $C9;
-  B_E41A := 0;
-  B_E666 := 0;
-  W_78E4 := 0;
+  LevelResult := 0;
+  LevelEndTimer := 0;
+  BonusGems := 0;
   GemsShown := 1;
   C_0190 := 1;
   C_0192 := 1;
-  FillBytes(A_E66A, SizeOf(A_E66A), 0);
+  FillBytes(DrawQueue, SizeOf(DrawQueue), 0);
   W_288A := 0;
   IdleTicks := 0;
   CamAngle := $180;
@@ -5396,13 +5396,13 @@ begin
   StartFade(@FadePal, @PalA, $1F);
   SpriteTop[0] := $2B;
   SpriteTop[1] := $2B;
-  W_E18A := 1;
-  B_E200 := 1;
+  GameTick := 1;
+  FrameParity := 1;
   TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
-  W_8E52 := Page2;
+  VisPageOfs := Page2;
   DrawText($E6, 0, TextBuf);
   DrawSky($2B);
-  W_8E52 := 0;
+  VisPageOfs := 0;
   DrawText($E6, 0, TextBuf);
   DrawSky($2B);
   if MacroNo > 0 then DrawText($82, $B4, 'demo');
@@ -5410,13 +5410,13 @@ begin
   FloorOrgY := CamY * 32 + FloorOrgBias;
   DrawFloorFast;
   UpdateBonus;
-  Inc(W_E18A);
-  B_E200 := W_E18A and 1;
+  Inc(GameTick);
+  FrameParity := GameTick and 1;
   Str(GemGoal, TextBuf);
   TextBuf := 'GET ' + TextBuf + ' GEMS';
-  W_8E52 := Page2;
+  VisPageOfs := Page2;
   DrawText($50, $14, TextBuf);
-  W_8E52 := 0;
+  VisPageOfs := 0;
   DrawText($50, $14, TextBuf);
   W_2F5A := -180;
   if SoundReady then
@@ -5438,7 +5438,7 @@ begin
     end
     else
     begin
-      if W_E18A and 3 = 0 then
+      if GameTick and 3 = 0 then
       begin
         if MacroNo > 0 then  { demo playback }
         begin
@@ -5446,16 +5446,16 @@ begin
           Inc(MacroState);
           JoyDirX := C and 3 - 1;
           JoyDirY := C shr 2 and 3 - 1;
-          B_E230 := C and $10 = $10;
-          B_E231 := C and $40 = $40;
+          FirePressed := C and $10 = $10;
+          JumpPressed := C and $40 = $40;
           if C and $80 = $80 then
           begin
-            B_E41A := 1;
-            B_E666 := 1;
+            LevelResult := 1;
+            LevelEndTimer := 1;
             MacroNo := 0;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
             StartFade(@FadePal, @PalA, $3F);
-            I_E1C6 := 0;
+            LivesLeft := 0;
           end;
         end
         else if JoyOn = True then
@@ -5463,29 +5463,29 @@ begin
           PollJoystick;
           if ButtonDown($10) then
           begin
-            if not Button1 then B_E230 := True;
+            if not Button1 then FirePressed := True;
             Button1 := True;
           end
           else
           begin
-            B_E230 := False;
+            FirePressed := False;
             Button1 := False;
           end;
           if ButtonDown($20) then
           begin
-            if not Button2 then B_E231 := True;
+            if not Button2 then JumpPressed := True;
             Button2 := True;
           end
           else
           begin
             Button2 := False;
-            B_E231 := False;
+            JumpPressed := False;
           end;
           if ButtonDown($80) then
           begin
             if not Button4 then
             begin
-              B_E230 := True;
+              FirePressed := True;
               TapTimer := 2;
             end;
             Button4 := True;
@@ -5498,9 +5498,9 @@ begin
             C := T;
             T := JoyDirY + 1;
             C := C + T shl 2;
-            if B_E230 then C := C + $10;
-            if B_E231 then C := C + $40;
-            if (B_E666 > 0) or (MacroState >= $3FF) then
+            if FirePressed then C := C + $10;
+            if JumpPressed then C := C + $40;
+            if (LevelEndTimer > 0) or (MacroState >= $3FF) then
             begin
               C := C + $80;
               MacroBuf[MacroState] := C;
@@ -5520,24 +5520,24 @@ begin
             xor ax, ax
             mov JoyDirX, ax
             mov JoyDirY, ax
-            mov B_E230, al
-            mov B_E231, al
-            mov B_E232, al
+            mov FirePressed, al
+            mov JumpPressed, al
+            mov NextWeaponPressed, al
           end;
       end;
-      if B_E666 > 0 then
+      if LevelEndTimer > 0 then
         asm
           xor ax, ax
           mov JoyDirX, ax
           mov DashTimer, ax
           mov JoyDirY, ax
-          mov B_E230, al
-          mov B_E231, al
-          mov B_E232, al
+          mov FirePressed, al
+          mov JumpPressed, al
+          mov NextWeaponPressed, al
         end
       else
       begin
-        B_2F54 := W_E18A shr 1 and 1;
+        B_2F54 := GameTick shr 1 and 1;
         if (JoyOn = True) and (JoyDirX = 0) then W_2F50 := 0;
         Braking := False;
         if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (BumpAnim = 0) then
@@ -5545,10 +5545,10 @@ begin
           IdleTicks := 0;
           if JoyDirX = -1 then
           begin
-            if (TurnSpeed > -4) and (W_E18A and 3 = 0) then Dec(TurnSpeed);
+            if (TurnSpeed > -4) and (GameTick and 3 = 0) then Dec(TurnSpeed);
           end
           else if TurnSpeed > -5 then
-            Dec(TurnSpeed, B_E200);
+            Dec(TurnSpeed, FrameParity);
         end
         else if (Keys[KeyCfg[3]] = 0) and (JoyDirX <> 1) and (TurnSpeed < 0) then
           Inc(TurnSpeed);
@@ -5557,13 +5557,13 @@ begin
           IdleTicks := 0;
           if JoyDirX = 1 then
           begin
-            if (TurnSpeed < 4) and (W_E18A and 3 = 0) then Inc(TurnSpeed);
+            if (TurnSpeed < 4) and (GameTick and 3 = 0) then Inc(TurnSpeed);
           end
           else if TurnSpeed < 5 then
-            Inc(TurnSpeed, B_E200);
+            Inc(TurnSpeed, FrameParity);
         end
         else if (Keys[KeyCfg[2]] = 0) and (JoyDirX <> -1) and (TurnSpeed > 0) then
-          Dec(TurnSpeed, B_E200);
+          Dec(TurnSpeed, FrameParity);
         if (Keys[KeyCfg[4]] <> 0) and (BumpAnim = 0) then
         begin
           IdleTicks := 0;
@@ -5572,22 +5572,22 @@ begin
         end;
         Inc(TapTimer);
         if TapTimer > 10000 then TapTimer := 1000;
-        if ((Keys[KeyCfg[0]] <> 0) or B_E230) and (BumpAnim = 0) then
+        if ((Keys[KeyCfg[0]] <> 0) or FirePressed) and (BumpAnim = 0) then
         begin
           case Lo(TapTimer) of
             2..5:
               begin
                 DashTimer := 60;
-                B_E230 := False;
+                FirePressed := False;
                 Keys[KeyCfg[0]] := 0;
               end;
           end;
           TapTimer := 0;
           IdleTicks := 0;
-          if ForwardSpeed < 10 then Inc(ForwardSpeed, B_E200);
+          if ForwardSpeed < 10 then Inc(ForwardSpeed, FrameParity);
         end
         else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (DashTimer = 0) and (ForwardSpeed > 0) and
-          (W_E18A and 3 = 1) then
+          (GameTick and 3 = 1) then
           Dec(ForwardSpeed);
         if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
         begin
@@ -5605,14 +5605,14 @@ begin
                 ForwardSpeed := 7;
               end;
               if ForwardSpeed > -2 then Braking := True;
-              if B_E230 then Braking := False;
+              if FirePressed then Braking := False;
             end;
-            Dec(ForwardSpeed, B_E200);
+            Dec(ForwardSpeed, FrameParity);
           end;
         end
         else if (Keys[KeyCfg[0]] = 0) and (ForwardSpeed < 0) then
-          Inc(ForwardSpeed, B_E200);
-        if (Keys[KeyCfg[6]] <> 0) or B_E231 then
+          Inc(ForwardSpeed, FrameParity);
+        if (Keys[KeyCfg[6]] <> 0) or JumpPressed then
         begin
           IdleTicks := 0;
           if (BumpAnim = 0) and (FloorDivVel >= 8) then
@@ -5621,7 +5621,7 @@ begin
             JumpY := 0;
             FloorDivVel := -8;
             JumpVel := -4;
-            JumpPhase := W_E18A and 7;
+            JumpPhase := GameTick and 7;
             if SpeakerOnly then
               PlaySfx($21)
             else
@@ -5632,8 +5632,8 @@ begin
         begin
           I_3E4C := I_3E4A;
           I_3E4E := I_3E48;
-          W_2F5E := W_E18A;
-          PausePage := B_E200;
+          W_2F5E := GameTick;
+          PausePage := FrameParity;
           PauseVel := -13;
           PauseY := $BB;
           if SoundReady then
@@ -5643,9 +5643,9 @@ begin
           end;
           repeat
             if PausePage <> 0 then
-              W_8E52 := Page2
+              VisPageOfs := Page2
             else
-              W_8E52 := 0;
+              VisPageOfs := 0;
             if DrawMode = 0 then
               DrawFloor
             else if DrawMode = 1 then
@@ -5660,7 +5660,7 @@ begin
             else
               SpriteTop[1] := $21;
             Inc(PauseY, PauseVel);
-            if PausePage = B_E200 then Inc(PauseVel);
+            if PausePage = FrameParity then Inc(PauseVel);
             Inc(W_2F5E);
             asm xor PausePage, 1 end;
             WaitRetrace;
@@ -5684,27 +5684,27 @@ begin
         if Keys[$14] <> 0 then  { T: slow motion }
         begin
           Keys[$14] := 0;
-          B_E210 := Ord(B_E210 = 0);
+          SlowMotion := Ord(SlowMotion = 0);
         end;
-        if (Keys[1] <> 0) and (B_E666 = 0) and (W_2F5A > $26) then  { Esc: QUIT Y/N }
+        if (Keys[1] <> 0) and (LevelEndTimer = 0) and (W_2F5A > $26) then  { Esc: QUIT Y/N }
         begin
           Keys[1] := 0;
           I_3E4C := I_3E4A;
           I_3E4E := I_3E48;
-          W_2F5E := W_E18A;
-          PausePage := B_E200;
-          if B_E200 = 0 then
+          W_2F5E := GameTick;
+          PausePage := FrameParity;
+          if FrameParity = 0 then
           begin
-            W_8E52 := 0;
+            VisPageOfs := 0;
             DrawText($68, $14, QuitMsg);
-            W_8E52 := Page2;
+            VisPageOfs := Page2;
             DrawText($68, $14, QuitMsg);
           end
           else
           begin
-            W_8E52 := Page2;
+            VisPageOfs := Page2;
             DrawText($68, $14, QuitMsg);
-            W_8E52 := 0;
+            VisPageOfs := 0;
             DrawText($68, $14, QuitMsg);
           end;
           FillBytes(Keys, SizeOf(Keys), 0);
@@ -5715,15 +5715,15 @@ begin
           until KeyPressed;
           if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
           begin
-            B_E41A := 8;
-            B_E666 := 1;
+            LevelResult := 8;
+            LevelEndTimer := 1;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
             StartFade(@FadePal, @PalA, $3F);
           end;
-          if B_E200 <> 0 then
-            W_8E52 := Page2
+          if FrameParity <> 0 then
+            VisPageOfs := Page2
           else
-            W_8E52 := 0;
+            VisPageOfs := 0;
           W_2F5A := -1;
           SpriteTop[0] := $21;
           SpriteTop[1] := $21;
@@ -5739,10 +5739,10 @@ begin
     end;
     if FloorDivVel < 8 then
     begin
-      if W_E18A and 7 = JumpPhase then Inc(JumpVel);
+      if GameTick and 7 = JumpPhase then Inc(JumpVel);
       Inc(JumpY, JumpVel);
       if JumpY > 0 then JumpY := 0;
-      if W_E18A and 3 = JumpPhase and 3 then Inc(FloorDivVel);
+      if GameTick and 3 = JumpPhase and 3 then Inc(FloorDivVel);
       Inc(FloorDiv, FloorDivVel);
       if FloorDiv > $258 then
         FloorDiv := $258
@@ -5754,31 +5754,31 @@ begin
       FloorDiv := $258;
       JumpY := 0;
     end;
-    if B_E666 > 0 then
+    if LevelEndTimer > 0 then
     begin
-      Inc(B_E666);
+      Inc(LevelEndTimer);
       ForwardSpeed := 0;
       if TurnSpeed < 30 then Inc(TurnSpeed);
     end;
     Inc(IdleTicks);
     MovePlayer;
-    if (I_3E4A <> I_3E4C) and (B_E666 = 0) then
+    if (I_3E4A <> I_3E4C) and (LevelEndTimer = 0) then
     begin
       TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
-      W_8E52 := Page2;
+      VisPageOfs := Page2;
       DrawText($E6, 0, TextBuf);
-      W_8E52 := 0;
+      VisPageOfs := 0;
       DrawText($E6, 0, TextBuf);
-      if (I_3E4A <= 0) and (B_E666 = 0) then
+      if (I_3E4A <= 0) and (LevelEndTimer = 0) then
       begin
-        B_E666 := 1;
-        B_E41A := 3;
+        LevelEndTimer := 1;
+        LevelResult := 3;
       end;
       I_3E4C := I_3E4A;
     end
     else if I_3E4A <= 0 then
     begin
-      if B_E666 = 30 then
+      if LevelEndTimer = 30 then
       begin
         FillBytes(FadePal, SizeOf(PaletteType), 0);
         StartFade(@FadePal, @PalA, $1F);
@@ -5789,27 +5789,27 @@ begin
       end;
       DrawText($78, $28, 'TIME UP');
     end;
-    if GemsShown <> W_78E4 then
+    if GemsShown <> BonusGems then
     begin
-      if W_78E4 > 999 then W_78E4 := 999;
-      if W_78E4 > GemsShown then
+      if BonusGems > 999 then BonusGems := 999;
+      if BonusGems > GemsShown then
         Inc(GemsShown)
-      else if W_78E4 < GemsShown then
+      else if BonusGems < GemsShown then
         Dec(GemsShown);
       Str(GemsShown:2, TextBuf);
       Str(GemGoal:2, NumBuf);
       if TextBuf[1] = ' ' then TextBuf[1] := '0';
       if NumBuf[1] = ' ' then NumBuf[1] := '0';
       TextBuf := '!' + TextBuf + '/' + NumBuf;
-      W_8E52 := Page2;
+      VisPageOfs := Page2;
       DrawText(0, 0, TextBuf);
-      W_8E52 := 0;
+      VisPageOfs := 0;
       DrawText(0, 0, TextBuf);
     end;
-    if B_E200 <> 0 then
-      W_8E52 := Page2
+    if FrameParity <> 0 then
+      VisPageOfs := Page2
     else
-      W_8E52 := 0;
+      VisPageOfs := 0;
     UpdateFloorTexture;
     FloorOrgX := CamX * 32 + FloorOrgBias;
     FloorOrgY := CamY * 32 + FloorOrgBias;
@@ -5819,7 +5819,7 @@ begin
       DrawFloorFast
     else
       DrawFloorFull;
-    DrawSky(SpriteTop[B_E200]);
+    DrawSky(SpriteTop[FrameParity]);
     if W_2F5A < 40 then WarpRows;
     UpdateBonus;
     if MacroNo > 0 then DrawText($82, $B4, 'demo');
@@ -5827,13 +5827,13 @@ begin
       Sound(SpkFreq)
     else
       NoSound;
-    if SoundReady and (B_E666 > 0) then
+    if SoundReady and (LevelEndTimer > 0) then
     begin
-      if B_E21B > 3 then
-        Dec(B_E21B, 4)
+      if SavedMusicVolume > 3 then
+        Dec(SavedMusicVolume, 4)
       else
-        B_E21B := 0;
-      DrvFn26(B_E21B);
+        SavedMusicVolume := 0;
+      DrvFn26(SavedMusicVolume);
     end;
     if SoundReady and not SpeakerOnly then DrvFn04;
     asm
@@ -5843,7 +5843,7 @@ begin
       test al, 8
       jne @InRetrace
       mov dx, 3D4h
-      mov bx, W_8E52
+      mov bx, VisPageOfs
       mov ah, bh
       mov al, 0Ch
       out dx, ax
@@ -5858,7 +5858,7 @@ begin
     end;
     CyclePalette;
     StepFade;
-    if B_E210 <> 0 then
+    if SlowMotion <> 0 then
     begin
       asm
         mov dx, 3DAh
@@ -5875,9 +5875,9 @@ begin
       if SoundReady then DrvFn04;
     end;
     StepSpeakerSfx;
-    Inc(W_E18A);
-    B_E200 := W_E18A and 1;
-  until B_E666 > 60;
+    Inc(GameTick);
+    FrameParity := GameTick and 1;
+  until LevelEndTimer > 60;
   NoSound;
   I_3E4C := I_3E4A;
   while FadeOn do
@@ -5896,15 +5896,15 @@ begin
     StepFadeSync;
     if SoundReady then
     begin
-      if B_E21B > 3 then
-        Dec(B_E21B, 4)
+      if SavedMusicVolume > 3 then
+        Dec(SavedMusicVolume, 4)
       else
-        B_E21B := 0;
-      DrvFn26(B_E21B);
+        SavedMusicVolume := 0;
+      DrvFn26(SavedMusicVolume);
       DrvFn04;
     end;
   end;
-  if SoundReady and (B_E21B > 1) then
+  if SoundReady and (SavedMusicVolume > 1) then
     repeat
       asm
         mov dx, 3DAh
@@ -5917,13 +5917,13 @@ begin
         test al, 8
         je @WaitRetrace
       end;
-      if B_E21B > 8 then
-        Dec(B_E21B, 8)
+      if SavedMusicVolume > 8 then
+        Dec(SavedMusicVolume, 8)
       else
-        B_E21B := 1;
-      DrvFn26(B_E21B);
+        SavedMusicVolume := 1;
+      DrvFn26(SavedMusicVolume);
       DrvFn04;
-    until B_E21B = 1;
+    until SavedMusicVolume = 1;
   if SoundReady then
   begin
     if SongLoaded then StopSound;
@@ -5931,8 +5931,8 @@ begin
     FreeSong;
     FreeSfx;
   end;
-  W_E18A := SavedFrame;
-  W_78D4 := segscr[1];
+  GameTick := SavedFrame;
+  ScratchSeg := segscr[1];
   if UseUnchain then UnchainMode13;
 end;
 

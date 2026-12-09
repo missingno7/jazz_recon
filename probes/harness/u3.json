@@ -194,7 +194,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78d4",
@@ -202,7 +202,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "P_78DC",
+   "name": "AnimDefs",
    "storage": "var",
    "type": "Pointer",
    "offset": "0x78dc",
@@ -226,7 +226,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "L_E1AE",
+   "name": "CodeBytes",
    "storage": "var",
    "type": "Longint",
    "offset": "0xe1ae",
@@ -234,7 +234,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E174",
+   "name": "FrameOffCount",
    "storage": "var",
    "type": "Word",
    "offset": "0xe174",
@@ -250,7 +250,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E60A",
+   "name": "SegCodeAlias",
    "storage": "var",
    "type": "array[0..15] of Word",
    "offset": "0xe60a",
@@ -282,7 +282,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E41A",
+   "name": "LevelResult",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe41a",
@@ -298,7 +298,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E44A",
+   "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xe44a",
@@ -314,7 +314,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "S_E5D2",
+   "name": "LevelSongName",
    "storage": "var",
    "type": "string[12]",
    "offset": "0xe5d2",
@@ -322,7 +322,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "A_EA6E",
+   "name": "SpanPages",
    "storage": "var",
    "type": "array[0..255] of SpanRec",
    "offset": "0xea6e",

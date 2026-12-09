@@ -145,7 +145,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1FE",
+   "name": "SongPlaying",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE1FE",

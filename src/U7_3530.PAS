@@ -84,12 +84,12 @@ begin
     mov ax, MacroNo
     or ax, ax
     je @1
-    mov al, B_E666
+    mov al, LevelEndTimer
     and al, al
     jne @1
     mov MacroNo, 0
   @1:
-    mov B_E666, 46h
+    mov LevelEndTimer, 46h
     in al, 60h
     mov al, 20h
     out 20h, al
@@ -109,21 +109,21 @@ end;
 
 procedure InstallKeys;
 begin
-  if not B_E218 then
+  if not KeysInstalled then
   begin
     GetIntVec(9, OldInt9);
     SetIntVec(9, @KeyInt);
-    B_E218 := True;
+    KeysInstalled := True;
     FillChar(Keys, SizeOf(Keys), 0);
   end;
 end;
 
 procedure RemoveKeys;
 begin
-  if B_E218 then
+  if KeysInstalled then
   begin
     SetIntVec(9, OldInt9);
-    B_E218 := False;
+    KeysInstalled := False;
   end;
 end;
 
@@ -136,8 +136,8 @@ begin
       if MusicVolume > 3 then
       begin
         Dec(MusicVolume, 4);
-        B_E21B := MusicVolume;
-        if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
+        SavedMusicVolume := MusicVolume;
+        if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(SavedMusicVolume);
       end
       else
       begin
@@ -149,20 +149,20 @@ begin
     begin
       if Info^.Unknown00[0] <> 0 then StartSong;
       Inc(MusicVolume, 4);
-      B_E21B := MusicVolume;
-      if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
+      SavedMusicVolume := MusicVolume;
+      if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(SavedMusicVolume);
     end
     else if (Keys[$1A] <> 0) and (SfxVolume > 3) then
     begin
       Dec(SfxVolume, 4);
-      B_E21A := SfxVolume;
-      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
+      SavedSfxVolume := SfxVolume;
+      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SavedSfxVolume);
     end
     else if (Keys[$1B] <> 0) and (SfxVolume < $F0) then
     begin
       Inc(SfxVolume, 4);
-      B_E21A := SfxVolume;
-      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
+      SavedSfxVolume := SfxVolume;
+      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SavedSfxVolume);
     end;
   end;
   if SoundReady and SongLoaded and (Keys[$32] <> 0) then
@@ -185,6 +185,6 @@ begin
 end;
 
 begin
-  B_E218 := False;
+  KeysInstalled := False;
   SetDefaultKeys;
 end.

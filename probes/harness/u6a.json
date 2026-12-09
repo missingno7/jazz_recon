@@ -198,7 +198,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78d4",
@@ -206,7 +206,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1FE",
+   "name": "SongPlaying",
    "storage": "var",
    "type": "Byte",
    "offset": "0xe1fe",

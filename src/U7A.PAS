@@ -326,11 +326,11 @@ procedure StartDriver(Name: string);
 begin
   if not MenuSongOn then
   begin
-    B_E1FE := 0;
+    SongPlaying := 0;
     LoadSong(Name);
     StartSong;
     MenuSongOn := True;
-    B_E1FE := 1;
+    SongPlaying := 1;
   end;
 end;
 
@@ -338,7 +338,7 @@ procedure StopDriver;
 begin
   if MenuSongOn then
   begin
-    B_E1FE := 0;
+    SongPlaying := 0;
     StopSound;
     MenuSongOn := False;
     FreeSong;
@@ -977,17 +977,17 @@ begin
       Str(W_3AF0: 0, Tmp)
     else if Ch = #$8C then
     begin
-      Str(L_E18C: 0, Tmp);
+      Str(PlayerScore: 0, Tmp);
       Tmp := Tmp + '00';
     end
     else if Ch = #$8D then
-      Str(A_E234[1]: 0, Tmp)
+      Str(WeaponAmmo[1]: 0, Tmp)
     else if Ch = #$8E then
-      Str(A_E234[2]: 0, Tmp)
+      Str(WeaponAmmo[2]: 0, Tmp)
     else if Ch = #$8F then
-      Str(A_E234[3]: 0, Tmp)
+      Str(WeaponAmmo[3]: 0, Tmp)
     else if Ch = #$90 then
-      Str(A_E234[4]: 0, Tmp)
+      Str(WeaponAmmo[4]: 0, Tmp)
     else
     begin
       Res := Res + Ch;
@@ -1794,7 +1794,7 @@ var
 
 begin
   if SoundReady and not SpeakerOnly then
-    B_E1FE := 1;
+    SongPlaying := 1;
   KeyPressed := False;
   B_39EC := False;
   StopMusic := False;
@@ -1832,7 +1832,7 @@ begin
     SeekPos(F_3A6E, TablePos);
     ReadBlock(F_3A6E, Count, 2);
     B_3AFA := False;
-    if B_E218 then
+    if KeysInstalled then
     begin
       FillChar(Keys, SizeOf(Keys), 0);
       KeyPressed := False;

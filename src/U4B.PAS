@@ -47,23 +47,23 @@ begin
     BlockWrite(F, B, 1);
   end;
   BlockWrite(F, RandSeed, 4);
-  I := Integer(W_E1D6) xor Random(256);
+  I := Integer(LevelNo) xor Random(256);
   BlockWrite(F, I, 2);
-  I := Integer(I_E1D4) xor Random(256);
+  I := Integer(WorldNo) xor Random(256);
   BlockWrite(F, I, 2);
-  I := Byte(W_E41C) xor Random(256);
+  I := Byte(DifficultyLevel) xor Random(256);
   BlockWrite(F, I, 2);
-  I := Random(256) xor W_E22A;
+  I := Random(256) xor PlayerStartX;
   BlockWrite(F, I, 2);
-  I := Random(256) xor W_E22C;
+  I := Random(256) xor PlayerStartY;
   BlockWrite(F, I, 2);
-  I := I_E1D8 xor Random(256);
+  I := EpisodeNo xor Random(256);
   BlockWrite(F, I, 2);
-  I := Integer(W_E1DA) xor Random(256);
+  I := Integer(WorldCount) xor Random(256);
   BlockWrite(F, I, 2);
-  I := Random(256) xor W_E44A;
+  I := Random(256) xor BonusMapNo;
   BlockWrite(F, I, 2);
-  I := B_E216;
+  I := CheatUsed;
   BlockWrite(F, I, 2);
   N := Random(1000);
   for I := 1 to N do
@@ -119,30 +119,30 @@ begin
     ReadSaveFile := -1;
     Exit;
   end;
-  Byte(W_E41C) := V3 xor Random(256);
-  W_E22A := V4 xor Random(256);
-  W_E22C := V5 xor Random(256);
-  I_E1D8 := V6 xor Random(256);
-  W_E1DA := V7 xor Random(256);
-  W_E44A := V8 xor Random(256);
-  B_E216 := Byte(V9);
-  I_E1D4 := B;
-  W_E1D6 := A;
-  I_E1C6 := 3;
-  I_E208 := 0;
-  W_E20C := 0;
-  W_E20A := 0;
-  W_E418 := 0;
-  I_E1C8 := B_E1C2;
-  L_E18C := 0;
+  Byte(DifficultyLevel) := V3 xor Random(256);
+  PlayerStartX := V4 xor Random(256);
+  PlayerStartY := V5 xor Random(256);
+  EpisodeNo := V6 xor Random(256);
+  WorldCount := V7 xor Random(256);
+  BonusMapNo := V8 xor Random(256);
+  CheatUsed := Byte(V9);
+  WorldNo := B;
+  LevelNo := A;
+  LivesLeft := 3;
+  OrbitShield := 0;
+  ShieldOneHit := 0;
+  FlyMode := 0;
+  SpeedBoostTime := 0;
+  PlayerEnergy := MaxEnergy;
+  PlayerScore := 0;
   B_E454 := 0;
   I_E456 := 0;
-  W_E204 := 0;
-  W_E178 := 0;
-  B_E448 := 0;
-  B_E1F1 := 1;
-  FillChar(A_E234, 16, 0);
-  FillBytes(P_78E0^, $4000, 0);
+  InvincibleTime := 0;
+  EnemiesKilled := 0;
+  BonusWarp := 0;
+  FacingRight := 1;
+  FillChar(WeaponAmmo, 16, 0);
+  FillBytes(EventSpawned^, $4000, 0);
   ReadSaveFile := 0;
 end;
 
@@ -153,12 +153,12 @@ var
 begin
   SelectAllPlanes;
   SetWriteMode0;
-  Len1 := $804C - (W_8E50 + $3ABC);
+  Len1 := $804C - (PageBaseOfs + $3ABC);
   Len2 := $3ABC - Len1;
   if Len1 > 0 then
-    Move(Mem[SegA000:W_8E50 + $7578], Mem[SegA000:W_8E52], Len1 + 1);
+    Move(Mem[SegA000:PageBaseOfs + $7578], Mem[SegA000:VisPageOfs], Len1 + 1);
   if Len2 > 0 then
-    Move(Mem[SegA000:$AD5], Mem[SegA000:W_8E52 + 1 + Len1], Len2);
+    Move(Mem[SegA000:$AD5], Mem[SegA000:VisPageOfs + 1 + Len1], Len2);
   SetWriteMode1;
 end;
 
@@ -185,8 +185,8 @@ begin
       mov di, Style
       mov al, es:[di + 51h]
     end;
-  Row := W_8E52 + Mul84[Y];
-  PX := X + (W_C544 and 3);
+  Row := VisPageOfs + Mul84[Y];
+  PX := X + (ScrollX and 3);
   for I := 1 to Length(S) do
   begin
     case S[I] of
@@ -196,14 +196,14 @@ begin
     else
       begin
         Idx := 0;
-        Inc(PX, B_9E10[0]);
+        Inc(PX, GlyphWidth[0]);
         Continue;
       end;
     end;
     asm
       and Idx, 7Fh { memory form; Pascal 'and' compiles to mov/and/mov }
     end;
-    Glyph := P_9C10[Idx];
+    Glyph := GlyphCode[Idx];
     if Glyph <> nil then
     begin
       Ofs := Row + PX shr 2;
@@ -221,7 +221,7 @@ begin
         call Glyph
         pop ds
       end;
-      Inc(PX, B_9E10[Idx]);
+      Inc(PX, GlyphWidth[Idx]);
     end;
   end;
   if Style > 0 then
@@ -245,7 +245,7 @@ asm
   add di, ax
   shl ax, 2
   add di, ax
-  add di, W_8E52
+  add di, VisPageOfs
   mov dx, 3C4h
   mov ax, 0F02h
   out dx, ax
@@ -277,7 +277,7 @@ asm
   add di, ax
   shl ax, 2
   add di, ax
-  add di, W_8E52
+  add di, VisPageOfs
   mov si, di
   mov dx, 3C4h
   mov al, 2
@@ -359,7 +359,7 @@ asm
   add di, ax
   shl ax, 2
   add di, ax
-  add di, W_8E52
+  add di, VisPageOfs
   mov ax, X1
   shr ax, 2
   add di, ax
@@ -391,7 +391,7 @@ var
   CX, CY, CX2, CY2: Integer;
   Shift: Byte;
 begin
-  Shift := W_C544 and 3;
+  Shift := ScrollX and 3;
   Inc(X1, Shift);
   Inc(X2, Shift);
   CX := (X2 - X1) shr 1 + X1;
@@ -492,7 +492,7 @@ asm
   out dx, ax
   cld
   mov di, Ofs
-  add di, W_8E52
+  add di, VisPageOfs
   mov Ofs, di
   mov dx, 3C4h
   mov ax, 0F02h
@@ -589,7 +589,7 @@ begin
     Hi := Byte(Sel = 2);
     DrawText(30, 69, Hi, 'LOAD GAME');
     Hi := Byte(Sel = 5);
-    if B_E210 <> 0 then
+    if SlowMotion <> 0 then
     begin
       FillRect(130, 105, 166, 117, 31);
       DrawText(30, 105, Hi, 'SLOW MOTION ON');
@@ -601,12 +601,12 @@ begin
     end;
     Hi := Byte(Sel = 6);
     FillRect(30, 117, 144, 129, 31);
-    case C_148A of
+    case DetailLevel of
       1: DrawText(30, 117, Hi, 'MEDIUM DETAIL');
       2: DrawText(30, 117, Hi, 'HIGH DETAIL');
     else
       begin
-        C_148A := 0;
+        DetailLevel := 0;
         DrawText(30, 117, Hi, 'LOW DETAIL');
       end;
     end;
@@ -627,16 +627,16 @@ begin
     begin
       Hi := Byte(Sel = 3);
       DrawText(30, 81, Hi, 'MUSIC');
-      VolumeBar($1B08, B_E21B shr 3);
+      VolumeBar($1B08, SavedMusicVolume shr 3);
       Hi := Byte(Sel = 4);
       DrawText(30, 93, Hi, 'SOUND FX');
-      VolumeBar($1EF8, B_E21A shr 3);
+      VolumeBar($1EF8, SavedSfxVolume shr 3);
     end
     else
     begin
       Hi := Byte(Sel = 3);
       DrawText(30, 81, Hi, 'MUSIC OFF');
-      VolumeBar($1B08, B_E21B shr 3);
+      VolumeBar($1B08, SavedMusicVolume shr 3);
       Hi := Byte(Sel = 4);
       DrawText(30, 93, Hi, 'SOUND FX OFF');
     end;
@@ -653,13 +653,13 @@ begin
     end
     else if Key <= -11 then
     begin
-      if Sel = 5 then B_E210 := Ord(B_E210 = 0);
+      if Sel = 5 then SlowMotion := Ord(SlowMotion = 0);
       if Sel = 6 then
       begin
-        if C_148A = 0 then
-          C_148A := 2
+        if DetailLevel = 0 then
+          DetailLevel := 2
         else
-          Dec(C_148A);
+          Dec(DetailLevel);
       end;
       if SpeakerOnly and (Sel = 4) then
       begin
@@ -677,7 +677,7 @@ begin
           VolumeKeys;
           VolumeKeys;
           Keys[$0C] := 0;
-          VolumeBar($1B08, B_E21B shr 3);
+          VolumeBar($1B08, SavedMusicVolume shr 3);
         end
         else if Sel = 4 then
         begin
@@ -685,17 +685,17 @@ begin
           VolumeKeys;
           VolumeKeys;
           Keys[$1A] := 0;
-          VolumeBar($1EF8, B_E21A shr 3);
+          VolumeBar($1EF8, SavedSfxVolume shr 3);
         end;
       end;
     end
     else if Key >= 11 then
     begin
-      if Sel = 5 then B_E210 := Ord(B_E210 = 0);
+      if Sel = 5 then SlowMotion := Ord(SlowMotion = 0);
       if Sel = 6 then
       begin
-        Inc(C_148A);
-        if C_148A > 2 then C_148A := 0;
+        Inc(DetailLevel);
+        if DetailLevel > 2 then DetailLevel := 0;
       end;
       if SpeakerOnly and (Sel = 4) then
       begin
@@ -713,7 +713,7 @@ begin
           VolumeKeys;
           VolumeKeys;
           Keys[$0D] := 0;
-          VolumeBar($1B08, B_E21B shr 3);
+          VolumeBar($1B08, SavedMusicVolume shr 3);
         end
         else if Sel = 4 then
         begin
@@ -721,7 +721,7 @@ begin
           VolumeKeys;
           VolumeKeys;
           Keys[$1B] := 0;
-          VolumeBar($1EF8, B_E21A shr 3);
+          VolumeBar($1EF8, SavedSfxVolume shr 3);
         end;
       end;
     end

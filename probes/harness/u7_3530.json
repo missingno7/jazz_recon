@@ -360,7 +360,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "I_E1D4",
+   "name": "WorldNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D4",
@@ -368,7 +368,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1D6",
+   "name": "LevelNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE1D6",
@@ -376,7 +376,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E41C",
+   "name": "DifficultyLevel",
    "storage": "var",
    "type": "Word",
    "offset": "0xE41C",
@@ -384,7 +384,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E44A",
+   "name": "BonusMapNo",
    "storage": "var",
    "type": "Word",
    "offset": "0xE44A",
@@ -464,7 +464,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E1FE",
+   "name": "SongPlaying",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE1FE",
@@ -472,7 +472,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E218",
+   "name": "KeysInstalled",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE218",
@@ -480,7 +480,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E21A",
+   "name": "SavedSfxVolume",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE21A",
@@ -488,7 +488,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E21B",
+   "name": "SavedMusicVolume",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE21B",
@@ -496,7 +496,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "B_E666",
+   "name": "LevelEndTimer",
    "storage": "var",
    "type": "Byte",
    "offset": "0xE666",

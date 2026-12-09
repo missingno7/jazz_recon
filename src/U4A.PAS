@@ -80,11 +80,11 @@ var
   L1: Word;
   L2: Word;
 begin
-  FrameW := W_9E54[Frame];
-  SrcSeg := Seg(P_92E8[Frame]^);
-  SrcOfs := Ofs(P_92E8[Frame]^);
-  H := B_A1C4[Frame];
-  W := B_A09E[Frame];
+  FrameW := FrameInfo[Frame];
+  SrcSeg := Seg(FrameData[Frame]^);
+  SrcOfs := Ofs(FrameData[Frame]^);
+  H := FrameHeight[Frame];
+  W := FrameWidth[Frame];
   SkipW := $54 - W;
   Area := Word(H) * W;
   asm
@@ -291,11 +291,11 @@ var
   SrcSeg: Word;
   SrcOfs: Word;
 begin
-  SrcSeg := Seg(P_92E8[Frame]^);
-  SrcOfs := Ofs(P_92E8[Frame]^);
-  W := B_A1C4[Frame];
+  SrcSeg := Seg(FrameData[Frame]^);
+  SrcOfs := Ofs(FrameData[Frame]^);
+  W := FrameHeight[Frame];
   if W = 0 then Fatal(4, '');
-  H := B_A09E[Frame];
+  H := FrameWidth[Frame];
   if H = 0 then Fatal(4, '');
   Stride := $54 - H;
   Area := Word(W) * H + 1;

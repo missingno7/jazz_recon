@@ -197,11 +197,11 @@ var
       pop ds
     end;
     Seek(F, DirStart);
-    BlockRead(F, Mem[W_78D4:0], DirLen);
+    BlockRead(F, Mem[ScratchSeg:0], DirLen);
     Count := DirLen;
     asm
       push ds
-      mov ax, W_78D4
+      mov ax, ScratchSeg
       mov es, ax
       xor di, di
       mov dx, Count
@@ -314,7 +314,7 @@ begin
   begin
     if Pos('SAMPLES\', Name) = 0 then
     begin
-      Str(I_E1D8:1, S);
+      Str(EpisodeNo:1, S);
       FName := 'SOUNDS.00' + S[1];
       OpenFile(FName, F);
       EndPos := FileSize(F) - 4;
@@ -570,8 +570,8 @@ begin
     if SongLoaded then
     begin
       P9_33FC(Song, CurSong[1]);
-      Rgb_E47A[0] := $7D;
-      Rgb_E47A[2] := $A0;
+      SongSpeed[0] := $7D;
+      SongSpeed[2] := $A0;
       if MusicVolume <= 0 then
         DrvFn26(1)
       else

@@ -386,7 +386,7 @@ TMasiConfig,DosSize,60,4,Longint,DosSize,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,,,88,record,TMasiInfo,PROV,S20:tools/prove_masi.py,MASI,record returned by P9_3393; buffers $400 and $1000 from GlobalDosAlloc
 TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,PROV,S20:tools/prove_masi.py,MASI,
 TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,PROV,S20:tools/prove_masi.py,MASI,
-AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table P_78DC^ (U6_3CD7)
+AnimDef,,,64,record,AnimDef,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,animation chain record of the table AnimDefs^ (U6_3CD7)
 AnimDef,Hdr,0,2,array[0..1] of Byte,Hdr,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 AnimDef,Next,2,1,Byte,Next,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 AnimDef,DX,3,1,ShortInt,DX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
@@ -396,7 +396,7 @@ AnimDef,Count,6,1,Byte,Count,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3c
 AnimDef,Frames,7,19,array[0..18] of Byte,Frames,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 AnimDef,OffX,26,19,array[0..18] of ShortInt,OffX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 AnimDef,OffY,45,19,array[0..18] of ShortInt,OffY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
-DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of A_E66A (U6_3CD7)
+DrawRec,,,8,record,DrawRec,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,draw list entry of DrawQueue (U6_3CD7)
 DrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
@@ -438,10 +438,10 @@ ShotRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
 ShotRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
 ShotRec,B9,9,1,Byte,B9,PROV,S20:tools/prove_u9.py,,
 EventRec,,,11,record,EventRec,PROV,S20:tools/prove_u1a.py,,32-byte event record (LoadWorld)
-EventRec,Kind,4,1,Byte,Kind,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
-EventRec,Anim1,5,1,Byte,Anim1,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
-EventRec,Anim2,6,1,Byte,Anim2,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
-EventRec,Code,10,1,Byte,Code,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event record (LoadWorld)
+EventRec,Kind,4,1,Byte,Kind,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
+EventRec,Anim1,5,1,Byte,Anim1,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
+EventRec,Anim2,6,1,Byte,Anim2,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
+EventRec,Code,10,1,Byte,Code,PROV,S20:tools/prove_u1a.py,EventDefs,32-byte event record (LoadWorld)
 THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,U2,"one high score entry (table DS:1D6E, file HISCORES.)"
 THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
 THiScore,Score,8,4,Longint,Score,PROV,S20:tools/prove_u2.py,HiScores,
@@ -493,7 +493,7 @@ BridgeRec,Spr,7,1,Byte,Spr,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Step,8,1,Byte,Step,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Hgt,9,1,Byte,Hgt,PROV,S20:tools/prove_u8.py,,
 BridgeRec,Pts,10,128,array[0..31] of BridgePt,Pts,PROV,S20:tools/prove_u8.py,,
-SpanRec,,,10,record,SpanRec,PROV,S20:tools/prove_u5.py,,"screen span record of A_EA6E (U6_3CD7); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen"
+SpanRec,,,10,record,SpanRec,PROV,S20:tools/prove_u5.py,,"screen span record of SpanPages (U6_3CD7); width B0, height B1, screen X W2, row W4, video offsets W6 (page A) and W8 (page B); W6 = 0 means off screen"
 SpanRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u5.py,,
 SpanRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u5.py,,
 SpanRec,W2,2,2,Integer,W2,PROV,S20:tools/prove_u5.py,,
@@ -501,18 +501,18 @@ SpanRec,W4,4,2,Integer,W4,PROV,S20:tools/prove_u5.py,,
 SpanRec,W6,6,2,Word,W6,PROV,S20:tools/prove_u5.py,,
 SpanRec,W8,8,2,Word,W8,PROV,S20:tools/prove_u5.py,,
 TrailRec,,,4,record,TrailRec,PROV,S20:tools/prove_u5.py,,hero position sample of HeroTrail (U5)
-TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,I_E184 (x in quarter pixels)
+TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,PlayerX (x in quarter pixels)
 TrailRec,TY,2,2,Integer,TY,PROV,S20:tools/prove_u5.py,,y
 RGBColor,,,3,record,RGBColor,PROV,S20:tools/prove_u1a.py,,"palette entry; record (not array) because StartLevel 1:2ED3 uses with LevelPal[I + $80] (4-byte with-temp) and copies entries with structured assignments (System BlockMove 10:0D2E, size 3)"
 RGBColor,R,0,1,Byte,R,PROV,S20:tools/prove_u1a.py,,6-bit DAC red
 RGBColor,G,1,1,Byte,G,PROV,S20:tools/prove_u1a.py,,6-bit DAC green
 RGBColor,B,2,1,Byte,B,PROV,S20:tools/prove_u1a.py,,6-bit DAC blue
 ActRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u8.py,,
-ActRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u8.py,,shots left; decremented per shot when the kind template byte A_C54C[Idx][1] is non-zero
+ActRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u8.py,,shots left; decremented per shot when the kind template byte EventDefs[Idx][1] is non-zero
 ActRec,B11,17,1,Byte,B11,PROV,S20:tools/prove_u8.py,,frame delay: B7 advances when B12 exceeds it
-TileFlags,,,16384,array,TileFlags,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (P_78E0^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
+TileFlags,,,16384,array,TileFlags,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (EventSpawned^) | PROV: TileFlags (S20:tools/prove_u5.py (build/workers/w8_u5d))
 SparkRec,,,6,record,SparkRec,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,sparkle/after-image record of SparkTab (U5)
 SparkRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,phase index into the wave tables (+1 per frame)
 SparkRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"life counter ($F at spawn, counts down; 0 = free)"
-SparkRec,W2,2,2,Word,W2,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin x (I_E186 at spawn)
-SparkRec,W4,4,2,Word,W4,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin y (I_E188 at spawn)
+SparkRec,W2,2,2,Word,W2,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin x (PlayerCol at spawn)
+SparkRec,W4,4,2,Word,W4,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,origin y (PlayerY at spawn)

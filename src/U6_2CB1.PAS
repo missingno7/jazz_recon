@@ -515,8 +515,8 @@ var
 begin
   FillBytes(Tmp, 768, 0);
   Q := @Tmp;
-  Saved := B_E1FE;
-  B_E1FE := 0;
+  Saved := SongPlaying;
+  SongPlaying := 0;
   for I := Steps downto 0 do
   begin
     if SoundReady and not SpeakerOnly then
@@ -558,7 +558,7 @@ begin
       pop ds
     end;
   end;
-  B_E1FE := Saved;
+  SongPlaying := Saved;
 end;
 
 { Blocking fade from black to the palette Target in Steps+1 retraces; Target becomes the shadow palette. }
@@ -572,8 +572,8 @@ var
 begin
   FillBytes(Tmp, 768, 0);
   Q := @Tmp;
-  Saved := B_E1FE;
-  B_E1FE := 0;
+  Saved := SongPlaying;
+  SongPlaying := 0;
   for I := 0 to Steps do
   begin
     if SoundReady and not SpeakerOnly then
@@ -624,7 +624,7 @@ begin
     rep movsw
     mov ds, dx
   end;
-  B_E1FE := Saved;
+  SongPlaying := Saved;
 end;
 
 { 32 retraces of stepping every DAC component of PalA by at most 2 towards Target. }

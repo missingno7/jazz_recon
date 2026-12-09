@@ -24,7 +24,7 @@ then `python tools/verify.py`); collisions between workers are settled at landin
    Tally script: build/merge/reasons.py (run once; no need to repeat per landing).
 2. **DGROUP initialised data (seg 11, 2,890 B unproven)**: typed constants are proven per unit; the remaining
    image bytes come with the full build (`verify.py --full`).
-3. **Shared layout debt** (docs/DEBT.md): TMenu tail fields; DrawList 256 vs A_E66A 128; uses order (MASI before
+3. **Shared layout debt** (docs/DEBT.md): TMenu tail fields; DrawList 256 vs DrawQueue 128; uses order (MASI before
    U6_3CD7); unit-private `absolute` aliases; spare locals kept for frame size.
 4. **Locals and parameters**: placeholder locals (U1, U2, Spare...) inside routines; a later naming pass per unit.
 5. **Event-record semantics from data** (doc 13 §13.6 item 2) and G_MAIN/G_EDIT -> Jazz naming (item 5).

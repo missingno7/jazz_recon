@@ -47,7 +47,7 @@ begin
   SeekPos(F, W + FilePos(F));
 end;
 
-{ Reads a word length and the chunk from F into the buffer at W_78D4:0, then expands it into Dest: a count byte
+{ Reads a word length and the chunk from F into the buffer at ScratchSeg:0, then expands it into Dest: a count byte
   1..127 copies that many literal bytes, 128..255 repeats the next byte (count-128) times, 0 ends (one more byte
   is copied). Size is not used. }
 procedure ReadRleChunk(var F: File; var Dest; Size: Word);
@@ -55,11 +55,11 @@ var
   W: Word;
 begin
   ReadBlock(F, W, 2);
-  ReadBlock(F, Mem[W_78D4:0], W);
+  ReadBlock(F, Mem[ScratchSeg:0], W);
   asm
     push ds
     les di, Dest
-    mov ds, W_78D4
+    mov ds, ScratchSeg
     mov si, 0
   @next:
     xor ah, ah

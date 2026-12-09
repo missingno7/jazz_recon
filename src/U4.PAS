@@ -535,7 +535,7 @@ var
   Saved: Word;
 begin
   SetMode13;
-  P_39CC := Ptr(W_78D4, $7D00);
+  P_39CC := Ptr(ScratchSeg, $7D00);
   ClearFont(1);
   LoadFont('FONTMN1', 1);
   W_39D8 := 1;
@@ -549,9 +549,9 @@ begin
   ReadBlock(F, Name[0], 1);
   ReadBlock(F, Name[1], Ord(Name[0]));
   ReadBlock(F, Pal, 768);
-  ReadBlock(F, Mem[W_78D4:$6F40], $DC0);
+  ReadBlock(F, Mem[ScratchSeg:$6F40], $DC0);
   Close(F);
-  W_39D0 := W_78D4;
+  W_39D0 := ScratchSeg;
   BannerWA := TextWidth(Name);
   FillBytes(Mem[W_39D0:$1040], $4B00, 0);
   DrawTextKey(0, 13, Name);
@@ -565,7 +565,7 @@ begin
     InitStar(Cnt);
   FillChar(Pal[255], 3, 0);
   SetPaletteBios(Pal);
-  Pic := Ptr(W_78D4, $6F40);
+  Pic := Ptr(ScratchSeg, $6F40);
   StarLive := $1F;
   Ticks := 0;
   Pos := 2;
@@ -575,7 +575,7 @@ begin
   Accel := 0;
   BannerY := $78;
   BannerX := 4;
-  if B_E218 then
+  if KeysInstalled then
   begin
     FillChar(Keys, SizeOf(Keys), 0);
     KeyPressed := False;
@@ -588,7 +588,7 @@ begin
     else
       DrvFn27(SfxVolume);
     NextVoice := 0;
-    B_E1FE := 1;
+    SongPlaying := 1;
     Saved := Longint(Sfx[9].Unknown45);
     Longint(Sfx[9].Unknown45) := 3000;
   end;

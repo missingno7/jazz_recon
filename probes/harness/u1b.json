@@ -46,7 +46,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_8E52",
+   "name": "VisPageOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x8E52",
@@ -54,7 +54,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_C544",
+   "name": "ScrollX",
    "storage": "var",
    "type": "Word",
    "offset": "0xC544",

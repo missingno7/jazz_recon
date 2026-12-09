@@ -141,7 +141,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_78D4",
+   "name": "ScratchSeg",
    "storage": "var",
    "type": "Word",
    "offset": "0x78D4",
@@ -291,7 +291,7 @@
  "pad_attributes": "discardable",
  "statements": [
   "LibUse.Exercise;",
-  "U6_3CD7.C_148C := 0;",
-  "U6_3CD7.C_148E := 0;"
+  "U6_3CD7.LastLevel := 0;",
+  "U6_3CD7.LastWorld := 0;"
  ]
 }

@@ -115,7 +115,7 @@ procedure BarEasy; assembler;
 var
   Spare, Color, Level: Integer; { Spare keeps frame size }
 asm
-  mov cx, I_E1C8
+  mov cx, PlayerEnergy
   mov Level, cx
   cmp cx, 20h
   jl @n0
@@ -143,7 +143,7 @@ asm
 @n3:
   cmp cx, 0
   js @neg
-  mov cx, W_E18A
+  mov cx, GameTick
   and cx, 0Fh
   add cx, 20h
   mov si, 0Ah
@@ -153,11 +153,11 @@ asm
   mov cx, 0
 @go:
   mov Color, cx
-  mov ax, I_E1C4
+  mov ax, EnergyShown
   cmp ax, si
   jle @up
-  dec I_E1C4
-  mov si, I_E1C4
+  dec EnergyShown
+  mov si, EnergyShown
   jmp @draw
 @up:
   jl @inc
@@ -165,8 +165,8 @@ asm
   je @draw
   jmp @done
 @inc:
-  inc I_E1C4
-  mov si, I_E1C4
+  inc EnergyShown
+  mov si, EnergyShown
 @draw:
   push ds
   mov dx, 3CEh
@@ -246,7 +246,7 @@ procedure BarNormal; assembler;
 var
   Spare, Color, Level: Integer; { Spare keeps frame size }
 asm
-  mov cx, I_E1C8
+  mov cx, PlayerEnergy
   mov Level, cx
   cmp cx, 18h
   jl @n0
@@ -268,7 +268,7 @@ asm
 @n2:
   cmp cx, 0
   js @neg
-  mov cx, W_E18A
+  mov cx, GameTick
   and cx, 0Fh
   add cx, 20h
   mov si, 0Fh
@@ -278,11 +278,11 @@ asm
   mov cx, 0
 @go:
   mov Color, cx
-  mov ax, I_E1C4
+  mov ax, EnergyShown
   cmp ax, si
   jle @up
-  dec I_E1C4
-  mov si, I_E1C4
+  dec EnergyShown
+  mov si, EnergyShown
   jmp @draw
 @up:
   jl @inc
@@ -290,8 +290,8 @@ asm
   je @draw
   jmp @done
 @inc:
-  inc I_E1C4
-  mov si, I_E1C4
+  inc EnergyShown
+  mov si, EnergyShown
 @draw:
   push ds
   mov dx, 3CEh
@@ -371,7 +371,7 @@ procedure BarHard; assembler;
 var
   Spare, Color, Level: Integer; { Spare keeps frame size }
 asm
-  mov cx, I_E1C8
+  mov cx, PlayerEnergy
   mov Level, cx
   cmp cx, 10h
   jl @n0
@@ -387,7 +387,7 @@ asm
 @n1:
   cmp cx, 0
   js @neg
-  mov cx, W_E18A
+  mov cx, GameTick
   and cx, 0Fh
   add cx, 20h
   mov si, 15h
@@ -397,11 +397,11 @@ asm
   mov cx, 0
 @go:
   mov Color, cx
-  mov ax, I_E1C4
+  mov ax, EnergyShown
   cmp ax, si
   jle @up
-  dec I_E1C4
-  mov si, I_E1C4
+  dec EnergyShown
+  mov si, EnergyShown
   jmp @draw
 @up:
   jl @inc
@@ -409,8 +409,8 @@ asm
   je @draw
   jmp @done
 @inc:
-  inc I_E1C4
-  mov si, I_E1C4
+  inc EnergyShown
+  mov si, EnergyShown
 @draw:
   push ds
   mov dx, 3CEh
@@ -572,7 +572,7 @@ asm
   pop ds
 end;
 
-{ Copies a 64x26 portrait from the image bank at P_8DF8 into video memory, plane by plane. }
+{ Copies a 64x26 portrait from the image bank at PortraitBank into video memory, plane by plane. }
 procedure LoadPortrait(Face: Word); assembler;
 var
   Spare: Word;
@@ -588,7 +588,7 @@ asm
   out dx, ax
   mov ax, Face
   shl ax, 0Bh
-  lds si, P_8DF8
+  lds si, PortraitBank
   add si, ax
   mov Spare, si
   mov bx, 13Ah
@@ -678,7 +678,7 @@ asm
   jne @row
   pop ds
   mov ax, Face
-  mov B_E450, al
+  mov WeaponIconId, al
 end;
 
 { Copies the portrait rows scrolled in so far: the old rows are moved down by one row, the new row comes from the image. }
@@ -739,7 +739,7 @@ asm
   sub cx, Rows
   shl cx, 6
   add ax, cx
-  lds si, P_8DF8
+  lds si, PortraitBank
   add si, ax
   mov dx, 3C5h
   mov al, 1
@@ -827,11 +827,11 @@ var
 begin
   SetWriteMode0;
   SelectAllPlanes;
-  if (I_E212 = 0) and (I_E1DC = 0) then
+  if (CamMode = 0) and (I_E1DC = 0) then
   begin
     if I_3E4A > 0 then
       DrawWord($21B, 1, I_3E48 div 7);
-    if W_E460 <> I_3E4A then
+    if ShownTime <> I_3E4A then
     begin
       if I_3E4A > $257 then
         I_3E4A := $257;
@@ -845,93 +845,93 @@ begin
         DrawWord($213, 1, I_3E4A div 60);
         DrawWord($216, 2, I_3E4A mod 60);
       end;
-      W_E460 := I_3E4A;
+      ShownTime := I_3E4A;
     end;
   end;
-  if W_E45A <> I_E1C6 then
+  if ShownLives <> LivesLeft then
   begin
-    if I_E1C6 <= 0 then
+    if LivesLeft <= 0 then
       DrawWord($6AB, 2, 0)
     else
-      DrawWord($6AB, 2, I_E1C6);
-    W_E45A := I_E1C6;
+      DrawWord($6AB, 2, LivesLeft);
+    ShownLives := LivesLeft;
   end;
-  if L_E45C > L_E18C then
+  if ShownScore > PlayerScore then
   begin
-    if L_E45C + 10 > L_E18C then
-      Dec(L_E45C, 10)
+    if ShownScore + 10 > PlayerScore then
+      Dec(ShownScore, 10)
     else
-      Dec(L_E45C);
-    DrawLong($1FD, 7, L_E45C);
+      Dec(ShownScore);
+    DrawLong($1FD, 7, ShownScore);
   end
-  else if B_E200 <> 0 then
-    if L_E45C < L_E18C then
+  else if FrameParity <> 0 then
+    if ShownScore < PlayerScore then
     begin
-      if L_E45C + 50 < L_E18C then
-        Inc(L_E45C, 50)
+      if ShownScore + 50 < PlayerScore then
+        Inc(ShownScore, 50)
       else
-        Inc(L_E45C);
-      DrawLong($1FD, 7, L_E45C);
+        Inc(ShownScore);
+      DrawLong($1FD, 7, ShownScore);
       if SpeakerOnly then
         if SpeakerSfxOn > 0 then
           Sound(100);
     end;
-  if B_E42C = 0 then
+  if Weapon = 0 then
   begin
     DrawGlyph($6C8, 10);
     DrawGlyph($6CA, 11);
     BlankIcon($6CC);
     C_0768 := 0;
   end
-  else if A_E234[B_E42C] <> C_0768 then
+  else if WeaponAmmo[Weapon] <> C_0768 then
   begin
-    if A_E234[B_E42C] > 999 then
-      A_E234[B_E42C] := 999;
-    if A_E234[B_E42C] > C_0768 then
+    if WeaponAmmo[Weapon] > 999 then
+      WeaponAmmo[Weapon] := 999;
+    if WeaponAmmo[Weapon] > C_0768 then
     begin
       Inc(C_0768);
-      if A_E234[B_E42C] > C_0768 then
+      if WeaponAmmo[Weapon] > C_0768 then
         Inc(C_0768);
     end
-    else if A_E234[B_E42C] < C_0768 then
+    else if WeaponAmmo[Weapon] < C_0768 then
     begin
       Dec(C_0768);
-      if A_E234[B_E42C] < C_0768 then
+      if WeaponAmmo[Weapon] < C_0768 then
         Dec(C_0768);
     end;
     DrawWord($6C8, 3, C_0768);
   end;
-  if B_E450 > $F1 then
+  if WeaponIconId > $F1 then
   begin
-    Dec(B_E450);
-    if (I_E452 < 26) or (B_E450 <= $F1) then
+    Dec(WeaponIconId);
+    if (WeaponIconRows < 26) or (WeaponIconId <= $F1) then
     begin
-      LoadPortrait(B_E42C);
-      B_E450 := B_E42C;
-      I_E452 := 26;
+      LoadPortrait(Weapon);
+      WeaponIconId := Weapon;
+      WeaponIconRows := 26;
     end
     else
       SparkleFill(Random($3F80), Random($4E20));
   end
-  else if I_E452 = -1 then
+  else if WeaponIconRows = -1 then
   begin
     SparkleFill(Random($3F80), Random($4E20));
-    B_E450 := $FF;
-    I_E452 := 30;
+    WeaponIconId := $FF;
+    WeaponIconRows := 30;
   end
-  else if (B_E450 = B_E42C) and (I_E452 < 26) then
+  else if (WeaponIconId = Weapon) and (WeaponIconRows < 26) then
   begin
-    LoadPortraitRows(I_E452, B_E42C);
-    Inc(I_E452);
-    B_E450 := B_E42C;
+    LoadPortraitRows(WeaponIconRows, Weapon);
+    Inc(WeaponIconRows);
+    WeaponIconId := Weapon;
   end
-  else if (B_E42C <> B_E450) and (B_E450 <= $F1) then
+  else if (Weapon <> WeaponIconId) and (WeaponIconId <= $F1) then
   begin
-    I_E452 := 0;
-    B_E450 := B_E42C;
+    WeaponIconRows := 0;
+    WeaponIconId := Weapon;
   end;
-  if B_E200 <> 0 then
-    case Byte(W_E41C) of
+  if FrameParity <> 0 then
+    case Byte(DifficultyLevel) of
       0: BarEasy;
       1: BarNormal;
     else
@@ -960,15 +960,15 @@ begin
     DrawWord($213, 1, I_3E4A div 60);
     DrawWord($216, 2, I_3E4A mod 60);
   end;
-  W_E460 := I_3E4A;
-  if I_E1C6 <= 0 then
+  ShownTime := I_3E4A;
+  if LivesLeft <= 0 then
     DrawWord($6AB, 2, 0)
   else
-    DrawWord($6AB, 2, I_E1C6);
-  W_E45A := I_E1C6;
-  DrawLong($1FD, 7, L_E18C);
-  L_E45C := L_E18C;
-  if B_E42C = 0 then
+    DrawWord($6AB, 2, LivesLeft);
+  ShownLives := LivesLeft;
+  DrawLong($1FD, 7, PlayerScore);
+  ShownScore := PlayerScore;
+  if Weapon = 0 then
   begin
     DrawGlyph($6C8, 10);
     DrawGlyph($6CA, 11);
@@ -977,15 +977,15 @@ begin
   end
   else
   begin
-    DrawWord($6C8, 3, A_E234[B_E42C]);
-    C_0768 := A_E234[B_E42C];
+    DrawWord($6C8, 3, WeaponAmmo[Weapon]);
+    C_0768 := WeaponAmmo[Weapon];
   end;
-  DrawWord($6BA, 2, W_E1DA);
-  DrawWord($6BF, 1, W_E1D6 + 1);
-  LoadPortraitRows(I_E452, B_E42C);
-  Inc(I_E452);
-  I_E1C4 := 0;
-  case Byte(W_E41C) of
+  DrawWord($6BA, 2, WorldCount);
+  DrawWord($6BF, 1, LevelNo + 1);
+  LoadPortraitRows(WeaponIconRows, Weapon);
+  Inc(WeaponIconRows);
+  EnergyShown := 0;
+  case Byte(DifficultyLevel) of
     0: BarEasy;
     1: BarNormal;
   else
