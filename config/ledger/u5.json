@@ -156,6 +156,78 @@
       "class": "STRICT EXACT",
       "category": "application",
       "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.RenderFrame",
+      "oracle": "5:5988",
+      "length": 936,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.CheckPlayerTiles",
+      "oracle": "5:5D30",
+      "length": 937,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.ScrollBy",
+      "oracle": "5:60D9",
+      "length": 373,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.CheatInput",
+      "oracle": "5:624E",
+      "length": 1488,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_8F79",
+      "oracle": "5:8F79",
+      "length": 102,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_6828",
+      "oracle": "5:681E",
+      "length": 10075,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_18C3",
+      "oracle": "5:18C3",
+      "length": 3185,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_369D",
+      "oracle": "5:369D",
+      "length": 1791,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
+    },
+    {
+      "name": "U5.P5_3DA6",
+      "oracle": "5:3D9C",
+      "length": 2278,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U5.PAS"
     }
   ]
 }

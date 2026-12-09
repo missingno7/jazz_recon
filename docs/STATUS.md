@@ -9,7 +9,7 @@ Target: HH94 v1.3 JAZZ.EXE. Code segments 1-10: 204,535 bytes; DGROUP initialise
 
 | Owner | Bytes | STRICT EXACT | RELOCATION EQUIVALENT | PARTIAL | RECONSTRUCTED | Unproven |
 |---|---:|---:|---:|---:|---:|---:|
-| Jazz application code | 189,588 | 38,043 (192) | 45,853 (115) | 53,544 (75) | - | 52,148 (20.1% strict) |
+| Jazz application code | 189,588 | 41,703 (195) | 46,790 (116) | 70,112 (80) | - | 30,983 (22.0% strict) |
 | Third-party code (MASI) | 5,508 | 2,824 (13) | 2,684 (9) | - | - | 0 (51.3% strict) |
 | Stock Borland RTL | 9,419 | 633 (3) | 8,786 (2) | - | - | 0 (6.7% strict) |
 | Linker segment-number words | 20 | - | - | - | - | 20 (0.0% strict) |
@@ -17,6 +17,6 @@ Target: HH94 v1.3 JAZZ.EXE. Code segments 1-10: 204,535 bytes; DGROUP initialise
 
 Cells: bytes (ledger entries). Header words are produced by the linker and need no source.
 
-Jazz application, STRICT/RELOC EQUIV: 83,896 bytes, of which 1,167 literal-pool bytes and 82,729 instruction bytes. Harness stubs, padding and stock RTL are never counted as application code.
+Jazz application, STRICT/RELOC EQUIV: 88,493 bytes, of which 1,167 literal-pool bytes and 87,326 instruction bytes. Harness stubs, padding and stock RTL are never counted as application code.
 
-Ledger areas: library (3), main (3), masi (21), masiasm (1), u1a (13), u1b (2), u1c (3), u2 (90), u3 (25), u4 (10), u4a (4), u4b (13), u4c (12), u4d (9), u4e (3), u5 (19), u6_0994 (29), u6_2cb1 (30), u6_3cd7 (10), u6a (4), u6b (20), u7_3530 (10), u7_38a2 (7), u7a (23), u7b (6), u8 (24), u9 (16).
+Ledger areas: library (3), main (3), masi (21), masiasm (1), u1a (13), u1b (2), u1c (3), u2 (90), u3 (25), u4 (10), u4a (4), u4b (13), u4c (12), u4d (9), u4e (3), u5 (28), u6_0994 (29), u6_2cb1 (30), u6_3cd7 (10), u6a (4), u6b (20), u7_3530 (10), u7_38a2 (7), u7a (23), u7b (6), u8 (24), u9 (16).

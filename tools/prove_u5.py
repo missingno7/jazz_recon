@@ -42,7 +42,7 @@ def main():
     spec = json.loads(pick(SPEC).read_text(encoding='utf-8'))
     extra = []
     for asm in spec.get('objects', []):          # {$L} objects of real dependencies (e.g. MASI)
-        a = bpc.tasm(pick(asm), options=('/ml', '/m'), out=work / 'obj')
+        a = bpc.tasm(pick(asm), options=('/ml', '/m'), out=work / 'obj' / Path(asm).stem)
         if not a.ok:
             raise SystemExit('assembly failed:\n' + a.log)
         extra.append(a.exe)

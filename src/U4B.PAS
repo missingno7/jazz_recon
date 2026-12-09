@@ -49,7 +49,7 @@ begin
   BlockWrite(F, RandSeed, 4);
   I := Integer(W_E1D6) xor Random(256);
   BlockWrite(F, I, 2);
-  I := Integer(W_E1D4) xor Random(256);
+  I := Integer(I_E1D4) xor Random(256);
   BlockWrite(F, I, 2);
   I := Byte(W_E41C) xor Random(256);
   BlockWrite(F, I, 2);
@@ -126,7 +126,7 @@ begin
   W_E1DA := V7 xor Random(256);
   W_E44A := V8 xor Random(256);
   B_E216 := Byte(V9);
-  W_E1D4 := B;
+  I_E1D4 := B;
   W_E1D6 := A;
   I_E1C6 := 3;
   I_E208 := 0;

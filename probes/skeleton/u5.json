@@ -94,9 +94,34 @@
   "5:6271": {
    "name": "CheatInput",
    "decl": "procedure CheatInput"
+  },
+  "5:18C3": {
+   "name": "P5_18C3",
+   "decl": "procedure P5_18C3(N: Integer)"
+  },
+  "5:369D": {
+   "name": "P5_369D",
+   "decl": "procedure P5_369D"
+  },
+  "5:2CC4": {
+   "name": "P5_2CC4",
+   "decl": "procedure P5_2CC4(Steps, R, G, B: Byte)"
+  },
+  "5:31B8": {
+   "name": "P5_31B8",
+   "decl": "procedure P5_31B8(var A: ActRec)"
+  },
+  "5:6828": {
+   "name": "P5_6828",
+   "decl": "procedure P5_6828"
   }
  },
- "types": [],
+ "types": [
+  "type",
+  "  TrailRec = record",
+  "    TX, TY: Integer;",
+  "  end;"
+ ],
  "data": [
   {
    "name": "W_3678",
@@ -173,7 +198,7 @@
   {
    "name": "B_3660",
    "storage": "var",
-   "type": "Byte",
+   "type": "ShortInt",
    "offset": "0x3660",
    "size": 1
   },
@@ -270,31 +295,216 @@
    "size": 1
   },
   {
-   "name": "W_3626",
+   "name": "I_3626",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0x3626",
    "size": 2
   },
   {
-   "name": "W_3628",
+   "name": "I_3628",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0x3628",
    "size": 2
   },
   {
-   "name": "W_3630",
+   "name": "I_3630",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0x3630",
    "size": 2
   },
   {
-   "name": "W_363A",
+   "name": "I_363A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x363a",
+   "size": 2
+  },
+  {
+   "name": "A_03D8",
+   "storage": "const",
+   "type": "array[0..255] of ShortInt",
+   "offset": "0x3D8",
+   "size": 256,
+   "value": "(7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7,\n    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 4, 4,\n    3, 3, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0,\n    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3,\n    3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7)"
+  },
+  {
+   "name": "C_04D8",
+   "storage": "const",
+   "type": "array[0..383] of Byte",
+   "offset": "0x4D8",
+   "size": 384,
+   "value": "($03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $03, $03, $03, $02, $02, $01, $00, $03, $02, $01, $00, $03, $01, $00, $02, $01,\n    $03, $01, $00, $02, $01, $03, $02, $01, $00, $03, $02, $01, $00, $00, $03, $03,\n    $03, $03, $03, $00, $00, $01, $02, $03, $00, $01, $02, $03, $01, $02, $00, $01,\n    $03, $01, $02, $00, $01, $03, $00, $01, $02, $03, $00, $01, $02, $02, $03, $03,\n    $10, $10, $10, $10, $10, $10, $0F, $0F, $0F, $0E, $0E, $0E, $0D, $0D, $0C, $0C,\n    $0B, $0B, $0A, $0A, $09, $08, $08, $07, $06, $05, $05, $04, $03, $02, $02, $01,\n    $00, $FF, $FE, $FE, $FD, $FC, $FB, $FB, $FA, $F9, $F8, $F8, $F7, $F6, $F6, $F5,\n    $F5, $F4, $F4, $F3, $F3, $F2, $F2, $F2, $F1, $F1, $F1, $F0, $F0, $F0, $F0, $F0,\n    $F0, $F0, $F0, $F0, $F0, $F0, $F1, $F1, $F1, $F2, $F2, $F2, $F3, $F3, $F4, $F4,\n    $F5, $F5, $F6, $F6, $F7, $F8, $F8, $F9, $FA, $FB, $FB, $FC, $FD, $FE, $FE, $FF,\n    $00, $01, $02, $02, $03, $04, $05, $05, $06, $07, $08, $08, $09, $0A, $0A, $0B,\n    $0B, $0C, $0C, $0D, $0D, $0E, $0E, $0E, $0F, $0F, $0F, $10, $10, $10, $10, $10)"
+  },
+  {
+   "name": "A_0660",
+   "storage": "const",
+   "type": "array[0..16] of Word",
+   "offset": "0x660",
+   "size": 34,
+   "value": "(5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1)"
+  },
+  {
+   "name": "B_3006",
+   "storage": "var",
+   "type": "array[0..$5FF] of Byte",
+   "offset": "0x3006",
+   "size": 1536
+  },
+  {
+   "name": "I_362A",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x362a",
+   "size": 2
+  },
+  {
+   "name": "I_363C",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x363c",
+   "size": 2
+  },
+  {
+   "name": "B_3640",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3640",
+   "size": 1
+  },
+  {
+   "name": "B_3645",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3645",
+   "size": 1
+  },
+  {
+   "name": "I_3656",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3656",
+   "size": 2
+  },
+  {
+   "name": "W_365A",
    "storage": "var",
    "type": "Word",
-   "offset": "0x363a",
+   "offset": "0x365a",
+   "size": 2
+  },
+  {
+   "name": "A_367A",
+   "storage": "var",
+   "type": "array[0..7] of TrailRec",
+   "offset": "0x367a",
+   "size": 32
+  },
+  {
+   "name": "W_369A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x369a",
+   "size": 2
+  },
+  {
+   "name": "A_3608",
+   "storage": "var",
+   "type": "array[0..1] of Integer",
+   "offset": "0x3608",
+   "size": 4
+  },
+  {
+   "name": "A_360C",
+   "storage": "var",
+   "type": "array[0..1] of Integer",
+   "offset": "0x360C",
+   "size": 4
+  },
+  {
+   "name": "I_3610",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3610",
+   "size": 2
+  },
+  {
+   "name": "W_3636",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3636",
+   "size": 2
+  },
+  {
+   "name": "W_3638",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3638",
+   "size": 2
+  },
+  {
+   "name": "W_363E",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x363E",
+   "size": 2
+  },
+  {
+   "name": "B_3643",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3643",
+   "size": 1
+  },
+  {
+   "name": "W_3646",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3646",
+   "size": 2
+  },
+  {
+   "name": "B_364C",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x364C",
+   "size": 1
+  },
+  {
+   "name": "B_364D",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x364D",
+   "size": 1
+  },
+  {
+   "name": "B_3650",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3650",
+   "size": 1
+  },
+  {
+   "name": "B_3652",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3652",
+   "size": 1
+  },
+  {
+   "name": "W_3654",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3654",
+   "size": 2
+  },
+  {
+   "name": "W_365E",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x365E",
    "size": 2
   }
  ],
@@ -307,8 +517,12 @@
    "src/U6_3CD7.PAS",
    "src/U7B.PAS",
    "probes/lib/LIBUSE.PAS",
+   "src/U4B.PAS",
    "src/U9.PAS",
+   "src/U1B.PAS",
    "src/U4D.PAS",
+   "src/U6_0994.PAS",
+   "src/U4C.PAS",
    "src/U7_38A2.PAS",
    "src/U7_3530.PAS",
    "src/U1C.PAS",
@@ -320,13 +534,22 @@
     "oracle_segments": [
      9
     ]
+   },
+   {
+    "unit": "Dos",
+    "oracle_segments": [
+     7
+    ]
    }
   ],
   "ds_order": [
    "U4B",
    "U5",
+   "U6_0994",
    "U4C",
+   "U8",
    "U9",
+   "U1B",
    "U4D",
    "U7_3530",
    "U1C",
@@ -338,6 +561,7 @@
    "MASI",
    "U6_3CD7",
    "U7B",
+   "Dos",
    "Crt",
    "LibUse",
    "System"
@@ -614,40 +838,100 @@
     "type": "PaletteType",
     "offset": "0x5CF8",
     "size": 768
+   },
+   {
+    "unit": "U4D",
+    "name": "BoxL",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3DCC",
+    "size": 2
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A52",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0xa52",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A4C",
+    "storage": "const",
+    "type": "Byte",
+    "offset": "0x0A4C",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "W_789A",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x789A",
+    "size": 2
+   },
+   {
+    "unit": "U7B",
+    "name": "UseUnchain",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x1622",
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "C_14C8",
+    "storage": "const",
+    "type": "Integer",
+    "offset": "0x14C8",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyOn",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E5C",
+    "size": 1
+   },
+   {
+    "unit": "U6_2CB1",
+    "name": "FadeOn",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x6908",
+    "size": 1
    }
   ],
   "main_attributes": "discardable",
   "pad_attributes": "discardable",
   "statements": [
-   "LibUse.Exercise;"
+   "LibUse.Exercise;",
+   "U6_3CD7.C_148C := 80;",
+   "U6_3CD7.C_148E := 80;",
+   "U6B.B_0A50 := False;"
   ],
   "stubs": [
    {
-    "unit": "U4B",
+    "unit": "U8",
     "routines": [
      {
-      "declaration": "procedure ShowGreetings",
+      "declaration": "procedure ClearActors",
+      "body": ""
+     },
+     {
+      "declaration": "procedure P8_3D2B",
       "body": ""
      }
     ],
-    "uses": [],
-    "types": []
-   },
-   {
-    "unit": "U4C",
-    "routines": [
-     {
-      "declaration": "procedure DrawWord(Pos, Width: Integer; Value: Word)",
-      "body": ""
-     }
-    ],
-    "uses": [],
     "types": []
    }
   ]
  },
  "objects": [
-  "src/MASIASM.ASM"
+  "src/MASIASM.ASM",
+  "src/U6_0994.ASM"
  ],
  "bind": [
   {
@@ -705,6 +989,142 @@
    "public": "ButtonsChanged",
    "oracle": "7:37B6",
    "length": 185
+  },
+  {
+   "public": "SetAnimBox",
+   "oracle": "4:3B59",
+   "length": 146
+  },
+  {
+   "public": "AnimHitsBox",
+   "oracle": "4:3CF4",
+   "length": 48
+  },
+  {
+   "public": "NewFx2",
+   "oracle": "9:02A4",
+   "length": 79
+  },
+  {
+   "public": "NewFx1",
+   "oracle": "9:02F3",
+   "length": 88
+  },
+  {
+   "public": "SpawnSpark",
+   "oracle": "9:0883",
+   "length": 158
+  },
+  {
+   "public": "LoadPortrait",
+   "oracle": "4:3133",
+   "length": 156
+  },
+  {
+   "public": "MoveBytes",
+   "oracle": "6:2683",
+   "length": 28
+  },
+  {
+   "public": "SpawnActor",
+   "oracle": "9:01C2",
+   "length": 226
+  },
+  {
+   "public": "DrvFn06",
+   "oracle": "9:367B",
+   "from": "9:31E9",
+   "length": 1398
+  },
+  {
+   "public": "SetBorderColor",
+   "oracle": "6:26B9",
+   "length": 21
+  },
+  {
+   "public": "PollJoystick",
+   "oracle": "7:3702",
+   "length": 153
+  },
+  {
+   "public": "P6_0974",
+   "oracle": "6:0974",
+   "length": 32
+  },
+  {
+   "public": "ButtonDown",
+   "oracle": "7:379B",
+   "length": 27
+  },
+  {
+   "public": "VolumeKeys",
+   "oracle": "7:33BE",
+   "length": 325
+  },
+  {
+   "public": "RetraceBlip",
+   "oracle": "6:23E9",
+   "length": 36
+  },
+  {
+   "public": "PlaySfx",
+   "oracle": "6:3364",
+   "length": 107
+  },
+  {
+   "public": "FireShot",
+   "oracle": "9:0D72",
+   "length": 1744
+  },
+  {
+   "public": "PlaySfxPan",
+   "oracle": "6:33CF",
+   "length": 193
+  },
+  {
+   "public": "UpdateShots",
+   "oracle": "9:1442",
+   "length": 3481
+  },
+  {
+   "public": "UpdateSparks",
+   "oracle": "9:0921",
+   "length": 242
+  },
+  {
+   "public": "UpdateFx",
+   "oracle": "9:045C",
+   "length": 1063
+  },
+  {
+   "public": "StepFade",
+   "oracle": "6:2B11",
+   "length": 162
+  },
+  {
+   "public": "StopSound",
+   "oracle": "6:380D",
+   "length": 107
+  },
+  {
+   "public": "WaitRetrace",
+   "oracle": "6:23DB",
+   "length": 14
+  },
+  {
+   "public": "StepSpeakerSfx",
+   "oracle": "6:331A",
+   "length": 74
+  },
+  {
+   "public": "StepFadeSync",
+   "oracle": "6:2A33",
+   "length": 222
+  },
+  {
+   "public": "NoSound",
+   "oracle": "9:3A7C",
+   "length": 7
   }
  ],
  "comment": "U5 skeleton"

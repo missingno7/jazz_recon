@@ -637,7 +637,7 @@ begin
   case Kind of
     0:
       begin
-        Str(Integer(W_E1D4), Num);
+        Str(Integer(I_E1D4), Num);
         if Length(Num) = 1 then
           Num := '00' + Num
         else if Length(Num) = 2 then
@@ -648,16 +648,16 @@ begin
         ReadBlock(F, S_E634[1], Length(S_E634));
         Close(F);
         LowerCase(S_E634);
-        if W_E1D4 = $32 then
+        if I_E1D4 = $32 then
         begin
           if W_E1D6 = 0 then
             Title := Title + S_E634 + ' level one'
           else
             Title := 'secret level';
         end
-        else if W_E1D4 = $33 then
+        else if I_E1D4 = $33 then
           Title := Title + S_E634 + ' level two'
-        else if W_E1D4 = $34 then
+        else if I_E1D4 = $34 then
           Title := Title + S_E634 + ' level three'
         else if Copy(S_E634, 1, 4) = 'boss' then
           Title := Title + 'boss level'
@@ -846,7 +846,7 @@ begin
       DrvFn26(0);
     B_E44C := 0;
     W_E1D6 := 0;
-    W_E1D4 := 0;
+    I_E1D4 := 0;
     Halt;
   end;
   B_39EC := 0;
@@ -873,9 +873,9 @@ begin
         B_E41A := 0;
         B_39EC := 0;
         C_148C := W_E1D6;
-        C_148E := W_E1D4;
+        C_148E := I_E1D4;
         B_E244 := W_E1D6;
-        B_E245 := W_E1D4;
+        B_E245 := I_E1D4;
       end;
       if B_39EA <> 0 then
         SetUpVideoMode;
@@ -887,9 +887,9 @@ begin
             if B_0A54 and B_0A56 then
               DrvFn26(0);
             C_148C := W_E1D6;
-            C_148E := W_E1D4;
+            C_148E := I_E1D4;
             W_E1D6 := B_E244;
-            W_E1D4 := B_E245;
+            I_E1D4 := B_E245;
             if B_E41A = 2 then
             begin
               P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
@@ -903,9 +903,9 @@ begin
           if B_0A54 and B_0A56 then
             DrvFn26(0);
           W_E1D6 := B_E244;
-          W_E1D4 := B_E245;
+          I_E1D4 := B_E245;
           C_148C := W_E1D6;
-          C_148E := W_E1D4;
+          C_148E := I_E1D4;
         end
         else if B_E41A = 9 then
         begin
@@ -927,9 +927,9 @@ begin
           if B_0A54 and B_0A56 then
             DrvFn26(0);
           C_148C := W_E1D6;
-          C_148E := W_E1D4;
+          C_148E := I_E1D4;
           W_E1D6 := B_E244;
-          W_E1D4 := B_E245;
+          I_E1D4 := B_E245;
         end;
       end;
   until (B_E41A = 1) or (I_E1C6 < 0) or ((B_E244 = $63) and (B_E245 = $63));
@@ -946,7 +946,7 @@ begin
     if I_E1C6 < 0 then
       P7_301E('DEAD.0SC', segscr[4], segscr[3], segscr[2]);
     W_E1D6 := 0;
-    W_E1D4 := 0;
+    I_E1D4 := 0;
   end;
 end;
 
@@ -3792,59 +3792,59 @@ var
     case I_E1D8 of
       0:
         begin
-          W_E1D4 := 0;
-          W_E44A := W_E1D4;
+          I_E1D4 := 0;
+          W_E44A := I_E1D4;
         end;
       1:
         begin
-          W_E1D4 := 3;
-          W_E44A := W_E1D4;
+          I_E1D4 := 3;
+          W_E44A := I_E1D4;
         end;
       2:
         begin
-          W_E1D4 := 6;
-          W_E44A := W_E1D4;
+          I_E1D4 := 6;
+          W_E44A := I_E1D4;
         end;
       3:
         begin
-          W_E1D4 := 9;
-          W_E44A := W_E1D4;
+          I_E1D4 := 9;
+          W_E44A := I_E1D4;
         end;
       4:
         begin
-          W_E1D4 := 12;
-          W_E44A := W_E1D4;
+          I_E1D4 := 12;
+          W_E44A := I_E1D4;
         end;
       5:
         begin
-          W_E1D4 := 15;
+          I_E1D4 := 15;
           W_E44A := 15;
         end;
       6:
         begin
-          W_E1D4 := 30;
+          I_E1D4 := 30;
           W_E44A := 18;
         end;
       7:
         begin
-          W_E1D4 := 33;
+          I_E1D4 := 33;
           W_E44A := 21;
         end;
       8:
         begin
-          W_E1D4 := 36;
+          I_E1D4 := 36;
           W_E44A := 24;
         end;
       9:
         begin
-          W_E1D4 := 50;
+          I_E1D4 := 50;
           W_E44A := 27;
         end;
     else
-      W_E1D4 := -1;
+      I_E1D4 := -1;
     end;
     W_E1DA := 0;
-    Str(W_E1D4, S);
+    Str(I_E1D4, S);
     if Length(S) = 1 then
       S := '00' + S
     else if Length(S) = 2 then
@@ -4333,7 +4333,7 @@ begin
             if B_E248 = 0 then
             begin
               W_E1D6 := 0;
-              W_E1D4 := 0;
+              I_E1D4 := 0;
             end;
             SelectDifficulty;
             if (Byte(W_E41C) <> $FF) and (B_E248 = 0) then

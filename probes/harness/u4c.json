@@ -210,7 +210,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E212",
+   "name": "I_E212",
    "storage": "var",
    "type": "Word",
    "offset": "0xe212",

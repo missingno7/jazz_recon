@@ -1057,15 +1057,15 @@ var
   I, J: Integer;
   Unused106: string; { keeps frame size }
 begin
-  W_E1D4 := Episode;
-  if (W_E1D4 < 0) or (W_E1D4 > 99) then Fatal(10, 'World');
+  I_E1D4 := Episode;
+  if (I_E1D4 < 0) or (I_E1D4 > 99) then Fatal(10, 'World');
   W_E1D6 := Level;
-  LoadLevel(W_E1D4, W_E1D6);
+  LoadLevel(I_E1D4, W_E1D6);
   LoadPanel;
-  LoadBlocks(W_E1D4);
+  LoadBlocks(I_E1D4);
   FillBytes(B_A09E, SizeOf(B_A09E), 0);
   FillBytes(B_A1C4, SizeOf(B_A1C4), 0);
-  LoadSprites(W_E1D4);
+  LoadSprites(I_E1D4);
   B_A09E[254] := 8;
   B_A1C4[254] := 32;
   with P_78DC^[128] do
@@ -1110,7 +1110,7 @@ begin
   B_E216 := 0;
   FillBytes(A_E234, $10, 0);
   B_E414 := 0;
-  W_E416 := 10;
+  I_E416 := 10;
   B_E42C := 0;
   L_E18C := 0;
   I_E1C6 := 3;
@@ -1193,7 +1193,7 @@ begin
   if (Month >= 11) or (Month = 1) and (Day < 15) then B_E668 := True else B_E668 := False;
   B_E248 := 0;
   B_E214 := 0;
-  W_E1D4 := 0;
+  I_E1D4 := 0;
   W_E1D6 := 0;
   B_E44C := 0;
   B_C53C := False;
@@ -1233,7 +1233,7 @@ begin
           end
           else
           begin
-            Val(ParamStr(I + 1), W_E1D4, J);
+            Val(ParamStr(I + 1), I_E1D4, J);
             Val(ParamStr(I + 2), W_E1D6, J);
             W_E44A := 0;
           end;

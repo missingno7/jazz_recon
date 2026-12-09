@@ -40,7 +40,7 @@ begin
   I_E462 := B;
   if I_E464 < 0 then I_E464 := 0;
   if I_E462 < 0 then I_E462 := 0;
-  W_E212 := 1;
+  I_E212 := 1;
   I_E1A8 := 0;
   I_E19C := 0;
   I_E19E := 0;
@@ -1182,7 +1182,7 @@ begin
           end;
           if B19 > 0 then
           begin
-            if (Byte(W_E41C) > 1) and (I_E186 > W26) and (U_E41E[$E41E] = 0) then
+            if (Byte(W_E41C) > 1) and (I_E186 > W26) and (B_E41E = 0) then
             begin
               Spr := $7F;
               Dec(B19);
@@ -1287,7 +1287,7 @@ begin
           end;
           if B19 > 0 then
           begin
-            if (Byte(W_E41C) > 1) and (I_E186 < W26) and (U_E41E[$E41E] = 0) then
+            if (Byte(W_E41C) > 1) and (I_E186 < W26) and (B_E41E = 0) then
             begin
               Spr := $7E;
               Dec(B19);

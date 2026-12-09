@@ -8,8 +8,8 @@ interface
 function CellFree(X, Y: Integer): Boolean;
 procedure Proc9_0056;
 procedure SpawnActor(Kind: Integer; PX, PY: Word; Dir: Integer);
-procedure NewFx2(PX, PY: Integer; Life: Byte);
-procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
+procedure NewFx2(PX, PY, Life: Integer);
+procedure NewFx1(PX, PY, P4: Integer; P5: ShortInt; P6: Integer);
 procedure NewFx4(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 procedure NewFx0(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
 procedure NewFx3(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
@@ -77,7 +77,7 @@ begin
     B_E1F0 := 0;
   end;
   W_E204 := $78;
-  W_E1F4 := $79;
+  I_E1F4 := $79;
   if I_E208 <> 0 then
   begin
     if B_E1F1 <> 0 then PlaySfxPan(B_E444, $14) else PlaySfxPan(B_E444, $3C);
@@ -137,7 +137,7 @@ begin
   end;
 end;
 
-procedure NewFx2(PX, PY: Integer; Life: Byte);
+procedure NewFx2(PX, PY, Life: Integer);
 begin
   I_78D6 := 0;
   repeat
@@ -156,7 +156,7 @@ begin
   until I_78D6 > 7;
 end;
 
-procedure NewFx1(PX, PY: Integer; P4, P5: ShortInt; P6: Integer);
+procedure NewFx1(PX, PY, P4: Integer; P5: ShortInt; P6: Integer);
 begin
   I_78D6 := 0;
   repeat
@@ -893,7 +893,7 @@ begin
         end
         else
         begin
-          if W_E212 <> 2 then
+          if I_E212 <> 2 then
           begin
             if (SY < 0) or (SY + $3C < I_C548) or (I_C548 + $A7 + $3C < SY) or (SX + $14 < W_C546)
               or (SX > W_C546 + $63) then

@@ -38,7 +38,7 @@ begin
   Reset(F, 1);
   BlockRead(F, W_E44A, 2);
   BlockRead(F, W_E1D6, 2);
-  BlockRead(F, W_E1D4, 2);
+  BlockRead(F, I_E1D4, 2);
   BlockRead(F, W_E41C, 2);
   BlockRead(F, MacroBuf, 1024);
   Close(F);
@@ -62,7 +62,7 @@ begin
   Rewrite(F, 1);
   WriteBlock(F, W_E44A, 2);
   WriteBlock(F, W_E1D6, 2);
-  WriteBlock(F, W_E1D4, 2);
+  WriteBlock(F, I_E1D4, 2);
   WriteBlock(F, W_E41C, 2);
   WriteBlock(F, MacroBuf, 1024);
   Close(F);

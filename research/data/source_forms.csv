@@ -173,3 +173,7 @@ loc,routine,form,label,evidence
 5:1252,U5.P5_1252,asm statement,PROVEN,hard: loop
 5:0807,U5.MaskTabA,assembler,PROVEN,frameless; hard
 5:080C,U5.MaskTabB,assembler,PROVEN,frameless; hard
+3:44F7,?.P3_44F7,asm statement,PROVEN,hard: rep stosw
+5:6271,?.CheatInput,asm statement,STRONG,failed Pascal trial (w8_u5e trials.jsonl line 8): case 5 record loop as Pascal for I := 1 to 126 over A_C54C[I][15]/[9] (instead of si/cx asm): unit grows 19 bytes
+5:6828,?.P5_6828,asm statement,PROVEN,hard: sti
+5:18C3,?.P5_18C3,asm statement,PROVEN,"hard: js, BP as data"

@@ -461,7 +461,7 @@ def merge_spec(base, *deltas):
                         for f in ('uses', 'types'):
                             merge_list(have[k].setdefault(f, []), x.get(f, []), where + '/' + f)
                         continue
-                    if (where == 'data' or where.startswith('harness.')) and where != 'harness.stubs':
+                    if (where in ('data', 'bind') or where.startswith('harness.')) and where != 'harness.stubs':
                         # slices briefed at different times describe the same foreign row differently: the
                         # base (merged earlier) wins; the proof run after the merge checks it
                         print(f'skeleton merge: KEEP {where} row {k} (slice: {json.dumps(x)[:120]})', file=sys.stderr)
@@ -591,6 +591,10 @@ def merge_sources(spec, texts):
                 off = '{$' + ','.join(f'{x}{base_sw[x]}' for x in sorted(diff) if x in base_sw) + '}'
                 b = on + '\n' + b.rstrip() + ('\n' + off if off != '{$}' else '')
             if k in blocks and blocks[k].rstrip() != b.rstrip():
+                if k in base_names and pi:
+                    # landed routine: the base text wins over a slice's older copy (the proof shows a needed edit)
+                    print(f'skeleton merge: KEEP base text of {n} (a slice holds another copy)', file=sys.stderr)
+                    continue
                 raise ValueError(f'{n} delivered twice with different text')
             if k not in order:
                 raise ValueError(f'{n} is not a routine of the unit (spec name?)')

@@ -500,3 +500,6 @@ SpanRec,W2,2,2,Integer,W2,PROV,S20:tools/prove_u5.py,,
 SpanRec,W4,4,2,Integer,W4,PROV,S20:tools/prove_u5.py,,
 SpanRec,W6,6,2,Word,W6,PROV,S20:tools/prove_u5.py,,
 SpanRec,W8,8,2,Word,W8,PROV,S20:tools/prove_u5.py,,
+TrailRec,,,4,record,TrailRec,PROV,S20:tools/prove_u5.py,,hero position sample of A_367A (U5)
+TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,I_E184 (x in quarter pixels)
+TrailRec,TY,2,2,Integer,TY,PROV,S20:tools/prove_u5.py,,y
