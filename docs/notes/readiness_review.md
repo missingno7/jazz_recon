@@ -14,8 +14,12 @@ subagents). Classes are re-proved by the integrator with the comparator as of co
 | pilot_sonnet | Sonnet 5.5 / medium | 126,712 | 4m54s | ~17 BPC passes | 2 / 0 | 6 STRICT (699 B) + SaveMacro PARTIAL |
 | pilot_opus | Opus 5.5 / low | 107,333 | 3m01s | ~10 BPC passes | 2 / 0 | claimed 6 STRICT; re-proved 3 STRICT (216 B) + 4 PARTIAL |
 | pilot_haiku | Haiku 5.5 / high | 264,091 | 12m38s | ~11 builds (25-30 passes) | 8 / 2 | 6 STRICT (699 B) + SaveMacro PARTIAL |
-| pilot_luna | GPT-6 Luna / high (Codex, cx) | see below | | | | (running at time of writing) |
+| pilot_luna | GPT-6 Luna / high (Codex, cx) | - | stopped at ~7 min | - | - | INVALID: read the landed Sonnet solution (see below) |
 
+- The Luna run is void: the integrator landed Sonnet's delivery while the pilot ran, and Luna read the landed
+  probes/harness/u7_38a2.json and stub and adopted Sonnet's names. Lesson: nothing from a pilot unit lands until
+  every pilot worker has finished. Luna is re-piloted against Sonnet 5.5 medium on U4E (4:3D24-3F81, 606 B),
+  isolated, with capsule regeneration forbidden (a fresh capsule would show the other worker's trials).
 - SaveMacro is PARTIAL for every worker for an external reason: its five far calls go to 6:3B3B in the
   unreconstructed unit U6_3CD7 (a harness stub). Bytes are identical. No model can do better before U6_3CD7.
 - Opus's source is as good as the others; its *proof* overstated: its harness did not anchor System's DS data, so
