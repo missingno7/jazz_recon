@@ -345,7 +345,7 @@
    {
     "name": "OverlayDrawn",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0x365c",
     "size": 1,
     "unit": "U5"
@@ -425,7 +425,7 @@
    {
     "name": "MsgX",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x362c",
     "size": 2,
     "unit": "U5"
@@ -433,7 +433,7 @@
    {
     "name": "MsgY",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x362e",
     "size": 2,
     "unit": "U5"
@@ -786,7 +786,7 @@
     "unit": "U6_3CD7",
     "name": "WaterBase",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0xe182",
     "size": 2
    },
@@ -914,7 +914,7 @@
     "unit": "U6_3CD7",
     "name": "BlockPtrs",
     "storage": "var",
-    "type": "array[0..255] of Longint",
+    "type": "array[0..255] of Pointer",
     "offset": "0x89e6",
     "size": 1024
    },
@@ -1178,7 +1178,7 @@
     "unit": "U6_3CD7",
     "name": "FacingRight",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0xe1f1",
     "size": 1
    },
@@ -1274,7 +1274,7 @@
     "unit": "U6_3CD7",
     "name": "FastFire",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0xe414",
     "size": 1
    },
@@ -1314,7 +1314,7 @@
     "unit": "U6_3CD7",
     "name": "BonusWarp",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0xe448",
     "size": 1
    },
@@ -1378,7 +1378,7 @@
     "unit": "U6_3CD7",
     "name": "HeroAnimSets",
     "storage": "var",
-    "type": "array[0..3, 0..87] of Byte",
+    "type": "array[0..3, 0..43] of Word",
     "offset": "0xe2ac",
     "size": 352
    },
@@ -1386,7 +1386,7 @@
     "unit": "U6_3CD7",
     "name": "HeroAnimTab",
     "storage": "var",
-    "type": "array[0..87] of Byte",
+    "type": "array[0..43] of Word",
     "offset": "0xe254",
     "size": 88
    },
@@ -1434,7 +1434,7 @@
     "unit": "U6_3CD7",
     "name": "SavedBlockPtr",
     "storage": "var",
-    "type": "array[0..15] of Longint",
+    "type": "array[0..15] of Pointer",
     "offset": "0x8e10",
     "size": 64
    },
@@ -1450,7 +1450,7 @@
     "unit": "U6_3CD7",
     "name": "PlatformActor",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0xe1e2",
     "size": 2
    },
@@ -1458,9 +1458,17 @@
     "unit": "U6_3CD7",
     "name": "DifficultyLevel",
     "storage": "var",
-    "type": "Word",
+    "type": "Byte",
     "offset": "0xe41c",
-    "size": 2
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "U_E41D",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xE41D",
+    "size": 1
    },
    {
     "unit": "U6_3CD7",
@@ -1586,7 +1594,7 @@
     "unit": "U6_3CD7",
     "name": "Crouching",
     "storage": "var",
-    "type": "Byte",
+    "type": "Boolean",
     "offset": "0xe41e",
     "size": 1
    },

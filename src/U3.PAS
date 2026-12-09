@@ -1080,7 +1080,7 @@ begin
   if N >= 0 then
     for HitIdx := 0 to N do
       with Events[Hits[HitIdx].Ev] do
-        if Level <= Byte(DifficultyLevel) then
+        if Level <= DifficultyLevel then
         begin
           Inc(Frame, FrameParity);
           if AnimDefs^[Anim].Count <= Frame then Frame := 0;
@@ -5349,7 +5349,7 @@ begin
     SongLoaded := False;
   InitTables;
   CamAngle := 0;
-  SlowMotion := 0;
+  SlowMotion := False;
   ForwardSpeed := 0;
   TurnSpeed := 0;
   B_2888 := 0;
@@ -5684,7 +5684,7 @@ begin
         if Keys[$14] <> 0 then  { T: slow motion }
         begin
           Keys[$14] := 0;
-          SlowMotion := Ord(SlowMotion = 0);
+          SlowMotion := not SlowMotion;
         end;
         if (Keys[1] <> 0) and (LevelEndTimer = 0) and (W_2F5A > $26) then  { Esc: QUIT Y/N }
         begin
@@ -5858,7 +5858,7 @@ begin
     end;
     CyclePalette;
     StepFade;
-    if SlowMotion <> 0 then
+    if SlowMotion then
     begin
       asm
         mov dx, 3DAh

@@ -964,8 +964,8 @@ begin
       begin
         SegV := segscr[I + 3];
         OfsV := J shl 10;
-        BlockPtrs[K] := Longint(Ptr(SegV, OfsV));
-        ReadRleChunk(F, Pointer(BlockPtrs[K])^, $400);
+        BlockPtrs[K] := Ptr(SegV, OfsV);
+        ReadRleChunk(F, BlockPtrs[K]^, $400);
         if BlockFlags[K] = 0 then
         begin
           asm
@@ -1005,7 +1005,7 @@ begin
   end;
   Close(F);
   for K := $F0 to $FF do
-    BlockPtrs[K] := Longint(Ptr(segscr[3], 0));
+    BlockPtrs[K] := Ptr(segscr[3], 0);
   if IOResult <> 0 then Fatal(8, Name);
 end;
 
@@ -1116,7 +1116,7 @@ procedure ResetPlayer;
 begin
   CheatUsed := 0;
   FillBytes(WeaponAmmo, $10, 0);
-  FastFire := 0;
+  FastFire := False;
   FireInterval := 10;
   Weapon := 0;
   PlayerScore := 0;
@@ -1198,11 +1198,11 @@ begin
   end;
   GetDate(Year, Month, Day, DayOfWeek);
   if (Month >= 11) or (Month = 1) and (Day < 15) then HolidaySeason := True else HolidaySeason := False;
-  DebugMode := 0;
+  DebugMode := False;
   B_E214 := 0;
   WorldNo := 0;
   LevelNo := 0;
-  BonusStart := 0;
+  BonusStart := False;
   SetupRequested := False;
   if ParamCount > 0 then
   begin
@@ -1230,13 +1230,13 @@ begin
         if S = DebugCode then
         begin
           B_E214 := 2;
-          DebugMode := 1;
+          DebugMode := True;
           Writeln('Debug mode on');
           S := ParamStr(I + 1);
           if S[1] in ['B', 'b'] then
           begin
             Val(ParamStr(I + 2), BonusMapNo, J);
-            BonusStart := 1;
+            BonusStart := True;
           end
           else
           begin
@@ -1461,10 +1461,10 @@ begin
   end;
   if SoundReady then
   begin
-    if SongPlaying <> 0 then
+    if SongPlaying then
     begin
       StopSound;
-      SongPlaying := 0;
+      SongPlaying := False;
     end;
     FreeSfx;
     FreeSong;
@@ -1496,7 +1496,7 @@ begin
   InvincibleTime := 0;
   SpeedBoostTime := 0;
   FlyMode := 0;
-  if (LastWorld <> WorldNo) and (DebugMode = 0) and (MacroNo = 0) then
+  if (LastWorld <> WorldNo) and (not DebugMode) and (MacroNo = 0) then
   begin
     Inc(WorldCount);
     SavePlanes;
@@ -1544,7 +1544,7 @@ begin
   CheckpointY := PlayerY;
   I_3E4A := TimeLimit;
   RedrawBackground(True);
-  ScrollDirty := 1;
+  ScrollDirty := True;
   AnimateLevelPalette;
   StartFade(@PalA, @FadePal, $1F);
 end;

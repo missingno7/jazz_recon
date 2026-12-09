@@ -83,7 +83,7 @@
    "unit": "U6_3CD7",
    "name": "BlockPtrs",
    "storage": "var",
-   "type": "array[0..255] of Longint",
+   "type": "array[0..255] of Pointer",
    "offset": "0x89e6",
    "size": 1024
   },
@@ -115,7 +115,7 @@
    "unit": "U6_3CD7",
    "name": "SavedBlockPtr",
    "storage": "var",
-   "type": "array[0..15] of Longint",
+   "type": "array[0..15] of Pointer",
    "offset": "0x8e10",
    "size": 64
   },
@@ -275,7 +275,7 @@
    "unit": "U6_3CD7",
    "name": "BossDeathTimer",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe190",
    "size": 2
   },
@@ -315,7 +315,7 @@
    "unit": "U6_3CD7",
    "name": "PlatformActor",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1e2",
    "size": 2
   },
@@ -347,7 +347,7 @@
    "unit": "U6_3CD7",
    "name": "B_E1F0",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f0",
    "size": 1
   },
@@ -355,7 +355,7 @@
    "unit": "U6_3CD7",
    "name": "FacingRight",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f1",
    "size": 1
   },
@@ -363,7 +363,7 @@
    "unit": "U6_3CD7",
    "name": "B_E1F2",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f2",
    "size": 1
   },
@@ -371,7 +371,7 @@
    "unit": "U6_3CD7",
    "name": "HitFacing",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f3",
    "size": 1
   },
@@ -379,7 +379,7 @@
    "unit": "U6_3CD7",
    "name": "HurtTimer",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1f4",
    "size": 2
   },
@@ -459,7 +459,7 @@
    "unit": "U6_3CD7",
    "name": "HeroHurt",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe426",
    "size": 1
   },
@@ -683,7 +683,7 @@
    "unit": "U6_3CD7",
    "name": "SongPlaying",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xE1FE",
    "size": 1
   },
@@ -691,7 +691,7 @@
    "unit": "U6_3CD7",
    "name": "CamMode",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xE212",
    "size": 2
   },
@@ -699,15 +699,23 @@
    "unit": "U6_3CD7",
    "name": "DifficultyLevel",
    "storage": "var",
-   "type": "Word",
+   "type": "Byte",
    "offset": "0xE41C",
-   "size": 2
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "U_E41D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE41D",
+   "size": 1
   },
   {
    "unit": "U6_3CD7",
    "name": "OnBridge",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xE430",
    "size": 1
   },
@@ -875,7 +883,7 @@
    "unit": "U6B",
    "name": "DriverLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa50",
    "size": 1
   },
@@ -883,7 +891,7 @@
    "unit": "U6B",
    "name": "SpeakerOnly",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa52",
    "size": 1
   },
@@ -891,7 +899,7 @@
    "unit": "U6B",
    "name": "SoundReady",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa54",
    "size": 1
   },
@@ -899,7 +907,7 @@
    "unit": "U6B",
    "name": "SongLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa56",
    "size": 1
   },
@@ -907,7 +915,7 @@
    "unit": "U6B",
    "name": "SfxLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa58",
    "size": 1
   },
@@ -915,7 +923,7 @@
    "unit": "U6B",
    "name": "VoicesLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa5a",
    "size": 1
   },

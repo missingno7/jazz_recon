@@ -118,7 +118,7 @@ begin
         end;
     end;
   end
-  else if ((ScrollDirty <> 0) or FadeOn) and (LevelTheme = 2) then
+  else if (ScrollDirty or FadeOn) and (LevelTheme = 2) then
   begin
     F := ScrollY - 10;
     if F < 0 then F := 0;
@@ -379,7 +379,7 @@ begin
   SaveA := W_8DFE;
   SaveOfs := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
-  ScrollDirty := 1;
+  ScrollDirty := True;
   Src := TileMapRaw;
   for I := 0 to 166 do
   begin
@@ -502,7 +502,7 @@ begin
   SaveA := W_8DFE;
   SaveOfs := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
-  ScrollDirty := 1;
+  ScrollDirty := True;
   if PalBefore then AnimateLevelPalette;
   for I := 0 to 166 do
   begin

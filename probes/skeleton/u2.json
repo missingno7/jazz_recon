@@ -440,7 +440,7 @@
    },
    {
     "name": "B_1D50",
-    "type": "Byte",
+    "type": "Boolean",
     "storage": "var",
     "offset": "0x1D50",
     "size": 1,
@@ -448,7 +448,7 @@
    },
    {
     "name": "B_1D51",
-    "type": "Byte",
+    "type": "Boolean",
     "storage": "var",
     "offset": "0x1D51",
     "size": 1,
@@ -472,7 +472,7 @@
    },
    {
     "name": "B_1D64",
-    "type": "Byte",
+    "type": "Boolean",
     "storage": "var",
     "offset": "0x1D64",
     "size": 1,
@@ -1253,9 +1253,17 @@
     "unit": "U6_3CD7",
     "name": "DifficultyLevel",
     "storage": "var",
-    "type": "Word",
+    "type": "Byte",
     "offset": "0xE41C",
-    "size": 2
+    "size": 1
+   },
+   {
+    "unit": "U6_3CD7",
+    "name": "U_E41D",
+    "storage": "var",
+    "type": "Byte",
+    "offset": "0xE41D",
+    "size": 1
    },
    {
     "unit": "U7B",
@@ -1349,7 +1357,7 @@
     "unit": "U7A",
     "name": "W_39DA",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x39DA",
     "size": 2
    },
@@ -1357,7 +1365,7 @@
     "unit": "U7A",
     "name": "W_39DC",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x39DC",
     "size": 2
    },
@@ -1365,7 +1373,7 @@
     "unit": "U7A",
     "name": "W_39DE",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x39DE",
     "size": 2
    },
@@ -1373,7 +1381,7 @@
     "unit": "U7A",
     "name": "W_39E0",
     "storage": "var",
-    "type": "Word",
+    "type": "Integer",
     "offset": "0x39E0",
     "size": 2
    },
@@ -1460,7 +1468,7 @@
    {
     "unit": "U7_38A2",
     "name": "MacroState",
-    "type": "Integer",
+    "type": "Word",
     "storage": "var",
     "offset": "0x4278",
     "size": 2

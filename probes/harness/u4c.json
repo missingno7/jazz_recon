@@ -56,7 +56,7 @@
    "types": [
     "var",
     "ScratchSeg: Word;",
-    "SongPlaying: Byte;"
+    "SongPlaying: Boolean;"
    ]
   }
  ],
@@ -180,7 +180,7 @@
    "unit": "U6_3CD7",
    "name": "LevelNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1d6",
    "size": 2
   },
@@ -188,7 +188,7 @@
    "unit": "U6_3CD7",
    "name": "WorldCount",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1da",
    "size": 2
   },
@@ -196,7 +196,7 @@
    "unit": "U6_3CD7",
    "name": "I_E1DC",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1dc",
    "size": 2
   },
@@ -212,7 +212,7 @@
    "unit": "U6_3CD7",
    "name": "CamMode",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe212",
    "size": 2
   },
@@ -236,9 +236,17 @@
    "unit": "U6_3CD7",
    "name": "DifficultyLevel",
    "storage": "var",
-   "type": "Word",
+   "type": "Byte",
    "offset": "0xe41c",
-   "size": 2
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "U_E41D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE41D",
+   "size": 1
   },
   {
    "unit": "U6_3CD7",

@@ -157,7 +157,7 @@
    "unit": "U7A",
    "name": "W_39D8",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0x39d8",
    "size": 2
   },
@@ -389,7 +389,7 @@
    "unit": "U6_3CD7",
    "name": "DetailLevel",
    "storage": "const",
-   "type": "Integer",
+   "type": "Word",
    "offset": "0x148A",
    "size": 2
   },
@@ -429,7 +429,7 @@
    "unit": "U6_3CD7",
    "name": "LoopIdx",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0x78D6",
    "size": 2
   },
@@ -517,7 +517,7 @@
    "unit": "U6_3CD7",
    "name": "WorldNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xE1D4",
    "size": 2
   },
@@ -525,7 +525,7 @@
    "unit": "U6_3CD7",
    "name": "LevelNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xE1D6",
    "size": 2
   },
@@ -549,9 +549,17 @@
    "unit": "U6_3CD7",
    "name": "DifficultyLevel",
    "storage": "var",
-   "type": "Word",
+   "type": "Byte",
    "offset": "0xE41C",
-   "size": 2
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "U_E41D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE41D",
+   "size": 1
   },
   {
    "unit": "U6_3CD7",
@@ -573,7 +581,7 @@
    "unit": "U6_3CD7",
    "name": "SongPlaying",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1fe",
    "size": 1
   },

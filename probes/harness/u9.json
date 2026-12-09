@@ -101,7 +101,7 @@
    "unit": "U6_3CD7",
    "name": "BlockPtrs",
    "storage": "var",
-   "type": "array[0..255] of Longint",
+   "type": "array[0..255] of Pointer",
    "offset": "0x89e6",
    "size": 1024
   },
@@ -133,7 +133,7 @@
    "unit": "U6_3CD7",
    "name": "SavedBlockPtr",
    "storage": "var",
-   "type": "array[0..15] of Longint",
+   "type": "array[0..15] of Pointer",
    "offset": "0x8e10",
    "size": 64
   },
@@ -293,7 +293,7 @@
    "unit": "U6_3CD7",
    "name": "BossDeathTimer",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe190",
    "size": 2
   },
@@ -333,7 +333,7 @@
    "unit": "U6_3CD7",
    "name": "PlatformActor",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1e2",
    "size": 2
   },
@@ -365,7 +365,7 @@
    "unit": "U6_3CD7",
    "name": "B_E1F0",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f0",
    "size": 1
   },
@@ -373,7 +373,7 @@
    "unit": "U6_3CD7",
    "name": "FacingRight",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f1",
    "size": 1
   },
@@ -381,7 +381,7 @@
    "unit": "U6_3CD7",
    "name": "B_E1F2",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f2",
    "size": 1
   },
@@ -389,7 +389,7 @@
    "unit": "U6_3CD7",
    "name": "HitFacing",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f3",
    "size": 1
   },
@@ -397,7 +397,7 @@
    "unit": "U6_3CD7",
    "name": "HurtTimer",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1f4",
    "size": 2
   },
@@ -477,7 +477,7 @@
    "unit": "U6_3CD7",
    "name": "HeroHurt",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe426",
    "size": 1
   },

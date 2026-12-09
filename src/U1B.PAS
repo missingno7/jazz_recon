@@ -6,11 +6,31 @@ unit U1B;
 
 interface
 
+type
+  { Multi-byte IFF fields are big-endian, stored as byte pairs. }
+  Be16 = array[0..1] of Byte;
+  Be32 = array[0..3] of Byte;
+  IffPbmHeader = record
+    FormId: array[0..3] of Char;
+    FormSize: Be32;
+    PbmId: array[0..3] of Char;
+    BmhdId: array[0..3] of Char;
+    BmhdSize: Be32;
+    Width, Height: Be16;
+    XOrigin, YOrigin: Be16;
+    Planes, Masking, Compression, Pad: Byte;
+    Transparent: Be16;
+    XAspect, YAspect: Byte;
+    PageWidth, PageHeight: Be16;
+  end;
+
 const
-  { IFF FORM/PBM header and BMHD chunk: 320x200, 8 planes }
-  LbmHeader: array[0..39] of Byte = (
-    $46, $4F, $52, $4D, $00, $00, $FD, $30, $50, $42, $4D, $20, $42, $4D, $48, $44, $00, $00, $00, $14,
-    $01, $40, $00, $C8, $00, $00, $00, $00, $08, $00, $00, $00, $00, $00, $01, $01, $01, $40, $00, $C8);
+  { FORM/PBM header and BMHD chunk: 320x200, 8 planes, uncompressed; FORM size = whole file - 8 }
+  LbmHeader: IffPbmHeader = (
+    FormId: 'FORM'; FormSize: ($00, $00, $FD, $30); PbmId: 'PBM '; BmhdId: 'BMHD'; BmhdSize: ($00, $00, $00, $14);
+    Width: ($01, $40); Height: ($00, $C8); XOrigin: ($00, $00); YOrigin: ($00, $00);
+    Planes: 8; Masking: 0; Compression: 0; Pad: 0; Transparent: ($00, $00);
+    XAspect: 1; YAspect: 1; PageWidth: ($01, $40); PageHeight: ($00, $C8));
 
 procedure SaveScreenshot;
 
@@ -43,7 +63,7 @@ begin
   Assign(F, ScreenName);
   ScreenName[8] := Chr(Ord(ScreenName[8]) + 1);
   Rewrite(F, 1);
-  WriteBlock(F, LbmHeader, 40);
+  WriteBlock(F, LbmHeader, SizeOf(LbmHeader));
   S := 'CMAP'#0#0#3#0;
   WriteBlock(F, S[1], 8);
   Pal := @Buf;

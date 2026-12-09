@@ -490,7 +490,7 @@
    "unit": "U6B",
    "name": "SpeakerOnly",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa52",
    "size": 1
   },
@@ -498,7 +498,7 @@
    "unit": "U6B",
    "name": "SoundReady",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa54",
    "size": 1
   },
@@ -506,7 +506,7 @@
    "unit": "U6B",
    "name": "SongLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa56",
    "size": 1
   },
@@ -514,7 +514,7 @@
    "unit": "U6B",
    "name": "SfxLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa58",
    "size": 1
   },
@@ -698,7 +698,7 @@
    "unit": "U6B",
    "name": "DriverLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa50",
    "size": 1
   },
@@ -706,7 +706,7 @@
    "unit": "U6B",
    "name": "VoicesLoaded",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xa5a",
    "size": 1
   },

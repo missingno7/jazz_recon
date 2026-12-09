@@ -588,7 +588,7 @@ begin
     else
       DrvFn27(SfxVolume);
     NextVoice := 0;
-    SongPlaying := 1;
+    SongPlaying := True;
     Saved := Longint(Sfx[9].Unknown45);
     Longint(Sfx[9].Unknown45) := 3000;
   end;

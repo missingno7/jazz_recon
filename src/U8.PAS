@@ -36,7 +36,7 @@ uses U1C, U4D, U6B, U6_2CB1, U6_3CD7, U9;
 
 procedure CalcLevelStats(A, B: Integer);
 begin
-  if SoundReady and not SpeakerOnly then SongPlaying := 1;
+  if SoundReady and not SpeakerOnly then SongPlaying := True;
   CamTargetY := A;
   CamTargetX := B;
   if CamTargetY < 0 then CamTargetY := 0;
@@ -48,7 +48,7 @@ begin
   I_E1A0 := 0;
   EnemyPct := 0;
   if EnemiesKilled > 0 then
-    case Byte(DifficultyLevel) of
+    case DifficultyLevel of
       0: if EnemiesTotal0 > 0 then EnemyPct := EnemiesKilled * 100 div EnemiesTotal0;
       1: if EnemiesTotal1 > 0 then EnemyPct := EnemiesKilled * 100 div EnemiesTotal1;
     else
@@ -133,7 +133,7 @@ begin
           Inc(Y0);
           if Y0 > Y1 then Y0 := Y1;
           PlayerY := Pts[I].Y0 - 30;
-          OnBridge := 1;
+          OnBridge := True;
           Break;
         end;
         Inc(Px, Step);
@@ -1183,7 +1183,7 @@ begin
           end;
           if B19 > 0 then
           begin
-            if (Byte(DifficultyLevel) > 1) and (PlayerCol > W26) and (Crouching = 0) then
+            if (DifficultyLevel > 1) and (PlayerCol > W26) and (not Crouching) then
             begin
               Spr := $7F;
               Dec(B19);
@@ -1288,7 +1288,7 @@ begin
           end;
           if B19 > 0 then
           begin
-            if (Byte(DifficultyLevel) > 1) and (PlayerCol < W26) and (Crouching = 0) then
+            if (DifficultyLevel > 1) and (PlayerCol < W26) and (not Crouching) then
             begin
               Spr := $7E;
               Dec(B19);
@@ -1573,7 +1573,7 @@ begin
     if Dx < 0 then
     begin
       B8 := -1;
-      if Byte(DifficultyLevel) <= 1 then
+      if DifficultyLevel <= 1 then
         Dec(W22)
       else
       begin
@@ -1587,7 +1587,7 @@ begin
     else if Dx > 0 then
     begin
       B8 := 1;
-      if Byte(DifficultyLevel) <= 1 then
+      if DifficultyLevel <= 1 then
         Inc(W22)
       else
       begin
@@ -1626,8 +1626,8 @@ begin
   begin
     if B19 = 0 then
     begin
-      for I := 0 to Byte(DifficultyLevel) + 2 do
-        SpawnTemplate($74, W26, W28, ActorNo, Longint(I shl 8) div (Byte(DifficultyLevel) + 3));
+      for I := 0 to DifficultyLevel + 2 do
+        SpawnTemplate($74, W26, W28, ActorNo, Longint(I shl 8) div (DifficultyLevel + 3));
       FillChar(Bridges[0].Pts, $80, 0);
       W22 := W26 shl 2;
       W24 := 0;
@@ -1765,7 +1765,7 @@ begin
         B19 := 1;
       end;
       B8 := ActorTab[B17].B8;
-      Ang := B16 * 4 + (Byte(DifficultyLevel) + 2) * (GameTick * B8);
+      Ang := B16 * 4 + (DifficultyLevel + 2) * (GameTick * B8);
       Px := ActorTab[B17].W22 + $E + SinMul(ActorTab[B17].B18, Ang);
       W28 := ActorTab[B17].W28 + $E + CosMul(ActorTab[B17].B18, Ang);
       W26 := Px shr 2;
@@ -1815,8 +1815,8 @@ var
 begin
   B_E198 := 0;
   BossEnergy := 0;
-  EnemyInRange := 0;
-  OnBridge := 0;
+  EnemyInRange := False;
+  OnBridge := False;
   ActorsThisFrame := 0;
   PlatformDX := 0;
   PlatformDY := 0;
@@ -1961,9 +1961,9 @@ begin
         end;
         Inc(B10);
         if (ExtraShotY - $10 < W28) and (ExtraShotY + $20 + $10 > W28) and
-          (((FacingRight <> 0) and (ExtraShotX < W26)) or ((FacingRight = 0) and (ExtraShotX > W26))) and
+          ((FacingRight and (ExtraShotX < W26)) or ((not FacingRight) and (ExtraShotX > W26))) and
           (BA in [0, 8, $15]) then
-          EnemyInRange := 1;
+          EnemyInRange := True;
         if (BA = 6) and (PlatformActor = I) then
         begin
           PlatformDX := W26;
@@ -2438,7 +2438,7 @@ begin
         if B10 > BF then
         begin
           B10 := 0;
-          if (PlayerCol - $B > W26) and (FacingRight <> 0) then
+          if (PlayerCol - $B > W26) and FacingRight then
           begin
             Inc(W26);
             B8 := 1;
@@ -2447,7 +2447,7 @@ begin
             else if PlayerY + $20 < W28 then
               Dec(W28);
           end
-          else if (PlayerCol + $A < W26) and (FacingRight = 0) then
+          else if (PlayerCol + $A < W26) and (not FacingRight) then
           begin
             Dec(W26);
             B8 := -1;
@@ -2490,7 +2490,7 @@ begin
         if B10 > BF then
         begin
           B10 := 0;
-          if (PlayerCol + $A < W26) and (FacingRight = 0) then
+          if (PlayerCol + $A < W26) and (not FacingRight) then
           begin
             if CellFree(W26 - 1, W28 + Hgt shr 1) and not CellFree(W26 - 1, W28 + Hgt + 2) and (W26 > 1) then
             begin
@@ -2498,7 +2498,7 @@ begin
               B8 := -1;
             end;
           end
-          else if (W26 + $A < PlayerCol) and (FacingRight <> 0) then
+          else if (W26 + $A < PlayerCol) and FacingRight then
             if CellFree(FrameWidth[Spr] + W26, W28 + Hgt shr 1) and not CellFree(FrameWidth[Spr] + W26, W28 + 2 + Hgt) and
               (W26 < $FA6) then
             begin
@@ -2807,8 +2807,8 @@ begin
             B1B := $C8;
             PlayerY := W28 - 6;
             PlayerVy := -15;
-            B_E1F0 := 0;
-            B_E1F2 := 0;
+            B_E1F0 := False;
+            B_E1F2 := False;
             IdleTimer := 0;
             PlaySfx(B15);
           end;

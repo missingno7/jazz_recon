@@ -47,11 +47,11 @@ begin
     BlockWrite(F, B, 1);
   end;
   BlockWrite(F, RandSeed, 4);
-  I := Integer(LevelNo) xor Random(256);
+  I := LevelNo xor Random(256);
   BlockWrite(F, I, 2);
-  I := Integer(WorldNo) xor Random(256);
+  I := WorldNo xor Random(256);
   BlockWrite(F, I, 2);
-  I := Byte(DifficultyLevel) xor Random(256);
+  I := DifficultyLevel xor Random(256);
   BlockWrite(F, I, 2);
   I := Random(256) xor PlayerStartX;
   BlockWrite(F, I, 2);
@@ -59,7 +59,7 @@ begin
   BlockWrite(F, I, 2);
   I := EpisodeNo xor Random(256);
   BlockWrite(F, I, 2);
-  I := Integer(WorldCount) xor Random(256);
+  I := WorldCount xor Random(256);
   BlockWrite(F, I, 2);
   I := Random(256) xor BonusMapNo;
   BlockWrite(F, I, 2);
@@ -119,7 +119,7 @@ begin
     ReadSaveFile := -1;
     Exit;
   end;
-  Byte(DifficultyLevel) := V3 xor Random(256);
+  DifficultyLevel := V3 xor Random(256);
   PlayerStartX := V4 xor Random(256);
   PlayerStartY := V5 xor Random(256);
   EpisodeNo := V6 xor Random(256);
@@ -139,8 +139,8 @@ begin
   I_E456 := 0;
   InvincibleTime := 0;
   EnemiesKilled := 0;
-  BonusWarp := 0;
-  FacingRight := 1;
+  BonusWarp := False;
+  FacingRight := True;
   FillChar(WeaponAmmo, 16, 0);
   FillBytes(EventSpawned^, $4000, 0);
   ReadSaveFile := 0;
@@ -589,7 +589,7 @@ begin
     Hi := Byte(Sel = 2);
     DrawText(30, 69, Hi, 'LOAD GAME');
     Hi := Byte(Sel = 5);
-    if SlowMotion <> 0 then
+    if SlowMotion then
     begin
       FillRect(130, 105, 166, 117, 31);
       DrawText(30, 105, Hi, 'SLOW MOTION ON');
@@ -653,7 +653,7 @@ begin
     end
     else if Key <= -11 then
     begin
-      if Sel = 5 then SlowMotion := Ord(SlowMotion = 0);
+      if Sel = 5 then SlowMotion := not SlowMotion;
       if Sel = 6 then
       begin
         if DetailLevel = 0 then
@@ -691,7 +691,7 @@ begin
     end
     else if Key >= 11 then
     begin
-      if Sel = 5 then SlowMotion := Ord(SlowMotion = 0);
+      if Sel = 5 then SlowMotion := not SlowMotion;
       if Sel = 6 then
       begin
         Inc(DetailLevel);

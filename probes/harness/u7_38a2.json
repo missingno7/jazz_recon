@@ -168,7 +168,7 @@
    "unit": "U7_38A2",
    "name": "MacroState",
    "storage": "var",
-   "type": "Integer",
+   "type": "Word",
    "offset": "0x4278",
    "size": 2
   },
@@ -176,7 +176,7 @@
    "unit": "U6_3CD7",
    "name": "WorldNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xE1D4",
    "size": 2
   },
@@ -184,7 +184,7 @@
    "unit": "U6_3CD7",
    "name": "LevelNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xE1D6",
    "size": 2
   },
@@ -192,9 +192,17 @@
    "unit": "U6_3CD7",
    "name": "DifficultyLevel",
    "storage": "var",
-   "type": "Word",
+   "type": "Byte",
    "offset": "0xE41C",
-   "size": 2
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "U_E41D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE41D",
+   "size": 1
   },
   {
    "unit": "U6_3CD7",

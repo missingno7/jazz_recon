@@ -511,12 +511,12 @@ var
   Q: Pointer;
   Tmp: PaletteType;
   Fac: Word;
-  Saved: Byte;
+  Saved: Boolean;
 begin
   FillBytes(Tmp, 768, 0);
   Q := @Tmp;
   Saved := SongPlaying;
-  SongPlaying := 0;
+  SongPlaying := False;
   for I := Steps downto 0 do
   begin
     if SoundReady and not SpeakerOnly then
@@ -568,12 +568,12 @@ var
   Q: Pointer;
   Tmp: PaletteType;
   Fac: Word;
-  Saved: Byte;
+  Saved: Boolean;
 begin
   FillBytes(Tmp, 768, 0);
   Q := @Tmp;
   Saved := SongPlaying;
-  SongPlaying := 0;
+  SongPlaying := False;
   for I := 0 to Steps do
   begin
     if SoundReady and not SpeakerOnly then

@@ -326,11 +326,11 @@ procedure StartDriver(Name: string);
 begin
   if not MenuSongOn then
   begin
-    SongPlaying := 0;
+    SongPlaying := False;
     LoadSong(Name);
     StartSong;
     MenuSongOn := True;
-    SongPlaying := 1;
+    SongPlaying := True;
   end;
 end;
 
@@ -338,7 +338,7 @@ procedure StopDriver;
 begin
   if MenuSongOn then
   begin
-    SongPlaying := 0;
+    SongPlaying := False;
     StopSound;
     MenuSongOn := False;
     FreeSong;
@@ -1794,7 +1794,7 @@ var
 
 begin
   if SoundReady and not SpeakerOnly then
-    SongPlaying := 1;
+    SongPlaying := True;
   KeyPressed := False;
   B_39EC := False;
   StopMusic := False;

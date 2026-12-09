@@ -47,8 +47,8 @@ var
   Dlg: TMenu;
   HG_1D4D: Byte;
   HG_1D4E: array[1..2] of Byte;
-  B_1D50: Byte;
-  B_1D51: Byte;
+  B_1D50: Boolean;
+  B_1D51: Boolean;
   HG_1D52: Byte;
   B_1D53: Byte;
   B_1D54: Byte;
@@ -58,7 +58,7 @@ var
   B_1D5A: Byte;
   W_1D5C: Integer;
   S_1D5E: string[5];
-  B_1D64: Byte;
+  B_1D64: Boolean;
   PlayerName: string[7];
   HiScores: array[0..9] of THiScore;
   W_1DE6: Word;
@@ -180,7 +180,7 @@ procedure StepDrops;
   begin
     if Mem[SegA000:Pos] >= $10 then
       Exit;
-    if B_1D64 <> 0 then
+    if B_1D64 then
     begin
       Mem[segscr[7]:Pos] := $F7;
       Mem[segscr[8]:Pos] := $F7;
@@ -717,7 +717,7 @@ begin
   case Kind of
     0:
       begin
-        Str(Integer(WorldNo), Num);
+        Str(WorldNo, Num);
         if Length(Num) = 1 then
           Num := '00' + Num
         else if Length(Num) = 2 then
@@ -878,11 +878,11 @@ begin
     for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then
         DrvFn15(Handles[I]);
-    SongPlaying := 0;
+    SongPlaying := False;
     LoadSong('MENUSNG.PSM');
     StartSong;
     MenuSongOn := True;
-    SongPlaying := 1;
+    SongPlaying := True;
   end;
 end;
 
@@ -890,7 +890,7 @@ procedure StopMenuSong;
 begin
   if MenuSongOn and not SpeakerOnly then
   begin
-    SongPlaying := 0;
+    SongPlaying := False;
     StopSound;
     MenuSongOn := False;
     FreeSong;
@@ -910,7 +910,7 @@ begin
   end;
   SetUpVideoMode;
   LevelResult := 0;
-  if BonusStart <> 0 then
+  if BonusStart then
   begin
     ShowLevelTitle(2);
     BonusLevel;
@@ -924,7 +924,7 @@ begin
     end;
     if SoundReady and SongLoaded then
       DrvFn26(0);
-    BonusStart := 0;
+    BonusStart := False;
     LevelNo := 0;
     WorldNo := 0;
     Halt;
@@ -1308,9 +1308,9 @@ end;
 
 procedure InitMenuScreen;
 begin
-  if B_1D51 = 0 then
+  if not B_1D51 then
   begin
-    if B_1D50 <> 0 then
+    if B_1D50 then
     begin
       SetMode13;
       LoadMenuPicture;
@@ -1328,7 +1328,7 @@ begin
       B_39D4 := $10;
       B_0702 := True;
       DrawPlasma(segscr[5]);
-      B_1D50 := 0;
+      B_1D50 := False;
     end;
     CopyPage(segscr[7], segscr[6]);
   end;
@@ -1402,15 +1402,15 @@ end;
 
 procedure ShowMenu;
 begin
-  B_1D64 := 1;
-  if B_1D51 = 0 then
+  B_1D64 := True;
+  if not B_1D51 then
   begin
     InitMenuScreen;
     DrawTitleFx(segscr[6]);
     CopyItemBox(segscr[8], segscr[6], MainMenu.Cur);
     DrawTitleFx(segscr[6]);
     CopyPage(segscr[6], SegA000);
-    B_1D51 := 1;
+    B_1D51 := True;
     MainMenu.Prev := MainMenu.Cur;
   end
   else if MainMenu.Cur <> MainMenu.Prev then
@@ -1487,7 +1487,7 @@ begin
       DrawText(M.Left + $14, Y, M.Items[I]);
       Inc(Y, M.ItemH);
     end;
-  B_1D51 := 1;
+  B_1D51 := True;
 end;
 
 procedure RedrawMenu(M: TMenu);
@@ -1539,7 +1539,7 @@ begin
       DrawText(M.Left + $14, Y, M.Items[I]);
       Inc(Y, M.ItemH);
     end;
-  B_1D51 := 1;
+  B_1D51 := True;
 end;
 
 procedure BonusStats;
@@ -1586,11 +1586,11 @@ begin
       DrvFn26(0);
   until LevelResult = 8;
   MainMenu.Cur := 0;
-  B_1D50 := 1;
-  B_1D51 := 0;
+  B_1D50 := True;
+  B_1D51 := False;
   C_0010 := False;
   InitMenuScreen;
-  B_1D51 := 1;
+  B_1D51 := True;
   ClearPage(segscr[6]);
   ClearPage(segscr[7]);
   ClearPage(segscr[8]);
@@ -2196,8 +2196,8 @@ begin
     AnimWait(30);
     LoadPage(1);
   end;
-  B_1D51 := 0;
-  B_1D50 := 1;
+  B_1D51 := False;
+  B_1D50 := True;
 end;
 
 {$I-}
@@ -2526,7 +2526,7 @@ var
     if (Ev = $457) and (Dlg.Cur = 7) then W_39D6 := 8 else W_39D6 := 0;
     DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[5]));
     ShowScreen;
-    B_1D51 := 1;
+    B_1D51 := True;
   end;
 
   function ReadKeyCode: Byte;
@@ -3368,7 +3368,7 @@ var
       mov ds, dx
   end;
 begin
-  B_1D64 := 0;
+  B_1D64 := False;
   Dlg.Title := 'select difficulty';
   Dlg.Left := $50;
   Dlg.Right := $F2;
@@ -3417,7 +3417,7 @@ begin
   W_39D0 := segscr[6];
   ClearPage(W_39D0);
   Done := False;
-  Byte(DifficultyLevel) := 1;
+  DifficultyLevel := 1;
   Dir := 0;
   DrawMenuBox(Dlg.Left, Dlg.Top, Dlg.Right, Dlg.Bottom);
   W_39D8 := 0;
@@ -3431,14 +3431,14 @@ begin
   ShowScreen;
   CopyPage(W_39D0, segscr[4]);
   W_39D6 := 8;
-  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + DifficultyLevel * $E, Dlg.Items[DifficultyLevel]);
   W_39D0 := SegA000;
-  DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
+  DrawText(Dlg.Left + $14, Dlg.Top + $2D + DifficultyLevel * $E, Dlg.Items[DifficultyLevel]);
   W_39D6 := 0;
   DrawMasked(Dlg.Right - $72 + (Dlg.Top + $A) * 320, segscr[9],
-    (Byte(DifficultyLevel) and 1) * $A0 + $14 + ((Byte(DifficultyLevel) and 3) shr 1) * $64 * 320);
+    (DifficultyLevel and 1) * $A0 + $14 + ((DifficultyLevel and 3) shr 1) * $64 * 320);
   RestoreDrops;
-  Prev := Byte(DifficultyLevel);
+  Prev := DifficultyLevel;
   FadeIn(BlockPal[0], $1F);
   repeat
     Act := 0;
@@ -3489,7 +3489,7 @@ begin
       else if Keys[1] <> 0 then
       begin
         Done := True;
-        Byte(DifficultyLevel) := $FF;
+        DifficultyLevel := $FF;
         Dir := 0;
         Act := -$6F;
         Keys[1] := 0;
@@ -3506,28 +3506,28 @@ begin
     begin
       PlayVoice(1);
       RetraceBlip;
-      Prev := Byte(DifficultyLevel) and 3;
+      Prev := DifficultyLevel and 3;
       if Dir = -1 then
-        if Byte(DifficultyLevel) > 0 then Dec(Byte(DifficultyLevel)) else Byte(DifficultyLevel) := 3;
+        if DifficultyLevel > 0 then Dec(DifficultyLevel) else DifficultyLevel := 3;
       if Dir = 1 then
-        if Byte(DifficultyLevel) < 3 then Inc(Byte(DifficultyLevel)) else Byte(DifficultyLevel) := 0;
+        if DifficultyLevel < 3 then Inc(DifficultyLevel) else DifficultyLevel := 0;
       Dir := 0;
       W_39D0 := segscr[6];
       CopyPage(segscr[4], W_39D0);
       W_39D6 := 8;
-      DrawText(Dlg.Left + $14, Dlg.Top + $2D + Byte(DifficultyLevel) * $E, Dlg.Items[Byte(DifficultyLevel)]);
+      DrawText(Dlg.Left + $14, Dlg.Top + $2D + DifficultyLevel * $E, Dlg.Items[DifficultyLevel]);
       W_39D6 := 0;
       TransitionEffect(0, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
         (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320,
-        (Byte(DifficultyLevel) and 1) * $A0 + $14 + ((Byte(DifficultyLevel) and 3) shr 1) * $64 * 320);
+        (DifficultyLevel and 1) * $A0 + $14 + ((DifficultyLevel and 3) shr 1) * $64 * 320);
       RestoreDrops;
-      Prev := Byte(DifficultyLevel);
+      Prev := DifficultyLevel;
     end;
   until Done;
   PlayVoice(2);
   RetraceBlip;
-  if Byte(DifficultyLevel) = 3 then UseUnchain := True else UseUnchain := False;
-  if Byte(DifficultyLevel) = $FF then
+  if DifficultyLevel = 3 then UseUnchain := True else UseUnchain := False;
+  if DifficultyLevel = $FF then
   begin
     TransitionEffect(1, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
       (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
@@ -3538,8 +3538,8 @@ begin
     TransitionEffect(2, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
       (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
   FadeOut($F);
-  B_1D50 := 1;
-  B_1D51 := 0;
+  B_1D50 := True;
+  B_1D51 := False;
 end;
 
 procedure OptionsMenu;
@@ -3629,7 +3629,7 @@ begin
       ShowScreen;
     end;
   until Done;
-  B_1D51 := 0;
+  B_1D51 := False;
   ShowMenu;
 end;
 
@@ -3638,11 +3638,11 @@ begin
   B_1D54 := 0;
   UpdateColorLabel;
   MainMenu.Cur := 0;
-  B_1D50 := 1;
-  B_1D51 := 0;
+  B_1D50 := True;
+  B_1D51 := False;
   C_0010 := False;
   InitMenuScreen;
-  B_1D51 := 1;
+  B_1D51 := True;
   ClearPage(segscr[6]);
   ClearPage(segscr[7]);
   ClearPage(segscr[8]);
@@ -3995,7 +3995,7 @@ var
   end;
 
 begin
-  B_1D64 := 0;
+  B_1D64 := False;
   ClearPage(SegA000);
   OpenFile('MENU.000', F);
   ScratchSeg := segscr[1];
@@ -4127,7 +4127,7 @@ begin
       else if Keys[1] <> 0 then
       begin
         Dir := 0;
-        Byte(DifficultyLevel) := $FF;
+        DifficultyLevel := $FF;
         Done := True;
         Action := -111;
         Keys[1] := 0;
@@ -4288,7 +4288,7 @@ begin
       end;
       RestoreDrops;
     end;
-    if (Byte(DifficultyLevel) <> $FF) and Done then
+    if (DifficultyLevel <> $FF) and Done then
     begin
       if EpisodeNo = 10 then
         EpisodeNo := $3E7
@@ -4306,8 +4306,8 @@ begin
   RetraceBlip;
   LevelNo := 0;
   FadeOut($1F);
-  B_1D50 := 1;
-  B_1D51 := 0;
+  B_1D50 := True;
+  B_1D51 := False;
 end;
 
 procedure MainMenuLoop;
@@ -4316,44 +4316,44 @@ var
   Evt: Integer;
   Quit: Boolean;
 begin
-  SongPlaying := 0;
+  SongPlaying := False;
   MenuSongOn := False;
   StartupSetup;
   if MacroMark >= 0 then
   begin
     if MacroMark > 0 then
     begin
-      B_1D51 := 0;
-      B_1D50 := 1;
+      B_1D51 := False;
+      B_1D50 := True;
       ShowMenu;
       SelectDifficulty;
     end
     else
     begin
-      Byte(DifficultyLevel) := 1;
+      DifficultyLevel := 1;
       UseUnchain := False;
     end;
-    if Byte(DifficultyLevel) <> $FF then
+    if DifficultyLevel <> $FF then
     begin
       MacroNo := -MacroMark;
       MacroState := 0;
       LevelEndFlow;
-      B_1D50 := 1;
-      B_1D51 := 0;
+      B_1D50 := True;
+      B_1D51 := False;
     end;
   end;
   StartMenuSong;
-  if DebugMode = 0 then
+  if not DebugMode then
   begin
     PlayScene('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
-    B_1D51 := 0;
-    B_1D50 := 1;
+    B_1D51 := False;
+    B_1D50 := True;
   end;
   StartMenuSong;
   Quit := False;
   MainMenu.Cur := 0;
-  B_1D50 := 1;
-  B_1D51 := 0;
+  B_1D50 := True;
+  B_1D51 := False;
   ShowMenu;
   C_0012 := 1;
   repeat
@@ -4366,8 +4366,8 @@ begin
         C_0012 := 0;
         FadeOut($F);
         PlayScene('STARTUP.0SC', segscr[4], segscr[3], segscr[2]);
-        B_1D51 := 0;
-        B_1D50 := 1;
+        B_1D51 := False;
+        B_1D50 := True;
       end
       else
       begin
@@ -4387,13 +4387,13 @@ begin
           JoyOn := True;
           HookMacroKey;
           ResetPlayer;
-          Byte(DifficultyLevel) := 1;
+          DifficultyLevel := 1;
           UseUnchain := False;
           EnterGraphics(1);
           HookKeys;
           JoyOn := Boolean(Joy);
-          B_1D50 := 1;
-          B_1D51 := 0;
+          B_1D50 := True;
+          B_1D51 := False;
           StartMenuSong;
         end;
       end;
@@ -4406,13 +4406,13 @@ begin
       case MainMenu.Cur of
         0:
           begin
-            if DebugMode = 0 then
+            if not DebugMode then
             begin
               LevelNo := 0;
               WorldNo := 0;
             end;
             SelectDifficulty;
-            if (Byte(DifficultyLevel) <> $FF) and (DebugMode = 0) then
+            if (DifficultyLevel <> $FF) and (not DebugMode) then
             begin
               EpisodeMenu;
               if W_1D5C > 0 then
@@ -4429,8 +4429,8 @@ begin
                 StopMenuSong;
                 PlayScene(S_1D5E, segscr[4], segscr[3], segscr[2]);
                 StartMenuSong;
-                B_1D51 := 0;
-                B_1D50 := 1;
+                B_1D51 := False;
+                B_1D50 := True;
                 W_1D5C := 0;
                 Continue;
               end;
@@ -4438,11 +4438,11 @@ begin
             LevelEndTimer := 0;
             C_1486 := 0;
             ResetPlayer;
-            if Byte(DifficultyLevel) = $FF then
-              B_1D51 := 0
+            if DifficultyLevel = $FF then
+              B_1D51 := False
             else
             begin
-              if (SongPlaying <> 0) and SoundReady then
+              if SongPlaying and SoundReady then
               begin
                 StopMenuSong;
                 LevelEndFlow;
@@ -4450,16 +4450,16 @@ begin
               end
               else
                 LevelEndFlow;
-              B_1D50 := 1;
+              B_1D50 := True;
               if (LevelResult <> 1) and (EpisodeNo <> $3E7) then
               begin
-                B_1D51 := 0;
+                B_1D51 := False;
                 ShowMenu;
                 PlayerScore := PlayerScore * 10;
                 EnterHiScore;
               end
               else
-                B_1D51 := 0;
+                B_1D51 := False;
             end;
           end;
         1:
@@ -4471,8 +4471,8 @@ begin
               if ReadSaveFile(Byte(W_281C)) = 0 then
               begin
                 if SoundReady and not SpeakerOnly then
-                  SongPlaying := 1;
-                if (SongPlaying <> 0) and SoundReady then
+                  SongPlaying := True;
+                if SongPlaying and SoundReady then
                 begin
                   StopMenuSong;
                   LevelEndFlow;
@@ -4480,16 +4480,16 @@ begin
                 end
                 else
                   LevelEndFlow;
-                B_1D50 := 1;
+                B_1D50 := True;
               end;
             end;
-            B_1D51 := 0;
+            B_1D51 := False;
           end;
         2:
           begin
             PlayScene('INSTRUCT.0SC', segscr[4], segscr[3], segscr[2]);
-            B_1D51 := 0;
-            B_1D50 := 1;
+            B_1D51 := False;
+            B_1D50 := True;
           end;
         3:
           begin
@@ -4501,17 +4501,17 @@ begin
         4:
           begin
             PlayScene('ORDER.0SC', segscr[4], segscr[3], segscr[2]);
-            B_1D51 := 0;
-            B_1D50 := 1;
+            B_1D51 := False;
+            B_1D50 := True;
           end;
       else
         Quit := True;
       end;
     end;
-    if B_1D51 = 0 then
+    if not B_1D51 then
       ShowMenu;
   until Quit;
-  if DebugMode = 0 then
+  if not DebugMode then
   begin
     FadeOut($1F);
     PlayScene('END.0SC', segscr[4], segscr[3], segscr[2]);

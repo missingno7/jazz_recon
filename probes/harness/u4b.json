@@ -375,7 +375,7 @@
    "unit": "U7_38A2",
    "name": "MacroState",
    "storage": "var",
-   "type": "Integer",
+   "type": "Word",
    "offset": "0x4278",
    "size": 2
   },
@@ -695,7 +695,7 @@
    "unit": "U6_3CD7",
    "name": "WorldNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1d4",
    "size": 2
   },
@@ -703,7 +703,7 @@
    "unit": "U6_3CD7",
    "name": "LevelNo",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1d6",
    "size": 2
   },
@@ -719,7 +719,7 @@
    "unit": "U6_3CD7",
    "name": "WorldCount",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe1da",
    "size": 2
   },
@@ -727,7 +727,7 @@
    "unit": "U6_3CD7",
    "name": "FacingRight",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe1f1",
    "size": 1
   },
@@ -743,7 +743,7 @@
    "unit": "U6_3CD7",
    "name": "OrbitShield",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe208",
    "size": 2
   },
@@ -767,7 +767,7 @@
    "unit": "U6_3CD7",
    "name": "SlowMotion",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe210",
    "size": 1
   },
@@ -831,15 +831,23 @@
    "unit": "U6_3CD7",
    "name": "DifficultyLevel",
    "storage": "var",
-   "type": "Word",
+   "type": "Byte",
    "offset": "0xe41c",
-   "size": 2
+   "size": 1
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "U_E41D",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0xE41D",
+   "size": 1
   },
   {
    "unit": "U6_3CD7",
    "name": "BonusWarp",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xe448",
    "size": 1
   },
@@ -863,7 +871,7 @@
    "unit": "U6_3CD7",
    "name": "I_E456",
    "storage": "var",
-   "type": "Word",
+   "type": "Integer",
    "offset": "0xe456",
    "size": 2
   },

@@ -183,7 +183,7 @@ def main(argv=None):
     ledgers = load_ledgers(a.area)
     failures += check_overlaps(load_ledgers())
     full = {}
-    if a.full or (not a.fast and not a.area):
+    if a.full or not a.fast:                       # ledger classes may come from the full build
         f, full = verify_full()
         failures += f
     if not a.fast:

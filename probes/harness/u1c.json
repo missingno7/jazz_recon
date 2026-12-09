@@ -147,7 +147,7 @@
    "unit": "U6_3CD7",
    "name": "SongPlaying",
    "storage": "var",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0xE1FE",
    "size": 1
   },

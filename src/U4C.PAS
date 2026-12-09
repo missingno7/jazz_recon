@@ -933,7 +933,7 @@ begin
     WeaponIconId := Weapon;
   end;
   if FrameParity <> 0 then
-    case Byte(DifficultyLevel) of
+    case DifficultyLevel of
       0: BarEasy;
       1: BarNormal;
     else
@@ -987,7 +987,7 @@ begin
   LoadPortraitRows(WeaponIconRows, Weapon);
   Inc(WeaponIconRows);
   EnergyShown := 0;
-  case Byte(DifficultyLevel) of
+  case DifficultyLevel of
     0: BarEasy;
     1: BarNormal;
   else

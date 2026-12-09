@@ -64,23 +64,23 @@ procedure Proc9_0056;
 var
   Y, X, I: Integer;
 begin
-  if (DeathTimer > 0) or (I_E1DC > 0) or (InvincibleTime <> 0) or (HeroHurt <> 0) or (LevelEndTimer <> 0) then Exit;
+  if (DeathTimer > 0) or (I_E1DC > 0) or (InvincibleTime <> 0) or HeroHurt or (LevelEndTimer <> 0) then Exit;
   if I_E456 < 1 then
   begin
-    HeroHurt := 1;
+    HeroHurt := True;
     W_E1EE := 10;
     IdleTimer := 0;
-    B_E1F2 := 1;
+    B_E1F2 := True;
     HitFacing := FacingRight;
-    if FacingRight <> 0 then HeroSpeedX := -4 else HeroSpeedX := 4;
+    if FacingRight then HeroSpeedX := -4 else HeroSpeedX := 4;
     PlayerVy := -5;
-    B_E1F0 := 0;
+    B_E1F0 := False;
   end;
   InvincibleTime := $78;
   HurtTimer := $79;
   if OrbitShield <> 0 then
   begin
-    if FacingRight <> 0 then PlaySfxPan(SfxShieldBreak, $14) else PlaySfxPan(SfxShieldBreak, $3C);
+    if FacingRight then PlaySfxPan(SfxShieldBreak, $14) else PlaySfxPan(SfxShieldBreak, $3C);
     OrbitShield := -1;
     X := MemW[segscr[1]: TrailPos shl 2 + $F000];
     Y := MemW[segscr[1]: TrailPos shl 2 + $F002];
@@ -100,7 +100,7 @@ begin
   else
   begin
     Dec(PlayerEnergy, 8);
-    if FacingRight <> 0 then PlaySfxPan(SfxHurt, $14) else PlaySfxPan(SfxHurt, $3C);
+    if FacingRight then PlaySfxPan(SfxHurt, $14) else PlaySfxPan(SfxHurt, $3C);
   end;
 end;
 
