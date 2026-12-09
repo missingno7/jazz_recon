@@ -51,6 +51,14 @@ over long reading, and never print more than you need.
   code/data using it (PROV until evidence), file-format records kept apart from runtime records.
 - Near/far, parameter sizes and calling form are byte evidence at every call site: record them as the signature.
 
+## Source form (Pascal where it was Pascal, asm where it was asm)
+- Write Pascal unless the bytes prove otherwise; matching with asm is not evidence for asm. The capsule's
+  `source form` line applies COMPILER.md BP-FORM: frameless = never Pascal; Pascal-never instructions (cli/sti/in/
+  loop, BP as data) = asm; an `{$L}` object only if the code lies after the unit init (BP-INITEND) or uses 386
+  instructions (BASM is 286-only); otherwise BASM `assembler` routine, or a one-line `asm` statement inside a
+  Pascal routine where the Pascal frame stays (VGA29.PAS precedent). Report each non-Pascal routine's form and
+  evidence label (PROVEN/STRONG/HYPOTHESIS) as rows for research/data/source_forms.csv.
+
 ## Delivery (in build/workers/NAME/)
 - `deliver.json`:
   ```json
