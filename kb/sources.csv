@@ -1,0 +1,22 @@
+id,title,kind,location,default_tier,note
+S01,Jazz HH94 v1.3 JAZZ.EXE (target),binary,assets/dos_v1.3_hh94/JAZZ.EXE,ORIG,strings and import tables only; code structure is evidence for IMPL
+S02,Other Jazz builds (v0.9 reviewer v1.0 v1.1 HH95),binary,assets/dos_v*,ORIG,strings and cross-version diffs (verdiff); 0.9 has developer info screen
+S03,UGE G_EDIT.EXE 1993 editor (TP 4.0),binary,assets/universal game editor/G_EDIT.EXE,ORIG,typed-constant string tables = editor enums (research/data/uge_event_enums.txt)
+S04,UGE G_MAIN.EXE 1993 engine (TP 4.0),binary,assets/universal game editor/G_MAIN.EXE,ORIG,engine ancestor; code correspondence with Jazz (doc 07)
+S05,UGE LBM.EXE TDInfo debug symbols (TP 7.0 VGA29.PAS),debug-symbols,assets/universal game editor/LBM.EXE,ORIG,Arjan's identifiers; XBIN when transferred to Jazz
+S06,UGE docs G_HELP.TXT README README.NEW PLAYGUID.TXT BUG.TXT,doc,assets/universal game editor/,ORIG,editor terminology
+S07,UGE sample data (LEVEL*.000 BLOCKS SPRITES LBM),data,assets/universal game editor/,ORIG,embedded names in data files
+S08,Jazz game data files (levels sprites sounds),data,assets/dos_v1.3_hh94/,ORIG,embedded name blocks (event/anim/bullet/sound names) and file names
+S09,Borland Pascal 7.01 RTL and WinAPI sources,source,C:/tools/bp701/RTL,ORIG,authoritative names for linked library code
+S10,EPICTEST PLAY2.EXE (MASI witness real mode),binary,research/reference/epictest/x/PLAY2.EXE,ORIG,strings; XBIN for names transferred through doc 12 correspondence
+S11,EPICTEST README.1ST SETUP.EXE CONVERT.EXE,binary,research/reference/epictest/x/,ORIG,MASI setup terminology
+S12,Jensen PPS 1.10 source (1992),source,research/reference/jensen_pps110/x,ORIG,author conventions; names only XBIN if code correspondence is shown
+S13,Jensen GUSMOD/GTSR 2.11 source,source,research/reference/jensen_gmsrc211/x,ORIG,author conventions; same caveat
+S14,Jensen PS16FORM FORMAT.DOC (PSM format spec),doc,research/reference/jensen_ps16form/x,ORIG,original field names of the PSM file format
+S15,OpenJazz (AlisterT/openjazz),community-source,research/reference/openjazz/src,COMM,behavioural reimplementation; commit in research/reference/PROVENANCE.json
+S16,jazzed (missingno7/jazzed),community-source,research/reference/jazzed/src,COMM,DOS level editor; event_semantics.py constants.py
+S17,Format-events.txt / Format-levels.txt (jazz2online 12641/12642),community-doc,research/reference/community_docs,COMM,behaviour and modifier lists
+S18,ModdingWiki Jazz Jackrabbit format pages,community-doc,research/reference/moddingwiki,COMM,asset formats
+S19,jazz-recomp (sp00nznet) notes,community-source,research/notes/existing_re_projects.md,COMM,different build (CD v1.2)
+S20,Our analysis (doc 07 doc 12 tools),derived,docs/,IMPL,names we inferred and verified
+S21,Forum and press material (jazz2online JCF tcrf),community-doc,research/notes/bootstrap_sources.md,COMM,developer statements quoted there may be ORIG if first-hand

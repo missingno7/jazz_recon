@@ -1,0 +1,177 @@
+{
+ "area": "masi",
+ "proof": [
+  "python",
+  "tools/prove_masi.py"
+ ],
+ "entries": [
+  {
+   "name": "MASI.AllocMem",
+   "oracle": "9:21DB",
+   "length": 45,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.DisposeMem",
+   "oracle": "9:2208",
+   "length": 45,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.AddPtr",
+   "oracle": "9:2235",
+   "length": 38,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.OpenFile",
+   "oracle": "9:225B",
+   "length": 70,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.CloseF",
+   "oracle": "9:22A1",
+   "length": 17,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.FSize",
+   "oracle": "9:22B2",
+   "length": 30,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.SeekF",
+   "oracle": "9:22D0",
+   "length": 23,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.ReadF",
+   "oracle": "9:22E7",
+   "length": 29,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.LoadBlock",
+   "oracle": "9:2304",
+   "length": 168,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.LoadDosFile",
+   "oracle": "9:23AC",
+   "length": 227,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.InitDriver",
+   "oracle": "9:248F",
+   "length": 406,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.DoneDriver",
+   "oracle": "9:2625",
+   "length": 97,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.FreeDosMem",
+   "oracle": "9:2686",
+   "length": 16,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.LoadSample",
+   "oracle": "9:2696",
+   "length": 241,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.PutLong",
+   "oracle": "9:2787",
+   "length": 23,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.GetLong",
+   "oracle": "9:279E",
+   "length": 20,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.ReadChunk",
+   "oracle": "9:27B2",
+   "length": 92,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.LoadPsm",
+   "oracle": "9:280E",
+   "length": 2019,
+   "class": "RELOCATION EQUIVALENT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.FreePsm",
+   "oracle": "9:2FF1",
+   "length": 384,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.FreeSample",
+   "oracle": "9:3171",
+   "length": 102,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  },
+  {
+   "name": "MASI.MasiUnitInit",
+   "oracle": "9:31D7",
+   "length": 18,
+   "class": "STRICT EXACT",
+   "category": "masi",
+   "source": "src/MASI.PAS"
+  }
+ ]
+}

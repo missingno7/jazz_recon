@@ -1,0 +1,34 @@
+{
+  "comment": "Pinned historical toolchain: BPC 7.0 with the BP 7.01 TPP.TPL (= the 1994 Jazz System, doc 06). TASM 3.2 from BP 7.0.",
+  "bp70": {
+    "root": "C:/tools/bp70",
+    "provenance": "C:/tools/bp70/provenance.json",
+    "files": {
+      "BIN/BPC.EXE": "d85081bb6052b8f1bec21f893a6ed8d7d78a166f52c654bff3dc178758b5dcfb",
+      "BIN/TPC.EXE": "970fa7aca0b85e773a9cabaca521b3790170297e797117d1312c00a30f2dd3e8",
+      "BIN/TPP.TPL": "258ad8ee485195c639a3b9f7895b3d2a8909bd1e77df03b51194830dfa8aefc2",
+      "BIN/TURBO.TPL": "656ba42e0220e911277089e1f239d89f84abb8a06bdcf94a8a2c55340b53678d",
+      "BIN/RTM.EXE": "a8ce60260098e81d0ea430570ff9c709b30a17dba6906e6ebb617f20ed29447d",
+      "BIN/DPMI16BI.OVL": "ad1fdf84b23e3dde311986b2ad201f84fe01eb24a843cf548c784d2db4578fa5",
+      "BIN/BINOBJ.EXE": "38109a17198b9ac4a3d344cc7bc6d26c7451b41325d45988422df4edc69fef56",
+      "TASM/TASM.EXE": "c2fbb4bb57a34815f337046a2ec476b6b5c8a4e29a7e65aab407b0d77b440869",
+      "TASM/TLINK.EXE": "ab8b8b96c1bde5ff6f56c8be2c3b928d21ead7430e72b01e3b22f1fa179ad006"
+    },
+    "unit_dirs": []
+  },
+  "dosbox": {
+    "path": "C:/tools/dosbox-x/dosbox-x.exe",
+    "sha256": "b028a4d328302ea270722dec69f3ec3a10ebf76beba72a51970db33a88df2bf6",
+    "use": "fallback backend for BPC (T602_BPC_BACKEND=dosbox)"
+  },
+  "msdos_player": {
+    "path": "C:/tools/nmlgcdos/msdos.exe",
+    "sha256": "f7f6cb0a3e816c5edb13112d327c1bddbf7463fe7bf9a005ca1eb5317751bd02",
+    "use": "primary backend for BPC (RTM.EXE + DPMI16BI.OVL staged beside it; ~0.08 s) and TASM/TPC/BINOBJ. Byte identity vs DOSBox-X: C:/tools/dos-backends/REPORT.md"
+  },
+  "tpl": {
+    "path": "C:/tools/bp701/BIN/TPP.TPL",
+    "sha256": "f3a60cc84f36e0ff88acfe6ab5cd533c93d066104b1c39b58d08ae3e8aedb399",
+    "provenance": "C:/tools/bp701/provenance.json"
+  }
+}

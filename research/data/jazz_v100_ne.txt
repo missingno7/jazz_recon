@@ -1,0 +1,56 @@
+JAZZ.EXE  size=226304  sha256=5318de18bb0869060dd14454e616dfd151055f9755eec77dbe4504e8cbbb5224
+MZ stub: image=3646 hdr_paras=32 relocs=1 cs:ip=000d:0901  NE@0xe3e
+NE: linker 6.1 flags=0x030a exetype=1 flags2=0x0 autodata=11 heap=0x0 stack=0x0 cs:ip=1:0002 ss:sp=12:2000 segs=12 modrefs=3 align=8 winver=0x300 crc=0x0
+modules: ['KERNEL', 'KERNEL', 'RTM']
+resident names: [('JAZZ', 0)]
+nonresident names: [('Game System by Digital Dimensions tel: +31-10-4679962', 0)]
+entries: 0 []
+seg  type  fileoff   filelen  memsize  flags   relocs  (by kind)
+  1  CODE  0x001000   16307   16307  0x1d10    464  {'FAR_ADDR/IMPORTORDINAL': 14, 'FAR_ADDR/INTERNALREF': 446, 'SEGMENT/INTERNALREF': 4}
+  2  CODE  0x005f00   25514   25514  0x1d10    573  {'FAR_ADDR/INTERNALREF': 573}
+  3  CODE  0x00d500   22083   22083  0x1d10    204  {'FAR_ADDR/INTERNALREF': 204}
+  4  CODE  0x013200   16233   16233  0x1d10    282  {'FAR_ADDR/INTERNALREF': 277, 'SEGMENT/INTERNALREF': 5}
+  5  CODE  0x017b00   38180   38180  0x0d50    345  {'FAR_ADDR/INTERNALREF': 329, 'SEGMENT/INTERNALREF': 16}
+  6  CODE  0x021b00   15584   15584  0x0d50    181  {'FAR_ADDR/INTERNALREF': 177, 'SEGMENT/INTERNALREF': 4}
+  7  CODE  0x025e00   14823   14823  0x1d10    313  {'FAR_ADDR/INTERNALREF': 313}
+  8  CODE  0x02a200   21426   21426  0x1d10    167  {'FAR_ADDR/INTERNALREF': 167}
+  9  CODE  0x02fb00   16338   16338  0x1d10    176  {'FAR_ADDR/INTERNALREF': 160, 'FAR_ADDR/IMPORTORDINAL': 15, 'SEGMENT/INTERNALREF': 1}
+ 10  CODE  0x034100    7193    7193  0x0d40     21  {'SEGMENT/INTERNALREF': 9, 'OFFSET/IMPORTORDINAL': 8, 'FAR_ADDR/IMPORTORDINAL': 4}
+ 11  DATA  0x035e00    5556   60350  0x0d41      1  {'FAR_ADDR/INTERNALREF': 1}
+ 12  DATA  0x000000       0    8192  0x0c41      0  {}
+total relocations: 2727; code bytes: 193681; data bytes(file): 5556
+imports:
+   KERNEL.@114  x4
+   KERNEL.@132  x4
+   KERNEL.@15  x1
+   KERNEL.@17  x1
+   KERNEL.@171  x3
+   KERNEL.@174  x1
+   KERNEL.@175  x1
+   KERNEL.@176  x4
+   KERNEL.@177  x1
+   KERNEL.@18  x1
+   KERNEL.@181  x1
+   KERNEL.@182  x1
+   KERNEL.@184  x5
+   KERNEL.@185  x5
+   KERNEL.@19  x1
+   KERNEL.@193  x1
+   KERNEL.@21  x1
+   KERNEL.@91  x1
+   RTM.@21  x2
+   RTM.@5  x1
+   RTM.@6  x1
+layout end: 226238 of 226304
+   gap 0xf40-0x1000 len=192 nonzero=0
+   gap 0x5e35-0x5f00 len=203 nonzero=0
+   gap 0xd494-0xd500 len=108 nonzero=0
+   gap 0x131a5-0x13200 len=91 nonzero=0
+   gap 0x17a3b-0x17b00 len=197 nonzero=0
+   gap 0x21aee-0x21b00 len=18 nonzero=0
+   gap 0x25d8a-0x25e00 len=118 nonzero=0
+   gap 0x2a1b1-0x2a200 len=79 nonzero=0
+   gap 0x2faec-0x2fb00 len=20 nonzero=0
+   gap 0x34054-0x34100 len=172 nonzero=0
+   gap 0x35dc3-0x35e00 len=61 nonzero=0
+   gap 0x373be-0x37400 len=66 nonzero=0 TRAILING

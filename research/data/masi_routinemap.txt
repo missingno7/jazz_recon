@@ -1,0 +1,303 @@
+J9:21db     45B   15i  PARTIAL  0.615  PLAY2@0126:00df 30
+J9:2208     45B   16i  NONE     0.414   
+J9:2235     38B   13i  PARTIAL  0.583  PLAY2@0126:00df 30
+J9:225b     70B   30i  RELOC    1.000  PLAY2@0126:00fd 70
+J9:22a1     17B    8i  RELOC    1.000  PLAY2@0126:0143 17
+J9:22b2     30B   11i  RELOC    1.000  PLAY2@0126:0154 30
+J9:22d0     23B   10i  RELOC    1.000  PLAY2@0126:0172 23
+J9:22e7     29B   15i  RELOC    1.000  PLAY2@0126:0189 29
+J9:2304    168B   59i  NEAR     0.950  PLAY2@0126:01a6 166
+J9:23ac    227B   84i  NEAR     0.881  PLAY2@0126:024c 186
+J9:248f    406B  127i  NONE     0.396   
+J9:2625     97B   28i  NONE     0.341   
+J9:2686     16B    7i  PARTIAL  0.800  PLAY2@0126:0143 17
+J9:2696    241B   77i  PARTIAL  0.842  PLAY2@0126:0446 276
+J9:2787     23B   12i  EXACT    1.000  PLAY2@0126:055a 23
+J9:279e     20B   12i  EXACT    1.000  PLAY2@0126:0571 20
+J9:27b2     92B   36i  NEAR     0.919  PLAY2@0126:0585 90
+J9:280e   2019B  733i  NEAR     0.976  PLAY2@0126:05df 1996
+J9:2ff1    384B  138i  NEAR     0.865  PLAY2@0126:0dab 371
+J9:3171    102B   31i  PARTIAL  0.744  PLAY2@0126:0f1e 143
+J9:31d7    158B   77i  NONE     0.183   
+J9:3275     19B    8i  PARTIAL  0.706  PLAY2@0109:0081 22
+J9:3288     53B   24i  PARTIAL  0.706  PLAY2@0126:0fdd 57
+J9:32bd    179B   52i  PARTIAL  0.562  PLAY2@0126:1016 129
+J9:3370     16B    7i  NEAR     0.857  PLAY2@0126:1097 14
+J9:3380     19B    7i  OPERAND  1.000  PLAY2@0126:10a5 19
+J9:3393     53B   17i  PARTIAL  0.786  PLAY2@0126:10c2 33
+J9:33c8     52B   17i  OPERAND  1.000  PLAY2@0126:10e3 52
+J9:33fc    263B   65i  PARTIAL  0.846  PLAY2@0126:1117 238
+J9:3503     58B   24i  PARTIAL  0.732  PLAY2@0126:1205 38
+J9:353d     31B   11i  PARTIAL  0.783  PLAY2@0126:139b 32
+J9:355c     65B   24i  PARTIAL  0.756  PLAY2@0126:1344 51
+J9:359d     55B   21i  PARTIAL  0.619  PLAY2@0126:13bb 51
+J9:35d4    118B   47i  NEAR     0.894  PLAY2@0126:12c6 108
+J9:364a     20B    9i  NEAR     0.889  PLAY2@0126:1332 18
+J9:365e     29B   11i  NEAR     0.857  PLAY2@0126:13ee 24
+J9:367b     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+J9:3695     40B   17i  NEAR     0.882  PLAY2@0126:1377 36
+J9:36bd     34B   12i  NEAR     0.917  PLAY2@0126:139b 32
+J9:36df     55B   21i  NEAR     0.905  PLAY2@0126:13bb 51
+J9:3716     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+J9:3730     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+J9:374a     21B    9i  PARTIAL  0.750  PLAY2@0126:1097 14
+
+witness routines without a Jazz counterpart in range: 257
+  PLAY2@0000:0000 len=49 push bp
+  PLAY2@0000:0031 len=25 push bp
+  PLAY2@0000:004a len=160 push bp
+  PLAY2@0000:00ea len=1389 push bp
+  PLAY2@0000:0657 len=1945 lcall 0x2cc, 0
+  PLAY2@00df:0000 len=13 or al, 0x53
+  PLAY2@00df:000d len=522 push bp
+  PLAY2@00df:0217 len=98 push bp
+  PLAY2@00df:0279 len=39 push bp
+  PLAY2@0109:0000 len=34 push bp
+  PLAY2@0109:0022 len=95 push bp
+  PLAY2@0109:0097 len=80 push ds
+  PLAY2@0109:00e7 len=46 enter 0, 0
+  PLAY2@0109:0115 len=38 push ds
+  PLAY2@0109:013b len=149 xor al, al
+  PLAY2@0126:0000 len=50 push bp
+  PLAY2@0126:0032 len=29 push bp
+  PLAY2@0126:004f len=144 enter 8, 0
+  PLAY2@0126:0306 len=250 enter 6, 0
+  PLAY2@0126:0400 len=54 push bp
+  PLAY2@0126:0436 len=16 push bp
+  PLAY2@0126:0fad len=48 push bp
+  PLAY2@0126:10b8 len=10 mov ax, word ptr cs:[0xfbf]
+  PLAY2@0126:122b len=14 push ds
+  PLAY2@0126:1239 len=141 enter 0, 0
+  PLAY2@0126:1406 len=24 enter 0, 0
+  PLAY2@0126:141e len=14 push ds
+  PLAY2@0126:142c len=20 mov ax, word ptr cs:[0xfd5]
+  PLAY2@026a:0000 len=13 push bp
+  PLAY2@026a:000d len=46 push bp
+  PLAY2@026a:003b len=104 mov ah, 0xf
+  PLAY2@026a:00a3 len=77 mov es, word ptr [0x160]
+  PLAY2@026a:00f0 len=94 mov ah, 0xf
+  PLAY2@026a:014e len=126 cmp byte ptr [0x3da], 0
+  PLAY2@026a:01cc len=26 mov ax, 0x600
+  PLAY2@026a:01e6 len=57 call 0x503
+  PLAY2@026a:021f len=56 mov bx, sp
+  PLAY2@026a:0257 len=111 call 0x503
+  PLAY2@026a:02c6 len=66 sub ax, 1
+  PLAY2@026a:0308 len=18 cmp byte ptr [0x3d9], 0
+  PLAY2@026a:031a len=34 mov al, byte ptr [0x3d9]
+  PLAY2@026a:033c len=326 mov bx, sp
+  PLAY2@026a:0482 len=7 mov al, 0xd
+  PLAY2@026a:0489 len=89 push bx
+  PLAY2@026a:04e2 len=33 inc dh
+  PLAY2@026a:0503 len=7 mov ah, 3
+  PLAY2@026a:050a len=266 mov ah, 2
+  PLAY2@026a:0614 len=12 push si
+  PLAY2@02cc:0000 len=177 mov dx, 0x3cb
+  PLAY2@02cc:00b1 len=101 xor ax, ax
+  PLAY2@02cc:0116 len=218 xor cx, cx
+  PLAY2@02cc:01f0 len=14 mov al, byte ptr cs:[bx]
+  PLAY2@02cc:01fe len=12 mov cl, 0x64
+  PLAY2@02cc:020a len=14 xor ah, ah
+  PLAY2@02cc:0218 len=7 push ax
+  PLAY2@02cc:021f len=11 push ax
+  PLAY2@02cc:022a len=8 add al, 0x30
+  PLAY2@02cc:0232 len=88 mov dl, al
+  PLAY2@02cc:028a len=7 xor ax, ax
+  PLAY2@02cc:0291 len=60 cmp word ptr [0x158], 0
+  PLAY2@02cc:02cd len=25 add ax, 0x200
+  PLAY2@02cc:02e6 len=126 xor dx, dx
+  PLAY2@02cc:0364 len=5 mov dx, 0xd7b1
+  PLAY2@02cc:0369 len=85 mov dx, 0xd7b2
+  PLAY2@02cc:03be len=60 mov al, 1
+  PLAY2@02cc:03fa len=253 push es
+  PLAY2@02cc:04f7 len=79 cmp word ptr [0x158], 0
+  PLAY2@02cc:0546 len=151 cmp word ptr [0x158], 0
+  PLAY2@02cc:05dd len=33 push bp
+  PLAY2@02cc:05fe len=27 push bp
+  PLAY2@02cc:0619 len=14 push es
+  PLAY2@02cc:0627 len=84 push es
+  PLAY2@02cc:067b len=134 push bp
+  PLAY2@02cc:0701 len=136 push bp
+  PLAY2@02cc:0789 len=53 push bp
+  PLAY2@02cc:07be len=59 xor dx, dx
+  PLAY2@02cc:07f9 len=129 mov al, byte ptr [0x16a]
+  PLAY2@02cc:087a len=37 mov bx, sp
+  PLAY2@02cc:089f len=69 cmp word ptr es:[di + 2], 0xd7b3
+  PLAY2@02cc:08e4 len=104 mov bl, 0x3f
+  PLAY2@02cc:094c len=48 push bp
+  PLAY2@02cc:097c len=86 push bp
+  PLAY2@02cc:09d2 len=111 mov es, word ptr [0x154]
+  PLAY2@02cc:0a41 len=166 cmp byte ptr [0x168], 2
+  PLAY2@02cc:0ae7 len=35 cmp byte ptr [0x168], 2
+  PLAY2@02cc:0b0a len=35 cmp byte ptr [0x168], 2
+  PLAY2@02cc:0b2d len=26 cld 
+  PLAY2@02cc:0b47 len=101 cld 
+  PLAY2@02cc:0bac len=44 cld 
+  PLAY2@02cc:0bd8 len=70 push bp
+  PLAY2@02cc:0c1e len=61 cld 
+  PLAY2@02cc:0c5b len=464 cld 
+  PLAY2@02cc:0e2b len=28 mov cx, di
+  PLAY2@02cc:0e47 len=222 xor dx, dx
+  PLAY2@02cc:0f25 len=48 call 0xf55
+  PLAY2@02cc:0f55 len=69 mov bx, sp
+  PLAY2@02cc:0f9a len=36 mov bx, sp
+  PLAY2@02cc:0fbe len=20 mov bx, sp
+  PLAY2@02cc:0fd2 len=30 mov di, 0x16e
+  PLAY2@03cb:0000 len=368 add byte ptr [bx + si], al
+  CONVERT@0000:0000 len=2 add word ptr [bx + si], sp
+  CONVERT@0000:0002 len=221 push bp
+  CONVERT@0000:00df len=26 push bp
+  CONVERT@0000:00f9 len=26 push bp
+  CONVERT@0000:0113 len=30 push bp
+  CONVERT@0000:0131 len=25 push bp
+  CONVERT@0000:014a len=42 push bp
+  CONVERT@0000:0174 len=33 push bp
+  CONVERT@0000:0195 len=41 push bp
+  CONVERT@0000:01be len=116 push bp
+  CONVERT@0000:0232 len=231 push bp
+  CONVERT@0000:0319 len=356 push bp
+  CONVERT@0000:047d len=927 push bp
+  CONVERT@0000:081c len=2524 push bp
+  CONVERT@0000:11f8 len=101 push bp
+  CONVERT@0000:125d len=97 push bp
+  CONVERT@0000:12be len=264 push bp
+  CONVERT@0000:13c6 len=2320 push bp
+  CONVERT@0000:1cd6 len=163 push bp
+  CONVERT@0000:1d79 len=1212 push bp
+  CONVERT@0000:2235 len=227 push bp
+  CONVERT@0000:2318 len=1711 push bp
+  CONVERT@0000:29c7 len=1100 push bp
+  CONVERT@0000:2e13 len=233 push bp
+  CONVERT@0000:2efc len=1678 push bp
+  CONVERT@0000:358a len=1141 push bp
+  CONVERT@0000:39ff len=143 push bp
+  CONVERT@0000:3a8e len=312 push bp
+  CONVERT@0000:3bc6 len=2315 push bp
+  CONVERT@0000:44d1 len=1221 push bp
+  CONVERT@0000:4996 len=141 push bp
+  CONVERT@0000:4a23 len=176 push bp
+  CONVERT@0000:4ad3 len=285 push bp
+  CONVERT@0000:4bf0 len=557 push bp
+  CONVERT@0000:4e1d len=267 push bp
+  CONVERT@0000:4f28 len=691 push bp
+  CONVERT@0000:51db len=485 push bp
+  CONVERT@0000:53c0 len=502 push bp
+  CONVERT@0000:55b6 len=1712 push bp
+  CONVERT@0000:5c66 len=678 push bp
+  CONVERT@0000:5f0c len=57 push bp
+  CONVERT@0000:5f45 len=43 lcall 0x6a9, 0
+  CONVERT@05f7:0000 len=62 push bp
+  CONVERT@05f7:003e len=62 push bp
+  CONVERT@05f7:007c len=101 push bp
+  CONVERT@05f7:00e1 len=45 push bp
+  CONVERT@05f7:010e len=90 push bp
+  CONVERT@05f7:0168 len=90 push bp
+  CONVERT@05f7:01c2 len=34 push bp
+  CONVERT@05f7:01e4 len=118 push bp
+  CONVERT@05f7:025a len=139 push bp
+  CONVERT@05f7:02e5 len=63 push bp
+  CONVERT@05f7:0324 len=35 push bp
+  CONVERT@05f7:0347 len=57 push bp
+  CONVERT@062f:0000 len=50 push bp
+  CONVERT@062f:0032 len=29 push bp
+  CONVERT@062f:004f len=29 push bp
+  CONVERT@062f:006c len=16 push bp
+  CONVERT@062f:007c len=20 push bp
+  CONVERT@0638:0000 len=114 push bp
+  CONVERT@0638:0072 len=62 push bp
+  CONVERT@0638:00b0 len=26 push bp
+  CONVERT@0638:00ca len=38 jb 0xea
+  CONVERT@0647:0000 len=13 push bp
+  CONVERT@0647:000d len=46 push bp
+  CONVERT@0647:003b len=104 mov ah, 0xf
+  CONVERT@0647:00a3 len=77 mov es, word ptr [0x1ce]
+  CONVERT@0647:00f0 len=94 mov ah, 0xf
+  CONVERT@0647:014e len=62 cmp byte ptr [0x14a2], 0
+  CONVERT@0647:018c len=64 mov bx, sp
+  CONVERT@0647:01cc len=26 mov ax, 0x600
+  CONVERT@0647:01e6 len=57 call 0x503
+  CONVERT@0647:021f len=44 mov bx, sp
+  CONVERT@0647:024b len=12 call 0x503
+  CONVERT@0647:0257 len=111 call 0x503
+  CONVERT@0647:02c6 len=66 sub ax, 1
+  CONVERT@0647:0308 len=18 cmp byte ptr [0x14a1], 0
+  CONVERT@0647:031a len=34 mov al, byte ptr [0x14a1]
+  CONVERT@0647:033c len=326 mov bx, sp
+  CONVERT@0647:0482 len=7 mov al, 0xd
+  CONVERT@0647:0489 len=89 push bx
+  CONVERT@0647:04e2 len=33 inc dh
+  CONVERT@0647:0503 len=7 mov ah, 3
+  CONVERT@0647:050a len=266 mov ah, 2
+  CONVERT@0647:0614 len=12 push si
+  CONVERT@06a9:0000 len=177 mov dx, 0x7e3
+  CONVERT@06a9:00b1 len=101 xor ax, ax
+  CONVERT@06a9:0116 len=218 xor cx, cx
+  CONVERT@06a9:01f0 len=14 mov al, byte ptr cs:[bx]
+  CONVERT@06a9:01fe len=12 mov cl, 0x64
+  CONVERT@06a9:020a len=14 xor ah, ah
+  CONVERT@06a9:0218 len=7 push ax
+  CONVERT@06a9:021f len=11 push ax
+  CONVERT@06a9:022a len=8 add al, 0x30
+  CONVERT@06a9:0232 len=88 mov dl, al
+  CONVERT@06a9:028a len=21 push bp
+  CONVERT@06a9:029f len=180 push bp
+  CONVERT@06a9:0353 len=203 or ax, ax
+  CONVERT@06a9:041e len=95 or ax, ax
+  CONVERT@06a9:047d len=95 mov ax, di
+  CONVERT@06a9:04dc len=17 add ax, 7
+  CONVERT@06a9:04ed len=7 xor ax, ax
+  CONVERT@06a9:04f4 len=60 cmp word ptr [0x1c6], 0
+  CONVERT@06a9:0530 len=24 add ax, 0x200
+  CONVERT@06a9:0548 len=68 mov si, word ptr [bp + 0xa]
+  CONVERT@06a9:058c len=97 cmp word ptr [bp + 0xa], 0
+  CONVERT@06a9:05ed len=126 xor dx, dx
+  CONVERT@06a9:066b len=5 mov dx, 0xd7b1
+  CONVERT@06a9:0670 len=85 mov dx, 0xd7b2
+  CONVERT@06a9:06c5 len=60 mov al, 1
+  CONVERT@06a9:0701 len=159 push es
+  CONVERT@06a9:07a0 len=94 cmp word ptr [0x1c6], 0
+  CONVERT@06a9:07fe len=79 cmp word ptr [0x1c6], 0
+  CONVERT@06a9:084d len=87 cmp word ptr [0x1c6], 0
+  CONVERT@06a9:08a4 len=64 push bp
+  CONVERT@06a9:08e4 len=33 push bp
+  CONVERT@06a9:0905 len=27 push bp
+  CONVERT@06a9:0920 len=14 push es
+  CONVERT@06a9:092e len=84 push es
+  CONVERT@06a9:0982 len=134 push bp
+  CONVERT@06a9:0a08 len=44 push bp
+  CONVERT@06a9:0a34 len=92 push bp
+  CONVERT@06a9:0a90 len=53 push bp
+  CONVERT@06a9:0ac5 len=59 xor dx, dx
+  CONVERT@06a9:0b00 len=9 mov al, byte ptr [0x1d8]
+  CONVERT@06a9:0b09 len=120 mov ax, 0x3c00
+  CONVERT@06a9:0b81 len=37 mov bx, sp
+  CONVERT@06a9:0ba6 len=69 cmp word ptr es:[di + 2], 0xd7b3
+  CONVERT@06a9:0beb len=7 mov bl, 0x3f
+  CONVERT@06a9:0bf2 len=97 mov bl, 0x40
+  CONVERT@06a9:0c53 len=48 push bp
+  CONVERT@06a9:0c83 len=79 push bp
+  CONVERT@06a9:0cd2 len=7 xor dx, dx
+  CONVERT@06a9:0cd9 len=50 mov es, word ptr [0x1c2]
+  CONVERT@06a9:0d0b len=24 mov bx, sp
+  CONVERT@06a9:0d23 len=61 cmp byte ptr [0x1d6], 2
+  CONVERT@06a9:0d60 len=166 cmp byte ptr [0x1d6], 2
+  CONVERT@06a9:0e06 len=70 cmp byte ptr [0x1d6], 2
+  CONVERT@06a9:0e4c len=26 cld 
+  CONVERT@06a9:0e66 len=36 cld 
+  CONVERT@06a9:0e8a len=65 cld 
+  CONVERT@06a9:0ecb len=44 cld 
+  CONVERT@06a9:0ef7 len=70 push bp
+  CONVERT@06a9:0f3d len=183 cld 
+  CONVERT@06a9:0ff4 len=342 push bp
+  CONVERT@06a9:114a len=28 mov cx, di
+  CONVERT@06a9:1166 len=32 xor dx, dx
+  CONVERT@06a9:1186 len=167 xor ax, ax
+  CONVERT@06a9:122d len=75 push bp
+  CONVERT@06a9:1278 len=72 push bp
+  CONVERT@06a9:12c0 len=48 call 0x12f0
+  CONVERT@06a9:12f0 len=69 mov bx, sp
+  CONVERT@06a9:1335 len=36 mov bx, sp
+  CONVERT@06a9:1359 len=20 mov bx, sp
+  CONVERT@06a9:136d len=19 mov bx, sp
+  CONVERT@06a9:1380 len=32 mov di, 0x1dc
+  CONVERT@07e3:0000 len=480 add byte ptr [bx + si], al
+summary: {'PARTIAL': 15, 'NONE': 4, 'RELOC': 5, 'NEAR': 15, 'EXACT': 2, 'OPERAND': 2}

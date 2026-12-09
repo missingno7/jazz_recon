@@ -1,0 +1,71 @@
+{
+  "comment": "MASI Pascal unit placed at 9:21DB with its {$L} object MASIASM.OBJ (src/MASIASM.ASM, assembled by tools/prove_masi.py) following at 9:31E9. LibUse links the same System objects as Jazz so System binds as a whole (tools/prove_library.py). Typed constants at DS:0AAE, variables at DS:78C2, System.SelectorInc at DS:1646.",
+  "unit": "MASI",
+  "sources": [
+    "src/MASI.PAS",
+    "probes/lib/LIBUSE.PAS"
+  ],
+  "placement": {
+    "seg": 9,
+    "start": "0x21DB",
+    "attributes": "discardable"
+  },
+  "stock": [
+    {
+      "unit": "WinAPI",
+      "oracle_segments": [
+        1
+      ]
+    }
+  ],
+  "ds_order": [
+    "MASI",
+    "Crt",
+    "LibUse",
+    "System"
+  ],
+  "data": [
+    {
+      "unit": "MASI",
+      "name": "LoadFlags",
+      "storage": "const",
+      "type": "array[0..8] of Boolean",
+      "offset": "0x0AAE",
+      "size": 9
+    },
+    {
+      "unit": "MASI",
+      "name": "MasiMode",
+      "storage": "var",
+      "type": "Word",
+      "offset": "0x78C2",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "SelectorInc",
+      "storage": "const",
+      "type": "Word",
+      "offset": "0x1646",
+      "size": 2
+    }
+  ],
+  "retain": [
+    "MASI.AllocMem",
+    "MASI.DisposeMem",
+    "MASI.AddPtr",
+    "MASI.LoadDosFile",
+    "MASI.InitDriver",
+    "MASI.DoneDriver",
+    "MASI.FreeDosMem",
+    "MASI.LoadSample",
+    "MASI.LoadPsm",
+    "MASI.FreePsm",
+    "MASI.FreeSample"
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable",
+  "statements": [
+    "LibUse.Exercise;"
+  ]
+}

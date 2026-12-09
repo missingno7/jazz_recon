@@ -1,0 +1,566 @@
+loc,kind,name,unit,signature,tier,evidence,alt,note
+6:3CD7,label,Init6_3CD7,,,PROV,S20:doc 07,,unit initialisation #2 in program startup; unit name unknown
+6:2CB1,label,Init6_2CB1,,,PROV,S20:doc 07,,unit initialisation #4 in program startup; unit name unknown
+7:38A2,label,Init7_38A2,,,PROV,S20:doc 07,,unit initialisation #5 in program startup; unit name unknown
+7:3530,label,Init7_3530,,,PROV,S20:doc 07,,unit initialisation #6 in program startup; unit name unknown
+6:0994,label,Init6_0994,,,PROV,S20:doc 07,,unit initialisation #7 in program startup; unit name unknown
+5:8F79,label,Init5_8F79,,,PROV,S20:doc 07,,unit initialisation #8 in program startup; unit name unknown
+4:129C,label,Init4_129C,,,PROV,S20:doc 07,,unit initialisation #9 in program startup; unit name unknown
+2:7AB3,label,Init2_7AB3,,,PROV,S20:doc 07,,unit initialisation #10 in program startup; unit name unknown
+1:003E,label,MainBody,,,IMPL,S20:doc 07,,program begin..end: calls 1:2500 and 2:76C4
+9:21DB-31E8,unit,MASI,,,PROV,"S01:banner ""Generic MASI Interface Routines v1.14a"" ; S20:doc 12",,"file/unit name unknown; MASI = Jensen's library name (ORIG term), unit identifier provisional"
+9:31E9-375E,data,MasiObj,MASI,,PROV,S20:doc 12,,"{$L} TASM object: banner, code variables, 39 routines"
+9:31E9,data,MasiBanner,MASI,,PROV,S01,,"text 'Generic MASI Interface Routines v1.14a' 'Copyright 1992,93,94 Joshua C. Jensen' 'Compiled on: 07/13/94 19:16:02'"
+9:3255,data,MasiCodeVars,MASI,,PROV,S20:doc 12,,code-segment variables; 3273 = code alias selector (Jazz only)
+9:21DB,proc,AllocMem,MASI,(Size: Longint): Pointer; far,IMPL,S20:doc 12 ; S10,,"DPMI: WinAPI.GlobalAllocPtr(2, Size); real mode: INT 21h AH=48h | IMPL: AllocMem (S20:tools/prove_masi.py)"
+9:2208,proc,DisposeMem,MASI,(var P: Pointer); far,IMPL,S20:doc 12 ; S10,,frees if not nil; DPMI: GlobalFreePtr; real mode: INT 21h AH=49h | IMPL: DisposeMem (S20:tools/prove_masi.py)
+9:2235,proc,AddPtr,MASI,(P: Pointer; Ofs: Longint): Pointer; far,IMPL,S20:doc 12 ; S10,,DPMI: selector arithmetic with SelectorInc; real mode: linear normalisation | IMPL: AddPtr (S20:tools/prove_masi.py)
+9:225B,proc,OpenFile,MASI,(var F: File; Name: String): Integer; near,IMPL,S20:tools/prove_masi.py,P9_225B(PROV S20),"Assign; Reset(F,1); IOResult ($I-)"
+9:22A1,proc,CloseF,MASI,(var F: File); near,IMPL,S20:tools/prove_masi.py,P9_22A1(PROV S20),Close(F)
+9:22B2,proc,FSize,MASI,(var F: File): Longint; near,IMPL,S20:tools/prove_masi.py,P9_22B2(PROV S20),FileSize(F)
+9:22D0,proc,SeekF,MASI,(var F: File; Pos: Longint); near,IMPL,S20:tools/prove_masi.py,P9_22D0(PROV S20),"Seek(F, Pos)"
+9:22E7,proc,ReadF,MASI,(var F: File; var Buf; Count: Word); near,IMPL,S20:tools/prove_masi.py,P9_22E7(PROV S20),"BlockRead(F, Buf, Count)"
+9:2304,proc,LoadBlock,MASI,(var F: File; Size: Longint): Pointer; near,IMPL,S20:tools/prove_masi.py,P9_2304(PROV S20),AllocMem(Size) then BlockRead in chunks of at most $8000 through AddPtr
+9:23AC,proc,LoadDosFile,MASI,"(Name: String; var Block: Pointer; Pos, Size: Longint): Pointer; far",IMPL,S20:tools/prove_masi.py,P9_23AC(PROV S20),"reads Size bytes (whole file if 0) at Pos into a GlobalDosAlloc block; Block := Ptr(selector, 0)"
+9:248F,proc,InitDriver,MASI,far; 12 param bytes,PROV,S20:doc 12 ; S10,,"driver load/initialise: DOS memory, selectors, code alias, calls stub fn 0 | PROV: InitDriver (S20:tools/prove_masi.py)"
+9:2625,proc,DoneDriver,MASI,far; no params,PROV,S20:doc 12 ; S10,,"frees DOS blocks and selectors, calls stub fn 1 | PROV: DoneDriver (S20:tools/prove_masi.py)"
+9:2686,proc,FreeDosMem,MASI,(P: Pointer); far,IMPL,S20:doc 12 ; S10,,DPMI: GlobalDosFree(Seg(P^)) | IMPL: FreeDosMem (S20:tools/prove_masi.py)
+9:2696,proc,LoadSample,MASI,(var F: File; var Smp: TMasiSample): Integer; far,IMPL,S20:tools/prove_masi.py,P9_2696(PROV S20),loads Smp.Length bytes; MasiMode 2: upload via DrvFn23 (handle in Smp.Data) and free; else Smp.Data := pointer; result 0/1/2
+9:2787,proc,PutLong,MASI,(var Buf; Index: Word; Value: Longint); near; assembler,IMPL,S20:tools/prove_masi.py,P9_2787(PROV S20),stores a longint at Buf[Index]
+9:279E,proc,GetLong,MASI,(var Buf; Index: Word): Longint; near; assembler,IMPL,S20:tools/prove_masi.py,P9_279E(PROV S20),reads a longint at Buf[Index]
+9:27B2,proc,ReadChunk,MASI,(var F: File; var P: Pointer; Size: Longint): Word; near,IMPL,S20:tools/prove_masi.py,P9_27B2(PROV S20),P := AllocMem(Size+4); size prefix; reads chunk body after it; result never assigned
+9:280E,proc,LoadPsm,MASI,far; 12 param bytes,IMPL,S20:doc 12 ; S10,,"PSM loader: compares the chunk IDs in DS:0AB8 (PSM FILE, SONG, DSAM, ...) | IMPL: LoadPsm (S20:tools/prove_masi.py)"
+9:2FF1,proc,FreePsm,MASI,(var Song: TMasiSong); far,IMPL,S20:tools/prove_masi.py,,"frees title/work/comment, pattern and song lists, then the 256 samples (FreeSample) and the table"
+9:3171,proc,FreeSample,MASI,(var Smp: TMasiSample); far,IMPL,S20:tools/prove_masi.py,P9_3171(PROV S20),"MasiMode 2: DrvFn24(Smp.Data, Smp.Length); else DisposeMem of Smp.Data"
+9:31D7,proc,MasiUnitInit,MASI,unit initialization part,IMPL,S20:doc 12 ; S10,,clears DS:78C2..78C7; called from program startup 1:0016 | IMPL: MasiUnitInit (S20:tools/prove_masi.py)
+9:3275,proc,P9_3275,MASI,(Sel: Longint); far,PROV,S20:doc 12 ; S20:tools/prove_masi.py (callers matched),,Jazz only: set code-alias selector (called from driver load)
+9:3288,proc,P9_3288,MASI,(var Data; Len: Longint; SelInc: Word); far,PROV,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,
+9:32BD,proc,P9_32BD,MASI,"(var Cfg; DataAlias, DataSeg, CodeAlias, CodeSeg: Word): Integer; far",PROV,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,
+9:3370,proc,DrvFn01,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,1; CALL FAR [driver entry]"
+9:3380,proc,P9_3380,MASI,: Word; far,PROV,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,
+9:3385,proc,P9_3385,MASI,,PROV,S20:doc 12 ; S10,,
+9:338F,proc,P9_338F,MASI,,PROV,S20:doc 12 ; S10,,PROV: P9_338F (S20:tools/prove_masiasm.py ; S01)
+9:3393,proc,P9_3393,MASI,: PMasiInfo; far,PROV,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,
+9:339D,proc,P9_339D,MASI,,PROV,S20:doc 12,,Jazz only: extra getter (cs:[3259])
+9:33A7,proc,P9_33A7,MASI,,PROV,S20:doc 12 ; S10,,
+9:33C8,proc,P9_33C8,MASI,,PROV,S20:doc 12 ; S10,,
+9:33EA,label,L9_33EA,MASI,,IMPL,S20:tools/prove_masiasm.py,P9_33EA(PROV S20),"local label inside P9_33C8, not a routine (MASIASM.ASM STRICT EXACT)"
+9:33FC,proc,P9_33FC,MASI,,PROV,S20:doc 12 ; S10,,
+9:34FA,label,L9_34FA,MASI,,IMPL,S20:tools/prove_masiasm.py,P9_34FA(PROV S20),"second ret path of P9_33FC (USES pops before LEAVE), not a routine"
+9:3503,proc,DrvFn08,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,8; CALL FAR [driver entry]"
+9:3513,proc,DrvFn09,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,9; CALL FAR [driver entry]"
+9:352D,proc,DrvFn10,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,10; CALL FAR [driver entry]"
+9:353D,proc,DrvFn18,MASI,(var Smp; P: Pointer); far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,18; CALL FAR [driver entry]"
+9:355C,proc,DrvFn12,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,12; CALL FAR [driver entry]"
+9:357F,proc,DrvFn13,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,13; CALL FAR [driver entry]"
+9:359D,proc,DrvFn15,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,15; CALL FAR [driver entry]"
+9:35B7,proc,DrvFn16,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,16; CALL FAR [driver entry]"
+9:35D4,proc,DrvFn17,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,17; CALL FAR [driver entry]"
+9:35F1,proc,DrvFn19,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,19; CALL FAR [driver entry]"
+9:360D,proc,DrvFn20,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,20; CALL FAR [driver entry]"
+9:362A,proc,DrvFn02,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,2; CALL FAR [driver entry]"
+9:363A,proc,DrvFn03,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,3; CALL FAR [driver entry]"
+9:364A,proc,DrvFn04,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,4; CALL FAR [driver entry]"
+9:365E,proc,DrvFn05,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,5; CALL FAR [driver entry]"
+9:367B,proc,DrvFn06,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,6; CALL FAR [driver entry]"
+9:3695,proc,DrvFn21,MASI,; far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,21; CALL FAR [driver entry]"
+9:36A5,proc,DrvFn22,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,22; CALL FAR [driver entry]"
+9:36BD,proc,DrvFn23,MASI,(Len: Longint): Longint; far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,23; CALL FAR [driver entry]"
+9:36DF,proc,DrvFn24,MASI,"(Handle, Len: Longint); far",IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,24; CALL FAR [driver entry]"
+9:36FE,proc,DrvFn25,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,25; CALL FAR [driver entry]"
+9:3716,proc,DrvFn26,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,26; CALL FAR [driver entry]"
+9:3730,proc,DrvFn27,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,27; CALL FAR [driver entry]"
+9:374A,proc,DrvFn28,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,28; CALL FAR [driver entry]"
+9:375A,proc,P9_375A,MASI,,PROV,S20:doc 12 ; S10,,
+DS:78C2,var,V78C2,MASI,,PROV,S20:doc 12,,word; cleared by init; compared with 0/2 (driver state?) | PROV: MasiMode (S20:tools/prove_masi.py)
+DS:78C4,var,DosBlock,MASI,Pointer,IMPL,S20:tools/prove_masi.py,V78C4(PROV S20),"GlobalDosAlloc block for the driver config (selector in high word), freed in DoneDriver"
+DS:0AAE,tconst,C0AAE,MASI,,PROV,S20:doc 12,,array[0..8] of Boolean (all True); identical in PLAY2 | PROV: LoadFlags (S20:tools/prove_masi.py)
+DS:0AB8,tconst,PsmChunkIds,MASI,,IMPL,S01 ; S10 ; S20:doc 12,,13 x array[1..4] of Char after the 8-char signature: PSM FILE CMNT DSMP PBOD SDFT SONG TITL DATE DSAM OPLH NCHN PATT TITL | IMPL: PsmIds (S20:tools/prove_masi.py)
+1:3F30,func,GlobalAllocPtr,WinAPI,(Flags: Word; Bytes: Longint): Pointer; far,ORIG,S09:RTL/WINAPI.PAS:269,,
+1:3F4B,func,GlobalFreePtr,WinAPI,(P: Pointer): THandle; far,ORIG,S09:RTL/WINAPI.PAS,,
+KERNEL.15,import,GlobalAlloc,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.17,import,GlobalFree,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.18,import,GlobalLock,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.19,import,GlobalUnlock,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.21,import,GlobalHandle,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.91,import,InitTask,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.114,import,__AHIncr,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.132,import,GetWinFlags,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.171,import,AllocDStoCSAlias,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.174,import,__A000H,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.175,import,AllocSelector,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.176,import,FreeSelector,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.177,import,ChangeSelector,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.181,import,__B000H,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.182,import,__B800H,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+KERNEL.184,import,GlobalDosAlloc,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.185,import,GlobalDosFree,WinAPI,,ORIG,S09:RTL/WINAPI.PAS,,"WinAPI/WinProcs declaration; the NE records only the ordinal, so the declaring unit is not proven"
+KERNEL.193,import,__0040H,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+RTM.5,import,MEMallocateBlock,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+RTM.6,import,MEMfreeBlock,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+RTM.21,import,MEMqueryFreeMem,System,,ORIG,S09:RTL/SYSTEM.PAS,,declared in System (BP 7.01 RTL)
+LBM:0000:003D,proc,LoadLBM,ReadLBMTest,,ORIG,S05:TDInfo STATIC,,
+LBM:0000:0690,proc,Help,ReadLBMTest,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0240,var,lbmpal,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0540,var,LBMresult,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0542,var,BMHD,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0556,var,t,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0558,var,i,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:055A,var,fname,,,ORIG,S05:TDInfo STATIC,,
+LBM:0087:0000,proc,Palette,VGA29,,ORIG,S05:TDInfo STATIC,,
+LBM:0087:0030,proc,SetPage,VGA29,,ORIG,S05:TDInfo STATIC,,
+LBM:0087:004F,proc,FileExist,VGA29,,ORIG,S05:TDInfo STATIC,,
+LBM:0087:00D6,proc,SetUpMode,VGA29,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0002,var,crtc,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0004,var,ytab,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:065A,var,pal,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:1B5A,var,vgacad,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:1B5C,var,screen,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:1B74,var,segscr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:1B82,var,p,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:2804,var,LoadResult,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:2806,var,SaveResult,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:2808,var,page,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:280A,var,cursorX,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:280C,var,cursorY,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:280E,var,mac,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:2810,var,sseg,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:2812,var,w,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:3A12,var,s,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4C12,var,cpal,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F12,var,MEMALLOC,,,ORIG,S05:TDInfo STATIC,,
+-,const,On,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F7,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F4,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F5,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F9,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,version,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Off,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Up,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F8,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F10,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,PgDn,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Home,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Left,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Ins,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F2,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F3,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F1,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Del,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,F6,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Eind,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Down,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Right,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,PgUp,,,ORIG,S05:TDInfo CONSTANT,,constant
+LBM:0206:4F16,var,c,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F18,var,at,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F1A,var,zap,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F1C,var,t1,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F1E,var,t2,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F20,var,sgm,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F22,var,oft,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F24,var,x,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F26,var,y,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F28,var,z,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F2A,var,t,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F2C,var,i,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F2E,var,os,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F30,var,bs,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F32,var,cp,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F34,var,nscreen,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F35,var,dfactor,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F36,var,g,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F38,var,ll,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F3C,var,pp,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F40,var,rl,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F46,var,ch,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4F48,var,fontfile,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:4FC8,var,imagefile,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5048,var,palettefile,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50C8,var,vgadump,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50D0,var,regs,,,ORIG,S05:TDInfo STATIC,,
+-,var,point,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,n,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,FileExist,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,name,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,f,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,ft,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,ps,,,ORIG,S05:TDInfo AUTO,,local variable
+-,var,ww,,,ORIG,S05:TDInfo AUTO,,local variable
+-,const,AnyFile,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FZero,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FCarry,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,fmClosed,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,ReadOnly,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,SysFile,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FParity,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,fmInOut,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,fmInput,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,VolumeID,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Hidden,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Directory,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FOverflow,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FSign,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,FAuxiliary,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Archive,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,fmOutput,,,ORIG,S05:TDInfo CONSTANT,,constant
+LBM:00A4:0177,proc,TextMode,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:018C,proc,Window,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:01CC,proc,ClrScr,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:01E6,proc,ClrEol,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:01FA,proc,InsLine,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:01FF,proc,DelLine,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:021F,proc,GotoXY,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:024B,proc,WhereX,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:0257,proc,WhereY,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:0263,proc,TextColor,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:027D,proc,TextBackground,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:0295,proc,LowVideo,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:029B,proc,HighVideo,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:02A1,proc,NormVideo,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:02A8,proc,Delay,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:02D4,proc,Sound,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:0301,proc,NoSound,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:0308,proc,KeyPressed,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:031A,proc,ReadKey,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:00A4:033C,proc,AssignCrt,Crt,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50E4,var,CheckBreak,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50E5,var,CheckEOF,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50E6,var,DirectVideo,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50E7,var,CheckSnow,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50E8,var,LastMode,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50EA,var,TextAttr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50EC,var,WindMin,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50EE,var,WindMax,,,ORIG,S05:TDInfo STATIC,,
+-,const,Yellow,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightBlue,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,C40,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,C80,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Brown,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Black,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Red,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Blink,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Cyan,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightGreen,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,CO40,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightMagenta,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Mono,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,DarkGray,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Magenta,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,CO80,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Green,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Font8x8,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightCyan,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,BW40,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightRed,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,LightGray,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,White,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,BW80,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,Blue,,,ORIG,S05:TDInfo CONSTANT,,constant
+LBM:0106:02E7,proc,MEMAVAIL,System,,ORIG,S05:TDInfo STATIC,,
+LBM:0106:0303,proc,MAXAVAIL,System,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01F0,var,OvrCodeList,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01F2,var,OvrHeapSize,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01F4,var,OvrDebugPtr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01F8,var,OvrHeapOrg,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01FA,var,OvrHeapPtr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01FC,var,OvrHeapEnd,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:01FE,var,OvrLoadList,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0200,var,OvrDosHandle,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0202,var,OvrEmsHandle,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0204,var,HeapOrg,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0208,var,HeapPtr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:020C,var,HeapEnd,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0210,var,FreeList,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0214,var,FreeZero,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0218,var,HeapError,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:021C,var,ExitProc,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0220,var,ExitCode,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0222,var,ErrorAddr,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0226,var,PrefixSeg,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0228,var,StackLimit,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:022A,var,InOutRes,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:022C,var,RandSeed,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0230,var,SelectorInc,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0232,var,Seg0040,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0234,var,SegA000,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0236,var,SegB000,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:0238,var,SegB800,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:023A,var,Test8086,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:023B,var,Test8087,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:023C,var,FileMode,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:50F8,var,Input,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:51F8,var,Output,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:52F8,var,SaveInt00,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:52FC,var,SaveInt02,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5300,var,SaveInt1B,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5304,var,SaveInt21,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5308,var,SaveInt23,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:530C,var,SaveInt24,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5310,var,SaveInt34,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5314,var,SaveInt35,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5318,var,SaveInt36,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:531C,var,SaveInt37,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5320,var,SaveInt38,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5324,var,SaveInt39,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5328,var,SaveInt3A,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:532C,var,SaveInt3B,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5330,var,SaveInt3C,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5334,var,SaveInt3D,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5338,var,SaveInt3E,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:533C,var,SaveInt3F,,,ORIG,S05:TDInfo STATIC,,
+LBM:0206:5340,var,SaveInt75,,,ORIG,S05:TDInfo STATIC,,
+-,const,MaxInt,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,False,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,MaxLongint,,,ORIG,S05:TDInfo CONSTANT,,constant
+-,const,True,,,ORIG,S05:TDInfo CONSTANT,,constant
+10:0002,data,Int21Vector,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0000; CS-based variables for Ctrl-Break handling
+10:0006,data,CtrlBreakFlag,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0004
+10:0007,proc,InitTurbo,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0005; Initialize runtime library. First instruction in any program is a call to this routine.; 1 far refs from game code
+10:0117,label,SetRealInt,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0115; Set real mode interrupt In BL = Interrupt number SI = Handler offset
+10:012B,label,ExitTurbo,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0129; Runtime library exit procedure. This is the last exit procedure to get executed when an application terminates.
+10:016D,label,Int00Handler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +016B; Divide by zero exception handler
+10:0173,label,Int0CHandler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0171; Stack fault exception handler
+10:0179,label,Int0DHandler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0177; General protection fault handler
+10:017D,label,Exception,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +017B; Common exception handler. Saves off the error code and error address and modifies the exception handler stack frame to return to the ExceptHalt routine.
+10:01AD,proc,ExceptHalt,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +01AB; Here on return from exception handler. Restores the error code and error address and terminates the application.
+10:01C0,label,Int21Handler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,"DAPP.ASM +01BE; INT 21H handler. DPMI does not allow a Ctrl-Break handler to terminate an application, so the Ctrl-Break handler sets a flag which is then checked in this INT 21H hook."
+10:01E6,label,Int23Handler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,"DAPP.ASM +01E4; Ctrl-Break interrupt handler. Control arrives here through a real mode call-back when DOS detects a Ctrl-C or Ctrl-Break. Since a Ctrl-Break handler is not allowed to terminate an application under DPMI, the handler sets a flag which is then checked by the INT 21H hook."
+10:01F6,label,Int24Handler,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +01F4; Critical error interrupt handler. Control arrives here when DOS encounters a critical error. The handler converts the critical error code to a Turbo Pascal I/O error code.
+10:024A,label,RealModeIRET,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0248; Simulate an IRET in a real mode call-back
+10:0260,label,SaveIntTab,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,"DAPP.ASM +025E; Saved interrupt and exception numbers. The first byte of each entry is the low byte of the 02xxH DPMI function code to use when modifying the vector. 0 means real mode interrupt, 2 means protected mode exception, and 4 means protected mode interrupt."
+10:028A,data,ZeroString,System,,ORIG,S09:RTL/DAPP.ASM ; S20:tools/rtlobj.py exact object placement,,DAPP.ASM +0288; Empty string
+10:028B,proc,HaltError,System,,ORIG,S09:RTL/DEND.ASM ; S20:tools/rtlobj.py exact object placement,,DEND.ASM +0000; RunError standard procedure
+10:028F,proc,HaltTurbo,System,,ORIG,S09:RTL/DEND.ASM ; S20:tools/rtlobj.py exact object placement,,DEND.ASM +0004; Halt standard procedure; 10 far refs from game code
+10:0293,proc,Terminate,System,,ORIG,S09:RTL/DEND.ASM ; S20:tools/rtlobj.py exact object placement,,DEND.ASM +0008; Terminate program In AX = Exit code BX:CX = Error address (or NIL)
+10:035C,proc,NewPtr,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +0000; New and GetMem standard procedures; 5 far refs from game code
+10:0376,proc,DisposePtr,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +001A; Dispose and FreeMem standard procedures
+10:0390,label,MemError,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +0034; Mark and Release standard procedures
+10:0390,proc,MarkPtr,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,ReleasePtr(ORIG S09),WMEM.ASM +0034
+10:0396,proc,GetFreMem,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +003A; MemAvail standard function
+10:03C4,proc,GetFreMax,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +0068; MaxAvail standard function; 3 far refs from game code
+10:03F9,proc,NewMemory,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +009D; Allocate memory In AX = Size in bytes Out DX:AX = Block pointer CF = 1 if error
+10:0451,label,NewGlobal,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +00F5; Allocate global block In AX = Block size Out DX:AX = Block pointer CF = 1 if error
+10:046C,label,NewHeapMem,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +0110; Allocate heap block In AX = Block size Out DX:AX = Block pointer CF = 1 if error
+10:049A,label,NewSegment,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +013E; Allocate heap segment Out ES = Heap segment CF = 1 if error
+10:04D6,label,NewBlock,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +017A; Allocate block from heap segment In AX = Block size ES = Heap segment Out BX = Block offset CF = 1 if error
+10:0507,proc,DisMemory,System,,ORIG,S09:RTL/WMEM.ASM ; S20:tools/rtlobj.py exact object placement,,WMEM.ASM +01AB; Dispose memory In AX = Block size BX:CX = Block pointer Out CF = 1 if error
+10:05A8,proc,GetIORes,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,ERRC.ASM +0000; IOResult standard function. May modify only AX.; 28 far refs from game code
+10:05AF,proc,InOutCheck,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,ERRC.ASM +0007; Check I/O result. Called after any I/O standard routine in the {$I+} state. May modify no registers.; 54 far refs from game code
+10:05BD,proc,RangeCheck,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,"ERRC.ASM +0015; Check range of integer value. Called to validate integer values in the {$R+} state. DX:AX contains value, and DI contains pointer to range data in callers code segment. May modify SI, DI, and ES."
+10:05DF,proc,RangeError,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,ERRC.ASM +0037; Range check error
+10:05E5,proc,Overflow,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,ERRC.ASM +003D; Overflow error
+10:05EB,proc,StackCheck,System,,ORIG,S09:RTL/ERRC.ASM ; S20:tools/rtlobj.py exact object placement,,ERRC.ASM +0043; Check for stack overflow. Called on entry to any procedure or function compiled in the {$S+} state. AX contains number of bytes to allocate. May modify only AX.
+10:060F,proc,AssignTextC,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0000; Assign standard procedure (PChar)
+10:0610,proc,AssignText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0001; Assign standard procedure (String)
+10:0663,proc,BufferText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0054; SetTextBuf standard procedure
+10:068E,proc,ResetText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +007F; Reset standard procedure
+10:0693,proc,RewriteText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0084; Rewrite standard procedure
+10:0698,proc,AppendText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0089; Append standard procedure
+10:069B,label,OpenText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +008C; Open textfile
+10:06E4,proc,FlushText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +00D5; Flush standard procedure
+10:06E8,proc,CloseText,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +00D9; Close standard procedure
+10:06EA,label,FlushClose,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +00DB; Flush or Close textfile
+10:0724,label,DoFunction,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0115; Do textfile function call
+10:0735,proc,FileRead,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0126; Standard textfile read procedure
+10:0765,proc,FileWrite,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +0156; Standard textfile disk write procedure
+10:078A,proc,FileWrDev,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +017B; Standard textfile device write procedure
+10:07AA,proc,FileClose,System,,ORIG,S09:RTL/TCTL.ASM ; S20:tools/rtlobj.py exact object placement,,TCTL.ASM +019B; Standard textfile close procedure
+10:07C3,proc,ReadText,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +0000; Read from textfile In AX = Callback procedure pointer CX = Callback CX DX:DI = Callback ES:DI ES:BX = File pointer Out ZF = 1 if no error
+10:0821,proc,WriteBlanks,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +005E; Write blanks to textfile In DX = Count ES:BX = File pointer Out ZF = 1 if no error
+10:0870,proc,WriteBuffer,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +00AD; Write buffer to textfile In AX = Count DX:SI = Buffer pointer ES:BX = File pointer Out ZF = 1 if no error
+10:08C7,proc,ReadLine,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +0104; ReadLn standard procedure
+10:0907,proc,WriteLine,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +0144; WriteLn standard procedure; 43 far refs from game code
+10:0928,proc,ReadEnd,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,WriteEnd(ORIG S09),TGPC.ASM +0165; End of Read or Write; 4 far refs from game code
+10:0943,proc,InOutProc,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +0180; Call textfile InOutProc In ES:BX = File pointer
+10:0951,label,FlushProc,System,,ORIG,S09:RTL/TGPC.ASM ; S20:tools/rtlobj.py exact object placement,,TGPC.ASM +018E; Call textfile FlushProc In ES:BX = File pointer
+10:095F,proc,ReadChar,System,,ORIG,S09:RTL/TCHR.ASM ; S20:tools/rtlobj.py exact object placement,,TCHR.ASM +0000; Read standard procedure (Char)
+10:09A5,proc,WriteChar,System,,ORIG,S09:RTL/TCHR.ASM ; S20:tools/rtlobj.py exact object placement,,TCHR.ASM +0046; Write standard procedure (Char); 3 far refs from game code
+10:09F0,proc,ReadStr,System,,ORIG,S09:RTL/TSTR.ASM ; S20:tools/rtlobj.py exact object placement,,TSTR.ASM +0000
+10:0A2B,proc,WriteStr,System,,ORIG,S09:RTL/TSTR.ASM ; S20:tools/rtlobj.py exact object placement,,TSTR.ASM +003B; Write standard procedure (String); 35 far refs from game code
+10:0A57,proc,ReadInt,System,,ORIG,S09:RTL/TINT.ASM ; S20:tools/rtlobj.py exact object placement,,TINT.ASM +0000; Read standard procedure (Integer)
+10:0AB3,proc,WriteInt,System,,ORIG,S09:RTL/TINT.ASM ; S20:tools/rtlobj.py exact object placement,,TINT.ASM +005C; Write standard procedure (Integer); 2 far refs from game code
+10:0AE7,proc,AssignFileC,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +0000; Assign standard procedure (PChar)
+10:0AE8,proc,AssignFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +0001; Assign standard procedure (String); 17 far refs from game code
+10:0B23,proc,ResetFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +003C; Reset standard procedure; 12 far refs from game code
+10:0B2C,proc,RewriteFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +0045; Rewrite standard procedure; 5 far refs from game code
+10:0B32,label,OpenFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +004B; Open file
+10:0B88,proc,TruncFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00A1; Truncate standard procedure
+10:0BA4,proc,CloseFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00BD; Close standard procedure; 37 far refs from game code
+10:0BC9,label,OpenCheck,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00E2; Check that file is open
+10:0BD8,proc,ReadFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00F1; Read standard procedure
+10:0BDF,proc,WriteFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00F8; Write standard procedure
+10:0BE4,label,InOutFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +00FD; Typed file I/O
+10:0C0E,proc,ReadBlock,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +0127; BlockRead standard procedure; 51 far refs from game code
+10:0C15,proc,WriteBlock,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +012E; BlockWrite standard procedure; 41 far refs from game code
+10:0C1A,label,InOutBlock,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +0133; Untyped file I/O
+10:0C76,proc,SeekFile,System,,ORIG,S09:RTL/FCTL.ASM ; S20:tools/rtlobj.py exact object placement,,FCTL.ASM +018F; Seek standard procedure; 10 far refs from game code
+10:0CA6,proc,GetParStr,System,,ORIG,S09:RTL/PARS.ASM ; S20:tools/rtlobj.py exact object placement,,PARS.ASM +0000; ParamStr standard function; 7 far refs from game code
+10:0CF5,proc,GetParCnt,System,,ORIG,S09:RTL/PARS.ASM ; S20:tools/rtlobj.py exact object placement,,PARS.ASM +004F; ParamCount standard function; 4 far refs from game code
+10:0CFC,label,ParStrCnt,System,,ORIG,S09:RTL/PARS.ASM ; S20:tools/rtlobj.py exact object placement,,PARS.ASM +0056; Return parameter string and count In DX = Parameter string number Out AX = Parameter string length BX = Parameter string count ES:SI = Parameter string pointer
+10:0D2E,proc,BlockMove,System,,ORIG,S09:RTL/VARH.ASM ; S20:tools/rtlobj.py exact object placement,,VARH.ASM +0000; Move standard procedure; 21 far refs from game code
+10:0D46,proc,LongMul,System,,ORIG,S09:RTL/LONG.ASM ; S20:tools/rtlobj.py exact object placement,,LONG.ASM +0000; Longint multiply In DX:AX = 1st operand BX:CX = 2nd operand Out DX:AX = Result; 27 far refs from game code
+10:0D83,proc,LongDiv,System,,ORIG,S09:RTL/LONG.ASM ; S20:tools/rtlobj.py exact object placement,,LONG.ASM +003D; Longint division In DX:AX = 1st operand BX:CX = 2nd operand Out DX:AX = Result BX:CX = Remainder; 17 far refs from game code
+10:0E29,proc,LongShr,System,,ORIG,S09:RTL/LONG.ASM ; S20:tools/rtlobj.py exact object placement,,LONG.ASM +00E3; Longint shift right In DX:AX = Value CX = Shift count Out DX:AX = Result; 29 far refs from game code
+10:0E4C,proc,LongShl,System,,ORIG,S09:RTL/LONG.ASM ; S20:tools/rtlobj.py exact object placement,,LONG.ASM +0106; Longint shift left In DX:AX = Value CX = Shift count Out DX:AX = Result; 9 far refs from game code
+10:0E6F,proc,SLoad,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +0000; Load string In [SP+4] = Destination pointer [SP] = Source pointer Out SP = SP+4; 94 far refs from game code
+10:0E89,proc,SStore,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +001A; Store string In [SP+6] = Source pointer [SP+2] = Destination pointer [SP] = Maximum length Out SP = SP+10; 224 far refs from game code
+10:0EAD,proc,SCopy,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +003E; Copy standard function In [SP+8] = Destination pointer [SP+4] = Source pointer [SP+2] = Index [SP] = Length Out SP = SP+8; 11 far refs from game code
+10:0EEE,proc,SConcat,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +007F; Concat standard function In [SP+4] = Destination pointer [SP] = Source pointer Out SP = SP+4; 127 far refs from game code
+10:0F1A,proc,SPos,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +00AB; Pos standard function In [SP+4] = Source pointer [SP] = Destination pointer Out AX = Position SP = SP+8; 4 far refs from game code
+10:0F60,proc,SCompare,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +00F1; String compare In [SP+4] = Source pointer [SP] = Destination pointer Out ZF = 1 if Source = Dest CF = 1 if Source < Dest SP = SP+8; 64 far refs from game code
+10:0F8B,proc,SChar,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +011C; Convert character to string In [SP+2] = Destination pointer [SP] = Character Out SP = SP+2; 27 far refs from game code
+10:0F9D,proc,SPacked,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,STRH.ASM +012E; Convert packed string to string In [SP+6] = Destination pointer [SP+2] = Source pointer [SP] = Length Out SP = SP+6; 28 far refs from game code
+10:0FB8,proc,SInsert,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,"STRH.ASM +0149; Insert standard procedure Insert(S,D,I) = Copy(D,1,I-1) + S + Copy(D,I,255)"
+10:1017,proc,SDelete,System,,ORIG,S09:RTL/STRH.ASM ; S20:tools/rtlobj.py exact object placement,,"STRH.ASM +01A8; Delete standard procedure Delete(S,I,N) = Copy(S,1,I-1) + Copy(S,I+N,255); 7 far refs from game code"
+10:1086,proc,FileOpen,System,,ORIG,S09:RTL/TFIO.ASM ; S20:tools/rtlobj.py exact object placement,,TFIO.ASM +0000; Standard textfile open procedure
+10:1113,label,FileAppend,System,,ORIG,S09:RTL/TFIO.ASM ; S20:tools/rtlobj.py exact object placement,,TFIO.ASM +008D; Prepare textfile for appending
+10:116D,proc,RealSub,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,"FP48.ASM +0000; Real subtraction In R1 = 1st operand R2 = 2nd operand Out R1 = Result CF = 1 if overflow Uses CX,SI,DI"
+10:1171,proc,RealAdd,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,"FP48.ASM +0004; Real addition In R1 = 1st operand R2 = 2nd operand Out R1 = Result CF = 1 if overflow Uses CX,SI,DI"
+10:1231,label,ExitZero1,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,FP48.ASM +00C4; Return zero
+10:1234,proc,RealMul,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,"FP48.ASM +00C7; Real multiplication In R1 = 1st operand R2 = 2nd operand Out R1 = Result CF = 1 if overflow Uses CX,SI,DI"
+10:1315,label,ExitMulDiv,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,FP48.ASM +01A8; Common exit from multiply and divide
+10:1330,label,ExitZero,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,FP48.ASM +01C3; Return zero
+10:1337,proc,RealDiv,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,"FP48.ASM +01CA; Real division In R1 = 1st operand R2 = 2nd operand Out R1 = Result CF = 1 if overflow Uses CX,SI,DI"
+10:13AE,proc,RealCmp,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,FP48.ASM +0241; Real compare In R1 = 1st operand R2 = 2nd operand Out ZF = Set if R1=R2 CF = Set if R1<R2 Uses None
+10:13D8,proc,RealFloat,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,FP48.ASM +026B; Convert integer to real In DX:AX = Integer value Out R1 = Real value Uses CX
+10:1414,proc,RealTrunc,System,,ORIG,S09:RTL/FP48.ASM ; S20:tools/rtlobj.py exact object placement,,"FP48.ASM +02A7; Convert real to integer In R1 = real value CH = Non-zero for round Out DX:AX = Integer value CF = 1 if overflow Uses BX,CX"
+10:1482,proc,RAdd,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0000; Add; 6 far refs from game code
+10:1488,proc,RSub,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0006; Subtract; 1 far refs from game code
+10:148E,proc,RSqr,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +000C; Square
+10:1494,proc,RMul,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0012; Multiply; 4 far refs from game code
+10:149A,proc,RDiv,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0018; Divide; 4 far refs from game code
+10:14A4,proc,RCmp,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0022; Compare
+10:14A8,proc,RFloat,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0026; Float; 7 far refs from game code
+10:14AC,proc,RTrunc,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +002A; Trunc function
+10:14B4,proc,RRound,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0032; Round function; 4 far refs from game code
+10:14BC,label,RRangeError,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +003A; Trunc or Round range error
+10:14C2,label,ROverflow,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0040; Overflow error
+10:14C8,label,RDivZero,System,,ORIG,S09:RTL/F48H.ASM ; S20:tools/rtlobj.py exact object placement,,F48H.ASM +0046; Divide by zero error
+10:14CE,label,RealAddP,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0000; Save R2 and add
+10:14D8,label,RealSubP,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +000A; Save R2 and subtract
+10:14E2,label,RealMulP,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0014; Save R2 and multiply
+10:14EC,label,RealDivP,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +001E; Save R2 and divide
+10:14F6,proc,RInt,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0028; Int standard function
+10:1547,proc,RFrac,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0079; Frac standard function
+10:155B,proc,RSqrt,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +008D; Sqrt standard function
+10:15BA,proc,RCos,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +00EC; Cos standard function; 2 far refs from game code
+10:15CD,proc,RSin,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +00FF; Sin standard function; 2 far refs from game code
+10:162E,label,SinConst,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0160; Sin series constants
+10:1658,proc,RLn,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +018A; Ln standard function
+10:16DD,label,LnConst,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +020F; Ln series constants
+10:1701,proc,RExp,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0233; Exp standard function
+10:1774,label,ExpConst,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +02A6; Exp series constants
+10:17A4,proc,RArcTan,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +02D6; ArcTan standard function
+10:1885,label,ArcTanScale,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +03B7; ArcTan scaling constants
+10:18B5,label,ArcTanConst,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +03E7; ArcTan series constants
+10:18D3,label,ArcTan,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0405; Compute fractional ArcTan
+10:18D9,label,CalcSer2,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +040B; Evaluate 2nd power series
+10:18F2,label,CalcSer1,System,,ORIG,S09:RTL/F48F.ASM ; S20:tools/rtlobj.py exact object placement,,F48F.ASM +0424; Evaluate 1st power series In CX = Number of constants CS:DI = Pointer to first constant Out R1 = (((C1*R1+C2)*R1+C3)*R1...+Cn)*R1+1
+10:1941,proc,RandInt,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +0000; Random standard function (Integer); 103 far refs from game code
+10:195E,proc,RandReal,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +001D; Random standard function (Real)
+10:197B,proc,RandFloat,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +003A; Random standard function (8087)
+10:1998,data,ConstDelta,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +0057; Scaling constants
+10:199C,data,ConstScale,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +005B
+10:199E,label,NextRand,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +005D; Compute next random number New := 8088405H * Old + 1 Out DX:AX = Next random number
+10:19D4,data,Factor,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +0093; Multiplication factor
+10:19D6,proc,InitRand,System,,ORIG,S09:RTL/RAND.ASM ; S20:tools/rtlobj.py exact object placement,,RAND.ASM +0095; Randomize standard procedure; 1 far refs from game code
+10:19E3,proc,Int2Str,System,,ORIG,S09:RTL/DINT.ASM ; S20:tools/rtlobj.py exact object placement,,DINT.ASM +0000; Convert integer to string In DX:AX = Value ES:DI = String end pointer Out CX = String length ES:DI = String pointer
+10:1A1F,proc,Str2Int,System,,ORIG,S09:RTL/DINT.ASM ; S20:tools/rtlobj.py exact object placement,,DINT.ASM +003C; Convert string to integer In CX = String length ES:DI = String pointer Out DX:AX = Value CX = Remaining characters ES:DI = Pointer past string CF = 1 if error
+10:1AC6,proc,StrInt,System,,ORIG,S09:RTL/SINT.ASM ; S20:tools/rtlobj.py exact object placement,,SINT.ASM +0000; Str standard procedure (Integer); 45 far refs from game code
+10:1B11,proc,ValInt,System,,ORIG,S09:RTL/SINT.ASM ; S20:tools/rtlobj.py exact object placement,,SINT.ASM +004B; Val standard procedure (Integer); 4 far refs from game code
+10:1B42,proc,GetFPos,System,,ORIG,S09:RTL/FFUN.ASM ; S20:tools/rtlobj.py exact object placement,,FFUN.ASM +0000; FilePos standard function; 23 far refs from game code
+10:1B59,proc,GetFSize,System,,ORIG,S09:RTL/FFUN.ASM ; S20:tools/rtlobj.py exact object placement,,FFUN.ASM +0017; FileSize standard function; 6 far refs from game code
+10:1B74,proc,GetFEof,System,,ORIG,S09:RTL/FFUN.ASM ; S20:tools/rtlobj.py exact object placement,,FFUN.ASM +0032; Eof standard function; 1 far refs from game code
+10:1B89,label,FileData,System,,ORIG,S09:RTL/FFUN.ASM ; S20:tools/rtlobj.py exact object placement,,FFUN.ASM +0047; Get file data Out ES:DI = File record pointer DX:AX = File position BX:CX = File size CF = 1 if not open
+10:1BCE,proc,MoveMem,System,,ORIG,S09:RTL/MEMH.ASM ; S20:tools/rtlobj.py exact object placement,,MEMH.ASM +0000; Move standard procedure; 34 far refs from game code
+10:1BF2,proc,FillMem,System,,ORIG,S09:RTL/MEMH.ASM ; S20:tools/rtlobj.py exact object placement,,MEMH.ASM +0024; Fill standard procedure; 31 far refs from game code
+10:1C06,proc,UpperCase,System,,ORIG,S09:RTL/CHAR.ASM ; S20:tools/rtlobj.py exact object placement,,CHAR.ASM +0000; UpCase standard function; 7 far refs from game code
+9:379C,proc,Initialize,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0000; One-time initialization
+9:3810,label,CrtInit,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0074; Initialize CRT In AL = Requested mode AH = Requested font
+9:385D,label,CrtSetup,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +00C1; Setup CRT variables according to selected mode
+9:38A5,label,CtrlBreak,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0109; Ctrl-Break interrupt handler
+9:38C9,label,BreakCheck,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +012D; Check for Ctrl-Break
+9:38F2,proc,TextMode,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0156; Set CRT text mode
+9:3907,proc,Window,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +016B; Define output window
+9:3947,proc,ClrScr,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01AB; Clear screen
+9:3961,proc,ClrEol,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01C5; Clear to end-of-line
+9:3975,proc,InsLine,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01D9; Insert line
+9:397A,proc,DelLine,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01DE; Delete line
+9:397D,label,InsDelLine,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01E1
+9:399A,proc,GotoXY,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +01FE; Position cursor; 3 far refs from game code
+9:39C6,proc,WhereX,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +022A; Return cursor X coordinate
+9:39D2,proc,WhereY,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0236; Return cursor Y coordinate; 1 far refs from game code
+9:39DE,proc,TextColor,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0242; Set text color (color modes)
+9:39F8,proc,TextBackground,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +025C; Set text background (color modes)
+9:3A10,proc,LowVideo,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0274; Select low intensity
+9:3A16,proc,HighVideo,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +027A; Select high intensity
+9:3A1C,proc,NormVideo,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0280; Select normal intensity
+9:3A23,proc,Delay,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0287; Delay specified number of milliseconds
+9:3A41,label,DelayLoop,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +02A5; Delay one timer tick or by CX iterations
+9:3A4F,proc,Sound,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +02B3; Start sound generator; 7 far refs from game code
+9:3A7C,proc,NoSound,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +02E0; Turn off sound generator; 16 far refs from game code
+9:3A83,proc,KeyPressed,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +02E7; Return true if key is available; 3 far refs from game code
+9:3A95,proc,ReadKey,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +02F9; Read character from keyboard Out AL = Character; 8 far refs from game code
+9:3AB7,proc,AssignCrt,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +031B; Assign CRT to textfile
+9:3AE2,label,CrtOpen,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0346; CRT file open procedure
+9:3B1A,label,CrtRead,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +037E; CRT file read procedure
+9:3BC7,label,CrtWrite,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +042B; CRT file write procedure
+9:3BF8,label,CrtReturn,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +045C; CRT file no-op procedure
+9:3BFD,label,WriteCrLf,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0461; Write CR/LF on CRT Uses AX
+9:3C04,label,WriteChar,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +0468; Write character on CRT In AL = Character Uses AX
+9:3C5D,label,LineFeed,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,"CRT.ASM +04C1; Do line-feed operation In DX = Cursor position Uses AX,BX"
+9:3C7E,label,GetCursor,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,"CRT.ASM +04E2; Get cursor position Out DX = Cursor position Uses AX,BX,CX,DX,ES"
+9:3C85,label,SetCursor,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,"CRT.ASM +04E9; Set cursor position In DX = Cursor position Uses AX,BX,CX,DX,ES"
+9:3C8C,label,WriteString,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,"CRT.ASM +04F0; Write character string directly to CRT In CX = Character count DX = Position ES:DI = String pointer Uses AX,BX,CX,DX,SI,DI,ES"
+9:3D27,label,DirectWrite,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,"CRT.ASM +058B; Do pending direct write string In BX = Cursor position ES:SI = String start address ES:DI = String end address Uses AX,BX,SI"
+9:3D8F,label,Video,Crt,,ORIG,S09:RTL/CRT.ASM ; S20:tools/rtlobj.py exact object placement,,CRT.ASM +05F3; Save registers and call BIOS video routine
+9:375F,proc,Break,Crt,procedure Break;,ORIG,S09:RTL/CRT.PAS ; S20:disassembly (calls HaltTurbo with 255),,CRT.PAS implementation: Halt(255); installed as Ctrl-Break handler by the object code
+9:376C,label,CrtUnitInit,Crt,,IMPL,S09:RTL/CRT.PAS ; S20:disassembly,,initialization section of unit Crt (unnamed in source): Initialize; AssignCrt(Input); Reset(Input); AssignCrt(Output); Rewrite(Output); unit init #1 in program startup 1:0002
+9:375F-3D99,unit,Crt,,,ORIG,S09:RTL/CRT.PAS ; S20:tools/rtlobj.py,,"stock BP 7.01 Crt: Pascal part 375F-379B, CRT.OBP 379C-3D99 (byte-exact except fixups)"
+10:0000-1C18,unit,System,,,ORIG,S09:RTL/SYSTEM.PAS ; S20:tools/rtlobj.py,,stock BP 7.01 System (DPMI): 24 objects in {$L} order fill the segment from 0002; no Pascal code linked
+DS:F484,var,Input,System,Input: Text,ORIG,S09:RTL/SYSTEM.PAS ; S20:Crt init 9:3772,,256-byte TextRec
+DS:F584,var,Output,System,Output: Text,ORIG,S09:RTL/SYSTEM.PAS ; S20:Crt init 9:3786,,256-byte TextRec
+9:3259,data,DrvEntry,MASI,dd far pointer,IMPL,S20:tools/prove_masiasm.py ; S20:doc 12,,driver request entry: CALL FAR [DrvEntry] with the function number in BX (fn 0 from P9_32BD; fns 1-28 from the stubs); set from header word es:[28h] of the driver segment in P9_32BD
+9:325D,data,DrvEntry2,MASI,dd far pointer,IMPL,S20:tools/prove_masiasm.py,,second driver entry (BX = 0 in P9_32BD; 1 and 4 in P9_33FC); offset from es:[28h] of the second segment argument of P9_32BD
+9:3273,data,CodeAlias,MASI,dw selector,IMPL,S20:tools/prove_masiasm.py ; S20:doc 12,,code-segment alias selector set by P9_3275; loaded as MOV AX
+9:33C4,data,ListHead,MASI,dd far pointer,PROV,S20:tools/prove_masiasm.py,,object-local dword between P9_33A7 and P9_33C8: P9_33C8 saves its start node here and falls back to it when the list ends
+6:2766,proc,Palette,,(var P: PaletteType); far,XBIN,S05:LBM 0087:0000 ; S20:docs/notes/vga_names.md,,"Same routine as LBM VGA29.Palette (ratio 0.61, 15/26 insns; prologue, wait-for-retrace loop 'in al,dx; test al,8; je', 'mov dl,0C8h; xor al,al; out dx,al', 'inc dl', 'pop ds; leave; retf 4' identical); Jazz differences: port 3DAh literal instead of [crtc]+6, 768-byte lodsb/out loop instead of 256x3 unrolled, extra copy of 0x180 words into shadow palette at [DS:62F8]; parameter name not attested, signature from retf 4 + 768-byte read; unit not set (Jazz unit is a different, larger VGA/Mode-X unit)"
+6:2794,proc,SetPage,,(N: Byte); far,XBIN,S05:LBM 0087:0030 ; S20:docs/notes/vga_names.md,,"Same routine as LBM VGA29.SetPage (ratio 0.80): identical 'mov al,[bp+6]; xor ah,ah; mov di,ax; shl di,1; mov ax,[di+table]; mov [sseg],ax' core, 'leave; retf 2'; Jazz adds nothing but stores the page number as Byte (LBM: Word) after the table lookup; parameter name not attested"
+DS:5AF6,var,page,,Byte,XBIN,S05:LBM 0206:2808 ; S20:docs/notes/vga_names.md,,"written only by SetPage 6:27AA (LBM page is a Word at 0206:2808, Jazz stores AL as Byte); current page number"
+DS:5AF4,var,sseg,,Word,XBIN,S05:LBM 0206:2810 ; S20:docs/notes/vga_names.md,,written by SetPage 6:27A4 from segscr[page] (LBM sseg 0206:2810 identically) and also assigned directly at 3:0519 (from DS:78D4); loaded into ES as the destination segment by seg1/seg3 drawing code (e.g. 3:0539)
+DS:5ACA,var,segscr,,array of Word,XBIN,S05:LBM 0206:1B74 ; S20:docs/notes/vga_names.md,,"per-page segment/selector table indexed Word-wise by SetPage; filled by the screen allocation loop 1:2E1B 'les di,[i*4+screen]; mov ax,es; mov [i*2+segscr],ax' exactly as LBM SetUpMode 0000:0165-0171; index range not proved (Jazz loop runs 1..17, LBM 1..nscreen<=6)"
+DS:5A78,var,screen,,array of Pointer,XBIN,S05:LBM 0206:1B5C ; S20:docs/notes/vga_names.md,,"pointer table base: element i at DS:5A78+4*i (loop 1:2D70-2E3F stores AX:DX there for i=1..17); LBM symbol 0206:1B5C is element 1 (code base 1B58), so the Jazz symbol address is DS:5A7C if declared from 1; loc here is the array base"
+6:3C84,proc,P6_3C84,,(const Name: string): Boolean; far,PROV,S05:LBM 0087:004F ; S20:docs/notes/vga_names.md,FileExist(PROV S05),"Probable counterpart of LBM VGA29.FileExist (ratio 0.43): both Assign + Reset(f,1) + IOResult + Close on a local 128-byte file record and return a Boolean in AL with retf 4; shape differs (Jazz passes the string by reference and sets FileMode 0 [DS:1652] and tests Name<>'' , LBM copies the string to the stack, stores IOResult in LoadResult and closes only on success), so not proved identical; name FileExist plausible"
+1:2D70,label,SetUpModeScreens,,,PROV,S05:LBM 0087:00D6 ; S20:docs/notes/vga_names.md,SetUpMode(PROV S05),"screen allocation loop inside the large startup routine 1:2500 corresponds to the tail of LBM VGA29.SetUpMode (0087:0144-0175: for t:=1 to nscreen do screen[t]:=alloc; segscr[t]:=Seg(screen[t]^)); the 11-insn store/les/mov ax,es/shl di,1/store body is shape-identical; Jazz uses GlobalAlloc (KERNEL.@184) / 1:3F30 and a fixed 17 pages; the rest of SetUpMode (INT 10h AX=13h, clamp num to 0..6, zero cursor/result vars, SetPage(0)) is spread over 7:3919/7:3A2B and 1:2500, no whole-routine match"
+DS:78C8,var,DrvDataAlias,MASI,Word,IMPL,S20:tools/prove_masi.py,,AllocDStoCSAlias(Seg(DrvData))
+DS:78CA,var,DrvDataSeg,MASI,Word,IMPL,S20:tools/prove_masi.py,,Seg(DrvData)
+DS:78CC,var,DrvCodeAlias,MASI,Word,IMPL,S20:tools/prove_masi.py,,AllocDStoCSAlias(Seg(DrvCode))
+DS:78CE,var,DrvCodeSeg,MASI,Word,IMPL,S20:tools/prove_masi.py,,Seg(DrvCode)
+DS:78D0,var,CodeSel,MASI,Word,IMPL,S20:tools/prove_masi.py,,Seg(P9_32BD) = MASI code selector
+DS:78D2,var,CodeAlias,MASI,Word,IMPL,S20:tools/prove_masi.py,,AllocSelector + PrestoChangoSelector of CodeSel; passed to P9_3275
+2:0002-7ABA,unit,U2,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #2; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0010-? var 1678-284F; menus/options/episode select, endings (ENDING.000, MENUSNG.PSM, PLANET.)"
+3:0002-550B,unit,U3,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #3; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0184-019F? var 2850-2F67; bonus level (BONUSMAP.0, BONUS.000)"
+1:0053-3BED,unit,U1A,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #4; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 01B0-01B3? var 2F68-2FEF; startup/loader: banner, command line, ExitProc/HeapError, SPRITES./FONTS.000/PANEL.000 (1:2500 called by main)"
+4:0002-0512,unit,U4A,,,PROV,S20:docs/notes/unitmap.md,,STRONG; link #5; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; four pure far routines (no DS refs) used by U3 and U1A
+4:0513-12CD,unit,U4,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #6; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 02B2? var 2FF0-2FFF; planet screen / NOW APPROACHING, SAVE."
+4:12CE-2BFE,unit,U4B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #7; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 02B5? var 3000-3005; in-game menu, save/load, slow motion/detail, greetings"
+5:0002-8FDE,unit,U5,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #8; {$C MOVEABLE PRELOAD PERMANENT}; DS const 02D8-? var 3006-369B; main game loop, HUD, cheats (BIG GUN, ABRACADABRA ...)"
+6:0002-2221,unit,U6_0994,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #9; {$C MOVEABLE PRELOAD PERMANENT}; DS const ? var 369C-39CB; sprite drawing: Pascal part + assembler object (386, FS prefix) with 16 draw routines installed as procedure variables by U5"
+7:0002-324F,unit,U7A,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #10; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0702-0767 var 39CC-3B85; text/page renderer (NPAGE, CPAGE, SCORE, PICK1-4)"
+4:2BFF-3755,unit,U4C,,,PROV,S20:docs/notes/unitmap.md,,STRONG; link #11; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0768? var 3B86-3B8B; (E45A-E460 user) unknown
+8:0002-6CCB,unit,U8,,,PROV,S20:docs/notes/unitmap.md,,STRONG; link #12; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var 3B8C-3DCB; large event/actor logic with jump table (8:4885)
+9:0002-21DA,unit,U9,,,PROV,S20:docs/notes/unitmap.md,,STRONG; link #13; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; actor/sprite helpers called by U5/U8 (9:0002 x110)
+1:3BEE-3DF6,unit,U1B,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #14; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; CMAP loader (1:3C1B, called from U5)"
+4:3756-3D23,unit,U4D,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #15; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var 3DCC-3DD3; three near/far routine pairs (draw variants), 4:3892 used 86x"
+7:3250-353E,unit,U7_3530,,,PROV,S20:docs/notes/unitmap.md,,"PROVEN; link #16; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0796-0799 var 3DD4-3E41; keyboard: INT 9 ISRs 7:329E/32F5, WaitKey 7:3250"
+1:3DF7-3F2F,unit,U1C,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #17; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 079A-079B var 3E42-3E5B; timer: INT 8 ISR 1:3DF7 (Pascal interrupt), install 1:3E82, 1:3F02"
+7:353F-38C5,unit,U7_38A2,,,PROV,S20:docs/notes/unitmap.md,,STRONG; link #18; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var 3E5C-4279; macro/demo record-playback (MACRO.)
+6:2222-23DA,unit,U6A,,,PROV,S20:docs/notes/unitmap.md,,"HYPOTHESIS; link #19; {$C MOVEABLE PRELOAD PERMANENT}; DS const 079C? var -; RLE/file decode helpers (6:2222, 6:225B used 36x)"
+6:23DB-2CDC,unit,U6_2CB1,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #20; {$C MOVEABLE PRELOAD PERMANENT}; DS const - var 427A-6911; VGA register helpers (3C4/3CE), palette, misc utilities"
+6:2CDD-39EF,unit,U6B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #21; {$C MOVEABLE PRELOAD PERMANENT}; DS const 0A4C-0A5B var 6912-78A7; sound/music: SAMPLES\, SOUNDS.000, PSM songs; calls MASI 36x"
+4:3D24-3F81,unit,U4E,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #22; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 0A5C? var 78A8-78C1; sound driver loader (SOUNDCRD.INF, MDRV000D.MUS)"
+6:39F0-3D2E,unit,U6_3CD7,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #24; {$C MOVEABLE PRELOAD PERMANENT}; DS const 0AF0?-161D var 78D4-F46D; global game state; file open/read helpers (6:3B77 x179), Fatal error/HELPME"
+7:38C6-3A77,unit,U7B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #25; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 161E-1625 var -; video mode switch (VGA/text 3), uses Crt vars; parameterless assembler procedures"
+1:3F30-3F65,unit,WinAPI,,,ORIG,S09:RTL/WINAPI.PAS ; S20:unitmap,,"PROVEN; link #26; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; GlobalAllocPtr, GlobalFreePtr (WINAPI.PAS 269/295)"
+7:3A78-3CBA,unit,Dos,,,ORIG,S09:RTL/DOS.PAS ; S20:unitmap rtlobj placement,,PROVEN; link #27; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var F46E-F46F; stock Dos unit: objects TIME FIND VECT SPLT ENVS INTR.OBP

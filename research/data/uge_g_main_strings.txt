@@ -1,0 +1,82 @@
+5VGA game system beta, Epic megagames internal version7Copyright Arjan R. Brussee / The Netherlands/ 1991-1993(Illegal spreading or copying prohibited!	maxavail 
+spritesize 
+remaining video mem : U
+SPRITES.*Error opening sprite file. (not compiled?)
+Error reading sprite fileU
+j*P1
+2)P1
+j*P1
+LEVEL
+Level not found !!
+Error while reading level fileU
+BLOCKS.*Error opening sprite file. (not compiled?)
+Error unpacking block file
+Error reading sprite fileU
+PSQRVW
+_^ZY[X
+World number overflowU
+ETo gain the highest speeds possible on the current generation of PC's<a VGA graphics card and 80286 (minimum) processor is needed.ASince you lack one of these options, this program will not work !
+TURR.PLT
+HORIZON.PLT
+HORIZON2.PLTU
+.LBM
+SAMPLES\U
+FORM
+ILBM
+PBM 
+BMHD
+CMAP
+BODYU
+C:\SCREEN.pltU
+C:\SCREEN.BLDU
+    F
+T    U
+e<Ar$<Zw 
+=<-u
+,<:u
+event 
+act 
+smp U
+*)O1
+.*)O
+*)O1
+.*)O
+&:E	v
+&:E	v
+&:E	v
+&:E	v
+&:E	v
+&:E	v
+&:E	v
+&:E	v
+c$?<
+&:E	v
+&:E	v
+&:E	u
+&:E	s
+&:E	s
+PSQRVW
+_^ZY[X
+*u*&
+mr	:6
+tDI<
+tO< r
+tcQRW
+0<:r
+Runtime error 
+ at 
+X[YZ^_]
+u	&;E
+BFGQVW
+_^Yt
+	.;T
+=$tD&
+!RP3
+![YRP
+$(%z%
+,*-|-
+- .r.
+4,5~5
+5"6t6
+=$>v>
+Digital Dimensions

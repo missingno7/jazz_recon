@@ -1,0 +1,387 @@
+type,member,offset,size,ptype,name,tier,evidence,link,note
+LBM.BMHDtype,,,,unknown,BMHDtype,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.fonttype,,,,unknown,fonttype,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.str,,,,unknown,str,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.RGBpal,,,,unknown,RGBpal,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.PaletteType,,,,unknown,PaletteType,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.PointType,,,,unknown,PointType,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.DateTime,,,,unknown,DateTime,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.SearchRec,,,,unknown,SearchRec,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.DirStr,,,,unknown,DirStr,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.ComStr,,,,unknown,ComStr,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.NameStr,,,,unknown,NameStr,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.TextRec,,,,unknown,TextRec,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.TextBuf,,,,unknown,TextBuf,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.PathStr,,,,unknown,PathStr,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.ExtStr,,,,unknown,ExtStr,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Registers,,,,unknown,Registers,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.FileRec,,,,unknown,FileRec,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Text,,,,unknown,Text,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Comp,,,,unknown,Comp,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Char,,,,unknown,Char,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Shortint,,,,unknown,Shortint,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Byte,,,,unknown,Byte,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Single,,,,unknown,Single,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Pointer,,,,unknown,Pointer,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.PChar,,,,unknown,PChar,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Integer,,,,unknown,Integer,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Extended,,,,unknown,Extended,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Real,,,,unknown,Real,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Wordbool,,,,unknown,Wordbool,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Longbool,,,,unknown,Longbool,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Longint,,,,unknown,Longint,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Double,,,,unknown,Double,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Boolean,,,,unknown,Boolean,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Word,,,,unknown,Word,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+LBM.Bytebool,,,,unknown,Bytebool,ORIG,S05:TDInfo TYPEDEF,,type name from LBM.EXE debug symbols; layout not decoded yet
+RleBlock_file,,,,format,RleBlock_file,COMM,S18:Jazz_Jackrabbit_RLE_compression.txt:13 ; S15:src/io/file.cpp:419 ; S16:jazzed_editor/raw/codecs.py:30,,Jazz RLE block: word compressed length (excluding itself) then code stream; codes in comm_terms domain rle-code; uncompressed size is implied by the container
+RleBlock_file,size,0,2,word,size,COMM,S15:src/io/file.cpp:424 ; S18:Jazz_Jackrabbit_RLE_compression.txt:13,,length of compressed data that follows; S15 seeks to start+size after decoding
+RleBlock_file,data,2,,array[0..size-1] of byte,data,COMM,S18:Jazz_Jackrabbit_RLE_compression.txt:22,,code stream; ends with code 0 + one literal byte
+LevelFile_file,,,,format,LevelFile_file,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:9 ; S15:src/jj1/level/jj1levelload.cpp:546 ; S16:jazzed_editor/raw/parser.py:52 ; S17:Format-levels.txt:19,,"LEVELx.yyy block sequence (S18 numbering 0-16; S17 overview has 15 blocks); offsets are sequential, RLE blocks have variable length; size column = decoded size"
+LevelFile_file,block0,,39,LevelHeader_file,block0,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:11 ; S15:src/jj1/level/jj1levelload.cpp:546,LevelHeader_file,"block 0, uncompressed"
+LevelFile_file,block1,,32768,array[0..255] of array[0..63] of LevelGridCell_file,grid,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:15 ; S15:src/jj1/level/jj1levelload.cpp:626 ; S16:jazzed_editor/raw/parser.py:80,LevelGridCell_file,"block 1, RLE; column-major: cell (x,y) at (y + x*64)*2"
+LevelFile_file,block2,,256,array[0..255] of byte,transparency,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:19 ; S15:src/jj1/level/jj1levelload.cpp:647 ; S17:Format-levels.txt:59 ; S16:jazzed_editor/raw/parser.py:84,,"block 2, RLE; one byte per tile (S18); S15 skips it; S17 16 x 16 bytes unknown; CONFLICT: S16 decodes it as LW*LH=16384 bytes"
+LevelFile_file,block3,,2048,array[0..255] of TileMask_file,masks,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:25 ; S15:src/jj1/level/jj1levelload.cpp:652 ; S15:src/jj1/level/jj1level.h:57,TileMask_file,"block 3, RLE; MASKS = (TNUM*TSETS+16)<<3; S15 @todo: the 16 extra masks"
+LevelFile_file,block4,,8192,array[0..15] of LevelPath_file,paths,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:31 ; S15:src/jj1/level/jj1levelload.cpp:685 ; S17:Format-levels.txt:81,LevelPath_file,"block 4, RLE; special behaviour / event paths"
+LevelFile_file,block5,,4064,array[0..126] of LevelEvent_file,events,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:45 ; S15:src/jj1/level/jj1levelload.cpp:707,LevelEvent_file,"block 5, RLE; 127 event types; grid event 0 means none"
+LevelFile_file,block6,,2032,array[0..126] of string[15],event_names,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:121 ; S15:src/jj1/level/jj1levelload.cpp:765 ; S17:Format-levels.txt:147,,"block 6, RLE; length byte + 15 chars; not read by game (S18)"
+LevelFile_file,block7,,8192,array[0..127] of LevelAnim_file,animations,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:125 ; S15:src/jj1/level/jj1levelload.cpp:784,LevelAnim_file,"block 7, RLE"
+LevelFile_file,block8,,2048,array[0..127] of string[15],animation_names,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:153 ; S15:src/jj1/level/jj1levelload.cpp:813 ; S17:Format-levels.txt:180,,"block 8, RLE; editor names"
+LevelFile_file,block9,,598,LevelProps1_file,block9,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:157 ; S15:src/jj1/level/jj1levelload.cpp:555,LevelProps1_file,"block 9, uncompressed"
+LevelFile_file,block10,,76,array[0..37] of word,player_anims,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:199 ; S15:src/jj1/level/jj1levelload.cpp:913 ; S16:jazzed_editor/raw/parser.py:155,,"block 10, RLE; JJ1PANIMS*2; S15 uses only the low byte of each word (index = PA_* in comm_terms player-anim); CONFLICT: S18 says usually 352 bytes, S17 block 10 ~256 bytes"
+LevelFile_file,block11,,4,array[0..3] of byte,miscAnims,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:213 ; S15:src/jj1/level/jj1levelload.cpp:940,,"block 11, uncompressed; MA_* (comm_terms misc-anim)"
+LevelFile_file,block12,,640,array[0..31] of LevelBullet_file,bullets,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:221 ; S15:src/jj1/level/jj1levelload.cpp:946,LevelBullet_file,"block 12, RLE"
+LevelFile_file,block13,,672,array[0..31] of string[20],attack_names,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:263 ; S15:src/jj1/level/jj1levelload.cpp:958 ; S17:Format-levels.txt:310,,"block 13, RLE; attack names, length byte + 20 chars (S15, S16, S17); S18 text says 32-byte entries - CONFLICT"
+LevelFile_file,block14,,25,LevelProps2_file,block14,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:267 ; S15:src/jj1/level/jj1levelload.cpp:560,LevelProps2_file,"block 14, uncompressed"
+LevelFile_file,block15,,32,array[0..15] of word,block15,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:337 ; S15:src/jj1/level/jj1levelload.cpp:561,,"block 15, RLE; used by Epic editor to load level blocks (S18); S15 skips it"
+LevelFile_file,block16,,17,LevelTrailer_file,block16,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:341 ; S15:src/jj1/level/jj1levelload.cpp:562,LevelTrailer_file,"block 16, uncompressed; checksums, 100% counts, tileset extension"
+LevelHeader_file,,,39,record,LevelHeader_file,COMM,S15:src/jj1/level/jj1levelload.cpp:534 ; S18:Jazz_Jackrabbit_Map_Format.txt:13 ; S17:Format-levels.txt:43 ; S16:jazzed_editor/raw/parser.py:48,,level file header (block 0)
+LevelHeader_file,identifier1,0,2,char[2],identifier1,COMM,S15:src/jj1/level/jj1levelload.cpp:534 ; S16:jazzed_editor/raw/parser.py:48,,'DD'; S18: always 44 44 1A
+LevelHeader_file,identifier2,2,1,byte,identifier2,COMM,S15:src/jj1/level/jj1levelload.cpp:535,,$1A
+LevelHeader_file,unk3,3,36,array[0..35] of byte,title,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:13 ; S17:Format-levels.txt:43,,"not read by S15; S18: level title used by Epic's editor, usually 'Digital Dimensions Gamepackage'; S17: 'DD ital Dimensions gamepackage v 3.00'"
+LevelGridCell_file,,,2,record,LevelGridCell_file,COMM,S15:src/jj1/level/jj1levelload.cpp:633 ; S15:src/jj1/level/jj1level.h:147 ; S18:Jazz_Jackrabbit_Map_Format.txt:17 ; S16:jazzed_editor/raw/parser.py:180,,one map cell of block 1
+LevelGridCell_file,tile,0,1,byte,tile,COMM,S15:src/jj1/level/jj1levelload.cpp:633 ; S15:src/jj1/level/jj1level.h:149,,"tile index (0-239 in practice, S18)"
+LevelGridCell_file,event,1,1,byte,event,COMM,S15:src/jj1/level/jj1levelload.cpp:634 ; S15:src/jj1/level/jj1levelload.cpp:635 ; S15:src/jj1/level/jj1level.h:150 ; S18:Jazz_Jackrabbit_Map_Format.txt:17,,"bits 0-6 = event index (S15 event = b & 127); bit 7 = bg (S15: 0 effect background, 1 black background; S18: event values > 127 are background enabled, transparent parts drawn black)"
+TileMask_file,,,8,record,TileMask_file,COMM,S15:src/jj1/level/jj1levelload.cpp:655 ; S18:Jazz_Jackrabbit_Map_Format.txt:29 ; S17:Format-levels.txt:76 ; S16:jazzed_editor/raw/models.py:273,,"collision mask of one tile, 8 x 8 cells of 4 x 4 pixels"
+TileMask_file,mask,0,8,array[0..7] of byte,mask,COMM,S15:src/jj1/level/jj1levelload.cpp:658 ; S18:Jazz_Jackrabbit_Map_Format.txt:29,,"byte y = cell row y; bit x = cell column x (bit 0 = left, S15 (b >> x) & 1); 1 = solid"
+LevelPath_file,,,512,record,LevelPath_file,COMM,S15:src/jj1/level/jj1levelload.cpp:685 ; S15:src/jj1/level/jj1level.h:182 ; S18:Jazz_Jackrabbit_Map_Format.txt:37 ; S17:Format-events.txt:30 ; S17:Format-levels.txt:87 ; S16:jazzed_editor/raw/parser.py:217,,special behaviour path (S15 JJ1EventPath); one per 512 bytes of block 4; movement 6 selects path multiA (S16) - S17 says multi-purpose x 512; S18 says a behaviour may span several 512-byte slots
+LevelPath_file,length,0,2,word,length,COMM,S15:src/jj1/level/jj1levelload.cpp:689 ; S15:src/jj1/level/jj1level.h:186 ; S18:Jazz_Jackrabbit_Map_Format.txt:39 ; S17:Format-levels.txt:88,,number of nodes; S15 stores it in an unsigned char and forces >= 1; S16 clamps to 240
+LevelPath_file,nodes,2,510,array[0..254] of LevelPathNode_file,nodes,COMM,S15:src/jj1/level/jj1levelload.cpp:694,LevelPathNode_file,"one node per step; S17 each step 1/32 s, S18 about 1/128 s - CONFLICT"
+LevelPathNode_file,,,2,record,LevelPathNode_file,COMM,S15:src/jj1/level/jj1levelload.cpp:696 ; S15:src/jj1/level/jj1levelload.cpp:697 ; S16:jazzed_editor/raw/parser.py:230,,one path node (signed offsets relative to the event spawn point)
+LevelPathNode_file,y,0,1,shortint,y,COMM,S15:src/jj1/level/jj1levelload.cpp:697 ; S15:src/jj1/level/jj1level.h:185 ; S17:Format-events.txt:30,,"S15 y offset in pixels (no scaling); S17: v first, units of 8 pixels; CONFLICT: S18 lists x before y and units of 4 pixels"
+LevelPathNode_file,x,1,1,shortint,x,COMM,S15:src/jj1/level/jj1levelload.cpp:696 ; S15:src/jj1/level/jj1level.h:184,,S15 x offset = value << 2 (4-pixel units); S16 same; S17 says units of 8 pixels - CONFLICT
+LevelEvent_file,,,32,record,LevelEvent_file,COMM,S15:src/jj1/level/jj1levelload.cpp:707 ; S15:src/jj1/level/jj1level.h:158 ; S18:Jazz_Jackrabbit_Map_Format.txt:53 ; S17:Format-levels.txt:104 ; S16:jazzed_editor/raw/constants.py:24,,level event type record (block 5); S15 runtime mirror JJ1EventType; S17 Format-levels/Format-events number bytes from 1 (S17 byte n = offset n-1)
+LevelEvent_file,difficulty,0,1,byte,difficulty,COMM,S15:src/jj1/level/jj1levelload.cpp:712 ; S15:src/jj1/level/jj1level.h:161 ; S18:Jazz_Jackrabbit_Map_Format.txt:58 ; S17:Format-events.txt:250 ; S17:Format-levels.txt:105,,minimum difficulty 0-3 (comm_terms difficulty); S18 Difficulty; S17 byte 1
+LevelEvent_file,unk1,1,1,byte,unk1,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:60 ; S17:Format-levels.txt:106,,"Blank (S17, S18); S16 unused_01"
+LevelEvent_file,reflection,2,1,shortint,reflection,COMM,S15:src/jj1/level/jj1levelload.cpp:713 ; S15:src/jj1/level/jj1level.h:162 ; S18:Jazz_Jackrabbit_Map_Format.txt:62 ; S17:Format-events.txt:258,,"S15 whether to show a reflection; S18 Reflect, 0 or 63, must be 63 in Technoir; S17 byte 3 REFLECT"
+LevelEvent_file,unk3,3,1,byte,unk3,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:64,,"Blank (S17, S18); S16 unused_03"
+LevelEvent_file,movement,4,1,shortint,movement,COMM,S15:src/jj1/level/jj1levelload.cpp:714 ; S15:src/jj1/level/jj1level.h:163 ; S18:Jazz_Jackrabbit_Map_Format.txt:66 ; S17:Format-levels.txt:109 ; S08:research/data/level_names.csv,,"behaviour (comm_terms movement); S18 Behavior; S17 byte 5 Behaviour | verified: S08 join of level event names with byte 4 (e.g. 2 toytle walkers, 6 fly, 21 shoot wall, 26 springs) - doc 13 §13.2"
+LevelEvent_file,left_anim,5,1,byte,left_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:715 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:68 ; S17:Format-events.txt:266 ; S16:jazzed_editor/raw/constants.py:25 ; S08:research/data/level_names.csv,,"S15 anims[E_LEFTANIM]; animation used when left of Jazz / facing left; S16 masks with 0x7F | verified (partly): S08 designer anim names referenced from byte 5 lean left (157 L / 77 R); springs use byte 5 = ""spring up"" - first of a state pair, not always left"
+LevelEvent_file,right_anim,6,1,byte,right_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:716 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:70 ; S16:jazzed_editor/raw/constants.py:25 ; S08:research/data/level_names.csv,,"S15 anims[E_RIGHTANIM] | verified (partly): byte 6 leans right (139 R / 103 L); springs use byte 6 = ""spring down"""
+LevelEvent_file,unk7,7,1,byte,unk7,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:72,,"Blank (S17, S18); S16 unused_07"
+LevelEvent_file,magnitude,8,1,shortint,magnitude,COMM,S15:src/jj1/level/jj1levelload.cpp:717 ; S15:src/jj1/level/jj1level.h:164 ; S18:Jazz_Jackrabbit_Map_Format.txt:74 ; S17:Format-events.txt:276,,usage depends on event type (S15); signed: >127 negative (up/left); usually 255 when no effect (S18); S17 byte 9
+LevelEvent_file,strength,9,1,shortint,strength,COMM,S15:src/jj1/level/jj1levelload.cpp:718 ; S15:src/jj1/level/jj1level.h:165 ; S18:Jazz_Jackrabbit_Map_Format.txt:76 ; S17:Format-events.txt:288,,hits to destroy; 0 = cannot be shot/killed; S15 turbo adds 1 for modifier 0; S18 Health (says +1 in harder difficulties); S17 byte 10
+LevelEvent_file,modifier,10,1,shortint,modifier,COMM,S15:src/jj1/level/jj1levelload.cpp:719 ; S15:src/jj1/level/jj1level.h:166 ; S18:Jazz_Jackrabbit_Map_Format.txt:78 ; S17:Format-levels.txt:115,,comm_terms modifier; S18 Type; S17 byte 11 Event type
+LevelEvent_file,points,11,1,byte,points,COMM,S15:src/jj1/level/jj1levelload.cpp:720 ; S15:src/jj1/level/jj1level.h:167 ; S18:Jazz_Jackrabbit_Map_Format.txt:80 ; S17:Format-events.txt:296,,score = value x 10
+LevelEvent_file,bullet,12,1,byte,bullet,COMM,S15:src/jj1/level/jj1levelload.cpp:721 ; S15:src/jj1/level/jj1level.h:168 ; S18:Jazz_Jackrabbit_Map_Format.txt:82 ; S17:Format-events.txt:304,,bullet (attack) index 0-31 (comm_terms bullet-index); S18 Attack; S17 byte 13 ATTACK
+LevelEvent_file,bulletPeriod,13,1,byte,bulletPeriod,COMM,S15:src/jj1/level/jj1levelload.cpp:722 ; S15:src/jj1/level/jj1level.h:169 ; S18:Jazz_Jackrabbit_Map_Format.txt:84 ; S17:Format-events.txt:314,,time between shots; S18 Attack fr (32ths of a second); S17 byte 14
+LevelEvent_file,unk14,14,1,byte,unk14,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:86,,"Blank (S17, S18); S16 unused_14"
+LevelEvent_file,speed,15,1,byte,speed,COMM,S15:src/jj1/level/jj1levelload.cpp:723 ; S15:src/jj1/level/jj1level.h:170 ; S18:Jazz_Jackrabbit_Map_Format.txt:88 ; S17:Format-events.txt:322 ; S16:jazzed_editor/raw/constants.py:26,,movement speed; value +1 (S15 speed = b + 1; S16 speed_minus_1); S17 byte 16
+LevelEvent_file,unk16,16,1,byte,unk16,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:90,,"Blank (S17, S18); S16 unused_16"
+LevelEvent_file,animSpeed,17,1,byte,animSpeed,COMM,S15:src/jj1/level/jj1levelload.cpp:724 ; S15:src/jj1/level/jj1level.h:171 ; S18:Jazz_Jackrabbit_Map_Format.txt:92 ; S17:Format-events.txt:330 ; S16:jazzed_editor/raw/constants.py:27,,animation speed; value +1 (S15; S16 anim_speed_minus_1); S17 byte 18
+LevelEvent_file,unk18,18,2,array[0..1] of byte,unk18,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:94,,"Blank (S17, S18); S16 unused_18/unused_19"
+LevelEvent_file,unk20,20,1,byte,unk20,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:96 ; S17:Format-events.txt:338 ; S17:Format-levels.txt:125,,"event number, usually equal to the event index (S17 byte 21, S18 Number); S17: HOCUS cheat uses it; S15/S16 ignore it (S16 unused_20)"
+LevelEvent_file,sound,21,1,byte,sound,COMM,S15:src/jj1/level/jj1levelload.cpp:725 ; S15:src/jj1/level/jj1level.h:172 ; S18:Jazz_Jackrabbit_Map_Format.txt:98 ; S17:Format-events.txt:346 ; S16:jazzed_editor/raw/models.py:248,,"level sound slot 1-32, 0 = none (S15 SE::Type, S16 sound_slot uses id-1); played when destroyed/touched"
+LevelEvent_file,multiA,22,1,shortint,multiA,COMM,S15:src/jj1/level/jj1levelload.cpp:732 ; S15:src/jj1/level/jj1level.h:173 ; S18:Jazz_Jackrabbit_Map_Format.txt:100 ; S17:Format-events.txt:354,,"multi-purpose (warp x, replacement tile, path index, durations); S17 byte 23 MULTI_PURPOSE; S18 Multi 1"
+LevelEvent_file,multiB,23,1,shortint,multiB,COMM,S15:src/jj1/level/jj1levelload.cpp:733 ; S15:src/jj1/level/jj1level.h:174 ; S18:Jazz_Jackrabbit_Map_Format.txt:102 ; S17:Format-events.txt:362,,"second multi-purpose (warp y, bridge sink, vertical flag); S17 byte 24 Y-AXIS; S18 Multi 2"
+LevelEvent_file,pieceSize,24,1,shortint,pieceSize,COMM,S15:src/jj1/level/jj1levelload.cpp:734 ; S15:src/jj1/level/jj1level.h:175 ; S18:Jazz_Jackrabbit_Map_Format.txt:104 ; S17:Format-events.txt:372,,"S15: size of pieces in bridges, swinging ball chains; CONFLICT: S17 byte 25 BRIDGE LENGTH = number of pieces / bridge length in tiles / 2, S18 Bridge len"
+LevelEvent_file,pieces,25,1,shortint,pieces,COMM,S15:src/jj1/level/jj1levelload.cpp:735 ; S15:src/jj1/level/jj1level.h:176 ; S18:Jazz_Jackrabbit_Map_Format.txt:106 ; S17:Format-events.txt:380,,"S15: number of pieces; CONFLICT: S17 byte 26 MEDIVO BALL LENGTH = separation between pieces in 1/8 tile, S18 Medivo len = chain length"
+LevelEvent_file,angle,26,1,shortint,angle,COMM,S15:src/jj1/level/jj1levelload.cpp:736 ; S15:src/jj1/level/jj1level.h:177 ; S18:Jazz_Jackrabbit_Map_Format.txt:108 ; S17:Format-events.txt:388,,initial angle of swinging balls (x/256 of a circle); S17 byte 27 from 3 o'clock vs S18 from 12 o'clock - CONFLICT
+LevelEvent_file,unk27,27,1,byte,unk27,COMM,S18:Jazz_Jackrabbit_Map_Format.txt:110 ; S17:Format-events.txt:398,,S17 byte 28 UNUSED: TNT has 9 here and in the previous five bytes; S18 Blank; S16 unused_27
+LevelEvent_file,left_finish_anim,28,1,byte,left_finish_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:737 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:112 ; S17:Format-events.txt:406 ; S17:Format-levels.txt:133 ; S08:research/data/level_names.csv,,"S15 anims[E_LFINISHANIM]; death/killed animation; S17: add 128 for splatter effect | verified: designer anim names referenced are ""pickup anim"", ""badguydeathanim"", ""get…"" - pickup/death animation"
+LevelEvent_file,right_finish_anim,29,1,byte,right_finish_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:738 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:114 ; S08:research/data/level_names.csv,,S15 anims[E_RFINISHANIM]; usually equal to previous | verified: same values as byte 28 in all levels checked
+LevelEvent_file,left_shoot_anim,30,1,byte,left_shoot_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:739 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:116 ; S17:Format-events.txt:414 ; S08:research/data/level_names.csv,,"S15 anims[E_LSHOOTANIM]; attack animation | verified: designer anim names ""hitturtle"", ""fire left boss"", ""turrenttopshoot"", ""ragthrowleft"" - attack/hit animation, left"
+LevelEvent_file,right_shoot_anim,31,1,byte,right_shoot_anim,COMM,S15:src/jj1/level/jj1levelload.cpp:740 ; S15:src/jj1/level/jj1level.h:160 ; S18:Jazz_Jackrabbit_Map_Format.txt:118 ; S08:research/data/level_names.csv,,"S15 anims[E_RSHOOTANIM] | verified: ""fire right boss"", ""right diag bull"" - attack animation, right"
+LevelAnim_file,,,64,record,LevelAnim_file,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S15:src/io/gfx/anim.h:58 ; S18:Jazz_Jackrabbit_Map_Format.txt:133 ; S17:Format-levels.txt:160 ; S16:jazzed_editor/raw/parser.py:194,,"animation record (block 7; also bonusmap block 1); S15 Anim::setData(length=b6, sX=b0, sY=b1, aX=b3, aY=b4, a=b2, y=b5)"
+LevelAnim_file,shootX,0,1,shortint,shootX,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S18:Jazz_Jackrabbit_Map_Format.txt:136 ; S15:src/io/gfx/anim.h:41,,"bullet generation x (S15); S18 Spawn x,y (2 bytes at 0)"
+LevelAnim_file,shootY,1,1,shortint,shootY,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S15:src/io/gfx/anim.h:42,,bullet generation y
+LevelAnim_file,accessory,2,1,byte,accessory,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S18:Jazz_Jackrabbit_Map_Format.txt:138 ; S15:src/io/gfx/anim.h:48,,"index of accessory animation, mostly guardians (S15); S18 Acc anim"
+LevelAnim_file,accessoryX,3,1,shortint,accessoryX,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S18:Jazz_Jackrabbit_Map_Format.txt:140 ; S15:src/io/gfx/anim.h:43,,accessory position x; S18 Acc spawn (2 bytes at 3)
+LevelAnim_file,accessoryY,4,1,shortint,accessoryY,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S15:src/io/gfx/anim.h:44,,accessory position y
+LevelAnim_file,yOffset,5,1,shortint,yOffset,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S18:Jazz_Jackrabbit_Map_Format.txt:142 ; S17:Format-levels.txt:163 ; S15:src/io/gfx/anim.h:45,,vertical offset; S18 Start y; S17 byte 6 start v position; S18 bonusmap page calls it Blank
+LevelAnim_file,frames,6,1,byte,frames,COMM,S15:src/jj1/level/jj1levelload.cpp:789 ; S18:Jazz_Jackrabbit_Map_Format.txt:144 ; S17:Format-levels.txt:164 ; S15:src/io/gfx/anim.h:46,,number of frames 0-19; S17 animation steps
+LevelAnim_file,sprites,7,19,array[0..18] of byte,sprites,COMM,S15:src/jj1/level/jj1levelload.cpp:797 ; S18:Jazz_Jackrabbit_Map_Format.txt:146 ; S17:Format-levels.txt:165,,sprite index per frame; S15 clamps > sprites to the blank sprite; S18: 255 = blank
+LevelAnim_file,xOffsets,26,19,array[0..18] of shortint,xOffsets,COMM,S15:src/jj1/level/jj1levelload.cpp:803 ; S18:Jazz_Jackrabbit_Map_Format.txt:148 ; S17:Format-levels.txt:166 ; S15:src/io/gfx/anim.h:39,,"per-frame horizontal offset in pixels; S17 bytes 27-45 obscure, contains the h position"
+LevelAnim_file,yOffsets,45,19,array[0..18] of shortint,yOffsets,COMM,S15:src/jj1/level/jj1levelload.cpp:803 ; S18:Jazz_Jackrabbit_Map_Format.txt:150 ; S17:Format-levels.txt:167 ; S15:src/io/gfx/anim.h:40,,per-frame vertical offset in pixels
+LevelBullet_file,,,20,record,LevelBullet_file,COMM,S15:src/jj1/level/jj1levelload.cpp:946 ; S15:src/jj1/level/jj1bullet.h:35 ; S18:Jazz_Jackrabbit_Map_Format.txt:233 ; S17:Format-levels.txt:287 ; S16:jazzed_editor/raw/models.py:148,,"bullet/attack record (block 12); S15 bulletSet[32][20] of signed char indexed with B_* constants; 4-element arrays are indexed by direction 0 L, 1 R, 2 L lower, 3 R lower (second shot)"
+LevelBullet_file,B_SPRITE,0,4,array[0..3] of byte,sprite,COMM,S15:src/jj1/level/jj1bullet.h:36 ; S18:Jazz_Jackrabbit_Map_Format.txt:238 ; S17:Format-levels.txt:289 ; S16:jazzed_editor/raw/models.py:150,,sprite per direction; S15: if gravity = 4 the bullet spawns event number sprite instead (jj1level.cpp:623); S18 Sprite 1 / Sprite 2
+LevelBullet_file,B_XSPEED,4,4,array[0..3] of shortint,xSpeed,COMM,S15:src/jj1/level/jj1bullet.h:37 ; S18:Jazz_Jackrabbit_Map_Format.txt:242 ; S17:Format-levels.txt:291 ; S16:jazzed_editor/raw/models.py:154,,S15 dx = value << 18 (fixed point); S18 Speed x 1/2 (blaster = 1); second shot created only if x speed for direction|2 is non-zero
+LevelBullet_file,B_YSPEED,8,4,array[0..3] of shortint,ySpeed,COMM,S15:src/jj1/level/jj1bullet.h:38 ; S18:Jazz_Jackrabbit_Map_Format.txt:246 ; S17:Format-levels.txt:293 ; S16:jazzed_editor/raw/models.py:158,,S15 dy = value << 16
+LevelBullet_file,B_GRAVITY,12,4,array[0..3] of shortint,gravity,COMM,S15:src/jj1/level/jj1bullet.h:39 ; S18:Jazz_Jackrabbit_Map_Format.txt:250 ; S17:Format-levels.txt:294 ; S16:jazzed_editor/raw/models.py:162,,"S18: only useful for types 2-4; value 4+ makes the attack a spawned event (S15 tests == 4); S17: gravity, separate for l/r"
+LevelBullet_file,B_FINISHANIM,16,1,byte,finishAnim,COMM,S15:src/jj1/level/jj1bullet.h:40 ; S18:Jazz_Jackrabbit_Map_Format.txt:254 ; S17:Format-levels.txt:296 ; S16:jazzed_editor/raw/models.py:166,,"animation shown when destroyed (usually 9 explosion, S17)"
+LevelBullet_file,B_FINISHSOUND,17,1,byte,finishSound,COMM,S15:src/jj1/level/jj1bullet.h:41 ; S18:Jazz_Jackrabbit_Map_Format.txt:256 ; S17:Format-levels.txt:297 ; S16:jazzed_editor/raw/models.py:170,,sound when hitting scenery (level sound slot)
+LevelBullet_file,B_BEHAVIOUR,18,1,byte,behaviour,COMM,S15:src/jj1/level/jj1bullet.h:42 ; S18:Jazz_Jackrabbit_Map_Format.txt:258 ; S17:Format-levels.txt:298 ; S16:jazzed_editor/raw/models.py:174,,comm_terms bullet-behaviour; S15 also defines B_BEHAVIOR
+LevelBullet_file,B_STARTSOUND,19,1,byte,startSound,COMM,S15:src/jj1/level/jj1bullet.h:44 ; S18:Jazz_Jackrabbit_Map_Format.txt:260 ; S17:Format-levels.txt:299 ; S16:jazzed_editor/raw/models.py:178,,shooting sound (level sound slot)
+LevelProps1_file,,,598,record,LevelProps1_file,COMM,S15:src/jj1/level/jj1levelload.cpp:555 ; S18:Jazz_Jackrabbit_Map_Format.txt:159 ; S17:Format-levels.txt:189 ; S16:jazzed_editor/raw/parser.py:121,,"uncompressed block 9 ('tail' start); S15 reads it field by field; S17 offsets are about +3 to +4 larger than S15/S16 (S17 likely counted from another origin); several S18 offsets disagree, noted per field"
+LevelProps1_file,unk0,0,144,array[0..15] of string[8],Names,COMM,S15:src/jj1/level/jj1levelload.cpp:827 ; S18:Jazz_Jackrabbit_Map_Format.txt:164,,16 level block names used when compiling levels (S18 Names; S15 DEBUG_LOAD prints them as level block names)
+LevelProps1_file,unk144,144,9,array[0..8] of byte,Misc,COMM,S15:src/jj1/level/jj1levelload.cpp:836 ; S18:Jazz_Jackrabbit_Map_Format.txt:166,,S15 'compression info' (skipped); S18 Misc: once used to load compressed level blocks
+LevelProps1_file,soundRates,153,64,array[0..31] of word,soundRates,COMM,S15:src/jj1/level/jj1levelload.cpp:846 ; S18:Jazz_Jackrabbit_Map_Format.txt:168 ; S17:Format-levels.txt:196,,per-slot playback rate/pitch (S15 resampleSound rate); S18 Snd pitch; S17 157-219 sound pitch; S16 sound_rates
+LevelProps1_file,sound_names,217,288,array[0..31] of string[8],sound_names,COMM,S15:src/jj1/level/jj1levelload.cpp:851 ; S18:Jazz_Jackrabbit_Map_Format.txt:170 ; S17:Format-levels.txt:202 ; S16:jazzed_editor/raw/parser.py:124,,level sound list; names must match SOUNDS file entries; slot i = event sound i+1 (S16 sound_slot); S18 Snd name; S17 220-507
+LevelProps1_file,musicFile,505,13,string[12],musicFile,COMM,S15:src/jj1/level/jj1levelload.cpp:857 ; S18:Jazz_Jackrabbit_Map_Format.txt:172 ; S17:Format-levels.txt:207,,background music file (.PSM); S18 Music name; S17 508-555 music and movie 2 x 24 bytes - CONFLICT
+LevelProps1_file,unk518,518,13,string[12],unk518,COMM,S15:src/jj1/level/jj1levelload.cpp:865 ; S18:Jazz_Jackrabbit_Map_Format.txt:174 ; S16:jazzed_editor/raw/parser.py:130,,"level start cutscene, skipped by S15 ('usually empty'); S18 Start nam at 519 - CONFLICT (off by one)"
+LevelProps1_file,sceneFile,531,13,string[12],sceneFile,COMM,S15:src/jj1/level/jj1levelload.cpp:868 ; S18:Jazz_Jackrabbit_Map_Format.txt:176,,end-of-level/episode cutscene (e.g. ENDLEVEL.0SC); S18 End name at 532 - CONFLICT (off by one)
+LevelProps1_file,unk544,544,39,array[0..38] of byte,unk544,COMM,S15:src/jj1/level/jj1levelload.cpp:876 ; S18:Jazz_Jackrabbit_Map_Format.txt:178 ; S16:jazzed_editor/raw/parser.py:132,,S15 'level editor tileset files' (skipped); S18 Blank 24 bytes at 558; S17 556-585 blank - CONFLICT on extent
+LevelProps1_file,startX,583,2,word,startX,COMM,S15:src/jj1/level/jj1levelload.cpp:879 ; S18:Jazz_Jackrabbit_Map_Format.txt:180 ; S17:Format-levels.txt:212,,player start x in tiles; S18 Jazz x; S17 586
+LevelProps1_file,startY,585,2,word,startY,COMM,S15:src/jj1/level/jj1levelload.cpp:880 ; S18:Jazz_Jackrabbit_Map_Format.txt:182 ; S16:jazzed_editor/raw/parser.py:137,,player start y in tiles; value +1 (S15 adds 1; S16 stores y-1); S18 Jazz y; S17 588
+LevelProps1_file,nextLevelNum,587,1,byte,nextLevelNum,COMM,S15:src/jj1/level/jj1levelload.cpp:883 ; S18:Jazz_Jackrabbit_Map_Format.txt:184 ; S17:Format-levels.txt:215,,"next level (S15 setNext(l, w)); S18 Next lev (.000 etc) - naming of level/world differs between sources; S17 590"
+LevelProps1_file,nextWorldNum,588,1,byte,nextWorldNum,COMM,S15:src/jj1/level/jj1levelload.cpp:884 ; S18:Jazz_Jackrabbit_Map_Format.txt:186 ; S17:Format-levels.txt:216,,next world; S18 Next world (LEVEL0 etc); S17 591
+LevelProps1_file,jumpHeight,589,2,word,jumpHeight,COMM,S15:src/jj1/level/jj1levelload.cpp:888 ; S18:Jazz_Jackrabbit_Map_Format.txt:188 ; S17:Format-levels.txt:218,,"S15 jumpHeight = (value - $FFFF) / 2, default $FFF5 = -5 (5 tiles); S18 Jazz jump; S17 592"
+LevelProps1_file,unk591,591,2,word,unk591,COMM,S15:src/jj1/level/jj1levelload.cpp:893 ; S18:Jazz_Jackrabbit_Map_Format.txt:190 ; S17:Format-levels.txt:220,,"S15 'skip some unknown level'; S18: unknown, always negative, probably a level like the water; S17 594-596 usually $FF"
+LevelProps1_file,waterLevel,593,2,word,waterLevel,COMM,S15:src/jj1/level/jj1levelload.cpp:896 ; S18:Jazz_Jackrabbit_Map_Format.txt:192 ; S17:Format-levels.txt:222,,"water height in pixels from level top; S15 waterLevelTarget = ITOF(value + 17) (credit Doubble Dutch); CONFLICT: S18 Water at 594, S17 597 single byte x 7"
+LevelProps1_file,animSpeed,595,1,byte,animSpeed,COMM,S15:src/jj1/level/jj1levelload.cpp:901 ; S18:Jazz_Jackrabbit_Map_Format.txt:194 ; S17:Format-levels.txt:225,,"Jazz animation speed, default 119 (S15, S18); S17 598"
+LevelProps1_file,unk596,596,2,word,unk596,COMM,S15:src/jj1/level/jj1levelload.cpp:906 ; S18:Jazz_Jackrabbit_Map_Format.txt:196 ; S17:Format-levels.txt:226,,S15 'Skip an unknown value (end marker?)'; S18 always $01 $1E; S17 599 usually $01 $1E
+LevelProps2_file,,,25,record,LevelProps2_file,COMM,S15:src/jj1/level/jj1levelload.cpp:978 ; S18:Jazz_Jackrabbit_Map_Format.txt:269 ; S17:Format-levels.txt:318 ; S16:jazzed_editor/raw/parser.py:165,,uncompressed block 14
+LevelProps2_file,background_effect,0,1,byte,background_effect,COMM,S15:src/jj1/level/jj1levelload.cpp:978 ; S18:Jazz_Jackrabbit_Map_Format.txt:274 ; S17:Format-levels.txt:320 ; S16:jazzed_editor/raw/parser.py:166,,background palette effect / mode 0-15 (comm_terms palette-effect); S15 local type; S18 Background mode; S17 byte 1 Background modifier
+LevelProps2_file,sky_orb_flag,1,1,byte,sky_orb_flag,COMM,S15:src/jj1/level/jj1levelload.cpp:1050 ; S18:Jazz_Jackrabbit_Map_Format.txt:276 ; S17:Format-levels.txt:342 ; S16:jazzed_editor/raw/parser.py:167,,non-zero = sun/star/planet tile used (S15 skyOrb flag); S18 Sun?; S16 sky_orb_flag
+LevelProps2_file,skyOrb,2,1,byte,skyOrb,COMM,S15:src/jj1/level/jj1levelload.cpp:1053 ; S18:Jazz_Jackrabbit_Map_Format.txt:278 ; S17:Format-levels.txt:343 ; S15:src/jj1/level/jj1level.h:224,,"sky orb tile (this and next 3 tiles, S18); read only when flag set but always consumed"
+LevelProps2_file,levelSounds,3,11,array[0..10] of byte,levelSounds,COMM,S15:src/jj1/level/jj1levelload.cpp:1058 ; S18:Jazz_Jackrabbit_Map_Format.txt:280 ; S17:Format-levels.txt:344 ; S15:src/jj1/level/jj1level.h:218,,LSND_* slots (comm_terms level-sound); S18 Jazz snd (11 bytes at 3); S17 4-13 used for something
+LevelProps2_file,levelAnims,14,11,array[0..10] of byte,levelAnims,COMM,S15:src/jj1/level/jj1levelload.cpp:1069 ; S18:Jazz_Jackrabbit_Map_Format.txt:282 ; S17:Format-levels.txt:345 ; S15:src/jj1/level/jj1level.h:215,,LA_* slots (comm_terms level-anim); CONFLICT: S18 places Anims at 13; S17 14-25 second animation list
+LevelTrailer_file,,,17,record,LevelTrailer_file,COMM,S15:src/jj1/level/jj1levelload.cpp:562 ; S18:Jazz_Jackrabbit_Map_Format.txt:343 ; S17:Format-levels.txt:353 ; S16:jazzed_editor/raw/parser.py:71,,uncompressed block 16 (S18 Level properties 3); preceded by block 15 RLE; S17 counts it inside its block 14 (S17 '26: always 159' and '28: must be 210' are read here as RLE byte $9F of block 15 and the XOR byte - our reading)
+LevelTrailer_file,unk0,0,3,array[0..2] of byte,unk0,COMM,S15:src/jj1/level/jj1levelload.cpp:562 ; S18:Jazz_Jackrabbit_Map_Format.txt:348,,skipped by S15; S18 Blank
+LevelTrailer_file,levelNum,3,1,byte,levelNum,COMM,S15:src/jj1/level/jj1levelload.cpp:565 ; S18:Jazz_Jackrabbit_Map_Format.txt:350 ; S17:Format-levels.txt:355 ; S16:jazzed_editor/raw/parser.py:73,,"XOR 210 (S15 levelNum = b xor 210); S17: vital, must be 210; CONFLICT: S18 calls it World check (208+world +/-2 = 210,211,208,209,214...), i.e. S18 swaps level/world naming"
+LevelTrailer_file,worldNum,4,1,byte,worldNum,COMM,S15:src/jj1/level/jj1levelload.cpp:568 ; S18:Jazz_Jackrabbit_Map_Format.txt:352 ; S17:Format-levels.txt:356 ; S16:jazzed_editor/raw/parser.py:74,,XOR 4 (S15 worldNum = b xor 4; world = file extension); S17: LEVEL.XXX + 4; S18 Level check (extension +/-4)
+LevelTrailer_file,nEnemies,5,6,array[0..2] of word,nEnemies,COMM,S15:src/jj1/level/jj1levelload.cpp:571 ; S18:Jazz_Jackrabbit_Map_Format.txt:354 ; S17:Format-levels.txt:357,,"enemies for 100%: easy (also medium), hard, turbo (S15 nEnemies[0],[2],[3])"
+LevelTrailer_file,nItems,11,2,word,nItems,COMM,S15:src/jj1/level/jj1levelload.cpp:575 ; S18:Jazz_Jackrabbit_Map_Format.txt:360 ; S17:Format-levels.txt:359,,items for 100%
+LevelTrailer_file,ext,13,4,string[3],ext,COMM,S15:src/jj1/level/jj1levelload.cpp:580 ; S18:Jazz_Jackrabbit_Map_Format.txt:362 ; S17:Format-levels.txt:361 ; S16:jazzed_editor/raw/parser.py:76,,BLOCKS.xxx extension; '999' = same as world (S15 createFileName BLOCKS worldNum); S17: may be followed by extra 9s/zeros
+TilesetFile_file,,,,format,TilesetFile_file,COMM,S15:src/jj1/level/jj1levelload.cpp:324 ; S18:Jazz_Jackrabbit_Tile_Format.txt:27 ; S16:jazzed_editor/raw/parser.py:243,,BLOCKS.xxx tileset file
+TilesetFile_file,palette,,768,RLE array[0..255] of array[0..2] of byte,palette,COMM,S15:src/jj1/level/jj1levelload.cpp:339 ; S18:Jazz_Jackrabbit_Tile_Format.txt:27,,6-bit VGA palette for tiles (S16 expands x4 + x>>4)
+TilesetFile_file,skyPalette,,768,RLE array[0..255] of array[0..2] of byte,skyPalette,COMM,S15:src/jj1/level/jj1levelload.cpp:342 ; S18:Jazz_Jackrabbit_Tile_Format.txt:27,,background (sky) palette
+TilesetFile_file,unk2,,768,RLE array[0..255] of array[0..2] of byte,unk2,COMM,S15:src/jj1/level/jj1levelload.cpp:346 ; S18:Jazz_Jackrabbit_Tile_Format.txt:27,,"S15: second, sometimes identical, background palette (skipped; FIXME: actually alternating); S18: two alternating sky blocks"
+TilesetFile_file,tilesets,,,array[0..3] of TilesetBank_file,tilesets,COMM,S15:src/jj1/level/jj1levelload.cpp:352 ; S18:Jazz_Jackrabbit_Tile_Format.txt:29,TilesetBank_file,TSETS = 4 banks of TNUM = 60 tiles (max 240 tiles)
+TilesetBank_file,,,,format,TilesetBank_file,COMM,S15:src/jj1/level/jj1levelload.cpp:354 ; S18:Jazz_Jackrabbit_Tile_Format.txt:31,,one tileset bank inside BLOCKS.xxx
+TilesetBank_file,marker,0,2,char[2],marker,COMM,S15:src/jj1/level/jj1levelload.cpp:355 ; S15:src/jj1/level/jj1levelload.cpp:362 ; S16:jazzed_editor/raw/parser.py:254,,'ok' = 60 tiles follow; '  ' (2 spaces) = empty bank; CONFLICT: S18 says an empty bank is the single byte $20
+TilesetBank_file,tiles,2,,array[0..59] of RLE array[0..1023] of byte,tiles,COMM,S15:src/jj1/level/jj1levelload.cpp:358 ; S18:Jazz_Jackrabbit_Tile_Format.txt:29,,"32x32 pixels per tile, colour 127 (TKEY) transparent"
+SpritesFile_file,,,,format,SpritesFile_file,COMM,S15:src/jj1/level/jj1levelload.cpp:204 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:29 ; S16:jazzed_editor/raw/parser.py:281,,SPRITES.xxx; MAINCHAR.000 has no offset tables (S18) but S15 skips its first 2 bytes (jj1levelload.cpp:248)
+SpritesFile_file,sprites,0,2,word,sprites,COMM,S15:src/jj1/level/jj1levelload.cpp:232 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:29 ; S16:jazzed_editor/raw/parser.py:286,,number of sprite slots (S15 max 256)
+SpritesFile_file,xoffs,2,,array[0..sprites-1] of byte,xoffs,COMM,S15:src/jj1/level/jj1levelload.cpp:242 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:29 ; S16:jazzed_editor/raw/parser.py:291,,per-sprite x offset; S15 value << 2
+SpritesFile_file,yoffs,,,array[0..sprites-1] of byte,yoffs,COMM,S15:src/jj1/level/jj1levelload.cpp:242 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:29 ; S16:jazzed_editor/raw/parser.py:292,,per-sprite y offset (pixels)
+SpritesFile_file,entries,,,array of SpriteEntry_file,entries,COMM,S15:src/jj1/level/jj1levelload.cpp:252 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:35,SpriteEntry_file,one entry per slot read in parallel with MAINCHAR.000; SPRITES entry wins when both exist; $FF $FF = blank entry
+SpriteEntry_file,,,10,record,SpriteEntry_file,COMM,S15:src/jj1/level/jj1levelload.cpp:145 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:39 ; S16:jazzed_editor/raw/sprites.py:36,,"sprite entry header in SPRITES.xxx / MAINCHAR.000, followed by data; S18 uses 1-based offsets; first byte $FF = blank entry of 2 bytes"
+SpriteEntry_file,width,0,2,word,width,COMM,S15:src/jj1/level/jj1levelload.cpp:152 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:41 ; S16:jazzed_editor/raw/sprites.py:36,,width / 4 (S15 width = value << 2)
+SpriteEntry_file,height,2,2,word,height,COMM,S15:src/jj1/level/jj1levelload.cpp:153 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:42 ; S16:jazzed_editor/raw/sprites.py:37,,height; masked sprites get +1 (S15 height++)
+SpriteEntry_file,unk4,4,2,word,unk4,COMM,S15:src/jj1/level/jj1levelload.cpp:155 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:43 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:56,,skipped by S15; S18 unmasked: image size; masked: mask size (extra height when larger than height*width)
+SpriteEntry_file,maskOffset,6,2,word,maskOffset,COMM,S15:src/jj1/level/jj1levelload.cpp:157 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:44 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:58 ; S16:jazzed_editor/raw/sprites.py:38,,0 = unmasked; otherwise bytes to skip to the mask (S18 size of mask data segment)
+SpriteEntry_file,pos,8,2,word,pos,COMM,S15:src/jj1/level/jj1levelload.cpp:159 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:45 ; S18:Jazz_Jackrabbit_Sprite_Format.txt:59 ; S16:jazzed_editor/raw/sprites.py:39,,"S15 value << 2 = pixel data size used to find the end; S18 unmasked: $FFFF mask size, masked: pixel data size / 4"
+SoundsFile_file,,,,format,SoundsFile_file,COMM,S15:src/io/sound.cpp:478 ; S18:Jazz_Jackrabbit_Sound_Format.txt:14 ; S16:jazzed_editor/raw/sounds.py:33,,"SOUNDS.00x: header, raw signed 8-bit PCM clips, entry table, trailer"
+SoundsFile_file,header,0,4,SoundsHeader_file,header,COMM,S15:src/io/sound.cpp:488,SoundsHeader_file,
+SoundsFile_file,entries,,,array of SoundsEntry_file,entries,COMM,S15:src/io/sound.cpp:513 ; S18:Jazz_Jackrabbit_Sound_Format.txt:28,SoundsEntry_file,from headerOffset to filesize-4; count = (size - headerOffset) / 18 (S15 includes the trailer in the division); max 32 (S18)
+SoundsFile_file,headerOffset,,4,longint,headerOffset,COMM,S15:src/io/sound.cpp:499 ; S15:src/io/sound.cpp:500 ; S18:Jazz_Jackrabbit_Sound_Format.txt:14 ; S16:jazzed_editor/raw/sounds.py:38,,last 4 bytes of the file: offset of the entry table
+SoundsHeader_file,,,4,record,SoundsHeader_file,COMM,S15:src/io/sound.cpp:488 ; S18:Jazz_Jackrabbit_Sound_Format.txt:14 ; S16:jazzed_editor/raw/sounds.py:35,,SOUNDS file signature
+SoundsHeader_file,identifier1,0,3,char[3],identifier1,COMM,S15:src/io/sound.cpp:488,,'sfx' (S15 compares only 2 chars)
+SoundsHeader_file,identifier2,3,1,byte,identifier2,COMM,S15:src/io/sound.cpp:489,,$1A
+SoundsEntry_file,,,18,record,SoundsEntry_file,COMM,S15:src/io/sound.cpp:513 ; S18:Jazz_Jackrabbit_Sound_Format.txt:28 ; S16:jazzed_editor/raw/sounds.py:46,,sound table entry
+SoundsEntry_file,name,0,12,char[12],name,COMM,S15:src/io/sound.cpp:516 ; S18:Jazz_Jackrabbit_Sound_Format.txt:30 ; S16:jazzed_editor/raw/sounds.py:47,,null padded; referenced by level sound lists
+SoundsEntry_file,offset,12,4,longint,offset,COMM,S15:src/io/sound.cpp:519 ; S18:Jazz_Jackrabbit_Sound_Format.txt:32 ; S16:jazzed_editor/raw/sounds.py:49,,clip offset; S18: values > $7FFFFFFF are negated offsets into SOUNDS.000 (first SOUNDS.00X entry usually $FFFFFFFC); S18 notes a 346-byte discrepancy for entries > 15
+SoundsEntry_file,length,16,2,word,length,COMM,S15:src/io/sound.cpp:522 ; S18:Jazz_Jackrabbit_Sound_Format.txt:35 ; S16:jazzed_editor/raw/sounds.py:50,,clip length in bytes
+SoundSampleHeader_file,,,80,record,SoundSampleHeader_file,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:16,,"optional sample header found inside some clip data (treated as sound data by the game, S18); S18 lists offsets 1 and 2 for the first two fields but the remaining offsets imply 0 and 1 (guessed)"
+SoundSampleHeader_file,unk0,0,1,byte,unk0,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:18,,"$01, start of header"
+SoundSampleHeader_file,name,1,13,char[13],name,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:19,,sample name
+SoundSampleHeader_file,unk14,14,2,word,unk14,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:20,,$0005
+SoundSampleHeader_file,size,16,2,word,size,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:21,,size of sample after header
+SoundSampleHeader_file,unk18,18,10,array[0..9] of byte,unk18,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:22,,blank
+SoundSampleHeader_file,volume,28,4,longint,volume,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:23,,sample volume
+SoundSampleHeader_file,rate,32,4,longint,rate,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:24,,sample rate in Hz
+SoundSampleHeader_file,unk36,36,40,array[0..39] of byte,unk36,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:25,,blank
+SoundSampleHeader_file,unk76,76,4,char[4],unk76,COMM,S18:Jazz_Jackrabbit_Sound_Format.txt:26,,header end 'SCRS'
+PanelFile_file,,,,format,PanelFile_file,COMM,S15:src/jj1/level/jj1levelload.cpp:56 ; S18:Jazz_Jackrabbit_Panel_Format.txt:18,,"PANEL.000: one RLE block, 46272 bytes decoded (S15 loadRLE(46272))"
+PanelFile_file,panel,0,17600,array[0..54] of array[0..319] of byte,panel,COMM,S15:src/jj1/level/jj1levelload.cpp:73 ; S18:Jazz_Jackrabbit_Panel_Format.txt:20,,320x55 panel incl. panel font; S15 shows the top 320x32
+PanelFile_file,ammo,17600,,array[0..5] of array of byte,ammo,COMM,S15:src/jj1/level/jj1levelload.cpp:82 ; S18:Jazz_Jackrabbit_Panel_Format.txt:20,,"six ammo pictures, columns interleaved 0,4,8..; S15 reads 64x26 from a 64*32 (2048-byte) stride; CONFLICT: S18 says six 64x31 pictures of 1984 bytes"
+MenuFile_file,,,,format,MenuFile_file,COMM,S15:src/menu/mainmenu.cpp:74 ; S18:Jazz_Jackrabbit_Menu_Format.txt:21,,"MENU.000: sequence of RLE blocks (13 shareware/full, 21 Holiday Hare 94/95, 17 CD per S18)"
+MenuFile_file,block1,,,RLE block,block1,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:24,,S18 block 1: normal menu palette
+MenuFile_file,block2,,,RLE block,block2,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:25,,S18 block 2: 320x200 menu screen
+MenuFile_file,block3,,,RLE block,block3,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:26,,S18 block 3: 320x200 highlighted menu options
+MenuFile_file,block4,,,RLE block,block4,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:27,,S18 block 4: christmas palette (HH94/95 only)
+MenuFile_file,block5,,,RLE block,block5,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:28,,S18 block 5: 320x200 christmas screen (HH only)
+MenuFile_file,block6,,,RLE block,block6,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:29,,S18 block 6: christmas highlighted options (HH only)
+MenuFile_file,block7,,,RLE block,block7,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:30,,S18 block 7: palette for difficulty screens
+MenuFile_file,block8,,,RLE block,block8,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:31,,S18 block 8: 320x200 image divided into four difficulty images
+MenuFile_file,block9,,,RLE block,block9,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:32,,S18 block 9: episode selection palette
+MenuFile_file,block10,,,RLE block,block10,COMM,S18:Jazz_Jackrabbit_Menu_Format.txt:33,,"S18 block 10-21: 134x110 episode images (11 HH, 10 CD, 6 others)"
+PlanetFile_file,,,,format,PlanetFile_file,COMM,S15:src/jj1/planet/jj1planet.cpp:61 ; S18:Jazz_Jackrabbit_Planet_Format.txt:16,,PLANET.xxx approach screen
+PlanetFile_file,id,0,2,word,id,COMM,S15:src/jj1/planet/jj1planet.cpp:61 ; S18:Jazz_Jackrabbit_Planet_Format.txt:19,,planet number (close to file extension)
+PlanetFile_file,name,2,,string,name,COMM,S15:src/jj1/planet/jj1planet.cpp:74 ; S18:Jazz_Jackrabbit_Planet_Format.txt:21,,"length byte + chars, not null terminated (Pascal string of variable length)"
+PlanetFile_file,palette,,768,array[0..255] of array[0..2] of byte,palette,COMM,S15:src/jj1/planet/jj1planet.cpp:84 ; S18:Jazz_Jackrabbit_Planet_Format.txt:25,,uncompressed 6-bit VGA palette
+PlanetFile_file,pixels,,3520,array[0..54] of array[0..63] of byte,pixels,COMM,S15:src/jj1/planet/jj1planet.cpp:87 ; S18:Jazz_Jackrabbit_Planet_Format.txt:27,,64x55 image
+MacroFile_file,,,1032,record,MacroFile_file,COMM,S15:src/jj1/level/jj1demolevel.cpp:68 ; S18:Jazz_Jackrabbit_Demo_Format.txt:9,,MACRO.x demo file
+MacroFile_file,type,0,2,word,type,COMM,S15:src/jj1/level/jj1demolevel.cpp:68 ; S18:Jazz_Jackrabbit_Demo_Format.txt:12,,"$FFFF normal level, $0000 3D bonus stage (S18); S15 rejects 0"
+MacroFile_file,lNum,2,2,word,lNum,COMM,S15:src/jj1/level/jj1demolevel.cpp:76 ; S18:Jazz_Jackrabbit_Demo_Format.txt:14,,"level number (S15 max 9); S18 calls it level extension - naming conflict, see LevelTrailer_file"
+MacroFile_file,wNum,4,2,word,wNum,COMM,S15:src/jj1/level/jj1demolevel.cpp:77 ; S18:Jazz_Jackrabbit_Demo_Format.txt:16,,world number; S18 episode
+MacroFile_file,difficulty,6,2,word,difficulty,COMM,S15:src/jj1/level/jj1demolevel.cpp:81 ; S18:Jazz_Jackrabbit_Demo_Format.txt:18,,ignored by S15; S18 0-4 easy to turbo
+MacroFile_file,macro,8,1024,array[0..1023] of byte,macro,COMM,S15:src/jj1/level/jj1demolevel.cpp:83 ; S18:Jazz_Jackrabbit_Demo_Format.txt:21,,control bytes (comm_terms demo-control-bit); CONFLICT: S18 says 1023 bytes
+FontHeader_file,,,23,record,FontHeader_file,COMM,S15:src/io/gfx/font.cpp:68 ; S18:Jazz_Jackrabbit_Font_Format.txt:22,,.0FN compressed font header (S18 23 bytes; S15 reads 21 and treats the zero word as an empty first symbol)
+FontHeader_file,identifier1,0,18,char[18],identifier1,COMM,S15:src/io/gfx/font.cpp:68 ; S18:Jazz_Jackrabbit_Font_Format.txt:27,,'Digital Dimensions'; S18 table says Char[12] but next field is at 0x12 - internal inconsistency
+FontHeader_file,identifier2,18,1,byte,identifier2,COMM,S15:src/io/gfx/font.cpp:69 ; S18:Jazz_Jackrabbit_Font_Format.txt:29,,$1A
+FontHeader_file,spaceWidth,19,1,byte,spaceWidth,COMM,S15:src/io/gfx/font.cpp:77 ; S18:Jazz_Jackrabbit_Font_Format.txt:31,,space width
+FontHeader_file,lineHeight,20,1,byte,lineHeight,COMM,S15:src/io/gfx/font.cpp:78 ; S18:Jazz_Jackrabbit_Font_Format.txt:33,,line height
+FontHeader_file,unk21,21,2,word,unk21,COMM,S18:Jazz_Jackrabbit_Font_Format.txt:35,,"S18 Unknown3, always 0"
+FontSymbol_file,,,,format,FontSymbol_file,COMM,S15:src/io/gfx/font.cpp:94 ; S18:Jazz_Jackrabbit_Font_Format.txt:46,,".0FN symbol: word uncompressed size, then RLE block decoding to width word, height word, pixels; size 0 = missing symbol (no RLE block)"
+FontSymbol_file,size,0,2,word,size,COMM,S15:src/io/gfx/font.cpp:94 ; S18:Jazz_Jackrabbit_Font_Format.txt:51,,uncompressed length; S15 loads only when > 4
+FontSymbol_file,data,2,,RLE (width: word; height: word; pixels),data,COMM,S15:src/io/gfx/font.cpp:99 ; S18:Jazz_Jackrabbit_Font_Format.txt:67,,palette index 0 transparent (S18); symbol order in S18 Font page
+FontsSymbol_file,,,,format,FontsSymbol_file,COMM,S15:src/io/gfx/font.cpp:295 ; S18:Jazz_Jackrabbit_Font_Format.txt:140,,FONTS.000 (uncompressed): word symbol count (37) then symbols; four interleaved column slices; colour 254 transparent (S18)
+FontsSymbol_file,width,0,2,word,width,COMM,S15:src/io/gfx/font.cpp:325 ; S18:Jazz_Jackrabbit_Font_Format.txt:151,,slice width = width / 4 (S15 width <<= 2)
+FontsSymbol_file,height,2,2,word,height,COMM,S15:src/io/gfx/font.cpp:326 ; S18:Jazz_Jackrabbit_Font_Format.txt:153,,height
+FontsSymbol_file,unk4,4,2,word,unk4,COMM,S15:src/io/gfx/font.cpp:332 ; S18:Jazz_Jackrabbit_Font_Format.txt:155,,S18 SliceSize = SliceWidth*Height then slices at 0x06; CONFLICT: S15 skips 4 bytes so pixels start at 8
+BonusHeader_file,,,4,record,BonusHeader_file,COMM,S15:src/io/gfx/font.cpp:295 ; S18:Jazz_Jackrabbit_Bonus_Format.txt:20,,BONUS.000 header: sprites then font entries follow (S18 Bonus page)
+BonusHeader_file,nCharacters,0,2,word,nCharacters,COMM,S15:src/io/gfx/font.cpp:295 ; S18:Jazz_Jackrabbit_Bonus_Format.txt:20,,total entries (S15 subtracts sprite count to get characters)
+BonusHeader_file,nSprites,2,2,word,nSprites,COMM,S15:src/io/gfx/font.cpp:298 ; S18:Jazz_Jackrabbit_Bonus_Format.txt:20,,number of sprite entries
+SaveHeader_file,,,21,record,SaveHeader_file,COMM,S15:src/jj1/save/jj1save.cpp:148 ; S18:Jazz_Jackrabbit_Saved_Game_Format.txt:10,,"SAVE.x fixed prefix; S18: 17-byte name at start, rest is variable-length 'gibberish' with hidden data; contains 'Figure diz out, greetz arjan' (S18)"
+SaveHeader_file,name,0,16,char[16],name,COMM,S15:src/jj1/save/jj1save.cpp:148 ; S18:Jazz_Jackrabbit_Saved_Game_Format.txt:10,,"save name, S15 writes upper case padded with spaces"
+SaveHeader_file,unk16,16,1,byte,unk16,COMM,S15:src/jj1/save/jj1save.cpp:152,,"$1A, S15 uses it as magic ('termination marker')"
+SaveHeader_file,key,17,4,longint,key,COMM,S15:src/jj1/save/jj1save.cpp:160,,"creation time used as key seed: S15 h=(k>>8)&255, m=k&255, s=k>>24, hundredths=(k>>16)&255; garbage of keyed length follows"
+SaveData_file,,,,format,SaveData_file,COMM,S15:src/jj1/save/jj1save.cpp:171 ; S18:Jazz_Jackrabbit_Saved_Game_Format.txt:10,,"S15: at offset 21 + key-derived garbage length (valueWithSalt(2000)) a longint data key, then words XORed with key stream (valueWithSalt(256)); S15 TODO: find out about the 5 unknown fields"
+SaveData_file,key,,4,longint,key,COMM,S15:src/jj1/save/jj1save.cpp:174,,data section key (re-seeds generator)
+SaveData_file,level,,2,word,level,COMM,S15:src/jj1/save/jj1save.cpp:185,,XOR keystream
+SaveData_file,planet,,2,word,planet,COMM,S15:src/jj1/save/jj1save.cpp:186,,XOR keystream; world/planet number
+SaveData_file,difficulty,,2,word,difficulty,COMM,S15:src/jj1/save/jj1save.cpp:187,,XOR keystream
+SaveData_file,unknown0,,2,word,unknown0,COMM,S15:src/jj1/save/jj1save.cpp:191,,"S15 unknown[0], XOR keystream; S18 mentions the bonus level to go to among the hidden data"
+SaveData_file,unknown1,,2,word,unknown1,COMM,S15:src/jj1/save/jj1save.cpp:192,,S15 unknown[1]
+SaveData_file,unknown2,,2,word,unknown2,COMM,S15:src/jj1/save/jj1save.cpp:193,,S15 unknown[2]
+SaveData_file,worldDisplay,,2,word,worldDisplay,COMM,S15:src/jj1/save/jj1save.cpp:194,,XOR keystream; level number shown in panel (S15 FIXME calculation not 100%)
+SaveData_file,unknown3,,2,word,unknown3,COMM,S15:src/jj1/save/jj1save.cpp:195,,S15 unknown[3]
+SaveData_file,unknown4,,2,word,unknown4,COMM,S15:src/jj1/save/jj1save.cpp:196,,S15 unknown[4]
+SaveData_file,creator,,5,char[5],creator,COMM,S15:src/jj1/save/jj1save.cpp:213 ; S15:src/jj1/save/jj1save.cpp:214,,5 bytes before the last byte of the file: 'arjan' = original engine (S15)
+HiscoreEntry_file,,,13,record,HiscoreEntry_file,COMM,S18:Jazz_Jackrabbit_Score_Format.txt:8,,"HISCORE(S) entry, 10 per file; CONFLICT: S18 says 12-byte entries / 120-byte file but its fields total 13"
+HiscoreEntry_file,len,0,1,byte,len,COMM,S18:Jazz_Jackrabbit_Score_Format.txt:13,,name length
+HiscoreEntry_file,name,1,8,char[8],name,COMM,S18:Jazz_Jackrabbit_Score_Format.txt:15,,extra characters not read (junk left behind)
+HiscoreEntry_file,score,9,4,longint,score,COMM,S18:Jazz_Jackrabbit_Score_Format.txt:17,,high score
+BonusmapFile_file,,,,format,BonusmapFile_file,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:241 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:17,,BONUSMAP.xxx block sequence; 256x256 wrapping map
+BonusmapFile_file,header,0,134,BonusmapHeader_file,header,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:21 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:241,BonusmapHeader_file,uncompressed
+BonusmapFile_file,anims,134,2048,array[0..31] of LevelAnim_file,anims,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:25 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:262 ; S15:src/jj1/bonuslevel/jj1bonuslevel.h:33,LevelAnim_file,"uncompressed, BANIMS = 32"
+BonusmapFile_file,animNames,2182,512,array[0..31] of string[15],animNames,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:55 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:304,,uncompressed
+BonusmapFile_file,tiles,2694,65536,RLE array[0..255] of array[0..255] of byte,tiles,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:61 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:309,,S18: stored column by column; S15 indexes x + y*256 (row-major) - CONFLICT; S15 clips tiles > 59
+BonusmapFile_file,events,,256,RLE array[0..15] of BonusmapEvent_file,events,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:64 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:327 ; S15:src/jj1/bonuslevel/jj1bonuslevel.h:34,BonusmapEvent_file,BEVENTS = 16
+BonusmapFile_file,eventMap,,65536,RLE array[0..255] of array[0..255] of byte,eventMap,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:93 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:357,,event per cell
+BonusmapFile_file,props,,198,BonusmapProps_file,props,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:97 ; S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:371,BonusmapProps_file,uncompressed
+BonusmapHeader_file,,,134,record,BonusmapHeader_file,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:241 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:21,,14 length-prefixed names: S18 12 x 9 bytes + 2 x 13 bytes
+BonusmapHeader_file,unk0,0,90,array[0..9] of string[8],unk0,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:241 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:21,,S15 'Skip Editor data files' (10 x 9)
+BonusmapHeader_file,tileset,90,9,string[8],tileset,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:244 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:21,,tileset file base name (S15 appends .000); CONFLICT: S18 says entry 13 (a 13-byte entry at 108) is the tileset
+BonusmapHeader_file,unk99,99,22,array[0..21] of byte,unk99,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:253,,S15 'Skip Editor tileset files' (9 + 13)
+BonusmapHeader_file,music,121,13,string[12],music,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:256 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:21,,background music file (entry 14)
+BonusmapEvent_file,,,16,record,BonusmapEvent_file,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:327 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:66,,bonus level event type; S18 offsets are 1-based
+BonusmapEvent_file,unk0,0,5,array[0..4] of byte,unk0,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:70,,S18 obscure and apparently unused
+BonusmapEvent_file,anim,5,1,byte,anim,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:329 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:72,,animation sequence
+BonusmapEvent_file,unk6,6,1,byte,unk6,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:74,,S18 Blank?
+BonusmapEvent_file,type,7,1,byte,type,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:330 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:76,,comm_terms bonus-event-type
+BonusmapEvent_file,passable,8,1,byte,passable,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:331 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:78,,"S18: unknown, either 0 or 1"
+BonusmapEvent_file,used,9,1,byte,used,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:332 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:80,,"S18: unknown, is 3 for all useful events"
+BonusmapEvent_file,unk10,10,3,array[0..2] of byte,unk10,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:82,,S18 bytes 11-14 blank
+BonusmapEvent_file,sound,13,1,byte,sound,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:334 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:84,,sound when hit; CONFLICT: S18 says byte 15 (offset 14)
+BonusmapEvent_file,unk14,14,2,array[0..1] of byte,unk14,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:86,,S18 byte 16 blank
+BonusmapProps_file,,,198,record,BonusmapProps_file,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:371 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:99,,bonusmap level properties (S18 1-based offsets)
+BonusmapProps_file,soundRates,0,32,array[0..15] of word,soundRates,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:372 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:102,,BSOUNDS = 16 sound pitches
+BonusmapProps_file,soundNames,32,144,array[0..15] of string[8],soundNames,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:375 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:104,,sound names
+BonusmapProps_file,unk176,176,2,word,unk176,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:381 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:106,,$FFFF; S15 'Unknown marker' rejects other values; S18: otherwise Jazz immediately wins
+BonusmapProps_file,endTime,178,2,word,endTime,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:387 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:108,,time limit in seconds (max 599 displayable)
+BonusmapProps_file,items,180,2,word,items,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:391 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:110,,gems needed
+BonusmapProps_file,x,182,2,word,x,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:395 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:112,,start x per S15; CONFLICT: S18 says start y here
+BonusmapProps_file,y,184,2,word,y,COMM,S15:src/jj1/bonuslevel/jj1bonuslevel.cpp:396 ; S18:Jazz_Jackrabbit_Bonusmap_Format.txt:114,,start y per S15; CONFLICT: S18 says start x here
+BonusmapProps_file,unk186,186,12,array[0..11] of byte,unk186,COMM,S18:Jazz_Jackrabbit_Bonusmap_Format.txt:116,,S18: 12 blank spaces pad the footer to 198 bytes
+SceneHeader_file,,,,format,SceneHeader_file,COMM,S15:src/jj1/scene/jj1scene.cpp:223 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:14,,.0SC cutscene file header; page script commands in comm_terms scene-command
+SceneHeader_file,identifier1,0,18,char[18],identifier1,COMM,S15:src/jj1/scene/jj1scene.cpp:223 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:16,,'Digital Dimensions'
+SceneHeader_file,identifier2,18,1,byte,identifier2,COMM,S15:src/jj1/scene/jj1scene.cpp:224 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:16,,$1A
+SceneHeader_file,dataOffset,19,4,longint,dataOffset,COMM,S15:src/jj1/scene/jj1scene.cpp:232 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:17,,offset of the image/data header
+SceneHeader_file,scriptItems,23,2,word,scriptItems,COMM,S15:src/jj1/scene/jj1scene.cpp:234 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:23,,number of pages
+SceneHeader_file,scriptStarts,25,,array[0..scriptItems-1] of longint,scriptStarts,COMM,S15:src/jj1/scene/jj1scene.cpp:239 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:24,,page (script) offsets
+SceneHeader_file,dataItems,,2,word,dataItems,COMM,S15:src/jj1/scene/jj1scene.cpp:245 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:23,,at dataOffset; S15 uses value +1 as the count
+SceneHeader_file,dataOffsets,,,array[0..dataItems] of longint,dataOffsets,COMM,S15:src/jj1/scene/jj1scene.cpp:249 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:24,,"offsets of palettes, screens, animations"
+SceneAniHeader_file,,,778,record,SceneAniHeader_file,COMM,S15:src/jj1/scene/jj1sceneload.cpp:264 ; S18:Jazz_Jackrabbit_Cutscene_Format.txt:213,,animated screen header (S18); followed by start image and frames ending with '_E'
+SceneAniHeader_file,sig1,0,2,char[2],sig1,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:215,,'AN'
+SceneAniHeader_file,sig2,2,2,word,sig2,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:216,,"$02 (S15 logs it as DataLen, should be 0x02)"
+SceneAniHeader_file,frames,4,2,word,frames,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:217 ; S15:src/jj1/scene/jj1sceneload.cpp:265,,number of frames excluding end frame
+SceneAniHeader_file,palSig,6,2,char[2],palSig,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:218,,'PL'
+SceneAniHeader_file,palSize,8,2,word,palSize,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:219,,always $300
+SceneAniHeader_file,palette,10,768,array[0..767] of byte,palette,COMM,S18:Jazz_Jackrabbit_Cutscene_Format.txt:220,,unused(?) uncompressed palette
+PsmHeader_file,,,12,record,PsmHeader_file,COMM,S18:ProTracker_Studio_Module.txt:39,,PSM new-format file header (S18: format used by Jazz Jackrabbit); IFF-style chunks follow
+PsmHeader_file,id,0,4,char[4],id,COMM,S18:ProTracker_Studio_Module.txt:42,,'PSM '
+PsmHeader_file,size,4,4,longint,size,COMM,S18:ProTracker_Studio_Module.txt:43,,file size - 12
+PsmHeader_file,id2,8,4,char[4],id2,COMM,S18:ProTracker_Studio_Module.txt:44,,'FILE'
+PsmChunk_file,,,8,record,PsmChunk_file,COMM,S18:ProTracker_Studio_Module.txt:46,,chunk header; size excludes id and size; ids in comm_terms psm-chunk
+PsmChunk_file,id,0,4,char[4],id,COMM,S18:ProTracker_Studio_Module.txt:46,,chunk id
+PsmChunk_file,size,4,4,longint,size,COMM,S18:ProTracker_Studio_Module.txt:46,,content size
+PsmSongChunk_file,,,19,record,PsmSongChunk_file,COMM,S18:ProTracker_Studio_Module.txt:165,,"'SONG' chunk header, sub-chunks follow"
+PsmSongChunk_file,id,0,4,char[4],id,COMM,S18:ProTracker_Studio_Module.txt:166,,'SONG'
+PsmSongChunk_file,size,4,4,longint,size,COMM,S18:ProTracker_Studio_Module.txt:167,,size incl. sub-segments
+PsmSongChunk_file,type,8,9,char[9],type,COMM,S18:ProTracker_Studio_Module.txt:168,,'MAINSONG '
+PsmSongChunk_file,comp,17,1,byte,comp,COMM,S18:ProTracker_Studio_Module.txt:169,,"compression, 1 = uncompressed"
+PsmSongChunk_file,chan,18,1,byte,chan,COMM,S18:ProTracker_Studio_Module.txt:170,,"number of channels, usually 4"
+PsmSampleChunk_file,,,105,record,PsmSampleChunk_file,COMM,S18:ProTracker_Studio_Module.txt:236,,"'DSMP' sample chunk header (regular format), delta-encoded 8-bit data follows at 105; S18 header parameter bytes are 1-based within the 51-byte block at 54; member names of that block are taken from S18's descriptions"
+PsmSampleChunk_file,id,0,4,char[4],id,COMM,S18:ProTracker_Studio_Module.txt:236,,'DSMP'
+PsmSampleChunk_file,size,4,4,longint,size,COMM,S18:ProTracker_Studio_Module.txt:237,,chunk size
+PsmSampleChunk_file,flags,8,1,byte,flags,COMM,S18:ProTracker_Studio_Module.txt:238,,bit 7 = looped; S18 lists size 9 but next field is at 9
+PsmSampleChunk_file,songName,9,8,char[8],songName,COMM,S18:ProTracker_Studio_Module.txt:239,,original module file name
+PsmSampleChunk_file,insName,17,4,char[4],insName,COMM,S18:ProTracker_Studio_Module.txt:240,,'INSx'
+PsmSampleChunk_file,name,21,33,char[33],name,COMM,S18:ProTracker_Studio_Module.txt:242,,instrument name or file
+PsmSampleChunk_file,unk54,54,6,array[0..5] of byte,unk54,COMM,S18:ProTracker_Studio_Module.txt:244,,apparently always 00 00 00 00 00 FF
+PsmSampleChunk_file,instrument,60,2,word,instrument,COMM,S18:ProTracker_Studio_Module.txt:245,,instrument number
+PsmSampleChunk_file,length,62,4,longint,length,COMM,S18:ProTracker_Studio_Module.txt:246,,sample length
+PsmSampleChunk_file,loopStart,66,4,longint,loopStart,COMM,S18:ProTracker_Studio_Module.txt:247,,loop start
+PsmSampleChunk_file,loopEnd,70,4,longint,loopEnd,COMM,S18:ProTracker_Studio_Module.txt:248,,"loop end, all $FF = end of sample"
+PsmSampleChunk_file,unk74,74,2,word,unk74,COMM,S18:ProTracker_Studio_Module.txt:249,,unknown
+PsmSampleChunk_file,volume,76,1,byte,volume,COMM,S18:ProTracker_Studio_Module.txt:250,,default volume
+PsmSampleChunk_file,unk77,77,4,array[0..3] of byte,unk77,COMM,S18:ProTracker_Studio_Module.txt:251,,unknown
+PsmSampleChunk_file,rate,81,4,longint,rate,COMM,S18:ProTracker_Studio_Module.txt:252,,sample rate; MASI ignores the upper 16 bits
+PsmSampleChunk_file,unk85,85,20,array[0..19] of byte,unk85,COMM,S18:ProTracker_Studio_Module.txt:253,,zero padding; S18 says 19 bytes but the 51-byte header leaves 20
+PsmPatternEntry_file,,,,format,PsmPatternEntry_file,COMM,S18:ProTracker_Studio_Module.txt:83,,pattern row channel entry (3-7 bytes); row = word size incl. itself + entries
+PsmPatternEntry_file,flags,0,1,byte,flags,COMM,S18:ProTracker_Studio_Module.txt:84,,"$80 note, $40 instrument, $20 volume, $10 effect+param follow"
+PsmPatternEntry_file,chan,1,1,byte,chan,COMM,S18:ProTracker_Studio_Module.txt:85,,"channel, 0-based"
+PsmPatternEntry_file,note,,1,byte,note,COMM,S18:ProTracker_Studio_Module.txt:86,,if flag $80; octaves aligned by 16
+PsmPatternEntry_file,ins,,1,byte,ins,COMM,S18:ProTracker_Studio_Module.txt:88,,if flag $40; 0-based
+PsmPatternEntry_file,vol,,1,byte,vol,COMM,S18:ProTracker_Studio_Module.txt:89,,if flag $20; 0-127
+PsmPatternEntry_file,effect,,1,byte,effect,COMM,S18:ProTracker_Studio_Module.txt:90,,if flag $10; comm_terms psm-effect
+PsmPatternEntry_file,param,,,byte,param,COMM,S18:ProTracker_Studio_Module.txt:91,,if flag $10; length depends on effect
+PaletteType,,,768,array[0..255] of array[0..2] of Byte,PaletteType,PROV,S05:LBM 0206:065A (type PaletteType) ; S20:docs/notes/vga_names.md,,"Parameter of Palette 6:2766: 768 bytes (256 RGB triples, 6-bit DAC values) written to port 3C9h; Jazz type name not attested, LBM.PaletteType has the same role; layout of LBM.PaletteType itself not decoded"
+TChunkId,,,4,array[1..4] of Char,TChunkId,PROV,S20:tools/prove_masi.py,MASI,PSM chunk id
+TMasiSong,,,44,record,TMasiSong,PROV,S20:tools/prove_masi.py,MASI,LoadPsm result; SDFT chunk read over its start
+TMasiSong,Defaults,0,8,array[0..7] of Byte,Defaults,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,SampleCount,8,4,Longint,SampleCount,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,PatternCount,12,4,Longint,PatternCount,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,SongCount,16,4,Longint,SongCount,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Title,20,4,Pointer,Title,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Songs,24,4,Pointer,Songs,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Patterns,28,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Samples,32,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Work,36,4,Pointer,Work,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSong,Comment,40,4,Pointer,Comment,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,,,34,record,TMasiSongData,PROV,S20:tools/prove_masi.py,MASI,SONG node body (after a 4-byte next link)
+TMasiSongData,Kind,0,8,array[0..7] of Char,Kind,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Date,8,6,array[0..5] of Char,Date,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Options,14,2,Word,Options,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Channels,16,1,Byte,Channels,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Unused,17,1,Byte,Unused,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Title,18,4,Pointer,Title,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Opl,22,4,Pointer,Opl,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Patterns,26,4,Pointer,Patterns,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSongData,Samples,30,4,Pointer,Samples,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,,,96,record,TMasiSample,PROV,S20:tools/prove_masi.py,MASI,"DSMP chunk body (PsmSampleChunk_file minus 8); Data overlays file bytes 2D-30 (pointer or driver handle, -1 = none); Flags bit 4 skips P9_3288"
+TMasiSample,Flags,0,1,Byte,Flags,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,FileName,1,8,array[0..7] of Char,FileName,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,InsName,9,4,TChunkId,InsName,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Name,13,32,array[0..31] of Char,Name,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Data,45,4,Longint,Data,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Reserved,49,3,array[0..2] of Byte,Reserved,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Instrument,52,2,Word,Instrument,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Length,54,4,Longint,Length,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,LoopStart,58,4,Longint,LoopStart,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,LoopEnd,62,4,Longint,LoopEnd,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Unknown42,66,2,Word,Unknown42,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Unknown45,69,4,array[0..3] of Byte,Unknown45,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Padding,77,19,array[0..18] of Byte,Padding,PROV,S20:tools/prove_masi.py,MASI,
+TMasiConfig,,,64,record,TMasiConfig,PROV,S20:tools/prove_masi.py,MASI,InitDriver Cfg; Size := $44 before P9_32BD
+TMasiConfig,Size,0,4,Longint,Size,PROV,S20:tools/prove_masi.py,MASI,
+TMasiConfig,DosBlock,52,4,Pointer,DosBlock,PROV,S20:tools/prove_masi.py,MASI,
+TMasiConfig,DosSize,60,4,Longint,DosSize,PROV,S20:tools/prove_masi.py,MASI,
+TMasiInfo,,,88,record,TMasiInfo,PROV,S20:tools/prove_masi.py,MASI,record returned by P9_3393; buffers $400 and $1000 from GlobalDosAlloc
+TMasiInfo,DosBuf1,80,4,Pointer,DosBuf1,PROV,S20:tools/prove_masi.py,MASI,
+TMasiInfo,DosBuf2,84,4,Pointer,DosBuf2,PROV,S20:tools/prove_masi.py,MASI,

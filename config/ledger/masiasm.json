@@ -1,0 +1,17 @@
+{
+  "area": "masiasm",
+  "proof": [
+    "python",
+    "tools/prove_masiasm.py"
+  ],
+  "entries": [
+    {
+      "name": "MASI object MASIASM (banner, code variables, 39 routines)",
+      "oracle": "9:31E9",
+      "length": 1398,
+      "class": "STRICT EXACT",
+      "category": "masi",
+      "source": "src/MASIASM.ASM"
+    }
+  ]
+}

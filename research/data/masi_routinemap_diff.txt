@@ -1,0 +1,164 @@
+J9:21db     45B   15i  PARTIAL  0.615  PLAY2@0126:00df 30
+      replace J: 21db enter 8, 0; 21df push 2  |  W: 00df enter 4, 0
+      replace J: 21e7 lcall 0, 0xffff; 21ec mov word ptr [bp - 8], ax; 21ef mov word ptr [bp - 6], dx; 21f2 mov ax, word ptr [bp - 8]; 21f5 mov dx, word ptr [bp - 6]  |  W: 00e9 push cs; 00ea call 0
+J9:2208     45B   16i  NONE     0.414   
+J9:2235     38B   13i  PARTIAL  0.583  PLAY2@0126:00df 30
+      replace J: 2239 mov ax, word ptr [bp + 8]; 223c mul word ptr [0x1646]; 2240 add ax, word ptr [bp + 0xc]; 2243 mov dx, ax; 2245 mov ax, word ptr [bp + 0xa]; 2248 add ax, word ptr [bp + 6]  |  W: 00e3 push word ptr [bp + 0xc]; 00e6 push word ptr [bp + 0xa]; 00e9 push cs; 00ea call 0
+J9:225b     70B   30i  RELOC    1.000  PLAY2@0126:00fd 70
+J9:22a1     17B    8i  RELOC    1.000  PLAY2@0126:0143 17
+J9:22b2     30B   11i  RELOC    1.000  PLAY2@0126:0154 30
+J9:22d0     23B   10i  RELOC    1.000  PLAY2@0126:0172 23
+J9:22e7     29B   15i  RELOC    1.000  PLAY2@0126:0189 29
+J9:2304    168B   59i  NEAR     0.950  PLAY2@0126:01a6 166
+      replace J: 230e lcall 0, 0xffff  |  W: 01b0 push cs; 01b1 call 0
+      replace J: 2377 lcall 0, 0xffff  |  W: 0218 push cs; 0219 call 0x4f
+J9:23ac    227B   84i  NEAR     0.881  PLAY2@0126:024c 186
+      replace J: 23e2 jmp 0x2485  |  W: 0282 jmp 0x2fc
+      delete  J: 2402 lcall 0, 0xffff; 2407 mov word ptr [bp - 0x18c], ax; 240b mov word ptr [bp - 0x18a], dx; 240f mov ax, word ptr [bp - 0x18c]; 2413 mov dx, word ptr [bp - 0x18a]; 2417 and ax, 0xffff  |  W: 
+      replace J: 2425 mov word ptr es:[di], ax; 2428 mov word ptr es:[di + 2], dx; 242c mov ax, word ptr es:[di]; 242f mov dx, word ptr es:[di + 2]  |  W: 02a4 push es; 02a5 push di; 02a6 push cs; 02a7 call 0xdf
+J9:248f    406B  127i  NONE     0.396   
+J9:2625     97B   28i  NONE     0.308   
+J9:2686     16B    7i  PARTIAL  0.800  PLAY2@0126:0143 17
+      insert  J:   |  W: 014a push di
+      replace J: 2693 retf 4  |  W: 0151 ret 4
+J9:2696    241B   77i  PARTIAL  0.842  PLAY2@0126:0446 276
+      replace J: 26e5 lcall 0, 0xffff  |  W: 0495 push cs; 0496 call 0x139b
+      replace J: 2708 jmp 0x2780  |  W: 04b7 jmp 0x553
+      insert  J:   |  W: 04c2 mov cx, 0xc; 04c5 xor bx, bx; 04c7 lcall 0x2cc, 0xae7; 04cc and ax, 0xfff0; 04cf and dx, 0xf; 04d3 mov cx, ax
+      replace J: 273d lcall 0, 0xffff  |  W: 0513 push cs; 0514 call 0xfdd
+      replace J: 2754 lcall 0, 0xffff  |  W: 0529 push cs; 052a call 0x1239
+      replace J: 2765 lcall 0, 0xffff  |  W: 0539 push cs; 053a call 0x32
+J9:2787     23B   12i  EXACT    1.000  PLAY2@0126:055a 23
+J9:279e     20B   12i  EXACT    1.000  PLAY2@0126:0571 20
+J9:27b2     92B   36i  NEAR     0.919  PLAY2@0126:0585 90
+      replace J: 27c4 lcall 0, 0xffff  |  W: 0597 push cs; 0598 call 0
+      replace J: 27f6 lcall 0, 0xffff  |  W: 05c8 push cs; 05c9 call 0x4f
+J9:280e   2019B  733i  NEAR     0.976  PLAY2@0126:05df 1996
+      replace J: 284c push 0x2c  |  W: 061d push 0x26
+      replace J: 29ff lcall 0, 0xffff  |  W: 07d0 push cs; 07d1 call 0
+      replace J: 2a4e lcall 0, 0xffff  |  W: 081e push cs; 081f call 0
+      replace J: 2aa9 lcall 0, 0xffff  |  W: 0878 push cs; 0879 call 0x446
+      replace J: 2acf add word ptr es:[di + 8], 1; 2ad4 adc word ptr es:[di + 0xa], 0  |  W: 089d inc word ptr es:[di]
+      replace J: 2b25 lcall 0, 0xffff  |  W: 08ec push cs; 08ed call 0
+      replace J: 2b8d lcall 0, 0xffff  |  W: 0953 push cs; 0954 call 0x4f
+      replace J: 2bb2 add word ptr es:[di + 0xc], 1; 2bb7 adc word ptr es:[di + 0xe], 0  |  W: 0977 inc word ptr es:[di + 2]
+      insert  J:   |  W: 09b3 add di, 6
+      replace J: 2c55 lcall 0, 0xffff  |  W: 0a18 push cs; 0a19 call 0
+      replace J: 2caf add word ptr es:[di + 0x10], 1; 2cb4 adc word ptr es:[di + 0x12], 0  |  W: 0a71 inc word ptr es:[di + 4]
+      replace J: 2ce3 lcall 0, 0xffff  |  W: 0a9f push cs; 0aa0 call 0x4f
+J9:2ff1    384B  138i  NEAR     0.865  PLAY2@0126:0dab 371
+      replace J: 2ffe lcall 0, 0xffff  |  W: 0db8 push cs; 0db9 call 0x32
+      replace J: 300c lcall 0, 0xffff  |  W: 0dc5 push cs; 0dc6 call 0x32
+      replace J: 301a lcall 0, 0xffff  |  W: 0dd2 push cs; 0dd3 call 0x32
+      replace J: 304d lcall 0, 0xffff  |  W: 0e04 push cs; 0e05 call 0x32
+      replace J: 3093 lcall 0, 0xffff  |  W: 0e49 push cs; 0e4a call 0x4f
+      replace J: 30a7 lcall 0, 0xffff  |  W: 0e5c push cs; 0e5d call 0x32
+      replace J: 30b5 lcall 0, 0xffff  |  W: 0e69 push cs; 0e6a call 0x32
+      replace J: 30c3 lcall 0, 0xffff  |  W: 0e76 push cs; 0e77 call 0x32
+      replace J: 30d1 lcall 0, 0xffff  |  W: 0e83 push cs; 0e84 call 0x32
+      replace J: 30db lcall 0, 0xffff  |  W: 0e8c push cs; 0e8d call 0x32
+      replace J: 3141 lcall 0, 0xffff  |  W: 0ef1 push cs; 0ef2 call 0xf1e
+      replace J: 314b lcall 0, 0xffff  |  W: 0efa push cs; 0efb call 0x32
+J9:3171    102B   31i  PARTIAL  0.744  PLAY2@0126:0f1e 143
+      replace J: 31a0 lcall 0, 0xffff  |  W: 0f4d push cs; 0f4e call 0x13bb
+      insert  J:   |  W: 0f6f and ax, 0xfff0; 0f72 and dx, 0xf; 0f76 mov cx, 0xc; 0f79 xor bx, bx; 0f7b lcall 0x2cc, 0xb0a; 0f80 mov cx, ax
+      replace J: 31ce lcall 0, 0xffff  |  W: 0fa5 push cs; 0fa6 call 0x32
+J9:31d7    158B   77i  NONE     0.075   
+J9:3275     19B    8i  PARTIAL  0.667  PLAY2@0126:13ee 24
+      replace J: 327a mov eax, dword ptr [bp + 6]  |  W: 13f3 mov ax, cs
+      replace J: 3280 mov word ptr [0x3273], ax  |  W: 13f7 mov ax, word ptr [bp + 6]; 13fa mov bx, 0x1a; 13fd lcall [0xfc3]
+J9:3288     53B   24i  PARTIAL  0.706  PLAY2@0126:0fdd 57
+      insert  J:   |  W: 0fe9 mov ecx, dword ptr [bp + 8]
+      delete  J: 3299 mov ecx, dword ptr [bp + 8]  |  W: 
+      replace J: 32a2 mov byte ptr es:[di], al; 32a5 add di, 1; 32a8 jae 0x32b3; 32aa mov bx, es; 32ac add bx, word ptr [bp + 6]  |  W: 0ff7 stosb byte ptr es:[di], al; 0ff8 dec bx; 0ff9 jne 0x100c; 0ffb mov bx, ds; 0ffd add bx, 0x800
+      insert  J:   |  W: 1005 mov bx, 0x8000; 1008 sub si, bx; 100a sub di, bx
+J9:32bd    179B   52i  PARTIAL  0.562  PLAY2@0126:1016 129
+      replace J: 32c2 mov ax, word ptr cs:[0x3273]  |  W: 101b mov ax, cs
+      replace J: 32c8 mov ax, word ptr [bp + 0xa]; 32cb mov es, ax  |  W: 101f les di, ptr [bp + 0xa]
+      insert  J:   |  W: 1027 mov di, word ptr es:[di]
+      replace J: 32d6 mov ax, word ptr [bp + 0xc]; 32d9 mov word ptr [0x325b], ax; 32dc mov word ptr es:[0x48], ax; 32e0 mov ax, word ptr [bp + 0xa]; 32e3 mov word ptr es:[0x4c], ax; 32e7 mov ax, word ptr [bp + 8]  |  W: 102e mov word ptr [0xfc5], es; 1032 mov eax, dword ptr [bp + 0xe]
+      replace J: 32fd mov dword ptr [0x3255], ebx; 3302 mov dword ptr [0x326d], ebx; 3307 mov ax, word ptr [bp + 6]  |  W: 103e mov dword ptr [0xfbf], eax; 1042 shr eax, 0x10
+      delete  J: 330c mov word ptr es:[0x4c], ax; 3310 mov ax, word ptr [bp + 8]; 3313 mov word ptr es:[0x48], ax  |  W: 
+      replace J: 3325 mov ax, word ptr es:[0x50]  |  W: 1056 mov word ptr [0xfbf], 7; 105c mov bx, 0; 105f mov edx, dword ptr [bp + 0xa]; 1063 lcall [0xfc7]
+      replace J: 332c mov ax, word ptr es:[0x54]; 3330 mov word ptr [0x3271], ax; 3333 mov ax, word ptr es:[0x58]; 3337 mov word ptr [0x326d], ax; 333a mov bx, 0; 333d mov dx, word ptr [bp + 0xc]  |  W: 106a mov dword ptr [0xfd7], ebx
+J9:3370     16B    7i  NEAR     0.857  PLAY2@0126:1097 14
+      replace J: 3371 mov ax, word ptr cs:[0x3273]  |  W: 1098 mov ax, cs
+J9:3380     19B    7i  OPERAND  1.000  PLAY2@0126:10a5 19
+J9:3393     53B   17i  PARTIAL  0.786  PLAY2@0126:10c2 33
+      delete  J: 3393 mov ax, word ptr cs:[0x3255]; 3397 mov dx, word ptr cs:[0x3257]; 339c retf; 339d mov ax, word ptr cs:[0x3259]; 33a1 mov dx, word ptr cs:[0x325b]; 33a6 retf  |  W: 
+J9:33c8     52B   17i  OPERAND  1.000  PLAY2@0126:10e3 52
+J9:33fc    263B   65i  PARTIAL  0.846  PLAY2@0126:1117 238
+      replace J: 3402 mov ax, word ptr cs:[0x3273]  |  W: 111d mov ax, cs
+      replace J: 344b mov dword ptr es:[di + 0x48], 0  |  W: 1164 mov word ptr es:[di + 0x3a], 0
+      replace J: 347c mov dword ptr es:[di + 0x20], 0xffffffff; 3485 mov dword ptr es:[di + 0x24], 0  |  W: 1192 mov word ptr es:[di + 0x20], 0xffff; 1198 mov word ptr es:[di + 0x22], 0
+      replace J: 3498 mov dword ptr es:[di + 0x3c], 0  |  W: 11a8 mov word ptr es:[di + 0x31], 0
+      replace J: 34a6 mov dword ptr es:[di + 0x40], 0  |  W: 11b3 mov word ptr es:[di + 0x34], 0
+      replace J: 34b9 mov dword ptr es:[di + 0x44], 0; 34c2 mov ax, word ptr cs:[0x3273]  |  W: 11c3 mov word ptr es:[di + 0x38], 0; 11c9 mov ax, cs
+      replace J: 34d9 mov dword ptr es:[di + 0x4c], eax  |  W: 11de mov word ptr es:[di + 0x3c], ax
+      replace J: 34e5 mov ax, word ptr cs:[0x3273]  |  W: 11e9 mov ax, cs
+J9:3503     58B   24i  PARTIAL  0.732  PLAY2@0126:1205 38
+      replace J: 3504 mov ax, word ptr cs:[0x3273]  |  W: 1206 mov ax, cs
+      replace J: 3518 mov ax, word ptr cs:[0x3273]  |  W: 1218 mov ax, cs
+      delete  J: 352d push ds; 352e mov ax, word ptr cs:[0x3273]; 3532 mov ds, ax; 3534 mov bx, 0xa; 3537 lcall [0x3259]; 353b pop ds  |  W: 
+J9:353d     31B   11i  PARTIAL  0.783  PLAY2@0126:139b 32
+      replace J: 3542 mov ax, word ptr cs:[0x3273]  |  W: 13a0 mov ax, cs
+      delete  J: 3548 mov eax, dword ptr [bp + 6]  |  W: 
+      insert  J:   |  W: 13af mov edx, eax; 13b2 shr edx, 0x10
+J9:355c     65B   24i  PARTIAL  0.756  PLAY2@0126:1344 51
+      replace J: 3561 mov ax, word ptr cs:[0x3273]  |  W: 1349 mov ax, cs
+      replace J: 3567 xor eax, eax; 356a mov ecx, dword ptr [bp + 6]; 356e mov dx, 1  |  W: 134d mov ax, word ptr [bp + 8]; 1350 mov cx, word ptr [bp + 6]
+      delete  J: 3578 xor ah, ah  |  W: 
+      replace J: 3584 mov ax, word ptr cs:[0x3273]  |  W: 1364 mov ax, cs
+      delete  J: 358d mov ecx, dword ptr [bp + 6]  |  W: 
+J9:359d     55B   21i  PARTIAL  0.619  PLAY2@0126:13bb 51
+      replace J: 35a2 mov ax, word ptr cs:[0x3273]  |  W: 13c0 mov ax, cs
+      replace J: 35a8 mov ax, word ptr [bp + 6]  |  W: 13c4 mov ecx, dword ptr [bp + 6]; 13c8 mov eax, dword ptr [bp + 0xa]
+      delete  J: 35b7 enter 0, 0  |  W: 
+      replace J: 35bc mov ax, word ptr cs:[0x3273]  |  W: 13d9 mov ax, cs
+      delete  J: 35c2 mov ax, word ptr [bp + 8]; 35c5 mov cx, word ptr [bp + 6]  |  W: 
+      insert  J:   |  W: 13e4 mov ax, cx; 13e6 shr ecx, 0x10; 13ea mov dx, cx
+      replace J: 35d0 leave; 35d1 retf 4  |  W: 13ed retf
+J9:35d4    118B   47i  NEAR     0.894  PLAY2@0126:12c6 108
+      replace J: 35d9 mov ax, word ptr cs:[0x3273]  |  W: 12cb mov ax, cs
+      replace J: 35f6 mov ax, word ptr cs:[0x3273]  |  W: 12e6 mov ax, cs
+      replace J: 3612 mov ax, word ptr cs:[0x3273]  |  W: 1300 mov ax, cs
+      replace J: 362b mov ax, word ptr cs:[0x3273]  |  W: 1317 mov ax, cs
+      replace J: 363b mov ax, word ptr cs:[0x3273]  |  W: 1325 mov ax, cs
+J9:364a     20B    9i  NEAR     0.889  PLAY2@0126:1332 18
+      replace J: 364b mov ax, word ptr cs:[0x3273]  |  W: 1333 mov ax, cs
+J9:365e     29B   11i  NEAR     0.857  PLAY2@0126:13ee 24
+      replace J: 3663 mov ax, word ptr cs:[0x3273]  |  W: 13f3 mov ax, cs
+      delete  J: 366c mov cx, word ptr [bp + 6]  |  W: 
+J9:367b     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+      replace J: 3680 mov ax, word ptr cs:[0x3273]  |  W: 13f3 mov ax, cs
+J9:3695     40B   17i  NEAR     0.882  PLAY2@0126:1377 36
+      replace J: 3696 mov ax, word ptr cs:[0x3273]  |  W: 1378 mov ax, cs
+      replace J: 36a6 mov ax, word ptr cs:[0x3273]  |  W: 1386 mov ax, cs
+J9:36bd     34B   12i  NEAR     0.917  PLAY2@0126:139b 32
+      replace J: 36c2 mov ax, word ptr cs:[0x3273]  |  W: 13a0 mov ax, cs
+J9:36df     55B   21i  NEAR     0.905  PLAY2@0126:13bb 51
+      replace J: 36e4 mov ax, word ptr cs:[0x3273]  |  W: 13c0 mov ax, cs
+      replace J: 36ff mov ax, word ptr cs:[0x3273]  |  W: 13d9 mov ax, cs
+J9:3716     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+      replace J: 371b mov ax, word ptr cs:[0x3273]  |  W: 13f3 mov ax, cs
+J9:3730     26B   10i  NEAR     0.900  PLAY2@0126:13ee 24
+      replace J: 3735 mov ax, word ptr cs:[0x3273]  |  W: 13f3 mov ax, cs
+J9:374a     21B    9i  PARTIAL  0.750  PLAY2@0126:1097 14
+      replace J: 374b mov ax, word ptr cs:[0x3273]  |  W: 1098 mov ax, cs
+      delete  J: 375a mov ax, word ptr cs:[0x326b]; 375e retf  |  W: 
+
+witness routines without a Jazz counterpart in range: 13
+  PLAY2@0126:0000 len=50 push bp
+  PLAY2@0126:0032 len=29 push bp
+  PLAY2@0126:004f len=144 enter 8, 0
+  PLAY2@0126:0306 len=250 enter 6, 0
+  PLAY2@0126:0400 len=54 push bp
+  PLAY2@0126:0436 len=16 push bp
+  PLAY2@0126:0fad len=48 push bp
+  PLAY2@0126:10b8 len=10 mov ax, word ptr cs:[0xfbf]
+  PLAY2@0126:122b len=14 push ds
+  PLAY2@0126:1239 len=141 enter 0, 0
+  PLAY2@0126:1406 len=24 enter 0, 0
+  PLAY2@0126:141e len=14 push ds
+  PLAY2@0126:142c len=20 mov ax, word ptr cs:[0xfd5]
+summary: {'PARTIAL': 15, 'NONE': 4, 'RELOC': 5, 'NEAR': 15, 'EXACT': 2, 'OPERAND': 2}

@@ -1,0 +1,1122 @@
+assets/PROVENANCE.json                                           10712 2026-12-09 13:02:56 0afaeae472480e06        
+assets/dos_v0.9_reviewer/BLOCKS.000                             143876 2026-12-09 13:02:06 1efeee18cfcb7465        
+assets/dos_v0.9_reviewer/BLOCKS.001                              96389 2026-12-09 13:02:06 4ba8fdc0c28386b8        
+assets/dos_v0.9_reviewer/BLOCKS.002                             101307 2026-12-09 13:02:06 b827c8b168fa40bc        
+assets/dos_v0.9_reviewer/BONUS.000                              161022 2026-12-09 13:02:06 e4e4ebda24ed758e        
+assets/dos_v0.9_reviewer/BONUS.0SC                               51832 2026-12-09 13:02:06 9eef0ee6a69c7eca        
+assets/dos_v0.9_reviewer/BONUS.PSM                               98008 2026-12-09 13:02:06 9fa634c384a40a0f        
+assets/dos_v0.9_reviewer/BONUS2.000                              54765 2026-12-09 13:02:06 fd837dfde28e3600        
+assets/dos_v0.9_reviewer/BONUS3.000                              62546 2026-12-09 13:02:06 2a72f2035fa97bbf        
+assets/dos_v0.9_reviewer/BONUS4.000                              59143 2026-12-09 13:02:06 d94089044067661a        
+assets/dos_v0.9_reviewer/BONUS5.000                              60107 2026-12-09 13:02:06 47c81c068011a1bf        
+assets/dos_v0.9_reviewer/BONUS6.000                              53279 2026-12-09 13:02:06 a0cba150eb897394        
+assets/dos_v0.9_reviewer/BONUSMAP.000                             6455 2026-12-09 13:02:06 2d96534955e6b60c        
+assets/dos_v0.9_reviewer/BONUSMAP.001                             8827 2026-12-09 13:02:06 2676f83518bcce40        
+assets/dos_v0.9_reviewer/BONUSMAP.002                             6372 2026-12-09 13:02:06 e95b4337d2fb847f        
+assets/dos_v0.9_reviewer/BONUSY.000                              68930 2026-12-09 13:02:06 8945b1e3e9ff1568        
+assets/dos_v0.9_reviewer/BOSS.PSM                                92474 2026-12-09 13:02:06 e07e06d734f24123        
+assets/dos_v0.9_reviewer/CHEAT.0SC                               20569 2026-12-09 13:02:06 08d97836bab0f55d        
+assets/dos_v0.9_reviewer/CONTINUE.0SC                            57609 2026-12-09 13:02:06 688ed70b608f1b74        
+assets/dos_v0.9_reviewer/DPMI.000                                65376 2026-12-09 13:02:06 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v0.9_reviewer/ENDE1.0SC                               53246 2026-12-09 13:02:06 3c84ce11ca2fabb1        
+assets/dos_v0.9_reviewer/ENDLEVEL.0SC                            14831 2026-12-09 13:02:06 3949d513fc1a9201        
+assets/dos_v0.9_reviewer/ENDLEVEL.PSM                            58884 2026-12-09 13:02:06 a40eb41b6691c07c        
+assets/dos_v0.9_reviewer/FONT2.0FN                                3788 2026-12-09 13:02:06 eade7798022446ee        
+assets/dos_v0.9_reviewer/FONTBIG.0FN                              6463 2026-12-09 13:02:06 ecf6fe79d41d0e1c        
+assets/dos_v0.9_reviewer/FONTINY.0FN                              3339 2026-12-09 13:02:06 5d5b91375905ab0d        
+assets/dos_v0.9_reviewer/FONTMN1.0FN                              8982 2026-12-09 13:02:06 79c81cbbc2442a8e        
+assets/dos_v0.9_reviewer/FONTMN2.0FN                              6789 2026-12-09 13:02:06 797b3558e0b90234        
+assets/dos_v0.9_reviewer/FONTS.000                               14542 2026-12-09 13:02:06 50e3d4906b28950d        
+assets/dos_v0.9_reviewer/JAZZ.EXE                               226560 2026-12-09 13:02:06 75070b7f338bd2ca MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=222914 | BP7 DPMI stub, TP/BP 7.0x System
+assets/dos_v0.9_reviewer/LEVEL0.000                              28392 2026-12-09 13:02:06 9d20e27b35573121        
+assets/dos_v0.9_reviewer/LEVEL0.001                              45279 2026-12-09 13:02:06 a005201fdf3589d5        
+assets/dos_v0.9_reviewer/LEVEL0.002                              28734 2026-12-09 13:02:06 89083077c475c293        
+assets/dos_v0.9_reviewer/LEVEL0.018                              46364 2026-12-09 13:02:06 7f8df0be090a2691        
+assets/dos_v0.9_reviewer/LEVEL1.000                              35178 2026-12-09 13:02:06 c1c8b22b1b11338b        
+assets/dos_v0.9_reviewer/LEVEL1.001                              45356 2026-12-09 13:02:06 596e08f4b13fd7db        
+assets/dos_v0.9_reviewer/LEVEL1.002                              31072 2026-12-09 13:02:06 b17ecfdec1625d0f        
+assets/dos_v0.9_reviewer/LEVEL2.000                              21673 2026-12-09 13:02:06 1a466659a9adfdc0        
+assets/dos_v0.9_reviewer/MACRO.1                                  1032 2026-12-09 13:02:06 e5988ce4b6ea71fb        
+assets/dos_v0.9_reviewer/MACRO.2                                  1032 2026-12-09 13:02:06 a2457e256943edb4        
+assets/dos_v0.9_reviewer/MACRO.3                                  1032 2026-12-09 13:02:06 085cd09c15e8bf0c        
+assets/dos_v0.9_reviewer/MACRO.4                                  1032 2026-12-09 13:02:06 abebb5ccbe05b3fe        
+assets/dos_v0.9_reviewer/MAINCHAR.000                           156281 2026-12-09 13:02:06 57fa62bc962d85aa        
+assets/dos_v0.9_reviewer/MDRV000D.MUS                             4452 2026-12-09 13:02:06 3d305a1624b3bcf9        
+assets/dos_v0.9_reviewer/MDRV001D.MUS                              583 2026-12-09 13:02:06 9c5717be0ced213e        
+assets/dos_v0.9_reviewer/MDRV002D.MUS                              578 2026-12-09 13:02:06 c8f78bf2a887bae4        
+assets/dos_v0.9_reviewer/MDRV003D.MUS                             4937 2026-12-09 13:02:06 8cbb583e758cd08c        
+assets/dos_v0.9_reviewer/MDRV004D.MUS                            10462 2026-12-09 13:02:06 53133c1061062363        
+assets/dos_v0.9_reviewer/MDRV005D.MUS                             9422 2026-12-09 13:02:06 95527961ec38d145        
+assets/dos_v0.9_reviewer/MENU.000                               125460 2026-12-09 13:02:06 0c3d73c7249078c8        
+assets/dos_v0.9_reviewer/MENUSNG.PSM                             79609 2026-12-09 13:02:06 623df3f90854e979        
+assets/dos_v0.9_reviewer/ORDER.0SC                               16706 2026-12-09 13:02:06 94b2f76d9cdef022        
+assets/dos_v0.9_reviewer/PANEL.000                               13391 2026-12-09 13:02:06 0f7075113e308eb3        
+assets/dos_v0.9_reviewer/PLANET.000                               4300 2026-12-09 13:02:06 e5419facaffd65f7        
+assets/dos_v0.9_reviewer/PLANET.001                               4302 2026-12-09 13:02:06 8733cf93ca51165c        
+assets/dos_v0.9_reviewer/PLANET.002                               4297 2026-12-09 13:02:06 6101f7fcf8ac673d        
+assets/dos_v0.9_reviewer/PLANET.018                               4299 2026-12-09 13:02:06 b694d60c09c46674        
+assets/dos_v0.9_reviewer/RTM.000                                108846 2026-12-09 13:02:06 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v0.9_reviewer/SETUP.EXE                               35132 2026-12-09 13:02:06 55be5e4bb0e59de9 MZ     mzimage=35132 relocs=379 hdrparas=128 trailing=0 | Borland C++ runtime, MASI sound library
+assets/dos_v0.9_reviewer/SETUP.ITS                                2595 2026-12-09 13:02:06 06d196d83ed72edb        
+assets/dos_v0.9_reviewer/SONG0.PSM                               80880 2026-12-09 13:02:06 0cf27559be2155f0        
+assets/dos_v0.9_reviewer/SONG17.PSM                             119943 2026-12-09 13:02:06 76b97ca61b4cfb90        
+assets/dos_v0.9_reviewer/SONG3.PSM                              103343 2026-12-09 13:02:06 3f891bed9ed6506c        
+assets/dos_v0.9_reviewer/SOUNDS.000                             129009 2026-12-09 13:02:06 d6e94bdc9ca8d3b4        
+assets/dos_v0.9_reviewer/SPRITES.000                             33434 2026-12-09 13:02:06 3ecb7da1fa5e34a8        
+assets/dos_v0.9_reviewer/SPRITES.001                             10653 2026-12-09 13:02:06 c8e58e6c23a246a9        
+assets/dos_v0.9_reviewer/SPRITES.002                             16205 2026-12-09 13:02:06 86d917bcc5a0f1c1        
+assets/dos_v0.9_reviewer/SPRITES.018                             31014 2026-12-09 13:02:06 d715b60b7e8f8023        
+assets/dos_v0.9_reviewer/STARTUP.0SC                            131997 2026-12-09 13:02:06 c4977f5562d4a64d        
+assets/dos_v0.9_reviewer/jj1-reviewer-copy.zip                 1390207 2026-12-09 13:01:56 76388aab5e188954        
+assets/dos_v1.0_registered/BLOCKS.000                           143876 1994-07-07 07:40:06 1efeee18cfcb7465        
+assets/dos_v1.0_registered/BLOCKS.001                            96389 1994-07-06 12:05:58 4ba8fdc0c28386b8        
+assets/dos_v1.0_registered/BLOCKS.002                           101307 1994-07-06 12:06:34 b827c8b168fa40bc        
+assets/dos_v1.0_registered/BLOCKS.003                            86598 1994-07-06 12:06:46 de9b9a55115db51f        
+assets/dos_v1.0_registered/BLOCKS.004                            77847 1994-07-07 15:34:58 62a654a6a9b4a59b        
+assets/dos_v1.0_registered/BLOCKS.005                           187191 1994-07-06 12:08:00 784aa5ef21e31748        
+assets/dos_v1.0_registered/BLOCKS.006                           137958 1994-07-06 12:06:52 eae4d88dd8b71ac5        
+assets/dos_v1.0_registered/BLOCKS.007                           146538 1994-07-06 12:07:38 4ae71704207c4e35        
+assets/dos_v1.0_registered/BLOCKS.008                           103147 1994-07-08 20:26:00 c655dbdae77fd010        
+assets/dos_v1.0_registered/BLOCKS.009                           142685 1994-07-07 09:46:28 5ff1cff554124555        
+assets/dos_v1.0_registered/BLOCKS.010                           145242 1994-07-07 08:05:54 a1464f792b32e432        
+assets/dos_v1.0_registered/BLOCKS.011                           138717 1994-07-06 12:06:40 1a72675fe26695a1        
+assets/dos_v1.0_registered/BLOCKS.012                           152890 1994-07-06 12:07:00 c5273c219c9aae96        
+assets/dos_v1.0_registered/BLOCKS.013                           112054 1994-07-06 12:06:04 fad09d19e600f89e        
+assets/dos_v1.0_registered/BLOCKS.014                           156682 1994-07-30 15:36:12 0164eaf0a04316de        
+assets/dos_v1.0_registered/BLOCKS.015                           112070 1994-07-07 08:48:34 e209072305a91d8c        
+assets/dos_v1.0_registered/BLOCKS.016                           132647 1994-07-09 13:27:58 618b833ff57a6dfc        
+assets/dos_v1.0_registered/BLOCKS.017                           100621 1994-07-07 11:37:48 49e105356e2708a4        
+assets/dos_v1.0_registered/BLOCKS.020                           100961 1994-07-06 11:09:20 335d1ee3becff7e4        
+assets/dos_v1.0_registered/BLOCKS.022                           158688 1994-07-09 13:29:26 088c09783374ca56        
+assets/dos_v1.0_registered/BLOCKS.023                           100748 1994-07-06 12:08:26 0dfb31c77e292cb9        
+assets/dos_v1.0_registered/BONUS.000                            161022 1994-07-01 12:04:48 e4e4ebda24ed758e        
+assets/dos_v1.0_registered/BONUS.0SC                             51832 1994-05-17 15:42:44 9eef0ee6a69c7eca        
+assets/dos_v1.0_registered/BONUS.PSM                             98008 1994-05-10 09:38:40 9fa634c384a40a0f        
+assets/dos_v1.0_registered/BONUS2.000                            54765 1994-07-08 11:32:24 fd837dfde28e3600        
+assets/dos_v1.0_registered/BONUS3.000                            62546 1994-06-29 09:08:56 2a72f2035fa97bbf        
+assets/dos_v1.0_registered/BONUS4.000                            59143 1994-07-08 11:32:14 d94089044067661a        
+assets/dos_v1.0_registered/BONUS5.000                            60107 1994-07-07 11:40:32 47c81c068011a1bf        
+assets/dos_v1.0_registered/BONUS6.000                            53279 1994-07-07 11:39:32 a0cba150eb897394        
+assets/dos_v1.0_registered/BONUSMAP.000                           6455 1994-07-01 12:04:42 2d96534955e6b60c        
+assets/dos_v1.0_registered/BONUSMAP.001                           8827 1994-06-25 15:31:24 2676f83518bcce40        
+assets/dos_v1.0_registered/BONUSMAP.002                           6372 1994-06-25 15:36:42 e95b4337d2fb847f        
+assets/dos_v1.0_registered/BONUSMAP.003                           6392 1994-06-27 19:17:24 133e60f4b22a19e8        
+assets/dos_v1.0_registered/BONUSMAP.004                           6273 1994-07-08 11:32:20 c6546addd8cd5dec        
+assets/dos_v1.0_registered/BONUSMAP.005                           6403 1994-07-08 11:32:24 d8607eb834f95289        
+assets/dos_v1.0_registered/BONUSMAP.006                           6485 1994-06-29 09:08:34 4ed2dcd12eee083c        
+assets/dos_v1.0_registered/BONUSMAP.007                           6634 1994-06-29 09:08:54 b89e5ebecf792874        
+assets/dos_v1.0_registered/BONUSMAP.008                           6335 1994-06-27 19:06:18 f9e666368400d662        
+assets/dos_v1.0_registered/BONUSMAP.009                           7214 1994-07-01 12:59:08 964e1a843ef753b1        
+assets/dos_v1.0_registered/BONUSMAP.010                           6275 1994-07-08 11:32:14 33439aeca9feaee5        
+assets/dos_v1.0_registered/BONUSMAP.011                           5677 1994-06-28 05:48:20 6475ec65ab6751ed        
+assets/dos_v1.0_registered/BONUSMAP.012                           6333 1994-06-27 19:10:50 42bdaab23a158d11        
+assets/dos_v1.0_registered/BONUSMAP.013                           5371 1994-07-02 16:46:46 46dae46cc7dfa8f1        
+assets/dos_v1.0_registered/BONUSMAP.014                           5702 1994-07-07 11:40:32 1529da498a2db3ed        
+assets/dos_v1.0_registered/BONUSMAP.015                           6063 1994-07-07 11:39:32 c63829f736d639df        
+assets/dos_v1.0_registered/BONUSMAP.016                           5704 1994-06-27 19:13:34 3ef83793e4113ceb        
+assets/dos_v1.0_registered/BONUSMAP.017                           5789 1994-06-29 04:50:48 94efd592f2d3c4c9        
+assets/dos_v1.0_registered/BONUSY.000                            68930 1994-07-01 12:04:42 8945b1e3e9ff1568        
+assets/dos_v1.0_registered/BOSS.PSM                              92474 1994-05-30 05:38:28 e07e06d734f24123        
+assets/dos_v1.0_registered/CHEAT.0SC                             20569 1994-07-31 17:00:00 08d97836bab0f55d        
+assets/dos_v1.0_registered/CONFIG.000                               31 2014-04-23 13:19:31 cbc96e2edff7ee8a        
+assets/dos_v1.0_registered/CONTINUE.0SC                          57609 1994-07-01 10:24:56 688ed70b608f1b74        
+assets/dos_v1.0_registered/COPYING.txt                           18431 2026-12-09 10:24:16 189b1af95d661151        
+assets/dos_v1.0_registered/DPMI.000                              65376 1994-02-05 09:03:46 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.0_registered/END.0SC                                3207 1994-08-01 17:56:24 47532320b31028e6        
+assets/dos_v1.0_registered/ENDE1.0SC                             52860 1994-07-29 11:20:32 530de0aee9094ec3        
+assets/dos_v1.0_registered/ENDE2.0SC                            109317 1994-07-06 20:22:30 789c1b569568580c        
+assets/dos_v1.0_registered/ENDE3.0SC                            839912 1994-07-06 19:42:16 3c0eb058c185572d        
+assets/dos_v1.0_registered/ENDE4.0SC                            624680 1994-07-08 10:03:24 e424be290a9750ae        
+assets/dos_v1.0_registered/ENDE5.0SC                             64209 1994-07-08 09:49:52 ca374143e753e521        
+assets/dos_v1.0_registered/ENDE6.0SC                           1935909 1994-07-25 00:55:04 07bcd370c912f3d2        
+assets/dos_v1.0_registered/ENDING.000                             4000 1994-08-01 17:55:14 4f6cd3250ff553ab        
+assets/dos_v1.0_registered/ENDLEVEL.0SC                          14831 1994-06-28 06:45:50 3949d513fc1a9201        
+assets/dos_v1.0_registered/ENDLEVEL.PSM                          58884 1994-05-10 10:22:50 a40eb41b6691c07c        
+assets/dos_v1.0_registered/ENDSONG.PSM                          116964 1994-07-30 02:47:20 e1ca169398c4a813        
+assets/dos_v1.0_registered/FILE_ID.DIZ                             259 1994-08-06 18:02:42 fd5edd69f446df2d        
+assets/dos_v1.0_registered/FONT2.0FN                              3819 1994-07-24 08:14:48 8efaaf0a4258cfcd        
+assets/dos_v1.0_registered/FONTBIG.0FN                            6463 1994-07-06 19:42:04 ecf6fe79d41d0e1c        
+assets/dos_v1.0_registered/FONTINY.0FN                            3339 1994-07-05 11:51:20 5d5b91375905ab0d        
+assets/dos_v1.0_registered/FONTMN1.0FN                            8982 1994-06-20 03:07:56 79c81cbbc2442a8e        
+assets/dos_v1.0_registered/FONTMN2.0FN                            6789 1994-07-05 12:12:28 797b3558e0b90234        
+assets/dos_v1.0_registered/FONTS.000                             14542 1994-05-17 16:12:20 50e3d4906b28950d        
+assets/dos_v1.0_registered/HELPME.DOC                            13809 1994-08-01 04:02:30 ea52ca8140b11e74        
+assets/dos_v1.0_registered/HELPME.EXE                            15360 1994-07-22 07:55:12 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.0_registered/INSTRUCT.0SC                          91906 1994-08-01 16:55:14 3dabf2b0021e270a        
+assets/dos_v1.0_registered/JAZZ.EXE                             226304 1994-07-30 14:24:52 5318de18bb086906 MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=222658 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.0_registered/JAZZ.zip                              98604 2026-12-09 10:26:42 ba6a8aa540286c6c        
+assets/dos_v1.0_registered/LEVEL0.000                            20390 1994-07-28 08:09:24 173b313fb732cf05        
+assets/dos_v1.0_registered/LEVEL0.001                            36234 1994-07-28 08:09:26 2502e02eeaecab3b        
+assets/dos_v1.0_registered/LEVEL0.002                            20642 1994-07-28 08:09:26 c78bfc819a50f03f        
+assets/dos_v1.0_registered/LEVEL0.003                            20714 1994-07-28 08:09:28 31a728e2ce02d8d5        
+assets/dos_v1.0_registered/LEVEL0.004                            14454 1994-07-28 08:09:28 a3671e7f50c6b51d        
+assets/dos_v1.0_registered/LEVEL0.005                            20909 1994-07-28 08:09:30 a4582f946de54361        
+assets/dos_v1.0_registered/LEVEL0.006                            18406 1994-07-28 08:09:30 36d5113996eaadea        
+assets/dos_v1.0_registered/LEVEL0.007                            22456 1994-07-28 08:09:30 8c35f46db9164776        
+assets/dos_v1.0_registered/LEVEL0.008                            17143 1994-07-28 08:09:32 b25c289ec557b71d        
+assets/dos_v1.0_registered/LEVEL0.009                            19287 1994-07-28 08:09:32 5833e55ed8970af5        
+assets/dos_v1.0_registered/LEVEL0.010                            15687 1994-07-28 08:09:34 bf5438b1a054a173        
+assets/dos_v1.0_registered/LEVEL0.011                            18338 1994-07-28 08:09:34 21ac007cfa47f8d8        
+assets/dos_v1.0_registered/LEVEL0.012                            16171 1994-07-28 08:09:36 531d742828618190        
+assets/dos_v1.0_registered/LEVEL0.013                            17798 1994-07-28 08:09:36 eb9f13ebd8f3eb42        
+assets/dos_v1.0_registered/LEVEL0.014                            14446 1994-07-28 08:09:38 d601bcef3c1b62a4        
+assets/dos_v1.0_registered/LEVEL0.015                            20416 1994-07-28 08:09:38 0a9ce0e696f5dd72        
+assets/dos_v1.0_registered/LEVEL0.016                            22100 1994-07-28 08:09:40 4e3f13286e2e4c82        
+assets/dos_v1.0_registered/LEVEL0.017                            13386 1994-07-28 08:09:40 5dd90d91e81e04e3        
+assets/dos_v1.0_registered/LEVEL0.018                            36944 1994-07-28 08:09:42 9f1af27c2046714d        
+assets/dos_v1.0_registered/LEVEL0.019                             5331 1994-07-28 08:09:42 7be13676616198e3        
+assets/dos_v1.0_registered/LEVEL0.020                             7643 1994-07-28 08:09:42 9f1fdd19b95d1408        
+assets/dos_v1.0_registered/LEVEL0.021                            35979 1994-07-28 08:09:42 8c23c54d82df1fc9        
+assets/dos_v1.0_registered/LEVEL0.022                            15341 1994-07-29 12:33:02 df8076222c2b7e2b        
+assets/dos_v1.0_registered/LEVEL0.023                            15754 1994-07-29 12:33:02 c92534fb131763bc        
+assets/dos_v1.0_registered/LEVEL1.000                            27796 1994-07-28 08:09:24 a0d59a258c779af0        
+assets/dos_v1.0_registered/LEVEL1.001                            36333 1994-07-28 08:09:26 4a2db3f01a033ba7        
+assets/dos_v1.0_registered/LEVEL1.002                            23103 1994-07-28 08:09:26 8f333c823c32fe38        
+assets/dos_v1.0_registered/LEVEL1.003                            17800 1994-07-28 08:09:28 02c1a93df3150de0        
+assets/dos_v1.0_registered/LEVEL1.004                            14883 1994-07-28 08:09:28 290a9d0d24fc180c        
+assets/dos_v1.0_registered/LEVEL1.005                            20553 1994-07-28 08:09:28 42f94c26729464ee        
+assets/dos_v1.0_registered/LEVEL1.006                            20574 1994-07-28 08:09:30 40812c179cdf6cd9        
+assets/dos_v1.0_registered/LEVEL1.007                            24833 1994-07-28 08:09:32 a445d97d4d9829a2        
+assets/dos_v1.0_registered/LEVEL1.008                            27699 1994-07-28 08:09:32 1ad7e916a689a0b3        
+assets/dos_v1.0_registered/LEVEL1.009                            17639 1994-07-28 08:09:34 01c7daf41bb75443        
+assets/dos_v1.0_registered/LEVEL1.010                            29442 1994-07-28 08:09:34 3399a5feb170f710        
+assets/dos_v1.0_registered/LEVEL1.011                            21379 1994-07-28 08:09:36 49728e5cdef6e2c3        
+assets/dos_v1.0_registered/LEVEL1.012                            27471 1994-07-28 08:09:36 2e5ea5fc80e24170        
+assets/dos_v1.0_registered/LEVEL1.013                            24252 1994-07-28 08:09:38 83a1ffae2b79a748        
+assets/dos_v1.0_registered/LEVEL1.014                            20892 1994-07-28 08:09:38 1c908b86630c5e8f        
+assets/dos_v1.0_registered/LEVEL1.015                            19837 1994-07-28 08:09:38 8e2bebbcaa235518        
+assets/dos_v1.0_registered/LEVEL1.016                            32461 1994-07-28 08:09:40 aadc19b228ba7122        
+assets/dos_v1.0_registered/LEVEL1.017                            15455 1994-07-28 08:09:40 f11e410197a6455a        
+assets/dos_v1.0_registered/LEVEL2.000                            13397 1994-07-28 08:09:24 11895ea78145ac03        
+assets/dos_v1.0_registered/LEVEL2.002                            45791 1994-07-08 20:27:50 ac86f9a90237622b        
+assets/dos_v1.0_registered/LEVEL2.004                            11059 1994-07-28 08:09:28 1ac03e671f4bbd98        
+assets/dos_v1.0_registered/LEVEL2.007                            36210 1994-07-28 08:09:30 7f884eb8785b0d1b        
+assets/dos_v1.0_registered/LEVEL2.010                            13900 1994-07-28 08:09:34 3ac660bb1581b4cf        
+assets/dos_v1.0_registered/LEVEL2.012                            15672 1994-07-28 08:09:36 d97149d3898c1c66        
+assets/dos_v1.0_registered/LEVEL2.017                            10982 1994-07-28 08:09:40 8500d7fda0fc093a        
+assets/dos_v1.0_registered/LEVEL3.020                            13373 1994-07-28 08:09:42 e9512a7829d844ba        
+assets/dos_v1.0_registered/MACRO.1                                1032 1994-07-28 08:58:44 8d532a2c6d593beb        
+assets/dos_v1.0_registered/MACRO.2                                1032 1994-06-26 11:38:48 e5988ce4b6ea71fb        
+assets/dos_v1.0_registered/MACRO.3                                1032 1994-07-21 21:27:34 a5689c14dd78ab3f        
+assets/dos_v1.0_registered/MACRO.4                                1032 1994-06-26 12:42:48 abebb5ccbe05b3fe        
+assets/dos_v1.0_registered/MAINCHAR.000                         156281 1994-07-07 09:46:24 2c4857417f55ae95        
+assets/dos_v1.0_registered/MANUAL.DOC                            27637 1994-07-31 16:26:36 ed8ede7711bbdf01        
+assets/dos_v1.0_registered/MDRV000D.MUS                           4694 1994-07-18 05:45:16 eaaf6bd9c2ed6a49        
+assets/dos_v1.0_registered/MDRV002D.MUS                            509 1994-07-19 14:05:20 aadbba383c1ebdd5        
+assets/dos_v1.0_registered/MDRV003D.MUS                           4747 1994-07-18 05:45:16 7f9ac224c6d2c6a1        
+assets/dos_v1.0_registered/MDRV004D.MUS                           9969 2014-04-23 13:18:04 8ee45290e26ca247        
+assets/dos_v1.0_registered/MDRV005D.MUS                           9437 1994-07-18 05:45:16 b520acc61ad68c8a        
+assets/dos_v1.0_registered/MDRVINFO.INT                           2694 1994-07-28 16:37:52 e87b486e9e6ef566        
+assets/dos_v1.0_registered/MENU.000                             123458 1994-07-24 13:32:04 8bdb221b1e1f2269        
+assets/dos_v1.0_registered/MENUSNG.PSM                           79609 1994-05-10 10:31:40 623df3f90854e979        
+assets/dos_v1.0_registered/ORDER.0SC                            166819 1994-08-01 17:45:00 b7609199e7089539        
+assets/dos_v1.0_registered/ORDER.DOC                              4057 1994-07-28 17:15:50 00ef4456b0e97b7e        
+assets/dos_v1.0_registered/ORDER_DE.DOC                           3580 1994-08-01 03:56:38 6444b789d81bcdb7        
+assets/dos_v1.0_registered/ORDER_UK.DOC                           3522 1994-08-01 04:01:32 561c035a90034259        
+assets/dos_v1.0_registered/PANEL.000                             13391 1994-07-01 19:07:20 0f7075113e308eb3        
+assets/dos_v1.0_registered/PLANET.000                             4300 1994-04-19 19:20:52 e5419facaffd65f7        
+assets/dos_v1.0_registered/PLANET.001                             4302 1994-06-26 15:37:48 8733cf93ca51165c        
+assets/dos_v1.0_registered/PLANET.002                             4297 1994-05-18 21:53:12 6101f7fcf8ac673d        
+assets/dos_v1.0_registered/PLANET.003                             4296 1994-04-19 22:16:10 732c23aabd57ceab        
+assets/dos_v1.0_registered/PLANET.004                             4299 1994-04-19 22:14:02 9c110f782f232398        
+assets/dos_v1.0_registered/PLANET.005                             4298 1994-04-19 22:17:40 119cddf29647b33e        
+assets/dos_v1.0_registered/PLANET.006                             4299 1994-04-19 22:16:42 3906d09b04e69dab        
+assets/dos_v1.0_registered/PLANET.007                             4300 1994-04-19 22:18:26 288dfd48786a67f9        
+assets/dos_v1.0_registered/PLANET.008                             4301 1994-04-19 22:19:12 4cc894c29bce31ba        
+assets/dos_v1.0_registered/PLANET.009                             4300 1994-04-19 22:15:12 76fc095d9d1af906        
+assets/dos_v1.0_registered/PLANET.010                             4298 1994-04-19 22:15:26 583c82f91f3be568        
+assets/dos_v1.0_registered/PLANET.011                             4299 1994-04-19 22:15:48 67d9691a0847700a        
+assets/dos_v1.0_registered/PLANET.012                             4300 1994-06-28 10:26:36 45b31d054374ca98        
+assets/dos_v1.0_registered/PLANET.013                             4299 1994-04-19 22:13:32 99f7aa6bcc99a32b        
+assets/dos_v1.0_registered/PLANET.014                             4301 1994-04-19 22:18:08 c602199c558ceef1        
+assets/dos_v1.0_registered/PLANET.015                             4298 1994-06-29 04:38:28 060468068704ddeb        
+assets/dos_v1.0_registered/PLANET.016                             4299 1994-04-19 22:17:10 4f5997d4ddf08171        
+assets/dos_v1.0_registered/PLANET.017                             4302 1994-07-07 11:51:18 c6ef4c845a5b868c        
+assets/dos_v1.0_registered/PLANET.018                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/PLANET.019                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/PLANET.020                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/PLANET.021                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/PLANET.022                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/PLANET.023                             4299 1994-07-07 11:51:28 b694d60c09c46674        
+assets/dos_v1.0_registered/README.txt                             3454 2026-12-09 10:24:17 f562cfaa3aac52f7        
+assets/dos_v1.0_registered/RTM.000                              108846 1994-02-05 09:03:46 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.0_registered/SDL.dll                              324096 2009-10-17 12:17:00 bafc1b4216d1ac1c MZ+PE  mzimage=1168 relocs=0 hdrparas=4 trailing=322928
+assets/dos_v1.0_registered/SDL2.dll                            2412441 2026-12-09 10:24:17 47a3b27654832d9f MZ+PE  mzimage=1168 relocs=0 hdrparas=4 trailing=2411273
+assets/dos_v1.0_registered/SETUP.EXE                             76472 1994-07-28 17:03:44 1603fdf75d79183b MZ     mzimage=76472 relocs=959 hdrparas=320 trailing=0 | Borland C++ runtime, MASI sound library
+assets/dos_v1.0_registered/SETUP.INT                              1766 1994-07-31 13:02:14 a3d3f76fdba4355d        
+assets/dos_v1.0_registered/SONG0.PSM                             80880 1994-05-10 11:07:20 0cf27559be2155f0        
+assets/dos_v1.0_registered/SONG1.PSM                            115746 1994-06-29 16:07:16 83ba3e7261b4dfc3        
+assets/dos_v1.0_registered/SONG10.PSM                           116890 1994-06-29 19:49:50 df05dac3cece6efb        
+assets/dos_v1.0_registered/SONG11.PSM                            32824 1994-06-29 19:53:26 aa49d2006edfc7b3        
+assets/dos_v1.0_registered/SONG12.PSM                           104832 1994-06-29 19:42:30 842c11788c4026d0        
+assets/dos_v1.0_registered/SONG13.PSM                           126639 1994-06-24 18:49:24 46017d257bd1ffda        
+assets/dos_v1.0_registered/SONG14.PSM                            93774 1994-06-29 19:57:42 85d2b27137a212d1        
+assets/dos_v1.0_registered/SONG15.PSM                           142898 1994-06-29 21:00:58 24e614860f978171        
+assets/dos_v1.0_registered/SONG16.PSM                            62047 1994-05-19 13:02:50 4b1caab3553c8278        
+assets/dos_v1.0_registered/SONG17.PSM                           119943 1994-05-15 17:13:16 76b97ca61b4cfb90        
+assets/dos_v1.0_registered/SONG2.PSM                            165133 1994-07-30 02:41:58 19a6f4693c0a6cea        
+assets/dos_v1.0_registered/SONG3.PSM                            103343 1994-07-30 02:43:20 75e5ffc23e2fafb5        
+assets/dos_v1.0_registered/SONG4.PSM                             50450 1994-06-29 16:28:40 54b9b322b1a92f57        
+assets/dos_v1.0_registered/SONG5.PSM                             95589 1994-06-29 19:35:58 6a05fd64c73f63e7        
+assets/dos_v1.0_registered/SONG6.PSM                             55003 1994-05-30 05:42:26 c712e59bc50b03cd        
+assets/dos_v1.0_registered/SONG7.PSM                             75093 1994-07-30 02:40:46 d2c81af94b542ef8        
+assets/dos_v1.0_registered/SONG8.PSM                            119976 1994-05-31 06:43:00 ba72a96e35ef30d6        
+assets/dos_v1.0_registered/SONG9.PSM                             55861 1994-05-19 12:59:40 89fef8c5f40332ae        
+assets/dos_v1.0_registered/SOUNDCRD.INF                             38 2014-04-23 13:18:04 afc272970dc3fa15        
+assets/dos_v1.0_registered/SOUNDS.000                           130603 1994-07-18 21:02:22 b82a966050a9bfe7        
+assets/dos_v1.0_registered/SOUNDS.001                              404 1994-07-06 12:15:20 07dcdf73fa5e71d9        
+assets/dos_v1.0_registered/SOUNDS.002                              404 1994-07-06 12:15:54 07dcdf73fa5e71d9        
+assets/dos_v1.0_registered/SOUNDS.003                              404 1994-07-06 12:16:04 07dcdf73fa5e71d9        
+assets/dos_v1.0_registered/SOUNDS.004                            17496 1994-07-06 12:23:56 18e7277fa0c76794        
+assets/dos_v1.0_registered/SOUNDS.005                             5519 1994-07-06 12:28:00 f2269dd3d1263671        
+assets/dos_v1.0_registered/SPRITES.000                           33434 1994-07-07 07:40:08 3ecb7da1fa5e34a8        
+assets/dos_v1.0_registered/SPRITES.001                           10653 1994-07-06 12:06:00 c8e58e6c23a246a9        
+assets/dos_v1.0_registered/SPRITES.002                           16205 1994-07-06 12:06:36 86d917bcc5a0f1c1        
+assets/dos_v1.0_registered/SPRITES.003                            9096 1994-07-06 12:06:48 fbb0de01a458e541        
+assets/dos_v1.0_registered/SPRITES.004                           39571 1994-07-07 15:35:00 9398ed27227cd2ab        
+assets/dos_v1.0_registered/SPRITES.005                           14411 1994-07-06 12:08:02 89ad4b96eabda987        
+assets/dos_v1.0_registered/SPRITES.006                           15917 1994-07-06 12:06:54 a3681e68fef8ec0e        
+assets/dos_v1.0_registered/SPRITES.007                           18020 1994-07-06 12:07:40 21d3c20bb107a289        
+assets/dos_v1.0_registered/SPRITES.008                           43212 1994-07-08 20:26:02 8a658211fc22448d        
+assets/dos_v1.0_registered/SPRITES.009                           19385 1994-07-07 09:46:30 cee336bd3dc813f1        
+assets/dos_v1.0_registered/SPRITES.010                           35092 1994-07-07 08:05:56 e63a394529ea5217        
+assets/dos_v1.0_registered/SPRITES.011                           17896 1994-07-06 12:06:42 9982126948ce7eec        
+assets/dos_v1.0_registered/SPRITES.012                           44007 1994-07-06 12:07:02 5896b0232e704370        
+assets/dos_v1.0_registered/SPRITES.013                           16439 1994-07-06 12:06:08 2475c895247ca385        
+assets/dos_v1.0_registered/SPRITES.014                           36295 1994-07-28 04:51:42 b101aeb4b646b98c        
+assets/dos_v1.0_registered/SPRITES.015                           18749 1994-07-07 08:48:38 913723c7aa11a461        
+assets/dos_v1.0_registered/SPRITES.016                           18352 1994-07-06 12:07:10 8c478bbe7b951def        
+assets/dos_v1.0_registered/SPRITES.017                           31011 1994-07-07 11:37:52 e9f7fa34a45c4d4a        
+assets/dos_v1.0_registered/SPRITES.018                           31014 1994-07-07 17:33:54 d715b60b7e8f8023        
+assets/dos_v1.0_registered/SPRITES.019                           45518 1994-07-06 12:07:24 1307dbfe97e91b14        
+assets/dos_v1.0_registered/SPRITES.020                           29053 1994-07-06 11:09:22 abca6e423b5772a2        
+assets/dos_v1.0_registered/SPRITES.021                           64206 1994-07-06 12:08:16 88237eed96a9ab4f        
+assets/dos_v1.0_registered/SPRITES.022                           47123 1994-07-09 13:29:32 ed2b2da0988cf7cf        
+assets/dos_v1.0_registered/SPRITES.023                          143762 1994-07-09 13:30:20 5b9c229afdd3c39d        
+assets/dos_v1.0_registered/STARTUP.0SC                          123360 1994-07-29 13:33:10 f2a8e6703dac7732        
+assets/dos_v1.0_registered/SYSOP.DOC                              5781 1994-07-31 17:00:00 f74fc3fb2f59093c        
+assets/dos_v1.0_registered/VENDOR.DOC                             3404 1994-07-31 17:00:00 400fbaf5c3aa7ae5        
+assets/dos_v1.0_registered/gpl.txt                               18431 2024-08-01 21:21:53 189b1af95d661151        
+assets/dos_v1.0_registered/modplug.dll                          335161 2005-12-29 19:36:00 23901bee3fffa921 MZ+PE  mzimage=1168 relocs=0 hdrparas=4 trailing=333993
+assets/dos_v1.0_registered/stderr.txt                                0 2018-06-30 23:17:31 e3b0c44298fc1c14        
+assets/dos_v1.0_registered/stdout.txt                                0 2018-06-30 23:17:31 e3b0c44298fc1c14        
+assets/dos_v1.0_registered/zlib.dll                              53248 2002-03-13 15:46:00 105280995cd57460 MZ+PE  mzimage=1168 relocs=0 hdrparas=4 trailing=52080
+assets/dos_v1.0_shareware/BLOCKS.000                            143876 2026-12-09 11:21:48 1efeee18cfcb7465        
+assets/dos_v1.0_shareware/BLOCKS.001                             96389 2026-12-09 11:21:48 4ba8fdc0c28386b8        
+assets/dos_v1.0_shareware/BLOCKS.002                            101307 2026-12-09 11:21:48 b827c8b168fa40bc        
+assets/dos_v1.0_shareware/BONUS.000                             161022 2026-12-09 11:21:48 e4e4ebda24ed758e        
+assets/dos_v1.0_shareware/BONUS.0SC                              51832 2026-12-09 11:21:48 9eef0ee6a69c7eca        
+assets/dos_v1.0_shareware/BONUS.PSM                              98008 2026-12-09 11:21:48 9fa634c384a40a0f        
+assets/dos_v1.0_shareware/BONUSMAP.000                            6455 2026-12-09 11:21:48 2d96534955e6b60c        
+assets/dos_v1.0_shareware/BONUSMAP.001                            8827 2026-12-09 11:21:48 2676f83518bcce40        
+assets/dos_v1.0_shareware/BONUSMAP.002                            6372 2026-12-09 11:21:48 e95b4337d2fb847f        
+assets/dos_v1.0_shareware/BONUSY.000                             68930 2026-12-09 11:21:48 8945b1e3e9ff1568        
+assets/dos_v1.0_shareware/BOSS.PSM                               92474 2026-12-09 11:21:48 e07e06d734f24123        
+assets/dos_v1.0_shareware/CHEAT.0SC                              20569 2026-12-09 11:21:48 08d97836bab0f55d        
+assets/dos_v1.0_shareware/CONTINUE.0SC                           57609 2026-12-09 11:21:48 688ed70b608f1b74        
+assets/dos_v1.0_shareware/DPMI.000                               65376 2026-12-09 11:21:48 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.0_shareware/END.0SC                                17055 2026-12-09 11:21:48 189817a750917f6d        
+assets/dos_v1.0_shareware/ENDE1.0SC                              52860 2026-12-09 11:21:48 530de0aee9094ec3        
+assets/dos_v1.0_shareware/ENDING.000                              4000 2026-12-09 11:21:48 caf76d3b3750528e        
+assets/dos_v1.0_shareware/ENDLEVEL.0SC                           14831 2026-12-09 11:21:48 3949d513fc1a9201        
+assets/dos_v1.0_shareware/ENDLEVEL.PSM                           58884 2026-12-09 11:21:48 a40eb41b6691c07c        
+assets/dos_v1.0_shareware/EPIC.ANS                                1046 2026-12-09 11:21:48 ef3c228869e288c1        
+assets/dos_v1.0_shareware/FILE_ID.DIZ                              412 2026-12-09 11:21:48 6e29978071267466        
+assets/dos_v1.0_shareware/FONT2.0FN                               3819 2026-12-09 11:21:48 8efaaf0a4258cfcd        
+assets/dos_v1.0_shareware/FONTBIG.0FN                             6463 2026-12-09 11:21:48 ecf6fe79d41d0e1c        
+assets/dos_v1.0_shareware/FONTINY.0FN                             3339 2026-12-09 11:21:48 5d5b91375905ab0d        
+assets/dos_v1.0_shareware/FONTMN1.0FN                             8982 2026-12-09 11:21:48 79c81cbbc2442a8e        
+assets/dos_v1.0_shareware/FONTMN2.0FN                             6789 2026-12-09 11:21:48 797b3558e0b90234        
+assets/dos_v1.0_shareware/FONTS.000                              14542 2026-12-09 11:21:48 50e3d4906b28950d        
+assets/dos_v1.0_shareware/HELPME.DOC                             13809 2026-12-09 11:21:48 ea52ca8140b11e74        
+assets/dos_v1.0_shareware/HELPME.EXE                             15360 2026-12-09 11:21:48 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.0_shareware/INSTRUCT.0SC                          145067 2026-12-09 11:21:48 32c22f71d0aec35a        
+assets/dos_v1.0_shareware/JAZZ.EXE                              226304 2026-12-09 11:21:48 5318de18bb086906 MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=222658 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.0_shareware/JAZZ.PIF                                 545 2026-12-09 11:21:48 8c014b78dd9167ec        
+assets/dos_v1.0_shareware/LEVEL0.000                             20390 2026-12-09 11:21:48 173b313fb732cf05        
+assets/dos_v1.0_shareware/LEVEL0.001                             36234 2026-12-09 11:21:48 2502e02eeaecab3b        
+assets/dos_v1.0_shareware/LEVEL0.002                             20642 2026-12-09 11:21:48 c78bfc819a50f03f        
+assets/dos_v1.0_shareware/LEVEL0.018                             36944 2026-12-09 11:21:48 9f1af27c2046714d        
+assets/dos_v1.0_shareware/LEVEL1.000                             27796 2026-12-09 11:21:48 a0d59a258c779af0        
+assets/dos_v1.0_shareware/LEVEL1.001                             36333 2026-12-09 11:21:48 4a2db3f01a033ba7        
+assets/dos_v1.0_shareware/LEVEL1.002                             23103 2026-12-09 11:21:48 8f333c823c32fe38        
+assets/dos_v1.0_shareware/LEVEL2.000                             13397 2026-12-09 11:21:48 11895ea78145ac03        
+assets/dos_v1.0_shareware/LICENSE.DOC                             7083 2026-12-09 11:21:48 0441795688ccd590        
+assets/dos_v1.0_shareware/MACRO.1                                 1032 2026-12-09 11:21:48 8d532a2c6d593beb        
+assets/dos_v1.0_shareware/MACRO.2                                 1032 2026-12-09 11:21:48 e5988ce4b6ea71fb        
+assets/dos_v1.0_shareware/MACRO.3                                 1032 2026-12-09 11:21:48 a5689c14dd78ab3f        
+assets/dos_v1.0_shareware/MACRO.4                                 1032 2026-12-09 11:21:48 abebb5ccbe05b3fe        
+assets/dos_v1.0_shareware/MAINCHAR.000                          156281 2026-12-09 11:21:48 57fa62bc962d85aa        
+assets/dos_v1.0_shareware/MANUAL.DOC                             27637 2026-12-09 11:21:48 ed8ede7711bbdf01        
+assets/dos_v1.0_shareware/MDRV000D.MUS                            4694 2026-12-09 11:21:48 eaaf6bd9c2ed6a49        
+assets/dos_v1.0_shareware/MDRV002D.MUS                             509 2026-12-09 11:21:48 aadbba383c1ebdd5        
+assets/dos_v1.0_shareware/MDRV003D.MUS                            4747 2026-12-09 11:21:48 7f9ac224c6d2c6a1        
+assets/dos_v1.0_shareware/MDRV004D.MUS                            9969 2026-12-09 11:21:48 5255ac081f049cf6        
+assets/dos_v1.0_shareware/MDRV005D.MUS                            9437 2026-12-09 11:21:48 b520acc61ad68c8a        
+assets/dos_v1.0_shareware/MDRVINFO.INT                            2694 2026-12-09 11:21:48 e87b486e9e6ef566        
+assets/dos_v1.0_shareware/MENU.000                              124306 2026-12-09 11:21:48 8959beaa27e90e60        
+assets/dos_v1.0_shareware/MENUSNG.PSM                            79609 2026-12-09 11:21:48 623df3f90854e979        
+assets/dos_v1.0_shareware/ORDER.0SC                             221478 2026-12-09 11:21:48 d71f97eb90ed054a        
+assets/dos_v1.0_shareware/ORDER.DOC                               4057 2026-12-09 11:21:48 00ef4456b0e97b7e        
+assets/dos_v1.0_shareware/ORDER_DE.DOC                            3580 2026-12-09 11:21:48 6444b789d81bcdb7        
+assets/dos_v1.0_shareware/ORDER_UK.DOC                            3522 2026-12-09 11:21:48 561c035a90034259        
+assets/dos_v1.0_shareware/PANEL.000                              13391 2026-12-09 11:21:48 0f7075113e308eb3        
+assets/dos_v1.0_shareware/PLANET.000                              4300 2026-12-09 11:21:48 e5419facaffd65f7        
+assets/dos_v1.0_shareware/PLANET.001                              4302 2026-12-09 11:21:48 8733cf93ca51165c        
+assets/dos_v1.0_shareware/PLANET.002                              4297 2026-12-09 11:21:48 6101f7fcf8ac673d        
+assets/dos_v1.0_shareware/PLANET.018                              4299 2026-12-09 11:21:48 b694d60c09c46674        
+assets/dos_v1.0_shareware/RESTORED-BY-AYERS.txt                    572 2026-12-09 11:21:48 0660ef384c5fe30a        
+assets/dos_v1.0_shareware/RTM.000                               108846 2026-12-09 11:21:48 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.0_shareware/SETUP.EXE                              76472 2026-12-09 11:21:48 1603fdf75d79183b MZ     mzimage=76472 relocs=959 hdrparas=320 trailing=0 | Borland C++ runtime, MASI sound library
+assets/dos_v1.0_shareware/SETUP.INT                               1766 2026-12-09 11:21:48 a3d3f76fdba4355d        
+assets/dos_v1.0_shareware/SONG0.PSM                              80880 2026-12-09 11:21:48 0cf27559be2155f0        
+assets/dos_v1.0_shareware/SONG17.PSM                            119943 2026-12-09 11:21:48 76b97ca61b4cfb90        
+assets/dos_v1.0_shareware/SONG3.PSM                             103343 2026-12-09 11:21:48 75e5ffc23e2fafb5        
+assets/dos_v1.0_shareware/SOUNDS.000                            130603 2026-12-09 11:21:48 b82a966050a9bfe7        
+assets/dos_v1.0_shareware/SPRITES.000                            33434 2026-12-09 11:21:48 3ecb7da1fa5e34a8        
+assets/dos_v1.0_shareware/SPRITES.001                            10653 2026-12-09 11:21:48 c8e58e6c23a246a9        
+assets/dos_v1.0_shareware/SPRITES.002                            16205 2026-12-09 11:21:48 86d917bcc5a0f1c1        
+assets/dos_v1.0_shareware/SPRITES.018                            31014 2026-12-09 11:21:48 d715b60b7e8f8023        
+assets/dos_v1.0_shareware/STARTUP.0SC                           123360 2026-12-09 11:21:48 f2a8e6703dac7732        
+assets/dos_v1.0_shareware/SYSOP.DOC                               5781 2026-12-09 11:21:48 f74fc3fb2f59093c        
+assets/dos_v1.0_shareware/VENDOR.DOC                              3404 2026-12-09 11:21:48 400fbaf5c3aa7ae5        
+assets/dos_v1.0_shareware/jazz-sw.zip                          1423624 2026-12-09 11:21:48 a23616b4a3c3e7e9        
+assets/dos_v1.1/BLOCKS.000                                      143876 2026-12-09 11:19:03 1efeee18cfcb7465        
+assets/dos_v1.1/BLOCKS.001                                       96389 2026-12-09 11:19:03 4ba8fdc0c28386b8        
+assets/dos_v1.1/BLOCKS.002                                      101307 2026-12-09 11:19:03 b827c8b168fa40bc        
+assets/dos_v1.1/BLOCKS.003                                       86598 2026-12-09 11:19:03 de9b9a55115db51f        
+assets/dos_v1.1/BLOCKS.004                                       77847 2026-12-09 11:19:03 62a654a6a9b4a59b        
+assets/dos_v1.1/BLOCKS.005                                      187191 2026-12-09 11:19:03 784aa5ef21e31748        
+assets/dos_v1.1/BLOCKS.006                                      137958 2026-12-09 11:19:03 eae4d88dd8b71ac5        
+assets/dos_v1.1/BLOCKS.007                                      146538 2026-12-09 11:19:03 4ae71704207c4e35        
+assets/dos_v1.1/BLOCKS.008                                      103147 2026-12-09 11:19:03 c655dbdae77fd010        
+assets/dos_v1.1/BLOCKS.009                                      142685 2026-12-09 11:19:03 5ff1cff554124555        
+assets/dos_v1.1/BLOCKS.010                                      145242 2026-12-09 11:19:03 a1464f792b32e432        
+assets/dos_v1.1/BLOCKS.011                                      138717 2026-12-09 11:19:03 1a72675fe26695a1        
+assets/dos_v1.1/BLOCKS.012                                      152890 2026-12-09 11:19:03 c5273c219c9aae96        
+assets/dos_v1.1/BLOCKS.013                                      112054 2026-12-09 11:19:03 fad09d19e600f89e        
+assets/dos_v1.1/BLOCKS.014                                      156682 2026-12-09 11:19:03 0164eaf0a04316de        
+assets/dos_v1.1/BLOCKS.015                                      112070 2026-12-09 11:19:03 e209072305a91d8c        
+assets/dos_v1.1/BLOCKS.016                                      132647 2026-12-09 11:19:03 618b833ff57a6dfc        
+assets/dos_v1.1/BLOCKS.017                                      100621 2026-12-09 11:19:03 49e105356e2708a4        
+assets/dos_v1.1/BLOCKS.020                                      100961 2026-12-09 11:19:03 335d1ee3becff7e4        
+assets/dos_v1.1/BLOCKS.022                                      158688 2026-12-09 11:19:03 088c09783374ca56        
+assets/dos_v1.1/BLOCKS.023                                      100748 2026-12-09 11:19:03 0dfb31c77e292cb9        
+assets/dos_v1.1/BONUS.000                                       161022 2026-12-09 11:19:03 e4e4ebda24ed758e        
+assets/dos_v1.1/BONUS.0SC                                        51832 2026-12-09 11:19:03 9eef0ee6a69c7eca        
+assets/dos_v1.1/BONUS.PSM                                        98008 2026-12-09 11:19:03 9fa634c384a40a0f        
+assets/dos_v1.1/BONUS2.000                                       54765 2026-12-09 11:19:03 fd837dfde28e3600        
+assets/dos_v1.1/BONUS3.000                                       62546 2026-12-09 11:19:03 2a72f2035fa97bbf        
+assets/dos_v1.1/BONUS4.000                                       59143 2026-12-09 11:19:03 d94089044067661a        
+assets/dos_v1.1/BONUS5.000                                       60107 2026-12-09 11:19:03 47c81c068011a1bf        
+assets/dos_v1.1/BONUS6.000                                       53279 2026-12-09 11:19:03 a0cba150eb897394        
+assets/dos_v1.1/BONUSMAP.000                                      6455 2026-12-09 11:19:03 2d96534955e6b60c        
+assets/dos_v1.1/BONUSMAP.001                                      8827 2026-12-09 11:19:03 2676f83518bcce40        
+assets/dos_v1.1/BONUSMAP.002                                      6372 2026-12-09 11:19:03 e95b4337d2fb847f        
+assets/dos_v1.1/BONUSMAP.003                                      6392 2026-12-09 11:19:03 133e60f4b22a19e8        
+assets/dos_v1.1/BONUSMAP.004                                      6273 2026-12-09 11:19:03 c6546addd8cd5dec        
+assets/dos_v1.1/BONUSMAP.005                                      6403 2026-12-09 11:19:03 d8607eb834f95289        
+assets/dos_v1.1/BONUSMAP.006                                      6485 2026-12-09 11:19:03 4ed2dcd12eee083c        
+assets/dos_v1.1/BONUSMAP.007                                      6634 2026-12-09 11:19:03 b89e5ebecf792874        
+assets/dos_v1.1/BONUSMAP.008                                      6335 2026-12-09 11:19:03 f9e666368400d662        
+assets/dos_v1.1/BONUSMAP.009                                      7214 2026-12-09 11:19:03 964e1a843ef753b1        
+assets/dos_v1.1/BONUSMAP.010                                      6275 2026-12-09 11:19:03 33439aeca9feaee5        
+assets/dos_v1.1/BONUSMAP.011                                      5677 2026-12-09 11:19:03 6475ec65ab6751ed        
+assets/dos_v1.1/BONUSMAP.012                                      6333 2026-12-09 11:19:03 42bdaab23a158d11        
+assets/dos_v1.1/BONUSMAP.013                                      5371 2026-12-09 11:19:03 46dae46cc7dfa8f1        
+assets/dos_v1.1/BONUSMAP.014                                      5702 2026-12-09 11:19:03 1529da498a2db3ed        
+assets/dos_v1.1/BONUSMAP.015                                      6063 2026-12-09 11:19:03 c63829f736d639df        
+assets/dos_v1.1/BONUSMAP.016                                      5704 2026-12-09 11:19:03 3ef83793e4113ceb        
+assets/dos_v1.1/BONUSMAP.017                                      5789 2026-12-09 11:19:03 94efd592f2d3c4c9        
+assets/dos_v1.1/BONUSY.000                                       68930 2026-12-09 11:19:03 8945b1e3e9ff1568        
+assets/dos_v1.1/BOSS.PSM                                         92474 2026-12-09 11:19:03 e07e06d734f24123        
+assets/dos_v1.1/CHEAT.0SC                                        20569 2026-12-09 11:19:03 08d97836bab0f55d        
+assets/dos_v1.1/CONFIG.000                                          32 2026-12-09 11:19:03 e22ac512c96e359b        
+assets/dos_v1.1/CONTINUE.0SC                                     57609 2026-12-09 11:19:03 688ed70b608f1b74        
+assets/dos_v1.1/DPMI.000                                         65376 2026-12-09 11:19:03 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.1/END.0SC                                           3207 2026-12-09 11:19:03 47532320b31028e6        
+assets/dos_v1.1/ENDE1.0SC                                        52860 2026-12-09 11:19:03 530de0aee9094ec3        
+assets/dos_v1.1/ENDE2.0SC                                       109317 2026-12-09 11:19:03 789c1b569568580c        
+assets/dos_v1.1/ENDE3.0SC                                       839912 2026-12-09 11:19:03 3c0eb058c185572d        
+assets/dos_v1.1/ENDE4.0SC                                       624680 2026-12-09 11:19:03 e424be290a9750ae        
+assets/dos_v1.1/ENDE5.0SC                                        64209 2026-12-09 11:19:03 ca374143e753e521        
+assets/dos_v1.1/ENDE6.0SC                                      1935909 2026-12-09 11:19:03 07bcd370c912f3d2        
+assets/dos_v1.1/ENDING.000                                        4000 2026-12-09 11:19:03 4f6cd3250ff553ab        
+assets/dos_v1.1/ENDLEVEL.0SC                                     14831 2026-12-09 11:19:03 3949d513fc1a9201        
+assets/dos_v1.1/ENDLEVEL.PSM                                     58884 2026-12-09 11:19:03 a40eb41b6691c07c        
+assets/dos_v1.1/ENDSONG.PSM                                     116964 2026-12-09 11:19:03 e1ca169398c4a813        
+assets/dos_v1.1/FILE_ID.DIZ                                        283 2026-12-09 11:19:03 30831392003e8ff0        
+assets/dos_v1.1/FONT2.0FN                                         3819 2026-12-09 11:19:03 8efaaf0a4258cfcd        
+assets/dos_v1.1/FONTBIG.0FN                                       6463 2026-12-09 11:19:03 ecf6fe79d41d0e1c        
+assets/dos_v1.1/FONTINY.0FN                                       3339 2026-12-09 11:19:03 5d5b91375905ab0d        
+assets/dos_v1.1/FONTMN1.0FN                                       8982 2026-12-09 11:19:03 79c81cbbc2442a8e        
+assets/dos_v1.1/FONTMN2.0FN                                       6789 2026-12-09 11:19:03 797b3558e0b90234        
+assets/dos_v1.1/FONTS.000                                        14542 2026-12-09 11:19:03 50e3d4906b28950d        
+assets/dos_v1.1/HELPME.DOC                                       14934 2026-12-09 11:19:03 9df51b28486d57ec        
+assets/dos_v1.1/HELPME.EXE                                       15360 2026-12-09 11:19:03 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.1/INSTRUCT.0SC                                     91906 2026-12-09 11:19:03 3dabf2b0021e270a        
+assets/dos_v1.1/JAZZ.EXE                                        227328 2026-12-09 11:19:03 b4468a872bcd9e57 MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=223682 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.1/JAZZ.PIF                                           995 2026-12-09 11:19:03 75ecd41f1cc84168        
+assets/dos_v1.1/Jazz Jackrabbit (1994).ba1                          80 2026-12-09 11:19:03 5a5f19251528372a        
+assets/dos_v1.1/Jazz_Jackrabbit_1994.zip                       5716811 2026-12-09 11:18:53 1912b780dd7d0fab        
+assets/dos_v1.1/LEVEL0.000                                       20390 2026-12-09 11:19:03 173b313fb732cf05        
+assets/dos_v1.1/LEVEL0.001                                       36234 2026-12-09 11:19:03 2502e02eeaecab3b        
+assets/dos_v1.1/LEVEL0.002                                       20642 2026-12-09 11:19:03 c78bfc819a50f03f        
+assets/dos_v1.1/LEVEL0.003                                       20714 2026-12-09 11:19:03 31a728e2ce02d8d5        
+assets/dos_v1.1/LEVEL0.004                                       14454 2026-12-09 11:19:03 a3671e7f50c6b51d        
+assets/dos_v1.1/LEVEL0.005                                       20909 2026-12-09 11:19:03 a4582f946de54361        
+assets/dos_v1.1/LEVEL0.006                                       18406 2026-12-09 11:19:03 36d5113996eaadea        
+assets/dos_v1.1/LEVEL0.007                                       22456 2026-12-09 11:19:03 8c35f46db9164776        
+assets/dos_v1.1/LEVEL0.008                                       17143 2026-12-09 11:19:03 b25c289ec557b71d        
+assets/dos_v1.1/LEVEL0.009                                       19287 2026-12-09 11:19:03 5833e55ed8970af5        
+assets/dos_v1.1/LEVEL0.010                                       15687 2026-12-09 11:19:03 bf5438b1a054a173        
+assets/dos_v1.1/LEVEL0.011                                       18338 2026-12-09 11:19:03 21ac007cfa47f8d8        
+assets/dos_v1.1/LEVEL0.012                                       16171 2026-12-09 11:19:03 531d742828618190        
+assets/dos_v1.1/LEVEL0.013                                       17798 2026-12-09 11:19:03 eb9f13ebd8f3eb42        
+assets/dos_v1.1/LEVEL0.014                                       14446 2026-12-09 11:19:03 d601bcef3c1b62a4        
+assets/dos_v1.1/LEVEL0.015                                       20416 2026-12-09 11:19:03 0a9ce0e696f5dd72        
+assets/dos_v1.1/LEVEL0.016                                       22100 2026-12-09 11:19:03 4e3f13286e2e4c82        
+assets/dos_v1.1/LEVEL0.017                                       13386 2026-12-09 11:19:03 5dd90d91e81e04e3        
+assets/dos_v1.1/LEVEL0.018                                       36944 2026-12-09 11:19:03 9f1af27c2046714d        
+assets/dos_v1.1/LEVEL0.019                                        5331 2026-12-09 11:19:03 81ebbc42a994affe        
+assets/dos_v1.1/LEVEL0.020                                       16580 2026-12-09 11:19:03 3f2c3ed7f69206c4        
+assets/dos_v1.1/LEVEL0.021                                       35979 2026-12-09 11:19:03 8c23c54d82df1fc9        
+assets/dos_v1.1/LEVEL0.022                                       15341 2026-12-09 11:19:03 df8076222c2b7e2b        
+assets/dos_v1.1/LEVEL0.023                                       15754 2026-12-09 11:19:03 c92534fb131763bc        
+assets/dos_v1.1/LEVEL1.000                                       27796 2026-12-09 11:19:03 a0d59a258c779af0        
+assets/dos_v1.1/LEVEL1.001                                       36333 2026-12-09 11:19:03 4a2db3f01a033ba7        
+assets/dos_v1.1/LEVEL1.002                                       23103 2026-12-09 11:19:03 8f333c823c32fe38        
+assets/dos_v1.1/LEVEL1.003                                       17800 2026-12-09 11:19:03 02c1a93df3150de0        
+assets/dos_v1.1/LEVEL1.004                                       14883 2026-12-09 11:19:03 290a9d0d24fc180c        
+assets/dos_v1.1/LEVEL1.005                                       20553 2026-12-09 11:19:03 42f94c26729464ee        
+assets/dos_v1.1/LEVEL1.006                                       20574 2026-12-09 11:19:03 40812c179cdf6cd9        
+assets/dos_v1.1/LEVEL1.007                                       24833 2026-12-09 11:19:03 a445d97d4d9829a2        
+assets/dos_v1.1/LEVEL1.008                                       27699 2026-12-09 11:19:03 1ad7e916a689a0b3        
+assets/dos_v1.1/LEVEL1.009                                       17639 2026-12-09 11:19:03 01c7daf41bb75443        
+assets/dos_v1.1/LEVEL1.010                                       29442 2026-12-09 11:19:03 3399a5feb170f710        
+assets/dos_v1.1/LEVEL1.011                                       21379 2026-12-09 11:19:03 49728e5cdef6e2c3        
+assets/dos_v1.1/LEVEL1.012                                       27471 2026-12-09 11:19:03 2e5ea5fc80e24170        
+assets/dos_v1.1/LEVEL1.013                                       24252 2026-12-09 11:19:03 83a1ffae2b79a748        
+assets/dos_v1.1/LEVEL1.014                                       20892 2026-12-09 11:19:03 1c908b86630c5e8f        
+assets/dos_v1.1/LEVEL1.015                                       19837 2026-12-09 11:19:03 8e2bebbcaa235518        
+assets/dos_v1.1/LEVEL1.016                                       32461 2026-12-09 11:19:03 aadc19b228ba7122        
+assets/dos_v1.1/LEVEL1.017                                       15455 2026-12-09 11:19:03 f11e410197a6455a        
+assets/dos_v1.1/LEVEL2.000                                       13397 2026-12-09 11:19:03 11895ea78145ac03        
+assets/dos_v1.1/LEVEL2.002                                       45791 2026-12-09 11:19:03 ac86f9a90237622b        
+assets/dos_v1.1/LEVEL2.004                                       11059 2026-12-09 11:19:03 1ac03e671f4bbd98        
+assets/dos_v1.1/LEVEL2.007                                       36210 2026-12-09 11:19:03 7f884eb8785b0d1b        
+assets/dos_v1.1/LEVEL2.010                                       13900 2026-12-09 11:19:03 3ac660bb1581b4cf        
+assets/dos_v1.1/LEVEL2.012                                       15672 2026-12-09 11:19:03 d97149d3898c1c66        
+assets/dos_v1.1/LEVEL2.017                                       10982 2026-12-09 11:19:03 8500d7fda0fc093a        
+assets/dos_v1.1/LEVEL3.020                                       13373 2026-12-09 11:19:03 e9512a7829d844ba        
+assets/dos_v1.1/LICENSE.DOC                                        825 2026-12-09 11:19:03 6139b901bbd09ebc        
+assets/dos_v1.1/MACRO.1                                           1032 2026-12-09 11:19:03 8d532a2c6d593beb        
+assets/dos_v1.1/MACRO.2                                           1032 2026-12-09 11:19:03 e5988ce4b6ea71fb        
+assets/dos_v1.1/MACRO.3                                           1032 2026-12-09 11:19:03 a5689c14dd78ab3f        
+assets/dos_v1.1/MACRO.4                                           1032 2026-12-09 11:19:03 abebb5ccbe05b3fe        
+assets/dos_v1.1/MAINCHAR.000                                    156281 2026-12-09 11:19:03 2c4857417f55ae95        
+assets/dos_v1.1/MANUAL.DOC                                       27637 2026-12-09 11:19:03 ed8ede7711bbdf01        
+assets/dos_v1.1/MDRV000D.MUS                                      4694 2026-12-09 11:19:03 eaaf6bd9c2ed6a49        
+assets/dos_v1.1/MDRV002D.MUS                                       509 2026-12-09 11:19:03 aadbba383c1ebdd5        
+assets/dos_v1.1/MDRV003D.MUS                                      4747 2026-12-09 11:19:03 7f9ac224c6d2c6a1        
+assets/dos_v1.1/MDRV004D.MUS                                      9969 2026-12-09 11:19:03 8ee45290e26ca247        
+assets/dos_v1.1/MDRV005D.MUS                                      9437 2026-12-09 11:19:03 b520acc61ad68c8a        
+assets/dos_v1.1/MDRVINFO.INT                                      2694 2026-12-09 11:19:03 e87b486e9e6ef566        
+assets/dos_v1.1/MENU.000                                        123458 2026-12-09 11:19:03 8bdb221b1e1f2269        
+assets/dos_v1.1/MENUSNG.PSM                                      79609 2026-12-09 11:19:03 623df3f90854e979        
+assets/dos_v1.1/ORDER.0SC                                       166819 2026-12-09 11:19:03 b7609199e7089539        
+assets/dos_v1.1/ORDER.DOC                                         4073 2026-12-09 11:19:03 038e49297f77241d        
+assets/dos_v1.1/ORDER_DE.DOC                                      3580 2026-12-09 11:19:03 6444b789d81bcdb7        
+assets/dos_v1.1/ORDER_UK.DOC                                      3538 2026-12-09 11:19:03 76c1307d30efc2f8        
+assets/dos_v1.1/PANEL.000                                        13391 2026-12-09 11:19:03 0f7075113e308eb3        
+assets/dos_v1.1/PLANET.000                                        4300 2026-12-09 11:19:03 e5419facaffd65f7        
+assets/dos_v1.1/PLANET.001                                        4302 2026-12-09 11:19:03 8733cf93ca51165c        
+assets/dos_v1.1/PLANET.002                                        4297 2026-12-09 11:19:03 6101f7fcf8ac673d        
+assets/dos_v1.1/PLANET.003                                        4296 2026-12-09 11:19:03 732c23aabd57ceab        
+assets/dos_v1.1/PLANET.004                                        4299 2026-12-09 11:19:03 9c110f782f232398        
+assets/dos_v1.1/PLANET.005                                        4298 2026-12-09 11:19:03 119cddf29647b33e        
+assets/dos_v1.1/PLANET.006                                        4299 2026-12-09 11:19:03 3906d09b04e69dab        
+assets/dos_v1.1/PLANET.007                                        4300 2026-12-09 11:19:03 288dfd48786a67f9        
+assets/dos_v1.1/PLANET.008                                        4301 2026-12-09 11:19:03 4cc894c29bce31ba        
+assets/dos_v1.1/PLANET.009                                        4300 2026-12-09 11:19:03 76fc095d9d1af906        
+assets/dos_v1.1/PLANET.010                                        4298 2026-12-09 11:19:03 583c82f91f3be568        
+assets/dos_v1.1/PLANET.011                                        4299 2026-12-09 11:19:03 67d9691a0847700a        
+assets/dos_v1.1/PLANET.012                                        4300 2026-12-09 11:19:03 45b31d054374ca98        
+assets/dos_v1.1/PLANET.013                                        4299 2026-12-09 11:19:03 99f7aa6bcc99a32b        
+assets/dos_v1.1/PLANET.014                                        4301 2026-12-09 11:19:03 c602199c558ceef1        
+assets/dos_v1.1/PLANET.015                                        4298 2026-12-09 11:19:03 060468068704ddeb        
+assets/dos_v1.1/PLANET.016                                        4299 2026-12-09 11:19:03 4f5997d4ddf08171        
+assets/dos_v1.1/PLANET.017                                        4302 2026-12-09 11:19:03 c6ef4c845a5b868c        
+assets/dos_v1.1/PLANET.018                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/PLANET.019                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/PLANET.020                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/PLANET.021                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/PLANET.022                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/PLANET.023                                        4299 2026-12-09 11:19:03 b694d60c09c46674        
+assets/dos_v1.1/RTM.000                                         108846 2026-12-09 11:19:03 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.1/SAVE.0                                            2107 2026-12-09 11:19:03 5e2d469ba986b7a6        
+assets/dos_v1.1/SAVE.1                                            2125 2026-12-09 11:19:03 a035397b62df8946        
+assets/dos_v1.1/SAVE.2                                            1305 2026-12-09 11:19:03 35a6df090037ec58        
+assets/dos_v1.1/SAVE.3                                            2106 2026-12-09 11:19:03 778c753f23070821        
+assets/dos_v1.1/SETUP.EXE                                        76472 2026-12-09 11:19:03 1603fdf75d79183b MZ     mzimage=76472 relocs=959 hdrparas=320 trailing=0 | Borland C++ runtime, MASI sound library
+assets/dos_v1.1/SETUP.INT                                         1766 2026-12-09 11:19:03 a3d3f76fdba4355d        
+assets/dos_v1.1/SONG0.PSM                                        80880 2026-12-09 11:19:03 0cf27559be2155f0        
+assets/dos_v1.1/SONG1.PSM                                       115746 2026-12-09 11:19:03 83ba3e7261b4dfc3        
+assets/dos_v1.1/SONG10.PSM                                      116890 2026-12-09 11:19:03 df05dac3cece6efb        
+assets/dos_v1.1/SONG11.PSM                                       32824 2026-12-09 11:19:03 aa49d2006edfc7b3        
+assets/dos_v1.1/SONG12.PSM                                      104832 2026-12-09 11:19:03 842c11788c4026d0        
+assets/dos_v1.1/SONG13.PSM                                      126639 2026-12-09 11:19:03 46017d257bd1ffda        
+assets/dos_v1.1/SONG14.PSM                                       93774 2026-12-09 11:19:03 85d2b27137a212d1        
+assets/dos_v1.1/SONG15.PSM                                      142898 2026-12-09 11:19:03 24e614860f978171        
+assets/dos_v1.1/SONG16.PSM                                       62047 2026-12-09 11:19:03 4b1caab3553c8278        
+assets/dos_v1.1/SONG17.PSM                                      119943 2026-12-09 11:19:03 76b97ca61b4cfb90        
+assets/dos_v1.1/SONG2.PSM                                       165133 2026-12-09 11:19:03 19a6f4693c0a6cea        
+assets/dos_v1.1/SONG3.PSM                                       103343 2026-12-09 11:19:03 75e5ffc23e2fafb5        
+assets/dos_v1.1/SONG4.PSM                                        50450 2026-12-09 11:19:03 54b9b322b1a92f57        
+assets/dos_v1.1/SONG5.PSM                                        95589 2026-12-09 11:19:03 6a05fd64c73f63e7        
+assets/dos_v1.1/SONG6.PSM                                        55003 2026-12-09 11:19:03 c712e59bc50b03cd        
+assets/dos_v1.1/SONG7.PSM                                        75093 2026-12-09 11:19:03 d2c81af94b542ef8        
+assets/dos_v1.1/SONG8.PSM                                       119976 2026-12-09 11:19:03 ba72a96e35ef30d6        
+assets/dos_v1.1/SONG9.PSM                                        55861 2026-12-09 11:19:03 89fef8c5f40332ae        
+assets/dos_v1.1/SOUNDCRD.INF                                        38 2026-12-09 11:19:03 afc272970dc3fa15        
+assets/dos_v1.1/SOUNDS.000                                      130603 2026-12-09 11:19:03 b82a966050a9bfe7        
+assets/dos_v1.1/SOUNDS.001                                         404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.1/SOUNDS.002                                         404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.1/SOUNDS.003                                         404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.1/SOUNDS.004                                       17496 2026-12-09 11:19:03 18e7277fa0c76794        
+assets/dos_v1.1/SOUNDS.005                                        5519 2026-12-09 11:19:03 f2269dd3d1263671        
+assets/dos_v1.1/SPRITES.000                                      33434 2026-12-09 11:19:03 3ecb7da1fa5e34a8        
+assets/dos_v1.1/SPRITES.001                                      10653 2026-12-09 11:19:03 c8e58e6c23a246a9        
+assets/dos_v1.1/SPRITES.002                                      16205 2026-12-09 11:19:03 86d917bcc5a0f1c1        
+assets/dos_v1.1/SPRITES.003                                       9096 2026-12-09 11:19:03 fbb0de01a458e541        
+assets/dos_v1.1/SPRITES.004                                      39571 2026-12-09 11:19:03 9398ed27227cd2ab        
+assets/dos_v1.1/SPRITES.005                                      14411 2026-12-09 11:19:03 89ad4b96eabda987        
+assets/dos_v1.1/SPRITES.006                                      15917 2026-12-09 11:19:03 a3681e68fef8ec0e        
+assets/dos_v1.1/SPRITES.007                                      18020 2026-12-09 11:19:03 21d3c20bb107a289        
+assets/dos_v1.1/SPRITES.008                                      43212 2026-12-09 11:19:03 8a658211fc22448d        
+assets/dos_v1.1/SPRITES.009                                      19385 2026-12-09 11:19:03 cee336bd3dc813f1        
+assets/dos_v1.1/SPRITES.010                                      35092 2026-12-09 11:19:03 e63a394529ea5217        
+assets/dos_v1.1/SPRITES.011                                      17896 2026-12-09 11:19:03 9982126948ce7eec        
+assets/dos_v1.1/SPRITES.012                                      44007 2026-12-09 11:19:03 5896b0232e704370        
+assets/dos_v1.1/SPRITES.013                                      16439 2026-12-09 11:19:03 2475c895247ca385        
+assets/dos_v1.1/SPRITES.014                                      36295 2026-12-09 11:19:03 b101aeb4b646b98c        
+assets/dos_v1.1/SPRITES.015                                      18749 2026-12-09 11:19:03 913723c7aa11a461        
+assets/dos_v1.1/SPRITES.016                                      18352 2026-12-09 11:19:03 8c478bbe7b951def        
+assets/dos_v1.1/SPRITES.017                                      31011 2026-12-09 11:19:03 e9f7fa34a45c4d4a        
+assets/dos_v1.1/SPRITES.018                                      31014 2026-12-09 11:19:03 d715b60b7e8f8023        
+assets/dos_v1.1/SPRITES.019                                      45518 2026-12-09 11:19:03 1307dbfe97e91b14        
+assets/dos_v1.1/SPRITES.020                                      29053 2026-12-09 11:19:03 abca6e423b5772a2        
+assets/dos_v1.1/SPRITES.021                                      64206 2026-12-09 11:19:03 88237eed96a9ab4f        
+assets/dos_v1.1/SPRITES.022                                      47123 2026-12-09 11:19:03 ed2b2da0988cf7cf        
+assets/dos_v1.1/SPRITES.023                                     143762 2026-12-09 11:19:03 5b9c229afdd3c39d        
+assets/dos_v1.1/STARTUP.0SC                                     123360 2026-12-09 11:19:03 f2a8e6703dac7732        
+assets/dos_v1.3_hh94/BLOCKS.050                                  96581 2026-12-09 11:21:51 f68058bdc988520e        
+assets/dos_v1.3_hh94/BLOCKS.051                                  96580 2026-12-09 11:21:51 eb42fa1665a7c8d4        
+assets/dos_v1.3_hh94/BLOCKS.052                                  96832 2026-12-09 11:21:51 0e4df111591e69ac        
+assets/dos_v1.3_hh94/BONUS.000                                  161022 2026-12-09 11:21:51 e4e4ebda24ed758e        
+assets/dos_v1.3_hh94/BONUS.0SC                                   51832 2026-12-09 11:21:51 9eef0ee6a69c7eca        
+assets/dos_v1.3_hh94/BONUS.PSM                                   40760 2026-12-09 11:21:51 fa6402f48ca854b6        
+assets/dos_v1.3_hh94/BONUSMAP.027                                 5645 2026-12-09 11:21:51 05eaa1ccf49afb7f        
+assets/dos_v1.3_hh94/BONUSMAP.028                                 5817 2026-12-09 11:21:51 691af20ddcc613f1        
+assets/dos_v1.3_hh94/BONUSMAP.029                                 5524 2026-12-09 11:21:51 368957da3b9bc486        
+assets/dos_v1.3_hh94/CDBONUS1.000                                50804 2026-12-09 11:21:51 05847b50ad551b0f        
+assets/dos_v1.3_hh94/CHEAT.0SC                                   20569 2026-12-09 11:21:51 08d97836bab0f55d        
+assets/dos_v1.3_hh94/CONTINUE.0SC                                57609 2026-12-09 11:21:51 688ed70b608f1b74        
+assets/dos_v1.3_hh94/DPMI.000                                    65376 2026-12-09 11:21:51 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.3_hh94/END.0SC                                      3207 2026-12-09 11:21:51 47532320b31028e6        
+assets/dos_v1.3_hh94/ENDEX.0SC                                  221662 2026-12-09 11:21:51 84db487188c19474        
+assets/dos_v1.3_hh94/ENDING.000                                   4000 2026-12-09 11:21:51 863e35c632580792        
+assets/dos_v1.3_hh94/ENDLEVEL.PSM                                58884 2026-12-09 11:21:51 a40eb41b6691c07c        
+assets/dos_v1.3_hh94/FILE_ID.DIZ                                   462 2026-12-09 11:21:51 159fb9f4b52bec76        
+assets/dos_v1.3_hh94/FONT2.0FN                                    3819 2026-12-09 11:21:51 8efaaf0a4258cfcd        
+assets/dos_v1.3_hh94/FONTBIG.0FN                                  6463 2026-12-09 11:21:51 ecf6fe79d41d0e1c        
+assets/dos_v1.3_hh94/FONTINY.0FN                                  3339 2026-12-09 11:21:51 5d5b91375905ab0d        
+assets/dos_v1.3_hh94/FONTMN1.0FN                                  8982 2026-12-09 11:21:51 79c81cbbc2442a8e        
+assets/dos_v1.3_hh94/FONTMN2.0FN                                  6789 2026-12-09 11:21:51 797b3558e0b90234        
+assets/dos_v1.3_hh94/FONTS.000                                   14542 2026-12-09 11:21:51 50e3d4906b28950d        
+assets/dos_v1.3_hh94/HELPME.DOC                                  16174 2026-12-09 11:21:51 e3b110665ef45ee2        
+assets/dos_v1.3_hh94/HELPME.EXE                                  15360 2026-12-09 11:21:51 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.3_hh94/HISCORES                                      120 2026-12-09 11:21:51 fc0ba701d42ad3d2        
+assets/dos_v1.3_hh94/INSTRUCT.0SC                               145067 2026-12-09 11:21:51 32c22f71d0aec35a        
+assets/dos_v1.3_hh94/JAZZ.EXE                                   239872 2026-12-09 11:21:51 928d2623282f7dde MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=236226 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.3_hh94/JAZZ.PIF                                      545 2026-12-09 11:21:51 8c014b78dd9167ec        
+assets/dos_v1.3_hh94/LEVEL0.050                                  37218 2026-12-09 11:21:51 18c34b449a6bf2e1        
+assets/dos_v1.3_hh94/LEVEL0.051                                  37071 2026-12-09 11:21:51 d610e2bf04b92df1        
+assets/dos_v1.3_hh94/LEVEL0.052                                  37599 2026-12-09 11:21:51 6fb34590869eee14        
+assets/dos_v1.3_hh94/LEVEL1.050                                  36777 2026-12-09 11:21:51 db2fe2ebb717dfb5        
+assets/dos_v1.3_hh94/LICENSE.DOC                                 17297 2026-12-09 11:21:51 9f523e2c4317d8d0        
+assets/dos_v1.3_hh94/MAINCHAR.000                               156514 2026-12-09 11:21:51 b8fa4a1bc6513d5e        
+assets/dos_v1.3_hh94/MANUAL.DOC                                  27637 2026-12-09 11:21:51 ed8ede7711bbdf01        
+assets/dos_v1.3_hh94/MDRV000D.MUS                                 4694 2026-12-09 11:21:51 eaaf6bd9c2ed6a49        
+assets/dos_v1.3_hh94/MDRV002D.MUS                                  509 2026-12-09 11:21:51 aadbba383c1ebdd5        
+assets/dos_v1.3_hh94/MDRV003D.MUS                                 4747 2026-12-09 11:21:51 7f9ac224c6d2c6a1        
+assets/dos_v1.3_hh94/MDRV004D.MUS                                 9969 2026-12-09 11:21:51 a55f59420e0b2af2        
+assets/dos_v1.3_hh94/MDRV005D.MUS                                 9437 2026-12-09 11:21:51 b520acc61ad68c8a        
+assets/dos_v1.3_hh94/MDRVINFO.INT                                 2253 2026-12-09 11:21:51 dd448fa7ee562578        
+assets/dos_v1.3_hh94/MENU.000                                   220509 2026-12-09 11:21:51 5d67fc4e15e727b3        
+assets/dos_v1.3_hh94/MENUSNG.PSM                                 79609 2026-12-09 11:21:51 623df3f90854e979        
+assets/dos_v1.3_hh94/ORDER.0SC                                  203728 2026-12-09 11:21:51 f4a44713c1c73fd6        
+assets/dos_v1.3_hh94/ORDER.DOC                                    5989 2026-12-09 11:21:51 5f51769efa7168a2        
+assets/dos_v1.3_hh94/ORDER_UK.DOC                                 5632 2026-12-09 11:21:51 bce3eb6fd1a6e3ca        
+assets/dos_v1.3_hh94/PANEL.000                                   13391 2026-12-09 11:21:51 0f7075113e308eb3        
+assets/dos_v1.3_hh94/PLANET.050                                   4300 2026-12-09 11:21:51 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94/PLANET.051                                   4300 2026-12-09 11:21:51 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94/PLANET.052                                   4300 2026-12-09 11:21:51 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94/RTM.000                                    108846 2026-12-09 11:21:51 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.3_hh94/SETUP.EXE                                  141859 2026-12-09 11:21:51 4cab8a839eaa88b3 MZ     mzimage=92312 relocs=1112 hdrparas=352 trailing=49547 | Borland C++ runtime, MASI sound library
+assets/dos_v1.3_hh94/SETUP.INT                                    2912 2026-12-09 11:21:51 c0d7fa85875cbeaf        
+assets/dos_v1.3_hh94/SOUNDCRD.INF                                   38 2026-12-09 11:21:51 afc272970dc3fa15        
+assets/dos_v1.3_hh94/SOUNDS.000                                 130603 2026-12-09 11:21:51 b82a966050a9bfe7        
+assets/dos_v1.3_hh94/SOUNDS.009                                    404 2026-12-09 11:21:51 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh94/SPRITES.050                                 67774 2026-12-09 11:21:51 10daa5b78458ae62        
+assets/dos_v1.3_hh94/SPRITES.051                                 16653 2026-12-09 11:21:51 369360f490b631c0        
+assets/dos_v1.3_hh94/SPRITES.052                                 14986 2026-12-09 11:21:51 9252a3ccee5bc959        
+assets/dos_v1.3_hh94/STARTUP.0SC                                123360 2026-12-09 11:21:51 f2a8e6703dac7732        
+assets/dos_v1.3_hh94/SYSOP.DOC                                    5993 2026-12-09 11:21:51 6156c1eb0f2451a8        
+assets/dos_v1.3_hh94/VENDOR.DOC                                   4079 2026-12-09 11:21:51 2ff94187b2ebe2c2        
+assets/dos_v1.3_hh94/XM2.PSM                                    140563 2026-12-09 11:21:51 bdf9f98106a67849        
+assets/dos_v1.3_hh94/XM3.PSM                                     86521 2026-12-09 11:21:51 8a9e27307954995f        
+assets/dos_v1.3_hh94/msdos_jazzxmas_shareware.zip              1446421 2026-12-09 11:21:51 09bc8991f24a2605        
+assets/dos_v1.3_hh94_repack/.INI                                    50 2026-12-09 11:21:43 c52292edd28e6fda        
+assets/dos_v1.3_hh94_repack/BLOCKS.050                           96581 2026-12-09 11:21:43 f68058bdc988520e        
+assets/dos_v1.3_hh94_repack/BLOCKS.051                           96580 2026-12-09 11:21:43 eb42fa1665a7c8d4        
+assets/dos_v1.3_hh94_repack/BLOCKS.052                           96832 2026-12-09 11:21:43 0e4df111591e69ac        
+assets/dos_v1.3_hh94_repack/BONUS.000                           161022 2026-12-09 11:21:43 e4e4ebda24ed758e        
+assets/dos_v1.3_hh94_repack/BONUS.0SC                            51832 2026-12-09 11:21:43 9eef0ee6a69c7eca        
+assets/dos_v1.3_hh94_repack/BONUS.PSM                            40760 2026-12-09 11:21:43 fa6402f48ca854b6        
+assets/dos_v1.3_hh94_repack/BONUSMAP.027                          5645 2026-12-09 11:21:43 05eaa1ccf49afb7f        
+assets/dos_v1.3_hh94_repack/BONUSMAP.028                          5817 2026-12-09 11:21:43 691af20ddcc613f1        
+assets/dos_v1.3_hh94_repack/BONUSMAP.029                          5524 2026-12-09 11:21:43 368957da3b9bc486        
+assets/dos_v1.3_hh94_repack/CDBONUS1.000                         50804 2026-12-09 11:21:43 05847b50ad551b0f        
+assets/dos_v1.3_hh94_repack/CHEAT.0SC                            20569 2026-12-09 11:21:43 08d97836bab0f55d        
+assets/dos_v1.3_hh94_repack/CONFIG.000                              32 2026-12-09 11:21:43 b5416cd4f4b5f5a8        
+assets/dos_v1.3_hh94_repack/CONTINUE.0SC                         57609 2026-12-09 11:21:43 688ed70b608f1b74        
+assets/dos_v1.3_hh94_repack/DPMI.000                             65376 2026-12-09 11:21:43 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.3_hh94_repack/END.0SC                               3207 2026-12-09 11:21:43 47532320b31028e6        
+assets/dos_v1.3_hh94_repack/ENDEX.0SC                           221662 2026-12-09 11:21:43 84db487188c19474        
+assets/dos_v1.3_hh94_repack/ENDING.000                            4000 2026-12-09 11:21:43 863e35c632580792        
+assets/dos_v1.3_hh94_repack/ENDLEVEL.PSM                         58884 2026-12-09 11:21:43 a40eb41b6691c07c        
+assets/dos_v1.3_hh94_repack/FILE_ID.DIZ                            468 2026-12-09 11:21:43 53fb456c0385b5c4        
+assets/dos_v1.3_hh94_repack/FONT2.0FN                             3819 2026-12-09 11:21:43 8efaaf0a4258cfcd        
+assets/dos_v1.3_hh94_repack/FONTBIG.0FN                           6463 2026-12-09 11:21:43 ecf6fe79d41d0e1c        
+assets/dos_v1.3_hh94_repack/FONTINY.0FN                           3339 2026-12-09 11:21:43 5d5b91375905ab0d        
+assets/dos_v1.3_hh94_repack/FONTMN1.0FN                           8982 2026-12-09 11:21:43 79c81cbbc2442a8e        
+assets/dos_v1.3_hh94_repack/FONTMN2.0FN                           6789 2026-12-09 11:21:43 797b3558e0b90234        
+assets/dos_v1.3_hh94_repack/FONTS.000                            14542 2026-12-09 11:21:43 50e3d4906b28950d        
+assets/dos_v1.3_hh94_repack/HELPME.DOC                           14934 2026-12-09 11:21:43 9df51b28486d57ec        
+assets/dos_v1.3_hh94_repack/HELPME.EXE                           15360 2026-12-09 11:21:43 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.3_hh94_repack/HISCORES                               120 2026-12-09 11:21:43 fc0ba701d42ad3d2        
+assets/dos_v1.3_hh94_repack/INSTRUCT.0SC                        145067 2026-12-09 11:21:43 32c22f71d0aec35a        
+assets/dos_v1.3_hh94_repack/JAZZ.EXE                            239872 2026-12-09 11:21:43 928d2623282f7dde MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=236226 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.3_hh94_repack/JAZZ.PIF                               545 2026-12-09 11:21:43 8c014b78dd9167ec        
+assets/dos_v1.3_hh94_repack/Jazz Jackrabbit -  Holiday Hare 1994 (1994).ba1        80 2026-12-09 11:21:43 5a5f19251528372a        
+assets/dos_v1.3_hh94_repack/Jazz_Jackrabbit_-_Holiday_Hare_1994_1994.zip   1435201 2026-12-09 11:21:43 f4eb107abb8ce3ed        
+assets/dos_v1.3_hh94_repack/LEVEL0.050                           37218 2026-12-09 11:21:43 18c34b449a6bf2e1        
+assets/dos_v1.3_hh94_repack/LEVEL0.051                           37071 2026-12-09 11:21:43 d610e2bf04b92df1        
+assets/dos_v1.3_hh94_repack/LEVEL0.052                           37599 2026-12-09 11:21:43 6fb34590869eee14        
+assets/dos_v1.3_hh94_repack/LEVEL1.050                           36777 2026-12-09 11:21:43 db2fe2ebb717dfb5        
+assets/dos_v1.3_hh94_repack/LICENSE.DOC                           5221 2026-12-09 11:21:43 4aa28ff205b92326        
+assets/dos_v1.3_hh94_repack/MAINCHAR.000                        156514 2026-12-09 11:21:43 b8fa4a1bc6513d5e        
+assets/dos_v1.3_hh94_repack/MANUAL.DOC                           27637 2026-12-09 11:21:43 ed8ede7711bbdf01        
+assets/dos_v1.3_hh94_repack/MDRV000D.MUS                          4694 2026-12-09 11:21:43 eaaf6bd9c2ed6a49        
+assets/dos_v1.3_hh94_repack/MDRV002D.MUS                           509 2026-12-09 11:21:43 aadbba383c1ebdd5        
+assets/dos_v1.3_hh94_repack/MDRV003D.MUS                          4747 2026-12-09 11:21:43 7f9ac224c6d2c6a1        
+assets/dos_v1.3_hh94_repack/MDRV004D.MUS                          9969 2026-12-09 11:21:43 8ee45290e26ca247        
+assets/dos_v1.3_hh94_repack/MDRV005D.MUS                          9437 2026-12-09 11:21:43 b520acc61ad68c8a        
+assets/dos_v1.3_hh94_repack/MDRVINFO.INT                          2253 2026-12-09 11:21:43 dd448fa7ee562578        
+assets/dos_v1.3_hh94_repack/MENU.000                            220509 2026-12-09 11:21:43 5d67fc4e15e727b3        
+assets/dos_v1.3_hh94_repack/MENUSNG.PSM                          79609 2026-12-09 11:21:43 623df3f90854e979        
+assets/dos_v1.3_hh94_repack/OMBUDSMN.ASP                          1218 2026-12-09 11:21:43 fb433e40a07b436f        
+assets/dos_v1.3_hh94_repack/ORDER.0SC                           203728 2026-12-09 11:21:43 f4a44713c1c73fd6        
+assets/dos_v1.3_hh94_repack/ORDER.DOC                             4408 2026-12-09 11:21:43 6ff7da0e3510f804        
+assets/dos_v1.3_hh94_repack/ORDER_DE.DOC                          3838 2026-12-09 11:21:43 d0742afdba5e0ada        
+assets/dos_v1.3_hh94_repack/ORDER_UK.DOC                          3873 2026-12-09 11:21:43 8b51dd875bd3390a        
+assets/dos_v1.3_hh94_repack/PANEL.000                            13391 2026-12-09 11:21:43 0f7075113e308eb3        
+assets/dos_v1.3_hh94_repack/PLANET.050                            4300 2026-12-09 11:21:43 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94_repack/PLANET.051                            4300 2026-12-09 11:21:43 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94_repack/PLANET.052                            4300 2026-12-09 11:21:43 bd3a23e8d7e77ea9        
+assets/dos_v1.3_hh94_repack/RTM.000                             108846 2026-12-09 11:21:43 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.3_hh94_repack/SETUP.EXE                           141859 2026-12-09 11:21:43 4cab8a839eaa88b3 MZ     mzimage=92312 relocs=1112 hdrparas=352 trailing=49547 | Borland C++ runtime, MASI sound library
+assets/dos_v1.3_hh94_repack/SETUP.INT                             2912 2026-12-09 11:21:43 c0d7fa85875cbeaf        
+assets/dos_v1.3_hh94_repack/SOUNDCRD.INF                            38 2026-12-09 11:21:43 afc272970dc3fa15        
+assets/dos_v1.3_hh94_repack/SOUNDS.000                          130603 2026-12-09 11:21:43 b82a966050a9bfe7        
+assets/dos_v1.3_hh94_repack/SOUNDS.009                             404 2026-12-09 11:21:43 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh94_repack/SPRITES.050                          67774 2026-12-09 11:21:43 10daa5b78458ae62        
+assets/dos_v1.3_hh94_repack/SPRITES.051                          16653 2026-12-09 11:21:43 369360f490b631c0        
+assets/dos_v1.3_hh94_repack/SPRITES.052                          14986 2026-12-09 11:21:43 9252a3ccee5bc959        
+assets/dos_v1.3_hh94_repack/STARTUP.0SC                         123360 2026-12-09 11:21:43 f2a8e6703dac7732        
+assets/dos_v1.3_hh94_repack/SYSOP.DOC                             5781 2026-12-09 11:21:43 f74fc3fb2f59093c        
+assets/dos_v1.3_hh94_repack/VENDOR.DOC                            3963 2026-12-09 11:21:43 2df9ca39f81f1f81        
+assets/dos_v1.3_hh94_repack/XM2.PSM                             140563 2026-12-09 11:21:43 bdf9f98106a67849        
+assets/dos_v1.3_hh94_repack/XM3.PSM                              86521 2026-12-09 11:21:43 8a9e27307954995f        
+assets/dos_v1.3_hh95/.INI                                           50 2026-12-09 11:19:03 c52292edd28e6fda        
+assets/dos_v1.3_hh95/BLOCKS.050                                 113568 2026-12-09 11:19:03 c4ef5a34d1da0963        
+assets/dos_v1.3_hh95/BLOCKS.051                                 126269 2026-12-09 11:19:03 068d41c4b9903a52        
+assets/dos_v1.3_hh95/BONUS.0SC                                   51832 2026-12-09 11:19:03 9eef0ee6a69c7eca        
+assets/dos_v1.3_hh95/CHEAT.0SC                                   20569 2026-12-09 11:19:03 08d97836bab0f55d        
+assets/dos_v1.3_hh95/CONFIG.000                                     32 2026-12-09 11:19:03 702660319bdc177f        
+assets/dos_v1.3_hh95/CONTINUE.0SC                                57609 2026-12-09 11:19:03 688ed70b608f1b74        
+assets/dos_v1.3_hh95/DPMI.000                                    65376 2026-12-09 11:19:03 d6dddcdbcc7a14f6 MZ     mzimage=65376 relocs=85 hdrparas=32 trailing=0 | Borland/Ergo DPMI16 host
+assets/dos_v1.3_hh95/END.0SC                                      3207 2026-12-09 11:19:03 47532320b31028e6        
+assets/dos_v1.3_hh95/ENDEX.0SC                                   84815 2026-12-09 11:19:03 17218a2a948ab8d2        
+assets/dos_v1.3_hh95/ENDING.000                                   4000 2026-12-09 11:19:03 4a7eadcdf80426e2        
+assets/dos_v1.3_hh95/ENDLEVEL.PSM                                58884 2026-12-09 11:19:03 a40eb41b6691c07c        
+assets/dos_v1.3_hh95/FILE_ID.DIZ                                   276 2026-12-09 11:19:03 77e12adfc94d7187        
+assets/dos_v1.3_hh95/FONT2.0FN                                    3819 2026-12-09 11:19:03 8efaaf0a4258cfcd        
+assets/dos_v1.3_hh95/FONTBIG.0FN                                  6463 2026-12-09 11:19:03 ecf6fe79d41d0e1c        
+assets/dos_v1.3_hh95/FONTINY.0FN                                  3339 2026-12-09 11:19:03 5d5b91375905ab0d        
+assets/dos_v1.3_hh95/FONTMN1.0FN                                  8982 2026-12-09 11:19:03 79c81cbbc2442a8e        
+assets/dos_v1.3_hh95/FONTMN2.0FN                                  6789 2026-12-09 11:19:03 797b3558e0b90234        
+assets/dos_v1.3_hh95/FONTS.000                                   14542 2026-12-09 11:19:03 50e3d4906b28950d        
+assets/dos_v1.3_hh95/HELPME.DOC                                  17867 2026-12-09 11:19:03 617a46352877f750        
+assets/dos_v1.3_hh95/HELPME.EXE                                  15360 2026-12-09 11:19:03 39faa46dd6027211 MZ     mzimage=15360 relocs=170 hdrparas=45 trailing=0
+assets/dos_v1.3_hh95/INSTRUCT.0SC                               145067 2026-12-09 11:19:03 32c22f71d0aec35a        
+assets/dos_v1.3_hh95/JAZZ.EXE                                   239616 2026-12-09 11:19:03 7f622a30e504af3f MZ+NE  mzimage=3646 relocs=1 hdrparas=32 trailing=235970 | BP7 DPMI stub, MASI sound library, TP/BP 7.0x System
+assets/dos_v1.3_hh95/Jazz Jackrabbit -  Holiday Hare 1995 (1995).ba1        80 2026-12-09 11:19:03 5a5f19251528372a        
+assets/dos_v1.3_hh95/Jazz_Jackrabbit_-_Holiday_Hare_1995_1995.zip   1440216 2026-12-09 11:18:57 c41b783f39140e27        
+assets/dos_v1.3_hh95/LEVEL0.050                                  44078 2026-12-09 11:19:03 7023362927ceff98        
+assets/dos_v1.3_hh95/LEVEL0.051                                  34386 2026-12-09 11:19:03 29212b371043885c        
+assets/dos_v1.3_hh95/LEVEL1.050                                  32424 2026-12-09 11:19:03 86141f2cf61632c8        
+assets/dos_v1.3_hh95/LEVEL1.051                                  23659 2026-12-09 11:19:03 3540dfde9c048be5        
+assets/dos_v1.3_hh95/LEVEL2.050                                  23075 2026-12-09 11:19:03 2ebcb50126e90256        
+assets/dos_v1.3_hh95/LICENSE.DOC                                 15026 2026-12-09 11:19:03 43d9234070b77a1d        
+assets/dos_v1.3_hh95/MAINCHAR.000                                23202 2026-12-09 11:19:03 b97a4d5377551807        
+assets/dos_v1.3_hh95/MDRV000D.MUS                                 4694 2026-12-09 11:19:03 eaaf6bd9c2ed6a49        
+assets/dos_v1.3_hh95/MDRV001D.MUS                                  515 2026-12-09 11:19:03 9b7007c137f59bc8        
+assets/dos_v1.3_hh95/MDRV002D.MUS                                  509 2026-12-09 11:19:03 aadbba383c1ebdd5        
+assets/dos_v1.3_hh95/MDRV003D.MUS                                 4747 2026-12-09 11:19:03 7f9ac224c6d2c6a1        
+assets/dos_v1.3_hh95/MDRV004D.MUS                                 9969 2026-12-09 11:19:03 8ee45290e26ca247        
+assets/dos_v1.3_hh95/MDRV005D.MUS                                 9437 2026-12-09 11:19:03 b520acc61ad68c8a        
+assets/dos_v1.3_hh95/MDRVINFO.INT                                 2253 2026-12-09 11:19:03 dd448fa7ee562578        
+assets/dos_v1.3_hh95/MENU.000                                   220509 2026-12-09 11:19:03 5d67fc4e15e727b3        
+assets/dos_v1.3_hh95/MENUSNG.PSM                                 79609 2026-12-09 11:19:03 623df3f90854e979        
+assets/dos_v1.3_hh95/ORDER.0SC                                   60660 2026-12-09 11:19:03 f59ea7d0ace94a14        
+assets/dos_v1.3_hh95/ORDER.DOC                                    6164 2026-12-09 11:19:03 67f9188f9ee03759        
+assets/dos_v1.3_hh95/ORDER_DE.DOC                                 3885 2026-12-09 11:19:03 eb255c5d104c5189        
+assets/dos_v1.3_hh95/ORDER_UK.DOC                                 5742 2026-12-09 11:19:03 59d8e61aca97f1e2        
+assets/dos_v1.3_hh95/PANEL.000                                   13391 2026-12-09 11:19:03 0f7075113e308eb3        
+assets/dos_v1.3_hh95/PLANET.050                                   4300 2026-12-09 11:19:03 9757ead33c8868d7        
+assets/dos_v1.3_hh95/PLANET.051                                   4300 2026-12-09 11:19:03 0045d006f256e4ef        
+assets/dos_v1.3_hh95/README.TXT                                    514 2026-12-09 11:19:03 1ebdc947b57048af        
+assets/dos_v1.3_hh95/RTM.000                                    108846 2026-12-09 11:19:03 bf42b4a18cdc5793 MZ     mzimage=108846 relocs=129 hdrparas=96 trailing=0 | Borland RTM
+assets/dos_v1.3_hh95/SETUP.EXE                                  141859 2026-12-09 11:19:03 4cab8a839eaa88b3 MZ     mzimage=92312 relocs=1112 hdrparas=352 trailing=49547 | Borland C++ runtime, MASI sound library
+assets/dos_v1.3_hh95/SETUP.INT                                    2912 2026-12-09 11:19:03 c0d7fa85875cbeaf        
+assets/dos_v1.3_hh95/SETUP.ITS                                    2804 2026-12-09 11:19:03 4aa787081dfbd16d        
+assets/dos_v1.3_hh95/SOUNDCRD.INF                                   38 2026-12-09 11:19:03 afc272970dc3fa15        
+assets/dos_v1.3_hh95/SOUNDS.000                                 130603 2026-12-09 11:19:03 b82a966050a9bfe7        
+assets/dos_v1.3_hh95/SOUNDS.001                                    404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh95/SOUNDS.006                                    404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh95/SOUNDS.007                                    404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh95/SOUNDS.008                                    404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh95/SOUNDS.009                                    404 2026-12-09 11:19:03 07dcdf73fa5e71d9        
+assets/dos_v1.3_hh95/SPRITES.000                                 33434 2026-12-09 11:19:03 3ecb7da1fa5e34a8        
+assets/dos_v1.3_hh95/SPRITES.050                                193776 2026-12-09 11:19:03 1dbd76c5457561a5        
+assets/dos_v1.3_hh95/SPRITES.051                                213471 2026-12-09 11:19:03 163dd391ee0cd7cb        
+assets/dos_v1.3_hh95/STARTUP.0SC                                 92654 2026-12-09 11:19:03 f29a119e4b89e45e        
+assets/dos_v1.3_hh95/VENDOR.DOC                                   3973 2026-12-09 11:19:03 58f80b191626f0de        
+assets/dos_v1.3_hh95/XM3.PSM                                     86521 2026-12-09 11:19:03 8a9e27307954995f        
+assets/dos_v1.3_hh95/XMAS2.PSM                                  136849 2026-12-09 11:19:03 ec506a4065376eea        
+assets/dos_v1.3_hh95/XMAS3.PSM                                  181650 2026-12-09 11:19:03 9c713bb38ab31bfc        
+assets/dos_v1.3_shareware/1jazz13.zip                          1947482 2026-12-09 13:01:57 3e04fd2b756bdad2        
+assets/universal game editor/A12.LBM                             25946 2026-12-09 10:38:49 81f35a3d1f3a987d        
+assets/universal game editor/A2.LBM                              14154 2026-12-09 10:38:49 70cd1899c39573c3        
+assets/universal game editor/A3.LBM                              13870 2026-12-09 10:38:49 4795befd2caf431f        
+assets/universal game editor/A4.LBM                              14976 2026-12-09 10:38:49 a472d41086eed609        
+assets/universal game editor/A5.LBM                               7632 2026-12-09 10:38:49 b5866493f5b0a00a        
+assets/universal game editor/A6.LBM                               5656 2026-12-09 10:38:49 20e9971f6205ab1d        
+assets/universal game editor/B1.LBM                              45550 2026-12-09 10:38:49 15fe3a0e59ed5699        
+assets/universal game editor/B2.LBM                              29332 2026-12-09 10:38:49 b6a5bc7641f9d94d        
+assets/universal game editor/B3.LBM                              11518 2026-12-09 10:38:49 001f1c6636d6e944        
+assets/universal game editor/B42.LBM                             31654 2026-12-09 10:38:49 097379c6e65f0cbf        
+assets/universal game editor/BLAST.LBM                           47208 2026-12-09 10:38:49 ca433f8b9584697d        
+assets/universal game editor/BLOCKS.000                          48945 2026-12-09 10:38:49 5a785f40bad28a1d        
+assets/universal game editor/BLOCKS.001                          34677 2026-12-09 10:38:49 c0299f36f618a04c        
+assets/universal game editor/BUG.TXT                               228 2026-12-09 10:38:49 7d56dab533fb0fbe        
+assets/universal game editor/CRYST.BBM                            5928 2026-12-09 10:38:49 a0eb23dfd5f1997c        
+assets/universal game editor/CRYSTALS.LBM                        14254 2026-12-09 10:38:49 14b552c5510101cf        
+assets/universal game editor/CRYSTEST.LBM                        30570 2026-12-09 10:38:49 41baa85dc833e843        
+assets/universal game editor/DIET.OVL                            10448 2026-12-09 10:38:49 d2c31315718fd3bf MZ     mzimage=10448 relocs=1 hdrparas=2 trailing=0
+assets/universal game editor/DP_PREFS                              324 2026-12-09 10:38:49 52ba0372407aabf2        
+assets/universal game editor/EDIT.LBM                            32052 2026-12-09 10:38:49 dfadc786688626cd        
+assets/universal game editor/GAMEPACK.ARJ                       417760 2026-12-09 10:38:49 abcfc16a20334330        
+assets/universal game editor/GAMEUPD1.ARJ                        58960 2026-12-09 10:38:49 0ea7e40b40dfcb88        
+assets/universal game editor/GRID.LBM                             8348 2026-12-09 10:38:49 6551896b85587bf8        
+assets/universal game editor/G_EDIT.EXE                          55696 2026-12-09 10:38:49 fac1f39877baee16 MZ     mzimage=55696 relocs=1092 hdrparas=275 trailing=0
+assets/universal game editor/G_EDIT.PIF                            967 2026-12-09 10:38:49 e9f89e6e2f012d09        
+assets/universal game editor/G_HELP.TXT                           9791 2026-12-09 10:38:49 8ad6ebe3405698e6        
+assets/universal game editor/G_MAIN.EXE                          40816 2026-12-09 10:38:49 dc250d4fb47dd954 MZ     mzimage=40816 relocs=374 hdrparas=96 trailing=0
+assets/universal game editor/HEK.BBM                              3152 2026-12-09 10:38:49 427855fbaaf2e243        
+assets/universal game editor/HORIZON.PLT                           768 2026-12-09 10:38:49 165965679779dc8b        
+assets/universal game editor/HORIZON2.PLT                          768 2026-12-09 10:38:49 28d0955ca0385378        
+assets/universal game editor/LBM.EXE                             15876 2026-12-09 10:38:49 ecf8bff5eb99215e MZ     mzimage=9280 relocs=94 hdrparas=26 trailing=6596 | TP/BP 7.0x System
+assets/universal game editor/LEVEL0.000                          48074 2026-12-09 10:38:49 1698f4544bfdd567        
+assets/universal game editor/LEVEL0.001                          48074 2026-12-09 10:38:49 a1c38df21d91c791        
+assets/universal game editor/LEVEL1.000                          48074 2026-12-09 10:38:49 42a6aae8d9f5f655        
+assets/universal game editor/LEVEL2.LBM                          15334 2026-12-09 10:38:49 8426b5152fc6cec8        
+assets/universal game editor/LEVEL3.LBM                          15386 2026-12-09 10:38:49 2a79e77dbd5a9688        
+assets/universal game editor/LEVEL9.999                          48074 2026-12-09 10:38:49 52846166b142d524        
+assets/universal game editor/METAL.LBM                           12780 2026-12-09 10:38:49 db1e9ba7c462f196        
+assets/universal game editor/METALT.LBM                          33290 2026-12-09 10:38:49 e79ca8bed18ca94b        
+assets/universal game editor/NEWWATR.LBM                         23526 2026-12-09 10:38:49 44a52cf49fde52d9        
+assets/universal game editor/P2.LBM                              21418 2026-12-09 10:38:49 f985efff71698067        
+assets/universal game editor/PLAYGUID.TXT                          292 2026-12-09 10:38:49 df023d551777a985        
+assets/universal game editor/README                                243 2026-12-09 10:38:49 24417cbd62a451a9        
+assets/universal game editor/README.NEW                            589 2026-12-09 10:38:49 baaa88fa3bb0e405        
+assets/universal game editor/RUNTIME.PLT                           768 2026-12-09 10:38:49 8e638dc56362d862        
+assets/universal game editor/SHADE.BBM                            1692 2026-12-09 10:38:49 5736bde664b41a83        
+assets/universal game editor/SHIP.LBM                            14830 2026-12-09 10:38:49 52503610d71e1690        
+assets/universal game editor/SPRITES.000                         92689 2026-12-09 10:38:49 28b4909351acf6d0        
+assets/universal game editor/SPRITES.001                         92689 2026-12-09 10:38:49 28b4909351acf6d0        
+assets/universal game editor/TRE.BBM                              4522 2026-12-09 10:38:49 47fbe5473e86511c        
+assets/universal game editor/TURR.PLT                              768 2026-12-09 10:38:49 6a1a244aee97086b        
+
+identical content:
+  1efeee18cfcb7465: assets/dos_v0.9_reviewer/BLOCKS.000, assets/dos_v1.0_registered/BLOCKS.000, assets/dos_v1.0_shareware/BLOCKS.000, assets/dos_v1.1/BLOCKS.000
+  4ba8fdc0c28386b8: assets/dos_v0.9_reviewer/BLOCKS.001, assets/dos_v1.0_registered/BLOCKS.001, assets/dos_v1.0_shareware/BLOCKS.001, assets/dos_v1.1/BLOCKS.001
+  b827c8b168fa40bc: assets/dos_v0.9_reviewer/BLOCKS.002, assets/dos_v1.0_registered/BLOCKS.002, assets/dos_v1.0_shareware/BLOCKS.002, assets/dos_v1.1/BLOCKS.002
+  e4e4ebda24ed758e: assets/dos_v0.9_reviewer/BONUS.000, assets/dos_v1.0_registered/BONUS.000, assets/dos_v1.0_shareware/BONUS.000, assets/dos_v1.1/BONUS.000, assets/dos_v1.3_hh94/BONUS.000, assets/dos_v1.3_hh94_repack/BONUS.000
+  9eef0ee6a69c7eca: assets/dos_v0.9_reviewer/BONUS.0SC, assets/dos_v1.0_registered/BONUS.0SC, assets/dos_v1.0_shareware/BONUS.0SC, assets/dos_v1.1/BONUS.0SC, assets/dos_v1.3_hh94/BONUS.0SC, assets/dos_v1.3_hh94_repack/BONUS.0SC, assets/dos_v1.3_hh95/BONUS.0SC
+  9fa634c384a40a0f: assets/dos_v0.9_reviewer/BONUS.PSM, assets/dos_v1.0_registered/BONUS.PSM, assets/dos_v1.0_shareware/BONUS.PSM, assets/dos_v1.1/BONUS.PSM
+  fd837dfde28e3600: assets/dos_v0.9_reviewer/BONUS2.000, assets/dos_v1.0_registered/BONUS2.000, assets/dos_v1.1/BONUS2.000
+  2a72f2035fa97bbf: assets/dos_v0.9_reviewer/BONUS3.000, assets/dos_v1.0_registered/BONUS3.000, assets/dos_v1.1/BONUS3.000
+  d94089044067661a: assets/dos_v0.9_reviewer/BONUS4.000, assets/dos_v1.0_registered/BONUS4.000, assets/dos_v1.1/BONUS4.000
+  47c81c068011a1bf: assets/dos_v0.9_reviewer/BONUS5.000, assets/dos_v1.0_registered/BONUS5.000, assets/dos_v1.1/BONUS5.000
+  a0cba150eb897394: assets/dos_v0.9_reviewer/BONUS6.000, assets/dos_v1.0_registered/BONUS6.000, assets/dos_v1.1/BONUS6.000
+  2d96534955e6b60c: assets/dos_v0.9_reviewer/BONUSMAP.000, assets/dos_v1.0_registered/BONUSMAP.000, assets/dos_v1.0_shareware/BONUSMAP.000, assets/dos_v1.1/BONUSMAP.000
+  2676f83518bcce40: assets/dos_v0.9_reviewer/BONUSMAP.001, assets/dos_v1.0_registered/BONUSMAP.001, assets/dos_v1.0_shareware/BONUSMAP.001, assets/dos_v1.1/BONUSMAP.001
+  e95b4337d2fb847f: assets/dos_v0.9_reviewer/BONUSMAP.002, assets/dos_v1.0_registered/BONUSMAP.002, assets/dos_v1.0_shareware/BONUSMAP.002, assets/dos_v1.1/BONUSMAP.002
+  8945b1e3e9ff1568: assets/dos_v0.9_reviewer/BONUSY.000, assets/dos_v1.0_registered/BONUSY.000, assets/dos_v1.0_shareware/BONUSY.000, assets/dos_v1.1/BONUSY.000
+  e07e06d734f24123: assets/dos_v0.9_reviewer/BOSS.PSM, assets/dos_v1.0_registered/BOSS.PSM, assets/dos_v1.0_shareware/BOSS.PSM, assets/dos_v1.1/BOSS.PSM
+  08d97836bab0f55d: assets/dos_v0.9_reviewer/CHEAT.0SC, assets/dos_v1.0_registered/CHEAT.0SC, assets/dos_v1.0_shareware/CHEAT.0SC, assets/dos_v1.1/CHEAT.0SC, assets/dos_v1.3_hh94/CHEAT.0SC, assets/dos_v1.3_hh94_repack/CHEAT.0SC, assets/dos_v1.3_hh95/CHEAT.0SC
+  688ed70b608f1b74: assets/dos_v0.9_reviewer/CONTINUE.0SC, assets/dos_v1.0_registered/CONTINUE.0SC, assets/dos_v1.0_shareware/CONTINUE.0SC, assets/dos_v1.1/CONTINUE.0SC, assets/dos_v1.3_hh94/CONTINUE.0SC, assets/dos_v1.3_hh94_repack/CONTINUE.0SC, assets/dos_v1.3_hh95/CONTINUE.0SC
+  d6dddcdbcc7a14f6: assets/dos_v0.9_reviewer/DPMI.000, assets/dos_v1.0_registered/DPMI.000, assets/dos_v1.0_shareware/DPMI.000, assets/dos_v1.1/DPMI.000, assets/dos_v1.3_hh94/DPMI.000, assets/dos_v1.3_hh94_repack/DPMI.000, assets/dos_v1.3_hh95/DPMI.000
+  3949d513fc1a9201: assets/dos_v0.9_reviewer/ENDLEVEL.0SC, assets/dos_v1.0_registered/ENDLEVEL.0SC, assets/dos_v1.0_shareware/ENDLEVEL.0SC, assets/dos_v1.1/ENDLEVEL.0SC
+  a40eb41b6691c07c: assets/dos_v0.9_reviewer/ENDLEVEL.PSM, assets/dos_v1.0_registered/ENDLEVEL.PSM, assets/dos_v1.0_shareware/ENDLEVEL.PSM, assets/dos_v1.1/ENDLEVEL.PSM, assets/dos_v1.3_hh94/ENDLEVEL.PSM, assets/dos_v1.3_hh94_repack/ENDLEVEL.PSM, assets/dos_v1.3_hh95/ENDLEVEL.PSM
+  ecf6fe79d41d0e1c: assets/dos_v0.9_reviewer/FONTBIG.0FN, assets/dos_v1.0_registered/FONTBIG.0FN, assets/dos_v1.0_shareware/FONTBIG.0FN, assets/dos_v1.1/FONTBIG.0FN, assets/dos_v1.3_hh94/FONTBIG.0FN, assets/dos_v1.3_hh94_repack/FONTBIG.0FN, assets/dos_v1.3_hh95/FONTBIG.0FN
+  5d5b91375905ab0d: assets/dos_v0.9_reviewer/FONTINY.0FN, assets/dos_v1.0_registered/FONTINY.0FN, assets/dos_v1.0_shareware/FONTINY.0FN, assets/dos_v1.1/FONTINY.0FN, assets/dos_v1.3_hh94/FONTINY.0FN, assets/dos_v1.3_hh94_repack/FONTINY.0FN, assets/dos_v1.3_hh95/FONTINY.0FN
+  79c81cbbc2442a8e: assets/dos_v0.9_reviewer/FONTMN1.0FN, assets/dos_v1.0_registered/FONTMN1.0FN, assets/dos_v1.0_shareware/FONTMN1.0FN, assets/dos_v1.1/FONTMN1.0FN, assets/dos_v1.3_hh94/FONTMN1.0FN, assets/dos_v1.3_hh94_repack/FONTMN1.0FN, assets/dos_v1.3_hh95/FONTMN1.0FN
+  797b3558e0b90234: assets/dos_v0.9_reviewer/FONTMN2.0FN, assets/dos_v1.0_registered/FONTMN2.0FN, assets/dos_v1.0_shareware/FONTMN2.0FN, assets/dos_v1.1/FONTMN2.0FN, assets/dos_v1.3_hh94/FONTMN2.0FN, assets/dos_v1.3_hh94_repack/FONTMN2.0FN, assets/dos_v1.3_hh95/FONTMN2.0FN
+  50e3d4906b28950d: assets/dos_v0.9_reviewer/FONTS.000, assets/dos_v1.0_registered/FONTS.000, assets/dos_v1.0_shareware/FONTS.000, assets/dos_v1.1/FONTS.000, assets/dos_v1.3_hh94/FONTS.000, assets/dos_v1.3_hh94_repack/FONTS.000, assets/dos_v1.3_hh95/FONTS.000
+  e5988ce4b6ea71fb: assets/dos_v0.9_reviewer/MACRO.1, assets/dos_v1.0_registered/MACRO.2, assets/dos_v1.0_shareware/MACRO.2, assets/dos_v1.1/MACRO.2
+  abebb5ccbe05b3fe: assets/dos_v0.9_reviewer/MACRO.4, assets/dos_v1.0_registered/MACRO.4, assets/dos_v1.0_shareware/MACRO.4, assets/dos_v1.1/MACRO.4
+  57fa62bc962d85aa: assets/dos_v0.9_reviewer/MAINCHAR.000, assets/dos_v1.0_shareware/MAINCHAR.000
+  623df3f90854e979: assets/dos_v0.9_reviewer/MENUSNG.PSM, assets/dos_v1.0_registered/MENUSNG.PSM, assets/dos_v1.0_shareware/MENUSNG.PSM, assets/dos_v1.1/MENUSNG.PSM, assets/dos_v1.3_hh94/MENUSNG.PSM, assets/dos_v1.3_hh94_repack/MENUSNG.PSM, assets/dos_v1.3_hh95/MENUSNG.PSM
+  0f7075113e308eb3: assets/dos_v0.9_reviewer/PANEL.000, assets/dos_v1.0_registered/PANEL.000, assets/dos_v1.0_shareware/PANEL.000, assets/dos_v1.1/PANEL.000, assets/dos_v1.3_hh94/PANEL.000, assets/dos_v1.3_hh94_repack/PANEL.000, assets/dos_v1.3_hh95/PANEL.000
+  e5419facaffd65f7: assets/dos_v0.9_reviewer/PLANET.000, assets/dos_v1.0_registered/PLANET.000, assets/dos_v1.0_shareware/PLANET.000, assets/dos_v1.1/PLANET.000
+  8733cf93ca51165c: assets/dos_v0.9_reviewer/PLANET.001, assets/dos_v1.0_registered/PLANET.001, assets/dos_v1.0_shareware/PLANET.001, assets/dos_v1.1/PLANET.001
+  6101f7fcf8ac673d: assets/dos_v0.9_reviewer/PLANET.002, assets/dos_v1.0_registered/PLANET.002, assets/dos_v1.0_shareware/PLANET.002, assets/dos_v1.1/PLANET.002
+  b694d60c09c46674: assets/dos_v0.9_reviewer/PLANET.018, assets/dos_v1.0_registered/PLANET.018, assets/dos_v1.0_registered/PLANET.019, assets/dos_v1.0_registered/PLANET.020, assets/dos_v1.0_registered/PLANET.021, assets/dos_v1.0_registered/PLANET.022, assets/dos_v1.0_registered/PLANET.023, assets/dos_v1.0_shareware/PLANET.018, assets/dos_v1.1/PLANET.018, assets/dos_v1.1/PLANET.019, assets/dos_v1.1/PLANET.020, assets/dos_v1.1/PLANET.021, assets/dos_v1.1/PLANET.022, assets/dos_v1.1/PLANET.023
+  bf42b4a18cdc5793: assets/dos_v0.9_reviewer/RTM.000, assets/dos_v1.0_registered/RTM.000, assets/dos_v1.0_shareware/RTM.000, assets/dos_v1.1/RTM.000, assets/dos_v1.3_hh94/RTM.000, assets/dos_v1.3_hh94_repack/RTM.000, assets/dos_v1.3_hh95/RTM.000
+  0cf27559be2155f0: assets/dos_v0.9_reviewer/SONG0.PSM, assets/dos_v1.0_registered/SONG0.PSM, assets/dos_v1.0_shareware/SONG0.PSM, assets/dos_v1.1/SONG0.PSM
+  76b97ca61b4cfb90: assets/dos_v0.9_reviewer/SONG17.PSM, assets/dos_v1.0_registered/SONG17.PSM, assets/dos_v1.0_shareware/SONG17.PSM, assets/dos_v1.1/SONG17.PSM
+  3ecb7da1fa5e34a8: assets/dos_v0.9_reviewer/SPRITES.000, assets/dos_v1.0_registered/SPRITES.000, assets/dos_v1.0_shareware/SPRITES.000, assets/dos_v1.1/SPRITES.000, assets/dos_v1.3_hh95/SPRITES.000
+  c8e58e6c23a246a9: assets/dos_v0.9_reviewer/SPRITES.001, assets/dos_v1.0_registered/SPRITES.001, assets/dos_v1.0_shareware/SPRITES.001, assets/dos_v1.1/SPRITES.001
+  86d917bcc5a0f1c1: assets/dos_v0.9_reviewer/SPRITES.002, assets/dos_v1.0_registered/SPRITES.002, assets/dos_v1.0_shareware/SPRITES.002, assets/dos_v1.1/SPRITES.002
+  d715b60b7e8f8023: assets/dos_v0.9_reviewer/SPRITES.018, assets/dos_v1.0_registered/SPRITES.018, assets/dos_v1.0_shareware/SPRITES.018, assets/dos_v1.1/SPRITES.018
+  de9b9a55115db51f: assets/dos_v1.0_registered/BLOCKS.003, assets/dos_v1.1/BLOCKS.003
+  62a654a6a9b4a59b: assets/dos_v1.0_registered/BLOCKS.004, assets/dos_v1.1/BLOCKS.004
+  784aa5ef21e31748: assets/dos_v1.0_registered/BLOCKS.005, assets/dos_v1.1/BLOCKS.005
+  eae4d88dd8b71ac5: assets/dos_v1.0_registered/BLOCKS.006, assets/dos_v1.1/BLOCKS.006
+  4ae71704207c4e35: assets/dos_v1.0_registered/BLOCKS.007, assets/dos_v1.1/BLOCKS.007
+  c655dbdae77fd010: assets/dos_v1.0_registered/BLOCKS.008, assets/dos_v1.1/BLOCKS.008
+  5ff1cff554124555: assets/dos_v1.0_registered/BLOCKS.009, assets/dos_v1.1/BLOCKS.009
+  a1464f792b32e432: assets/dos_v1.0_registered/BLOCKS.010, assets/dos_v1.1/BLOCKS.010
+  1a72675fe26695a1: assets/dos_v1.0_registered/BLOCKS.011, assets/dos_v1.1/BLOCKS.011
+  c5273c219c9aae96: assets/dos_v1.0_registered/BLOCKS.012, assets/dos_v1.1/BLOCKS.012
+  fad09d19e600f89e: assets/dos_v1.0_registered/BLOCKS.013, assets/dos_v1.1/BLOCKS.013
+  0164eaf0a04316de: assets/dos_v1.0_registered/BLOCKS.014, assets/dos_v1.1/BLOCKS.014
+  e209072305a91d8c: assets/dos_v1.0_registered/BLOCKS.015, assets/dos_v1.1/BLOCKS.015
+  618b833ff57a6dfc: assets/dos_v1.0_registered/BLOCKS.016, assets/dos_v1.1/BLOCKS.016
+  49e105356e2708a4: assets/dos_v1.0_registered/BLOCKS.017, assets/dos_v1.1/BLOCKS.017
+  335d1ee3becff7e4: assets/dos_v1.0_registered/BLOCKS.020, assets/dos_v1.1/BLOCKS.020
+  088c09783374ca56: assets/dos_v1.0_registered/BLOCKS.022, assets/dos_v1.1/BLOCKS.022
+  0dfb31c77e292cb9: assets/dos_v1.0_registered/BLOCKS.023, assets/dos_v1.1/BLOCKS.023
+  133e60f4b22a19e8: assets/dos_v1.0_registered/BONUSMAP.003, assets/dos_v1.1/BONUSMAP.003
+  c6546addd8cd5dec: assets/dos_v1.0_registered/BONUSMAP.004, assets/dos_v1.1/BONUSMAP.004
+  d8607eb834f95289: assets/dos_v1.0_registered/BONUSMAP.005, assets/dos_v1.1/BONUSMAP.005
+  4ed2dcd12eee083c: assets/dos_v1.0_registered/BONUSMAP.006, assets/dos_v1.1/BONUSMAP.006
+  b89e5ebecf792874: assets/dos_v1.0_registered/BONUSMAP.007, assets/dos_v1.1/BONUSMAP.007
+  f9e666368400d662: assets/dos_v1.0_registered/BONUSMAP.008, assets/dos_v1.1/BONUSMAP.008
+  964e1a843ef753b1: assets/dos_v1.0_registered/BONUSMAP.009, assets/dos_v1.1/BONUSMAP.009
+  33439aeca9feaee5: assets/dos_v1.0_registered/BONUSMAP.010, assets/dos_v1.1/BONUSMAP.010
+  6475ec65ab6751ed: assets/dos_v1.0_registered/BONUSMAP.011, assets/dos_v1.1/BONUSMAP.011
+  42bdaab23a158d11: assets/dos_v1.0_registered/BONUSMAP.012, assets/dos_v1.1/BONUSMAP.012
+  46dae46cc7dfa8f1: assets/dos_v1.0_registered/BONUSMAP.013, assets/dos_v1.1/BONUSMAP.013
+  1529da498a2db3ed: assets/dos_v1.0_registered/BONUSMAP.014, assets/dos_v1.1/BONUSMAP.014
+  c63829f736d639df: assets/dos_v1.0_registered/BONUSMAP.015, assets/dos_v1.1/BONUSMAP.015
+  3ef83793e4113ceb: assets/dos_v1.0_registered/BONUSMAP.016, assets/dos_v1.1/BONUSMAP.016
+  94efd592f2d3c4c9: assets/dos_v1.0_registered/BONUSMAP.017, assets/dos_v1.1/BONUSMAP.017
+  189b1af95d661151: assets/dos_v1.0_registered/COPYING.txt, assets/dos_v1.0_registered/gpl.txt
+  47532320b31028e6: assets/dos_v1.0_registered/END.0SC, assets/dos_v1.1/END.0SC, assets/dos_v1.3_hh94/END.0SC, assets/dos_v1.3_hh94_repack/END.0SC, assets/dos_v1.3_hh95/END.0SC
+  530de0aee9094ec3: assets/dos_v1.0_registered/ENDE1.0SC, assets/dos_v1.0_shareware/ENDE1.0SC, assets/dos_v1.1/ENDE1.0SC
+  789c1b569568580c: assets/dos_v1.0_registered/ENDE2.0SC, assets/dos_v1.1/ENDE2.0SC
+  3c0eb058c185572d: assets/dos_v1.0_registered/ENDE3.0SC, assets/dos_v1.1/ENDE3.0SC
+  e424be290a9750ae: assets/dos_v1.0_registered/ENDE4.0SC, assets/dos_v1.1/ENDE4.0SC
+  ca374143e753e521: assets/dos_v1.0_registered/ENDE5.0SC, assets/dos_v1.1/ENDE5.0SC
+  07bcd370c912f3d2: assets/dos_v1.0_registered/ENDE6.0SC, assets/dos_v1.1/ENDE6.0SC
+  4f6cd3250ff553ab: assets/dos_v1.0_registered/ENDING.000, assets/dos_v1.1/ENDING.000
+  e1ca169398c4a813: assets/dos_v1.0_registered/ENDSONG.PSM, assets/dos_v1.1/ENDSONG.PSM
+  8efaaf0a4258cfcd: assets/dos_v1.0_registered/FONT2.0FN, assets/dos_v1.0_shareware/FONT2.0FN, assets/dos_v1.1/FONT2.0FN, assets/dos_v1.3_hh94/FONT2.0FN, assets/dos_v1.3_hh94_repack/FONT2.0FN, assets/dos_v1.3_hh95/FONT2.0FN
+  ea52ca8140b11e74: assets/dos_v1.0_registered/HELPME.DOC, assets/dos_v1.0_shareware/HELPME.DOC
+  39faa46dd6027211: assets/dos_v1.0_registered/HELPME.EXE, assets/dos_v1.0_shareware/HELPME.EXE, assets/dos_v1.1/HELPME.EXE, assets/dos_v1.3_hh94/HELPME.EXE, assets/dos_v1.3_hh94_repack/HELPME.EXE, assets/dos_v1.3_hh95/HELPME.EXE
+  3dabf2b0021e270a: assets/dos_v1.0_registered/INSTRUCT.0SC, assets/dos_v1.1/INSTRUCT.0SC
+  5318de18bb086906: assets/dos_v1.0_registered/JAZZ.EXE, assets/dos_v1.0_shareware/JAZZ.EXE
+  173b313fb732cf05: assets/dos_v1.0_registered/LEVEL0.000, assets/dos_v1.0_shareware/LEVEL0.000, assets/dos_v1.1/LEVEL0.000
+  2502e02eeaecab3b: assets/dos_v1.0_registered/LEVEL0.001, assets/dos_v1.0_shareware/LEVEL0.001, assets/dos_v1.1/LEVEL0.001
+  c78bfc819a50f03f: assets/dos_v1.0_registered/LEVEL0.002, assets/dos_v1.0_shareware/LEVEL0.002, assets/dos_v1.1/LEVEL0.002
+  31a728e2ce02d8d5: assets/dos_v1.0_registered/LEVEL0.003, assets/dos_v1.1/LEVEL0.003
+  a3671e7f50c6b51d: assets/dos_v1.0_registered/LEVEL0.004, assets/dos_v1.1/LEVEL0.004
+  a4582f946de54361: assets/dos_v1.0_registered/LEVEL0.005, assets/dos_v1.1/LEVEL0.005
+  36d5113996eaadea: assets/dos_v1.0_registered/LEVEL0.006, assets/dos_v1.1/LEVEL0.006
+  8c35f46db9164776: assets/dos_v1.0_registered/LEVEL0.007, assets/dos_v1.1/LEVEL0.007
+  b25c289ec557b71d: assets/dos_v1.0_registered/LEVEL0.008, assets/dos_v1.1/LEVEL0.008
+  5833e55ed8970af5: assets/dos_v1.0_registered/LEVEL0.009, assets/dos_v1.1/LEVEL0.009
+  bf5438b1a054a173: assets/dos_v1.0_registered/LEVEL0.010, assets/dos_v1.1/LEVEL0.010
+  21ac007cfa47f8d8: assets/dos_v1.0_registered/LEVEL0.011, assets/dos_v1.1/LEVEL0.011
+  531d742828618190: assets/dos_v1.0_registered/LEVEL0.012, assets/dos_v1.1/LEVEL0.012
+  eb9f13ebd8f3eb42: assets/dos_v1.0_registered/LEVEL0.013, assets/dos_v1.1/LEVEL0.013
+  d601bcef3c1b62a4: assets/dos_v1.0_registered/LEVEL0.014, assets/dos_v1.1/LEVEL0.014
+  0a9ce0e696f5dd72: assets/dos_v1.0_registered/LEVEL0.015, assets/dos_v1.1/LEVEL0.015
+  4e3f13286e2e4c82: assets/dos_v1.0_registered/LEVEL0.016, assets/dos_v1.1/LEVEL0.016
+  5dd90d91e81e04e3: assets/dos_v1.0_registered/LEVEL0.017, assets/dos_v1.1/LEVEL0.017
+  9f1af27c2046714d: assets/dos_v1.0_registered/LEVEL0.018, assets/dos_v1.0_shareware/LEVEL0.018, assets/dos_v1.1/LEVEL0.018
+  8c23c54d82df1fc9: assets/dos_v1.0_registered/LEVEL0.021, assets/dos_v1.1/LEVEL0.021
+  df8076222c2b7e2b: assets/dos_v1.0_registered/LEVEL0.022, assets/dos_v1.1/LEVEL0.022
+  c92534fb131763bc: assets/dos_v1.0_registered/LEVEL0.023, assets/dos_v1.1/LEVEL0.023
+  a0d59a258c779af0: assets/dos_v1.0_registered/LEVEL1.000, assets/dos_v1.0_shareware/LEVEL1.000, assets/dos_v1.1/LEVEL1.000
+  4a2db3f01a033ba7: assets/dos_v1.0_registered/LEVEL1.001, assets/dos_v1.0_shareware/LEVEL1.001, assets/dos_v1.1/LEVEL1.001
+  8f333c823c32fe38: assets/dos_v1.0_registered/LEVEL1.002, assets/dos_v1.0_shareware/LEVEL1.002, assets/dos_v1.1/LEVEL1.002
+  02c1a93df3150de0: assets/dos_v1.0_registered/LEVEL1.003, assets/dos_v1.1/LEVEL1.003
+  290a9d0d24fc180c: assets/dos_v1.0_registered/LEVEL1.004, assets/dos_v1.1/LEVEL1.004
+  42f94c26729464ee: assets/dos_v1.0_registered/LEVEL1.005, assets/dos_v1.1/LEVEL1.005
+  40812c179cdf6cd9: assets/dos_v1.0_registered/LEVEL1.006, assets/dos_v1.1/LEVEL1.006
+  a445d97d4d9829a2: assets/dos_v1.0_registered/LEVEL1.007, assets/dos_v1.1/LEVEL1.007
+  1ad7e916a689a0b3: assets/dos_v1.0_registered/LEVEL1.008, assets/dos_v1.1/LEVEL1.008
+  01c7daf41bb75443: assets/dos_v1.0_registered/LEVEL1.009, assets/dos_v1.1/LEVEL1.009
+  3399a5feb170f710: assets/dos_v1.0_registered/LEVEL1.010, assets/dos_v1.1/LEVEL1.010
+  49728e5cdef6e2c3: assets/dos_v1.0_registered/LEVEL1.011, assets/dos_v1.1/LEVEL1.011
+  2e5ea5fc80e24170: assets/dos_v1.0_registered/LEVEL1.012, assets/dos_v1.1/LEVEL1.012
+  83a1ffae2b79a748: assets/dos_v1.0_registered/LEVEL1.013, assets/dos_v1.1/LEVEL1.013
+  1c908b86630c5e8f: assets/dos_v1.0_registered/LEVEL1.014, assets/dos_v1.1/LEVEL1.014
+  8e2bebbcaa235518: assets/dos_v1.0_registered/LEVEL1.015, assets/dos_v1.1/LEVEL1.015
+  aadc19b228ba7122: assets/dos_v1.0_registered/LEVEL1.016, assets/dos_v1.1/LEVEL1.016
+  f11e410197a6455a: assets/dos_v1.0_registered/LEVEL1.017, assets/dos_v1.1/LEVEL1.017
+  11895ea78145ac03: assets/dos_v1.0_registered/LEVEL2.000, assets/dos_v1.0_shareware/LEVEL2.000, assets/dos_v1.1/LEVEL2.000
+  ac86f9a90237622b: assets/dos_v1.0_registered/LEVEL2.002, assets/dos_v1.1/LEVEL2.002
+  1ac03e671f4bbd98: assets/dos_v1.0_registered/LEVEL2.004, assets/dos_v1.1/LEVEL2.004
+  7f884eb8785b0d1b: assets/dos_v1.0_registered/LEVEL2.007, assets/dos_v1.1/LEVEL2.007
+  3ac660bb1581b4cf: assets/dos_v1.0_registered/LEVEL2.010, assets/dos_v1.1/LEVEL2.010
+  d97149d3898c1c66: assets/dos_v1.0_registered/LEVEL2.012, assets/dos_v1.1/LEVEL2.012
+  8500d7fda0fc093a: assets/dos_v1.0_registered/LEVEL2.017, assets/dos_v1.1/LEVEL2.017
+  e9512a7829d844ba: assets/dos_v1.0_registered/LEVEL3.020, assets/dos_v1.1/LEVEL3.020
+  8d532a2c6d593beb: assets/dos_v1.0_registered/MACRO.1, assets/dos_v1.0_shareware/MACRO.1, assets/dos_v1.1/MACRO.1
+  a5689c14dd78ab3f: assets/dos_v1.0_registered/MACRO.3, assets/dos_v1.0_shareware/MACRO.3, assets/dos_v1.1/MACRO.3
+  2c4857417f55ae95: assets/dos_v1.0_registered/MAINCHAR.000, assets/dos_v1.1/MAINCHAR.000
+  ed8ede7711bbdf01: assets/dos_v1.0_registered/MANUAL.DOC, assets/dos_v1.0_shareware/MANUAL.DOC, assets/dos_v1.1/MANUAL.DOC, assets/dos_v1.3_hh94/MANUAL.DOC, assets/dos_v1.3_hh94_repack/MANUAL.DOC
+  eaaf6bd9c2ed6a49: assets/dos_v1.0_registered/MDRV000D.MUS, assets/dos_v1.0_shareware/MDRV000D.MUS, assets/dos_v1.1/MDRV000D.MUS, assets/dos_v1.3_hh94/MDRV000D.MUS, assets/dos_v1.3_hh94_repack/MDRV000D.MUS, assets/dos_v1.3_hh95/MDRV000D.MUS
+  aadbba383c1ebdd5: assets/dos_v1.0_registered/MDRV002D.MUS, assets/dos_v1.0_shareware/MDRV002D.MUS, assets/dos_v1.1/MDRV002D.MUS, assets/dos_v1.3_hh94/MDRV002D.MUS, assets/dos_v1.3_hh94_repack/MDRV002D.MUS, assets/dos_v1.3_hh95/MDRV002D.MUS
+  7f9ac224c6d2c6a1: assets/dos_v1.0_registered/MDRV003D.MUS, assets/dos_v1.0_shareware/MDRV003D.MUS, assets/dos_v1.1/MDRV003D.MUS, assets/dos_v1.3_hh94/MDRV003D.MUS, assets/dos_v1.3_hh94_repack/MDRV003D.MUS, assets/dos_v1.3_hh95/MDRV003D.MUS
+  8ee45290e26ca247: assets/dos_v1.0_registered/MDRV004D.MUS, assets/dos_v1.1/MDRV004D.MUS, assets/dos_v1.3_hh94_repack/MDRV004D.MUS, assets/dos_v1.3_hh95/MDRV004D.MUS
+  b520acc61ad68c8a: assets/dos_v1.0_registered/MDRV005D.MUS, assets/dos_v1.0_shareware/MDRV005D.MUS, assets/dos_v1.1/MDRV005D.MUS, assets/dos_v1.3_hh94/MDRV005D.MUS, assets/dos_v1.3_hh94_repack/MDRV005D.MUS, assets/dos_v1.3_hh95/MDRV005D.MUS
+  e87b486e9e6ef566: assets/dos_v1.0_registered/MDRVINFO.INT, assets/dos_v1.0_shareware/MDRVINFO.INT, assets/dos_v1.1/MDRVINFO.INT
+  8bdb221b1e1f2269: assets/dos_v1.0_registered/MENU.000, assets/dos_v1.1/MENU.000
+  b7609199e7089539: assets/dos_v1.0_registered/ORDER.0SC, assets/dos_v1.1/ORDER.0SC
+  00ef4456b0e97b7e: assets/dos_v1.0_registered/ORDER.DOC, assets/dos_v1.0_shareware/ORDER.DOC
+  6444b789d81bcdb7: assets/dos_v1.0_registered/ORDER_DE.DOC, assets/dos_v1.0_shareware/ORDER_DE.DOC, assets/dos_v1.1/ORDER_DE.DOC
+  561c035a90034259: assets/dos_v1.0_registered/ORDER_UK.DOC, assets/dos_v1.0_shareware/ORDER_UK.DOC
+  732c23aabd57ceab: assets/dos_v1.0_registered/PLANET.003, assets/dos_v1.1/PLANET.003
+  9c110f782f232398: assets/dos_v1.0_registered/PLANET.004, assets/dos_v1.1/PLANET.004
+  119cddf29647b33e: assets/dos_v1.0_registered/PLANET.005, assets/dos_v1.1/PLANET.005
+  3906d09b04e69dab: assets/dos_v1.0_registered/PLANET.006, assets/dos_v1.1/PLANET.006
+  288dfd48786a67f9: assets/dos_v1.0_registered/PLANET.007, assets/dos_v1.1/PLANET.007
+  4cc894c29bce31ba: assets/dos_v1.0_registered/PLANET.008, assets/dos_v1.1/PLANET.008
+  76fc095d9d1af906: assets/dos_v1.0_registered/PLANET.009, assets/dos_v1.1/PLANET.009
+  583c82f91f3be568: assets/dos_v1.0_registered/PLANET.010, assets/dos_v1.1/PLANET.010
+  67d9691a0847700a: assets/dos_v1.0_registered/PLANET.011, assets/dos_v1.1/PLANET.011
+  45b31d054374ca98: assets/dos_v1.0_registered/PLANET.012, assets/dos_v1.1/PLANET.012
+  99f7aa6bcc99a32b: assets/dos_v1.0_registered/PLANET.013, assets/dos_v1.1/PLANET.013
+  c602199c558ceef1: assets/dos_v1.0_registered/PLANET.014, assets/dos_v1.1/PLANET.014
+  060468068704ddeb: assets/dos_v1.0_registered/PLANET.015, assets/dos_v1.1/PLANET.015
+  4f5997d4ddf08171: assets/dos_v1.0_registered/PLANET.016, assets/dos_v1.1/PLANET.016
+  c6ef4c845a5b868c: assets/dos_v1.0_registered/PLANET.017, assets/dos_v1.1/PLANET.017
+  1603fdf75d79183b: assets/dos_v1.0_registered/SETUP.EXE, assets/dos_v1.0_shareware/SETUP.EXE, assets/dos_v1.1/SETUP.EXE
+  a3d3f76fdba4355d: assets/dos_v1.0_registered/SETUP.INT, assets/dos_v1.0_shareware/SETUP.INT, assets/dos_v1.1/SETUP.INT
+  83ba3e7261b4dfc3: assets/dos_v1.0_registered/SONG1.PSM, assets/dos_v1.1/SONG1.PSM
+  df05dac3cece6efb: assets/dos_v1.0_registered/SONG10.PSM, assets/dos_v1.1/SONG10.PSM
+  aa49d2006edfc7b3: assets/dos_v1.0_registered/SONG11.PSM, assets/dos_v1.1/SONG11.PSM
+  842c11788c4026d0: assets/dos_v1.0_registered/SONG12.PSM, assets/dos_v1.1/SONG12.PSM
+  46017d257bd1ffda: assets/dos_v1.0_registered/SONG13.PSM, assets/dos_v1.1/SONG13.PSM
+  85d2b27137a212d1: assets/dos_v1.0_registered/SONG14.PSM, assets/dos_v1.1/SONG14.PSM
+  24e614860f978171: assets/dos_v1.0_registered/SONG15.PSM, assets/dos_v1.1/SONG15.PSM
+  4b1caab3553c8278: assets/dos_v1.0_registered/SONG16.PSM, assets/dos_v1.1/SONG16.PSM
+  19a6f4693c0a6cea: assets/dos_v1.0_registered/SONG2.PSM, assets/dos_v1.1/SONG2.PSM
+  75e5ffc23e2fafb5: assets/dos_v1.0_registered/SONG3.PSM, assets/dos_v1.0_shareware/SONG3.PSM, assets/dos_v1.1/SONG3.PSM
+  54b9b322b1a92f57: assets/dos_v1.0_registered/SONG4.PSM, assets/dos_v1.1/SONG4.PSM
+  6a05fd64c73f63e7: assets/dos_v1.0_registered/SONG5.PSM, assets/dos_v1.1/SONG5.PSM
+  c712e59bc50b03cd: assets/dos_v1.0_registered/SONG6.PSM, assets/dos_v1.1/SONG6.PSM
+  d2c81af94b542ef8: assets/dos_v1.0_registered/SONG7.PSM, assets/dos_v1.1/SONG7.PSM
+  ba72a96e35ef30d6: assets/dos_v1.0_registered/SONG8.PSM, assets/dos_v1.1/SONG8.PSM
+  89fef8c5f40332ae: assets/dos_v1.0_registered/SONG9.PSM, assets/dos_v1.1/SONG9.PSM
+  afc272970dc3fa15: assets/dos_v1.0_registered/SOUNDCRD.INF, assets/dos_v1.1/SOUNDCRD.INF, assets/dos_v1.3_hh94/SOUNDCRD.INF, assets/dos_v1.3_hh94_repack/SOUNDCRD.INF, assets/dos_v1.3_hh95/SOUNDCRD.INF
+  b82a966050a9bfe7: assets/dos_v1.0_registered/SOUNDS.000, assets/dos_v1.0_shareware/SOUNDS.000, assets/dos_v1.1/SOUNDS.000, assets/dos_v1.3_hh94/SOUNDS.000, assets/dos_v1.3_hh94_repack/SOUNDS.000, assets/dos_v1.3_hh95/SOUNDS.000
+  07dcdf73fa5e71d9: assets/dos_v1.0_registered/SOUNDS.001, assets/dos_v1.0_registered/SOUNDS.002, assets/dos_v1.0_registered/SOUNDS.003, assets/dos_v1.1/SOUNDS.001, assets/dos_v1.1/SOUNDS.002, assets/dos_v1.1/SOUNDS.003, assets/dos_v1.3_hh94/SOUNDS.009, assets/dos_v1.3_hh94_repack/SOUNDS.009, assets/dos_v1.3_hh95/SOUNDS.001, assets/dos_v1.3_hh95/SOUNDS.006, assets/dos_v1.3_hh95/SOUNDS.007, assets/dos_v1.3_hh95/SOUNDS.008, assets/dos_v1.3_hh95/SOUNDS.009
+  18e7277fa0c76794: assets/dos_v1.0_registered/SOUNDS.004, assets/dos_v1.1/SOUNDS.004
+  f2269dd3d1263671: assets/dos_v1.0_registered/SOUNDS.005, assets/dos_v1.1/SOUNDS.005
+  fbb0de01a458e541: assets/dos_v1.0_registered/SPRITES.003, assets/dos_v1.1/SPRITES.003
+  9398ed27227cd2ab: assets/dos_v1.0_registered/SPRITES.004, assets/dos_v1.1/SPRITES.004
+  89ad4b96eabda987: assets/dos_v1.0_registered/SPRITES.005, assets/dos_v1.1/SPRITES.005
+  a3681e68fef8ec0e: assets/dos_v1.0_registered/SPRITES.006, assets/dos_v1.1/SPRITES.006
+  21d3c20bb107a289: assets/dos_v1.0_registered/SPRITES.007, assets/dos_v1.1/SPRITES.007
+  8a658211fc22448d: assets/dos_v1.0_registered/SPRITES.008, assets/dos_v1.1/SPRITES.008
+  cee336bd3dc813f1: assets/dos_v1.0_registered/SPRITES.009, assets/dos_v1.1/SPRITES.009
+  e63a394529ea5217: assets/dos_v1.0_registered/SPRITES.010, assets/dos_v1.1/SPRITES.010
+  9982126948ce7eec: assets/dos_v1.0_registered/SPRITES.011, assets/dos_v1.1/SPRITES.011
+  5896b0232e704370: assets/dos_v1.0_registered/SPRITES.012, assets/dos_v1.1/SPRITES.012
+  2475c895247ca385: assets/dos_v1.0_registered/SPRITES.013, assets/dos_v1.1/SPRITES.013
+  b101aeb4b646b98c: assets/dos_v1.0_registered/SPRITES.014, assets/dos_v1.1/SPRITES.014
+  913723c7aa11a461: assets/dos_v1.0_registered/SPRITES.015, assets/dos_v1.1/SPRITES.015
+  8c478bbe7b951def: assets/dos_v1.0_registered/SPRITES.016, assets/dos_v1.1/SPRITES.016
+  e9f7fa34a45c4d4a: assets/dos_v1.0_registered/SPRITES.017, assets/dos_v1.1/SPRITES.017
+  1307dbfe97e91b14: assets/dos_v1.0_registered/SPRITES.019, assets/dos_v1.1/SPRITES.019
+  abca6e423b5772a2: assets/dos_v1.0_registered/SPRITES.020, assets/dos_v1.1/SPRITES.020
+  88237eed96a9ab4f: assets/dos_v1.0_registered/SPRITES.021, assets/dos_v1.1/SPRITES.021
+  ed2b2da0988cf7cf: assets/dos_v1.0_registered/SPRITES.022, assets/dos_v1.1/SPRITES.022
+  5b9c229afdd3c39d: assets/dos_v1.0_registered/SPRITES.023, assets/dos_v1.1/SPRITES.023
+  f2a8e6703dac7732: assets/dos_v1.0_registered/STARTUP.0SC, assets/dos_v1.0_shareware/STARTUP.0SC, assets/dos_v1.1/STARTUP.0SC, assets/dos_v1.3_hh94/STARTUP.0SC, assets/dos_v1.3_hh94_repack/STARTUP.0SC
+  f74fc3fb2f59093c: assets/dos_v1.0_registered/SYSOP.DOC, assets/dos_v1.0_shareware/SYSOP.DOC, assets/dos_v1.3_hh94_repack/SYSOP.DOC
+  400fbaf5c3aa7ae5: assets/dos_v1.0_registered/VENDOR.DOC, assets/dos_v1.0_shareware/VENDOR.DOC
+  e3b0c44298fc1c14: assets/dos_v1.0_registered/stderr.txt, assets/dos_v1.0_registered/stdout.txt
+  32c22f71d0aec35a: assets/dos_v1.0_shareware/INSTRUCT.0SC, assets/dos_v1.3_hh94/INSTRUCT.0SC, assets/dos_v1.3_hh94_repack/INSTRUCT.0SC, assets/dos_v1.3_hh95/INSTRUCT.0SC
+  8c014b78dd9167ec: assets/dos_v1.0_shareware/JAZZ.PIF, assets/dos_v1.3_hh94/JAZZ.PIF, assets/dos_v1.3_hh94_repack/JAZZ.PIF
+  9df51b28486d57ec: assets/dos_v1.1/HELPME.DOC, assets/dos_v1.3_hh94_repack/HELPME.DOC
+  5a5f19251528372a: assets/dos_v1.1/Jazz Jackrabbit (1994).ba1, assets/dos_v1.3_hh94_repack/Jazz Jackrabbit -  Holiday Hare 1994 (1994).ba1, assets/dos_v1.3_hh95/Jazz Jackrabbit -  Holiday Hare 1995 (1995).ba1
+  f68058bdc988520e: assets/dos_v1.3_hh94/BLOCKS.050, assets/dos_v1.3_hh94_repack/BLOCKS.050
+  eb42fa1665a7c8d4: assets/dos_v1.3_hh94/BLOCKS.051, assets/dos_v1.3_hh94_repack/BLOCKS.051
+  0e4df111591e69ac: assets/dos_v1.3_hh94/BLOCKS.052, assets/dos_v1.3_hh94_repack/BLOCKS.052
+  fa6402f48ca854b6: assets/dos_v1.3_hh94/BONUS.PSM, assets/dos_v1.3_hh94_repack/BONUS.PSM
+  05eaa1ccf49afb7f: assets/dos_v1.3_hh94/BONUSMAP.027, assets/dos_v1.3_hh94_repack/BONUSMAP.027
+  691af20ddcc613f1: assets/dos_v1.3_hh94/BONUSMAP.028, assets/dos_v1.3_hh94_repack/BONUSMAP.028
+  368957da3b9bc486: assets/dos_v1.3_hh94/BONUSMAP.029, assets/dos_v1.3_hh94_repack/BONUSMAP.029
+  05847b50ad551b0f: assets/dos_v1.3_hh94/CDBONUS1.000, assets/dos_v1.3_hh94_repack/CDBONUS1.000
+  84db487188c19474: assets/dos_v1.3_hh94/ENDEX.0SC, assets/dos_v1.3_hh94_repack/ENDEX.0SC
+  863e35c632580792: assets/dos_v1.3_hh94/ENDING.000, assets/dos_v1.3_hh94_repack/ENDING.000
+  fc0ba701d42ad3d2: assets/dos_v1.3_hh94/HISCORES, assets/dos_v1.3_hh94_repack/HISCORES
+  928d2623282f7dde: assets/dos_v1.3_hh94/JAZZ.EXE, assets/dos_v1.3_hh94_repack/JAZZ.EXE
+  18c34b449a6bf2e1: assets/dos_v1.3_hh94/LEVEL0.050, assets/dos_v1.3_hh94_repack/LEVEL0.050
+  d610e2bf04b92df1: assets/dos_v1.3_hh94/LEVEL0.051, assets/dos_v1.3_hh94_repack/LEVEL0.051
+  6fb34590869eee14: assets/dos_v1.3_hh94/LEVEL0.052, assets/dos_v1.3_hh94_repack/LEVEL0.052
+  db2fe2ebb717dfb5: assets/dos_v1.3_hh94/LEVEL1.050, assets/dos_v1.3_hh94_repack/LEVEL1.050
+  b8fa4a1bc6513d5e: assets/dos_v1.3_hh94/MAINCHAR.000, assets/dos_v1.3_hh94_repack/MAINCHAR.000
+  dd448fa7ee562578: assets/dos_v1.3_hh94/MDRVINFO.INT, assets/dos_v1.3_hh94_repack/MDRVINFO.INT, assets/dos_v1.3_hh95/MDRVINFO.INT
+  5d67fc4e15e727b3: assets/dos_v1.3_hh94/MENU.000, assets/dos_v1.3_hh94_repack/MENU.000, assets/dos_v1.3_hh95/MENU.000
+  f4a44713c1c73fd6: assets/dos_v1.3_hh94/ORDER.0SC, assets/dos_v1.3_hh94_repack/ORDER.0SC
+  bd3a23e8d7e77ea9: assets/dos_v1.3_hh94/PLANET.050, assets/dos_v1.3_hh94/PLANET.051, assets/dos_v1.3_hh94/PLANET.052, assets/dos_v1.3_hh94_repack/PLANET.050, assets/dos_v1.3_hh94_repack/PLANET.051, assets/dos_v1.3_hh94_repack/PLANET.052
+  4cab8a839eaa88b3: assets/dos_v1.3_hh94/SETUP.EXE, assets/dos_v1.3_hh94_repack/SETUP.EXE, assets/dos_v1.3_hh95/SETUP.EXE
+  c0d7fa85875cbeaf: assets/dos_v1.3_hh94/SETUP.INT, assets/dos_v1.3_hh94_repack/SETUP.INT, assets/dos_v1.3_hh95/SETUP.INT
+  10daa5b78458ae62: assets/dos_v1.3_hh94/SPRITES.050, assets/dos_v1.3_hh94_repack/SPRITES.050
+  369360f490b631c0: assets/dos_v1.3_hh94/SPRITES.051, assets/dos_v1.3_hh94_repack/SPRITES.051
+  9252a3ccee5bc959: assets/dos_v1.3_hh94/SPRITES.052, assets/dos_v1.3_hh94_repack/SPRITES.052
+  bdf9f98106a67849: assets/dos_v1.3_hh94/XM2.PSM, assets/dos_v1.3_hh94_repack/XM2.PSM
+  8a9e27307954995f: assets/dos_v1.3_hh94/XM3.PSM, assets/dos_v1.3_hh94_repack/XM3.PSM, assets/dos_v1.3_hh95/XM3.PSM
+  c52292edd28e6fda: assets/dos_v1.3_hh94_repack/.INI, assets/dos_v1.3_hh95/.INI
+  28b4909351acf6d0: assets/universal game editor/SPRITES.000, assets/universal game editor/SPRITES.001

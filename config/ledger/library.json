@@ -1,0 +1,10 @@
+{
+  "area": "library",
+  "proof": ["python", "tools/prove_library.py"],
+  "entries": [
+    {"name": "System (BP 7.01 RTL, 24 objects)", "oracle": "10:0002", "length": 7191,
+     "class": "RELOCATION EQUIVALENT", "category": "rtl", "source": "C:/tools/bp701 TPP.TPL; probes/lib/LIBUSE.PAS"},
+    {"name": "Crt (BP 7.01 RTL: CRT.PAS + CRT.OBP)", "oracle": "9:375F", "length": 1595,
+     "class": "RELOCATION EQUIVALENT", "category": "rtl", "source": "C:/tools/bp701 TPP.TPL; probes/harness/library.json"}
+  ]
+}

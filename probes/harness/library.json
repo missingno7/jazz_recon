@@ -1,0 +1,51 @@
+{
+  "comment": "Stock library proof: Crt placed at 9:375F (after MASI), System's DS data at the oracle offsets. LibUse links the same System objects as Jazz (doc 14).",
+  "unit": "Crt",
+  "sources": [
+    "probes/lib/LIBUSE.PAS"
+  ],
+  "placement": {
+    "seg": 9,
+    "start": "0x375F",
+    "attributes": "discardable"
+  },
+  "stock": [
+    "Crt"
+  ],
+  "ds_order": [
+    "Crt",
+    "LibUse",
+    "System"
+  ],
+  "data": [
+    {
+      "unit": "Crt",
+      "name": "CheckBreak",
+      "storage": "var",
+      "type": "Boolean",
+      "offset": "0xF470",
+      "size": 1
+    },
+    {
+      "unit": "System",
+      "name": "HInstance",
+      "storage": "const",
+      "type": "Word",
+      "offset": "0x1626",
+      "size": 2
+    },
+    {
+      "unit": "System",
+      "name": "Input",
+      "storage": "var",
+      "type": "Text",
+      "offset": "0xF484",
+      "size": 256
+    }
+  ],
+  "statements": [
+    "LibUse.Exercise;"
+  ],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable"
+}

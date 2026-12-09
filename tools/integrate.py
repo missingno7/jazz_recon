@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""integrate.py - land one worker delivery (build/workers/NAME/deliver.json) atomically.
+
+    python tools/integrate.py build/workers/NAME [--dry-run] [--no-verify]
+
+Steps: validate deliver.json and destinations -> back up every file that will change -> copy files ->
+write/extend config/ledger/<area>.json -> merge KB rows (tools/kb_merge.py) -> kb.py check -> verify.py
+(full proof of the delivered area, then --fast for everything) -> on any failure restore the backup.
+A log line is appended to build/workers/LANDED.log. Fails closed.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ALLOWED = ('src/', 'probes/', 'research/data/', 'docs/notes/')
+LEDGER = ROOT / 'config' / 'ledger'
+KB_TABLES = ('symbols', 'types', 'terms')
+
+
+def fail(msg):
+    raise SystemExit(f'integrate: {msg}')
+
+
+def allowed(dest: str) -> bool:
+    if '..' in dest or dest.startswith('/') or ':' in dest:
+        return False
+    if dest.startswith('tools/'):
+        return Path(dest).name.startswith('prove_') and dest.endswith('.py') and dest.count('/') == 1
+    return dest.startswith(ALLOWED)
+
+
+def run(argv, timeout=3600):
+    p = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, errors='replace', timeout=timeout)
+    return p.returncode, (p.stdout + p.stderr)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('workdir')
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--no-verify', action='store_true', help='skip the gate (only for evidence-only deliveries)')
+    a = ap.parse_args()
+    wd = (ROOT / a.workdir).resolve()
+    dj = wd / 'deliver.json'
+    if not dj.is_file():
+        fail(f'no {dj}')
+    d = json.loads(dj.read_text(encoding='utf-8'))
+    plan = []  # (src, dest)
+    for dest, src in d.get('files', {}).items():
+        if not allowed(dest):
+            fail(f'destination not allowed: {dest}')
+        plan.append((wd / src, ROOT / dest))
+    for dest, src in d.get('data', {}).items():
+        if not allowed(dest):
+            fail(f'data destination not allowed: {dest}')
+        plan.append((wd / src, ROOT / dest))
+    for s, _ in plan:
+        if not s.is_file():
+            fail(f'missing delivered file {s}')
+    led = d.get('ledger')
+    ledpath = None
+    if led:
+        if not led.get('area', '').isidentifier() or not led.get('entries'):
+            fail('ledger needs an identifier area and entries')
+        ledpath = LEDGER / f"{led['area']}.json"
+        for e in led['entries']:
+            for k in ('name', 'oracle', 'length', 'class', 'category', 'source'):
+                if k not in e:
+                    fail(f'ledger entry lacks {k}: {e}')
+    kbrows = {t: wd / f for t, f in d.get('kb', {}).items()}
+    for t, p in kbrows.items():
+        if t not in KB_TABLES or not p.is_file():
+            fail(f'bad kb delivery {t}: {p}')
+    touched = [dst for _, dst in plan] + ([ledpath] if ledpath else []) + [ROOT / 'kb' / f'{t}.csv' for t in kbrows]
+    print('will change:', *[str(p.relative_to(ROOT)) for p in touched], sep='\n  ')
+    if a.dry_run:
+        return
+    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    bdir = ROOT / 'build' / 'landing_backup' / f'{wd.name}-{stamp}'
+    bdir.mkdir(parents=True)
+    existed = {}
+    for p in touched:
+        existed[p] = p.exists()
+        if p.exists():
+            (bdir / p.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, bdir / p.relative_to(ROOT))
+
+    def rollback(why):
+        for p in touched:
+            if existed[p]:
+                shutil.copy2(bdir / p.relative_to(ROOT), p)
+            elif p.exists():
+                p.unlink()
+        fail(f'rolled back: {why}')
+
+    try:
+        for s, dst in plan:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, dst)
+        if ledpath:
+            cur = json.loads(ledpath.read_text(encoding='utf-8')) if ledpath.exists() else \
+                {'area': led['area'], 'proof': led['proof'], 'entries': []}
+            cur['proof'] = led.get('proof', cur['proof'])
+            keys = {(e['oracle'].upper(), e['length']) for e in led['entries']}
+            cur['entries'] = [e for e in cur['entries'] if (e['oracle'].upper(), e['length']) not in keys] + led['entries']
+            ledpath.write_text(json.dumps(cur, indent=2) + '\n', encoding='utf-8')
+        for t, p in kbrows.items():
+            rc, out = run([sys.executable, '-P', 'tools/kb_merge.py', t, str(p)])
+            print(out.strip())
+            if rc:
+                rollback(f'kb_merge {t}: {out[-500:]}')
+        rc, out = run([sys.executable, '-P', 'tools/kb.py', 'check'])
+        print(out.strip().splitlines()[-1] if out.strip() else '')
+        if rc:
+            rollback(f'kb check: {out[-800:]}')
+        if not a.no_verify:
+            if led:
+                rc, out = run([sys.executable, 'tools/verify.py', '--area', led['area']])
+                print(out.strip()[-1500:])
+                if rc:
+                    rollback(f'verify --area {led["area"]}')
+            rc, out = run([sys.executable, 'tools/verify.py', '--fast'])
+            if rc:
+                rollback(f'verify --fast: {out[-800:]}')
+    except SystemExit:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        rollback(repr(exc))
+    with open(ROOT / 'build' / 'workers' / 'LANDED.log', 'a', encoding='utf-8') as fh:
+        fh.write(f"{stamp} {wd.name} files={len(plan)} ledger={led['area'] if led else '-'} kb={','.join(kbrows) or '-'}\n")
+    print(f'landed {wd.name} (backup {bdir.relative_to(ROOT)})')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,69 @@
+# G_EDIT.EXE typed-constant string tables (fixed-length records); index = enum value
+# Intelligence type: array of string[30] (31-byte records), file offset 0xcd39
+intel  0: Not moving
+intel  1: Falling : Moves downward 1 tim
+intel  2: Ledge walker : Stays on ledge
+intel  3: Ledge walker : follows man
+intel  4: Walker : walks to man, no jump
+intel  5: Walker : walks/jumps to man
+intel  6: Fly : flies pattern
+intel  7: Segmented fly, fl pattern
+intel  8: Homing fly: with nest
+intel  9: Vertical sweeper
+intel 10: Horizontal sweeper
+intel 11: Vertical moving spikes
+intel 12: horizontal moving block
+intel 13: vertical moving block
+intel 14: end of level snake 1
+intel 15: vertical mover : follows man
+intel 16: horizontal mover :1 time
+intel 17: no alien : play sample once
+intel 18: no alien : loop sample
+intel 19: no alien : end sample
+intel 20: slime drop
+intel 21: destructable scenery
+intel 22: random falling stones
+intel 23: bouncing objects
+intel 24: shoot-then rolling
+intel 25: nothing
+# table starting 'nothing': record 21 bytes at 0xd040
+   0: nothing
+   1: invulnerability
+   2: extra energy
+   3: full energy
+   4: extra live
+   5: extra jump power
+   6: platform
+   7: no energy loss
+   8: end of level
+   9: sprite background 
+  10: black background  
+  11: horizon background
+  12: no background     
+  13: no fire
+  14: small fire
+  15: blue fire
+  16: boll
+  17: laser
+  18: 4-angles
+  19: ballistics
+# table starting 'sprite background': record 21 bytes at 0xd0fd
+   0: sprite background 
+   1: black background  
+   2: horizon background
+   3: no background     
+   4: no fire
+   5: small fire
+   6: blue fire
+   7: boll
+   8: laser
+   9: 4-angles
+  10: ballistics
+# table starting 'no fire': record 21 bytes at 0xd151
+   0: no fire
+   1: small fire
+   2: blue fire
+   3: boll
+   4: laser
+   5: 4-angles
+   6: ballistics

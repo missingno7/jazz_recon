@@ -1,0 +1,39 @@
+A JAZZ.EXE 239872 928d2623282f7dde   B JAZZ.EXE 239616 7f622a30e504af3f
+stub identical: True
+modules A ['KERNEL', 'KERNEL', 'RTM'] B ['KERNEL', 'KERNEL', 'RTM']; descr A [('Game System by Digital Dimensions fax:+31-10-4667327, cserve:74101,1577', 0)] B [('Game System by Digital Dimensions fax:+31-10-4667327, cserve:74101,1577', 0)]
+seg  A(type,len,flags)          B(type,len,flags)
+  1  CODE  16230/ 16230 0x1d10  CODE  16381/ 16381 0x1d10
+  2  CODE  31419/ 31419 0x1d10  CODE  31184/ 31184 0x1d10
+  3  CODE  21772/ 21772 0x1d10  CODE  21772/ 21772 0x1d10
+  4  CODE  16258/ 16258 0x1d10  CODE  16258/ 16258 0x1d10
+  5  CODE  36831/ 36831 0x0d50  CODE  36831/ 36831 0x0d50
+  6  CODE  15663/ 15663 0x0d50  CODE  15663/ 15663 0x0d50
+  7  CODE  15547/ 15547 0x1d10  CODE  15547/ 15547 0x1d10
+  8  CODE  27852/ 27852 0x1d10  CODE  27852/ 27852 0x1d10
+  9  CODE  15770/ 15770 0x1d10  CODE  15770/ 15770 0x1d10
+ 10  CODE   7193/  7193 0x0d40  CODE   7143/  7143 0x0d40
+ 11  DATA   5752/ 63248 0x0d41  DATA   5752/ 63244 0x0d41
+ 12  DATA      0/ 16384 0x0c41  DATA      0/ 16384 0x0c41
+
+coverage of A segment (rows) by B segment (cols), % of A instructions in ordered runs
+          1     2     3     4     5     6     7     8     9    10
+   1   96.9   2.5   2.1   1.4   4.4   1.8   1.9   0.5   0.6   0.0
+      best: A1 -> B1 96.9%; A far entries starting inside matched runs: 8/9
+   2    1.9  99.1   1.4   2.7   0.3   0.8   1.7   0.1   0.6   0.0
+      best: A2 -> B2 99.1%; A far entries starting inside matched runs: 2/2
+   3    1.6   1.8 100.0   0.8   3.8   0.7   1.1   0.3   0.6   0.0
+      best: A3 -> B3 100.0%; A far entries starting inside matched runs: 1/1
+   4    2.1   5.2   1.1 100.0   1.1   1.0   1.1   0.4   1.0   0.0
+      best: A4 -> B4 100.0%; A far entries starting inside matched runs: 22/24
+   5    1.9   0.3   2.5   0.5 100.0   0.9   1.0   1.1   2.3   0.0
+      best: A5 -> B5 100.0%; A far entries starting inside matched runs: 2/2
+   6    2.0   1.6   1.1   1.3   2.0 100.0   2.1   0.9   0.6   0.0
+      best: A6 -> B6 100.0%; A far entries starting inside matched runs: 55/60
+   7    2.1   4.0   1.9   1.2   2.5   2.0 100.0   0.2   1.1   0.0
+      best: A7 -> B7 100.0%; A far entries starting inside matched runs: 40/43
+   8    0.4   0.2   0.2   0.3   1.5   0.6   0.1 100.0   1.6   0.0
+      best: A8 -> B8 100.0%; A far entries starting inside matched runs: 4/4
+   9    0.7   1.2   1.0   1.0   5.5   0.6   1.1   2.8 100.0   0.3
+      best: A9 -> B9 100.0%; A far entries starting inside matched runs: 55/55
+  10    0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.0   0.5  99.0
+      best: A10 -> B10 99.0%; A far entries starting inside matched runs: 50/54

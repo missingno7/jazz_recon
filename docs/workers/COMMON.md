@@ -1,0 +1,62 @@
+# Worker contract (shared by every brief)
+
+You are a worker of jazz_recon (D:/Prog/jazz_recon); AGENTS.md applies. Your brief gives your NAME, your scope and
+what is already known. Work autonomously until the scope is done or you hit a genuine blocker; never wait for input.
+Tokens are the cost, not wall time (a compile is 0.2 s, a harness proof under 1 s): prefer one more measured trial
+over long reading, and never print more than you need.
+
+## Setup
+1. Your directory is `build/workers/NAME/` (create it). Write nothing outside it. Copy any `src/`, `probes/` or KB
+   file you want to change into it under the same name and change the copy.
+2. Read **docs/COMPILER.md** (proven compiler/assembler/harness facts and the mismatch triage order) before any
+   matching work. Do not re-derive a fact listed there.
+3. Start each routine from its capsule: `python tools/capsule.py SEG:OFF [--end HEX] --out build/workers/NAME/cap_SEG_OFF.txt`
+   (KB name/signature, extent, far+near callers, callees, DS refs, ports, prior trials, normalised disassembly).
+   Read the file instead of exploring with oracle.py/ne.py; use `python tools/oracle.py SEG:OFF --length N --relocs`
+   only for what the capsule lacks.
+4. Names: `python -P tools/kb.py loc SEG:OFF`, `find TEXT`. Library calls are already named (doc 14).
+
+## Kinds of work
+- **Matching** (source that rebuilds bytes): build with the pinned toolchain only (`tools/bpc.py`, `tools/harness.py`,
+  TASM via `bpc.run_msdos()` / `bpc.run_dosbox()`), compare with `tools/compare.py` / `tools/proofkit.py`. A proof
+  script `prove_<area>.py` in your directory rebuilds from your sources and prints `{"results": [...]}` (see
+  tools/prove_library.py, tools/prove_masiasm.py and docs/LEDGER.md); claim only what it reports.
+- **Evidence/naming** (no build): deliver data files and KB rows. Every row carries tier and evidence (`Sxx:detail`
+  source ids from kb/sources.csv; `S20:<your doc or tool>` for our own analysis). `alt` is `Name(TIER src)`.
+
+## Loop (matching)
+- Every trial goes through rdiff with the journal:
+  `python tools/rdiff.py BUILT.EXE BSEG:OFF OSEG:OFF LEN --log build/workers/NAME/trials.jsonl --change "what changed"`.
+  It prints only differing hunks and one summary line; `REPEAT of trial K` means your change had no effect on the
+  bytes — do not explore around it. Never dump whole disassemblies of built and oracle side by side.
+- Before compiling, write the hypothesis and its predicted effect in `--change`. Follow the triage order of
+  docs/COMPILER.md: layout/neighbour, binding, callee declaration, then the body.
+- Effort per routine: at least 15 logged hypotheses before calling it `blocked`; at most ~8 trials in one family
+  (one kind of change) without new evidence, then switch family or stop with the packet below. No permutation grids.
+- Compiler facts you prove (what Pascal/TASM form gives which bytes, by a contrast of two builds) are the most
+  valuable output: report them exactly.
+
+## Delivery (in build/workers/NAME/)
+- `deliver.json`:
+  ```json
+  {"files": {"src/MASI.PAS": "MASI.PAS", "probes/harness/masi.json": "masi.json", "tools/prove_masi.py": "prove_masi.py"},
+   "ledger": {"area": "masi", "proof": ["python", "tools/prove_masi.py"],
+              "entries": [{"name": "MASI.LoadPsm", "oracle": "9:280E", "length": 123, "class": "RELOCATION EQUIVALENT",
+                           "category": "masi", "source": "src/MASI.PAS"}]},
+   "kb": {"symbols": "kb_symbols.csv", "types": "kb_types.csv", "terms": "kb_terms.csv"},
+   "data": {"research/data/unitmap.csv": "unitmap.csv"}}
+  ```
+  Destinations allowed: `src/`, `probes/`, `tools/prove_*.py`, `research/data/`, `docs/notes/`. KB CSVs use the
+  headers of `kb/<table>.csv`; they are merged by `tools/kb_merge.py` (curated rows win unless your tier is stronger).
+  Paths inside the proof script must be the landed paths (`src/...`, `probes/...`). Check it yourself with
+  `python tools/integrate.py build/workers/NAME --dry-run` (validates only; landing is the integrator's).
+- Keep `trials.jsonl`; it is how the next worker avoids repeating your trials (capsule.py shows it).
+- Final answer (this is the report; a REPORT.md is optional): `STATUS: done | partial | blocked | failed`, then at
+  most 25 lines:
+  1. what is proven (class, range, proof command) and the files;
+  2. compile/assemble count and the **three most useful compiler facts** you proved (for docs/COMPILER.md);
+  3. for every routine not finished, one **handoff packet** line:
+     `SEG:OFF len | class / first diff +XXXX (instruction) | families tried (n trials, hashes repeat?) |
+      best source path | next discriminating experiment`;
+  4. proposed shared-file changes (KB kind fixes, docs).
+- Disk budget 200 MB; delete scratch builds you no longer need.

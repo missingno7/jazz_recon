@@ -1,0 +1,283 @@
+Memory: 
+ Kb free
+XMS detected
+EMS detected
+G_MAIN.EXE
+SWAP.$$$&Type "EXIT" to Return to game-editor !
+C:\COMMAND.COM
+Compressing block data...
+DIET.OVL
+-M BL0.TMP
+-M BL1.TMP
+-M BL2.TMP
+-M BL3.TMP
+Digital Dimensions
+BLOCKS.
+.TMP
+/C DEL *.TMP
+JUniversal Game-Editor.                                                    KAll Rights Reserved by: Digital Dimensions. Fax: +31-10-4679962 Holland.   J[Press Any Key To Continue]                                               
+????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????
+Fatal Swapping Error! Unable to reload program.
+EMMXXXX0
+!_Yr
+!_Yr
+g<@r
+PSQRVW
+_^ZY[X
+J<Ar <Zw
+&<-u
+LEVEL
+LEVEL
+.LBMU
+ELEV
+lvlx:
+ lvly:
+ Cfill event:
+ Black event:
+Event 
+DISPLAY ALL
+CLEAN  MODE
+NORMAL MODE
+ENTER BLOCK
+BLOCK MODE U
+.TMPU
+blok:
+  Cursor to pick blockU
+<Muz
+{<ct
+e<ft
+O< u?
+SPRITES.
+.LBMU
+.LBM
+Analysing : Found : 'All sprite screens loaded and converted
+Analysing Done. Found : 
+Complete crunched size : 
+ bytes
+maximum size overflow...
+Saving SpriteFile . rubbish .U
+.LBM
+empty
+ dx:
+ dy:
+ s4:
+ mm:U
+,<Qu
+compiling...
+Level saved
+stand by for block compiling...&All block screens loaded and converted Analysing Done. Found 240 blocks
+.LBM
+Press a key or mousebutton.U
+patt:U
+Pattern Editor
+cursors : change pattern number
+space   : edit current patttern
+S       : smooth curve 
+esc     : exit
+left  button: free hand drawing
+right button: line drawing     
+Length of pattern :
+patt:
+dy:U
+:<Mu
+(<st
+[<-uN
+	<Su
+Num: 
+MARKU
+>Event Editor... Edits sprite/object attributes linked to event>
+;PgUp/PgDn changes event number, cursors to highlight valuesK[M] marks event, [C] copies marked, [S] swaps marked, [SPACE] to edit valueU
+<Mu,
+<Cuf
+<Iu4
+r<Qu4
+:<Gu
+0<Mt
+SAMPLES\
+size:
+ total loaded size: U
+/Sample Editor... Edits samplenames/descriptionsL
+)Samplerate between 4000-23000, red=markedA[ENTER] pick sample, [P] plays sample, [R,+,-] change sample rateF[M] marks sample, [C] copy, [S] swap, [INS] insert empty, [DEL] delete
+SAMPLES\*.
+Enter samplerate :
+SAMPLES\U
+<Ku$
+<Mu#
+e<Hu%
+<<Pu%
+<Rub
+<Mu	
+<CuJ
+Filenames editor... >
+2cursors to highlight values, [SPACE] to edit value
+Save Old level [
+] ???
+.LBMU
+H< t
+:<Gu
+0<Mt
+TURR.PLT
+.LBM
+edit.LBMU
+<PuJ
+<Au3
+(<Iu
+@PAGEU
+G_HELP.TXTHUniversal game editor        O N L I N E    H E L P                    [K
+=[PgUp,PgDn] to cycle through pages, [Esc] to return to editorU
+%<Pt
+Data Deletion Option Screen
+'What data do you want to reset/delete ?
+1. Leveldata      
+2. Platform data  
+3. Event data     
+4. Filename data  
+5. Pattern data   
+6. Sample data    
+0. All
+NToggle the numbers, press <ENTER> to confirm deletion, press <ESC> to cancel !
+Are you SURE ???? [Y,N] 
+w<5u
+b<6u
+M<0u
+TERMINATING GAME EDITOR;Save Current Level ???   [Y]es, [N]o, [Dos-shell], [C]ancel
+level 
+, world "Copyright  Arjan R. Brussee '92-93
+|<<u
+s<=u
+j<>u
+a<?u
+X<@u
+O<Au
+F<Bu
+=<Cu
+4<Du
+:<Yu
+)<Cu
+Mouse driver recommended !
+FORM
+ILBM
+PBM 
+BMHD
+CMAP
+BODYU
+6Y"U
+6["U
+6i"U
+6k"U
+Out Of Memory!U
+*u*&
+r	:6F
+tDI<
+tO< r
+tcQRW
+0<:r
+Runtime error 
+ at 
+X[YZ^_]
+u	&;E
+BFGQVW
+_^Yt
+vmUPWVQ
+v7UQ
+X[ZY]
+	.;T
+=$tD&
+TRUE
+FALSE
+!RP3
+![YRP
+Digital Dimensions
+Name          :
+Intel. type   :
+Left  Walk beg:)
+end:
+Left  Fire beg:)
+end:
+Right Walk beg:)
+end:
+Right Fire beg:)
+end:
+Start X       :
+Start Y       :
+Facing   [0/1]:
+Hitpoints     :
+Fire speed    :
+Fire type     :
+Score-Money   :
+Treasure      :
+Moving speed  :
+Animation spd :
+Pattern       :
+Horizon toggle:
+Sample num    :
+Level number :
+World number :
+Sprite Screen 0 :
+Sprite Screen 1 :
+Sprite Screen 2 :
+Sprite Screen 3 :
+Sprite Screen 4 :
+Sprite Screen 5 :
+Sprite Screen 6 :
+Sprite Screen 7 :
+Sprite Screen 8 :
+Sprite Screen 9 :
+Blocks Screen 1 :
+Blocks Screen 2 :
+Blocks Screen 3 :
+Blocks Screen 4 :
+Panel Screen    :
+Not moving
+Falling : Moves downward 1 tim
+Ledge walker : Stays on ledge
+Ledge walker : follows man
+Walker : walks to man, no jump
+Walker : walks/jumps to man
+Fly : flies pattern
+Segmented fly, fl pattern
+Homing fly: with nest
+Vertical sweeper
+Horizontal sweeper
+Vertical moving spikes
+horizontal moving block
+vertical moving block
+end of level snake 1
+vertical mover : follows man
+horizontal mover :1 time
+no alien : play sample once
+no alien : loop sample
+no alien : end sample
+slime drop
+destructable scenery
+random falling stones
+bouncing objects
+shoot-then rolling
+nothing
+invulnerability
+extra energy
+full energy
+extra live
+extra jump power
+platform
+no energy loss
+end of level
+sprite background 
+black background  
+horizon background
+no background     
+no fire
+small fire
+	blue fire
+boll
+laser
+4-angles
+ballistics
+0123456789ABCDEF
+$(%z%
+,*-|-
+- .r.
+4,5~5
+5"6t6
+=$>v>
+Digital Dimensions

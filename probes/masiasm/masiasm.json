@@ -1,0 +1,23 @@
+{
+  "comment": "MASI assembler object (src/MASIASM.ASM -> MASIASM.OBJ) placed at 9:31E9 through the code-free stub unit MasiObj. The object references no DS data, so no data anchors are needed. The proof script adds the freshly assembled MASIASM.OBJ to sources.",
+  "unit": "MasiObj",
+  "sources": [
+    "probes/masiasm/MASIOBJ.PAS"
+  ],
+  "placement": {
+    "seg": 9,
+    "start": "0x31E9",
+    "attributes": "discardable"
+  },
+  "ds_order": [
+    "MasiObj",
+    "System"
+  ],
+  "data": [],
+  "retain": [
+    "MasiObj.DrvFn01"
+  ],
+  "statements": [],
+  "main_attributes": "discardable",
+  "pad_attributes": "discardable"
+}

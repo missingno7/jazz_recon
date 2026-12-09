@@ -1,0 +1,21 @@
+# Game binaries (immutable, pinned by hash in config/assets.sha256) and generated output
+assets/
+build/
+# Third-party downloads and extracted archives (origins recorded in PROVENANCE files / docs)
+research/reference/
+research/extracted/
+# Compiler outputs and toolchain copies (regenerable; toolchain pinned in config/toolchain.json)
+*.EXE
+*.exe
+*.OVL
+*.TPL
+*.TPU
+*.TPP
+*.OBJ
+*.obj
+*.MAP
+*.LST
+*.stackdump
+__pycache__/
+*.pyc
+.venv/
