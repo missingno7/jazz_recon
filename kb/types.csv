@@ -445,20 +445,6 @@ EventRec,Code,10,1,Byte,Code,PROV,S20:tools/prove_u1a.py,A_C54C,32-byte event re
 THiScore,,,12,record,THiScore,PROV,S20:tools/prove_u2.py,U2,"one high score entry (table DS:1D6E, file HISCORES.)"
 THiScore,Name,0,8,string[7],Name,PROV,S20:tools/prove_u2.py,HiScores,
 THiScore,Score,8,4,Longint,Score,PROV,S20:tools/prove_u2.py,HiScores,
-TDialog,,,128,record,TDialog,PROV,S20:tools/prove_u2.py,U2,dialog descriptor at DS:1B08 (record fields are not word aligned: Title at +0D)
-TDialog,X1,0,2,Integer,X1,PROV,S20:tools/prove_u2.py,Dlg,box left
-TDialog,Y1,2,2,Integer,Y1,PROV,S20:tools/prove_u2.py,Dlg,box top
-TDialog,X2,4,2,Integer,X2,PROV,S20:tools/prove_u2.py,Dlg,box right
-TDialog,Y2,6,2,Integer,Y2,PROV,S20:tools/prove_u2.py,Dlg,box bottom
-TDialog,B10,8,1,Byte,B10,PROV,S20:tools/prove_u2.py,Dlg,role unknown (set 0 by the joystick setup)
-TDialog,B11,9,1,Byte,B11,PROV,S20:tools/prove_u2.py,Dlg,role unknown (set 0)
-TDialog,B12,10,1,Byte,B12,PROV,S20:tools/prove_u2.py,Dlg,role unknown (set 0)
-TDialog,B13,11,1,Byte,B13,PROV,S20:tools/prove_u2.py,Dlg,role unknown (set 14)
-TDialog,B14,12,1,Byte,B14,PROV,S20:tools/prove_u2.py,Dlg,role unknown (set 0)
-TDialog,Title,13,40,string[39],Title,PROV,S20:tools/prove_u2.py,Dlg,
-TDialog,U3D,53,11,array[0..10] of Byte,U3D,PROV,S20:tools/prove_u2.py,Dlg,unreferenced DS:1B3D-1B47 (probably a string[10])
-TDialog,Line1,64,32,string[31],Line1,PROV,S20:tools/prove_u2.py,Dlg,
-TDialog,Line2,96,32,string[31],Line2,PROV,S20:tools/prove_u2.py,Dlg,
 TMenu,,,581,record,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,"menu record: rectangle, selection, title, 16 item strings (value parameter of DrawMenu/RedrawMenu, var of MoveCursor/RunMenu)"
 TMenu,Left,0,2,Integer,Left,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,
 TMenu,Top,2,2,Integer,Top,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),U2,

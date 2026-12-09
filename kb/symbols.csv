@@ -1008,7 +1008,6 @@ DS:E46C,var,I_E46C,U6_3CD7,Integer,PROV,S20:tools/prove_u9.py,,
 2:4473,func,P2_4473,U2,: Boolean; near,PROV,S20:build/workers/skel_opus (caller 2:65B5 tests al),,"result tested with or al,al"
 2:2F58,proc,P2_2F58,U2,"(S1, S2, S3: String); near",PROV,"S20:build/workers/skel_opus (caller 2:64AA pushes 3 literal pointers, ret 0Ch)",,value vs const string parameters not yet decided (callee body)
 DS:0010,const,C_0010,U2,Boolean,PROV,S20:build/workers/skel_opus/u2.json,,"first U2 typed const (DS image 01); set False by P2_6438, True by P2_65B5"
-DS:1684,var,B_1684,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,PROV: B_1684 (S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton))
 DS:1D50,var,B_1D50,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
 DS:1D51,var,B_1D51,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
 DS:1D54,var,B_1D54,U2,Byte,PROV,S20:build/workers/skel_opus/u2.json,,
@@ -1075,7 +1074,7 @@ DS:E60A,var,W_E60A,U6_3CD7,array[0..15] of Word,PROV,S20:tools/prove_u1a.py,,All
 2:481D,proc,P2_481D,U2,; near,PROV,S20:tools/prove_u2.py,SaveConfig(PROV w6_u2c),"writes the configuration file SoundDir + ""CONFIG.000"" (settings, Test8086, file size trailer); error box for IOResult 101/103/150 or other"
 DS:0014,tconst,EpisodeChars,U2,array[0..10] of Char = '123456ABCXZ',PROV,S20:tools/prove_u2.py,,episode letters of the high score table rows (index 0..9)
 DS:0020,tconst,DefaultNames,U2,array[0..9] of string[7],PROV,S20:tools/prove_u2.py,,"default high score names (ARJAN, CLIFF, NICK, ROBERT, TIM, MARK, NIGEL, MIKE, CRAIG, JAMES)"
-DS:1B08,var,Dlg,U2,TDialog,PROV,S20:tools/prove_u2.py,,"dialog descriptor record (box, flags, title and two text lines) used by the joystick setup box"
+DS:1B08,var,Dlg,U2,TMenu,PROV,S20:tools/prove_u2.py,,"dialog/joystick/save-game menu record (TMenu, 581 B: OptMenu at 18C2 ends 1B07, $A+ aligns it to 1B08); formerly TDialog (128 B, 352 B in slice views)"
 DS:1D66,var,PlayerName,U2,string[7],PROV,S20:tools/prove_u2.py,,name typed for the high score entry | PROV: B_1D66 (S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton))
 DS:1D6E,var,HiScores,U2,array[0..9] of THiScore,PROV,S20:tools/prove_u2.py,,high score table of the current episode (file HISCORES.)
 DS:C53A,var,B_C53A,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py,,"configuration byte: Gravis gamepad (1) / not (0), saved in CONFIG.000"
@@ -1136,10 +1135,9 @@ DS:E634,var,S_E634,U6_3CD7,string[49],PROV,S20:tools/prove_u2.py (build/workers/
 2:28EB,proc,MoveCursor,U2,(var M: TMenu); near,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,redraws the previous and the current item of a menu record when M.Cur <> M.Prev
 2:29A1,func,AskYesNo,U2,(Msg: string): Integer; near,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,"YES/NO box: 1 yes, 0 no, -1 Esc; Left/Right/Y/Z/N/Enter and joystick"
 2:2C4B,proc,RunMenu,U2,(var M: TMenu; var Key: Integer); near,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,"menu input loop: Up/Down/Home/End/joystick move M.Cur; Key := 1111 select, -111 Esc, +-11 Right/Left, 3006 time-out | PROV: P2_2C4B (S20:tools/prove_u2.py)"
-DS:1685,var,B_1685,U2,ShortInt,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,menu page item index (shown)
-DS:18C2,var,Menu,U2,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,options menu record (581 bytes)
+DS:18C2,var,OptMenu,U2,TMenu,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),Menu(PROV S20:tools/prove_u2.py),options menu record (581 bytes)
 DS:1D53,var,B_1D53,U2,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,set to 1 by AskYesNo on Esc
-DS:1D56,var,W_1D56,U2,Integer,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,previous joystick Y direction in RunMenu | PROV: W_1D56 (S20:tools/prove_u2.py)
+DS:1D56,var,I_1D56,U2,Integer,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),W_1D56(PROV S20:tools/prove_u2.py),previous joystick Y direction in RunMenu | PROV: W_1D56 (S20:tools/prove_u2.py)
 DS:1D58,var,B_1D58,U2,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,set to 1Fh by MoveCursor/RunMenu (text colour)
 DS:1D5A,var,B_1D5A,U2,Byte,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,set to FFh by MoveCursor/RunMenu (text colour)
 DS:39D6,var,W_39D6,U7A,Word,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/prove_u2.py skeleton),,"text mode word (0 normal, 8 highlight)"
@@ -1177,16 +1175,15 @@ DS:78E4,var,W_78E4,U6_3CD7,Word,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/pr
 7:301E,proc,P7_301E,U7A,"(const Name: string; A, B, C: Word); far",PROV,S20:tools/prove_u2.py,,"shows the full-screen file Name (STARTUP.0SC, INSTRUCT.0SC, ...) with the three page selectors segscr[4], [3], [2]; harness stub declaration is a hypothesis"
 2:5035,func,P2_5035,U2,(): Integer; near,PROV,S20:tools/prove_u2.py,,result stored to W_281C and used as the save slot (>= 0) for ReadSaveFile; stub declaration is a hypothesis
 DS:0012,const,C_0012,U2,Word,PROV,S20:tools/prove_u2.py,,attract-mode step 1..5 (initial 1)
-DS:0014,const,MenuLetter,U2,array[0..10] of Char,PROV,S20:tools/prove_u2.py,,"""123456ABCXZ"": hot-key letter drawn before each episode name"
 DS:0070,const,EpisodeName,U2,array[0..10] of string[20],PROV,S20:tools/prove_u2.py,,episode names TURTLE TERROR .. BONUS LEVELS
 DS:0158,const,MenuY,U2,array[0..10] of Integer,PROV,S20:tools/prove_u2.py,,y of the 11 episode menu entries
 DS:016E,const,MenuX,U2,array[0..10] of Integer,PROV,S20:tools/prove_u2.py,,x of the 11 episode menu entries
-DS:167C,var,W_167C,U2,Word,PROV,S20:tools/prove_u2.py,,"first argument of P2_2C4B (menu structure, extent unknown)"
+DS:167C,var,MainMenu,U2,TMenu,PROV,S20:tools/prove_u2.py,W_167C(PROV S20:tools/prove_u2.py),main/episode menu record (581 B; passed to RunMenu by EpisodeMenu; Cur/Prev/Last/Flag at +8/+9/+10/+12 set by InitMenuState); 167C+581 aligns to OptMenu at 18C2
 DS:1D5C,var,W_1D5C,U2,Integer,PROV,S20:tools/prove_u2.py,,episode chosen by the F10+F11+F12 cheat ($FF + index) or 0
 DS:1D5E,var,S_1D5E,U2,string[5],PROV,S20:tools/prove_u2.py,,"name of the level file chosen by the cheat (ENDEX, BONUS, ENDEn)"
 DS:281C,var,W_281C,U2,Integer,PROV,S20:tools/prove_u2.py,,save slot returned by P2_5035
 DS:457C,var,Pal457C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u2.py,,menu working palette (768 bytes; 427C/457C/4E7C hold the three copies)
-DS:5BF8,var,XlatTab2,U6_2CB1,array[0..255] of Byte,PROV,S20:tools/prove_u2.py,,second shade table written by Blend (XlatTab at 5AF8 is the first)
+DS:5BF8,var,ScratchTab,U6_2CB1,array[0..255] of Byte,PROV,S20:tools/prove_u2.py,XlatTab2(PROV S20:tools/prove_u2.py),256-byte table with two uses by mode: palette blend shade table (Blend) and dissolve order (TransitionEffect)
 3:0002,proc,InitTables,U3,; near; assembler,PROV,S20:tools/prove_u3.py,,"fills the bonus perspective tables: W_A536 row distances, doubled ramp at A_89E6, Tabs.RowOfs"
 3:0066,proc,LoadBonusMap,U3,; near,PROV,S20:tools/prove_u3.py,,"loads BONUSMAP.0<n> (literal pool '0', 'BONUSMAP.0', '.000' at 3:0066): header, music name, RLE map/events/tiles"
 3:039E,data,PlaneMasks,U3,; near; assembler (code-resident table),PROV,S20:tools/prove_u3.py,,"map-mask bytes 11h,22h,44h,88h read cs:[bx+offset PlaneMasks] by DrawSprites; compiler-appended ret"
