@@ -241,9 +241,10 @@ var
   W_C536: Word;
   B_C538: Byte;
   U_C539: Byte;
-  U_C53A: array[$C53A..$C53B] of Byte;
-  B_C53C: Byte;
-  U_C53D: Byte;
+  B_C53A: Byte;
+  B_C53B: Byte;
+  B_C53C: Boolean;
+  B_C53D: Byte;
   W_C53E: Word;
   W_C540: Word;
   B_C542: Byte;

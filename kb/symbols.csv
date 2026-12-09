@@ -1057,3 +1057,28 @@ DS:E246,var,B_E246,U6_3CD7,Boolean,PROV,S20:tools/prove_u1a.py,,running under Wi
 DS:E668,var,B_E668,U6_3CD7,Boolean,PROV,S20:tools/prove_u1a.py,,holiday season: month >= 11 or (January and day < 15)
 DS:88E6,var,B_88E6,U6_3CD7,array[0..255] of Byte,PROV,S20:tools/prove_u1a.py,,per-tile flag set by LoadBlocks
 DS:E60A,var,W_E60A,U6_3CD7,array[0..15] of Word,PROV,S20:tools/prove_u1a.py,,AllocDStoCSAlias of segscr[J] (index up to 17)
+2:31D3,func,P2_31D3,U2,(Code: Byte): string; near,PROV,S20:tools/prove_u2.py,KeyName(PROV w6_u2c),"name of keyboard scan code Code (""ESC""-style words, letters, ""Unknown"") via a case table"
+2:37E4,proc,ResetHiScores,U2,; near; nested in P2_383A (static link),PROV,S20:tools/prove_u2.py,,"default high score table: names DS:0020.., score 10000 each"
+2:383A,proc,P2_383A,U2,; near,PROV,S20:tools/prove_u2.py,LoadHiScores(PROV w6_u2c),"reads SoundDir + ""HISCORES."" (120 bytes) into HiScores; defaults when IOResult <> 0"
+2:38D9,proc,P2_38D9,U2,; near,PROV,S20:tools/prove_u2.py,SaveHiScores(PROV w6_u2c),"writes HiScores to SoundDir + ""HISCORES.""; error box P2_2F58 for IOResult 101/103/150"
+2:398C,proc,P2_398C,U2,; near,PROV,S20:tools/prove_u2.py,DrawHiScores(PROV w6_u2c),"draws the high score page (frame, headings, ten rows: episode letter, name, score with ""."" grouping and "" MIL"")"
+2:3C3E,proc,P2_3C3E,U2,; near,PROV,S20:tools/prove_u2.py,ShowHiScores(PROV w6_u2c),"shows the high score page (P2_398C, ShowScreen, P2_096C(10)) and restores page 1"
+2:3C53,proc,DrawField,U2,"(X, Y, Style: Integer; const S: string); near; nested in P2_3D6F (static link)",PROV,S20:tools/prove_u2.py,,"draws S on page 6 and on the screen, stores X + width in the parent local E (cursor x)"
+2:3CAD,proc,ClearField,U2,"(X1, Y1, X2, Y2, Color: Integer); near; nested in P2_3D6F (static link)",PROV,S20:tools/prove_u2.py,,P2_1C68 rectangle on page 6 and on the screen
+2:3CF1,proc,BlinkCursor,U2,; near; nested in P2_3D6F (static link),PROV,S20:tools/prove_u2.py,,"blinking text cursor: toggles a 9x9 box at the parent locals E and Y every 5 calls, ShowScreen-style retrace wait"
+2:3D6F,proc,P2_3D6F,U2,; near,PROV,S20:tools/prove_u2.py,EnterHiScore(PROV w6_u2c),"high score entry: when L_E18C beats HiScores[I_E1D8] the player types a name (7 characters, ENTER/ESC), saves the table"
+2:3FBD,proc,DrawJoyDialog,U2,; near; nested in P2_428D (static link),PROV,S20:tools/prove_u2.py,,"draws the dialog record Dlg (box, title, two lines) on page 6"
+2:4041,proc,FillRect,U2,"(X, Y, W, H, Color: Integer); near; nested in P2_428D (static link); assembler",PROV,S20:tools/prove_u2.py,,"fills a W x H rectangle of the VGA screen with Color (rep stosw, stride 320)"
+2:407D,proc,DrawJoyGrid,U2,; near; nested in P2_428D (static link),PROV,S20:tools/prove_u2.py,,"draws the 3x3 joystick position grid, highlights the cell of JoyX/JoyY"
+2:428D,proc,P2_428D,U2,; near,PROV,S20:tools/prove_u2.py,CalibrateJoystick(PROV w6_u2c),"joystick calibration: InitJoystick, collects the maxima MaxX/MaxY, sets JoyMin/Max (1/3 and 2/3), asks about a gravis gamepad"
+2:4423,proc,SetDefaultConfig,U2,; near; nested in P2_4473 (static link),PROV,S20:tools/prove_u2.py,,"default configuration: P2_4473 := False, default keys, B_0A4C/B_0A4E, JoyOn off, C_148A := 2"
+2:481D,proc,P2_481D,U2,; near,PROV,S20:tools/prove_u2.py,SaveConfig(PROV w6_u2c),"writes the configuration file SoundDir + ""CONFIG.000"" (settings, Test8086, file size trailer); error box for IOResult 101/103/150 or other"
+DS:0014,tconst,EpisodeChars,U2,array[0..10] of Char = '123456ABCXZ',PROV,S20:tools/prove_u2.py,,episode letters of the high score table rows (index 0..9)
+DS:0020,tconst,DefaultNames,U2,array[0..9] of string[7],PROV,S20:tools/prove_u2.py,,"default high score names (ARJAN, CLIFF, NICK, ROBERT, TIM, MARK, NIGEL, MIKE, CRAIG, JAMES)"
+DS:1B08,var,Dlg,U2,TDialog,PROV,S20:tools/prove_u2.py,,"dialog descriptor record (box, flags, title and two text lines) used by the joystick setup box"
+DS:1D66,var,PlayerName,U2,string[7],PROV,S20:tools/prove_u2.py,,name typed for the high score entry
+DS:1D6E,var,HiScores,U2,array[0..9] of THiScore,PROV,S20:tools/prove_u2.py,,high score table of the current episode (file HISCORES.)
+DS:C53A,var,B_C53A,U6_3CD7,Byte,PROV,S20:tools/prove_u2.py,,"configuration byte: Gravis gamepad (1) / not (0), saved in CONFIG.000"
+DS:C53C,var,B_C53C,U6_3CD7,Boolean,PROV,S20:tools/prove_u2.py,,when set P2_4473 skips CONFIG.000 and uses the defaults
+DS:1650,var,Test8086,,Byte,ORIG,S09:System ; S20:tools/prove_u2.py,,System.Test8086; CONFIG.000 stores it as check byte
+DS:1652,var,FileMode,,Byte,ORIG,S09:System ; S20:tools/prove_u2.py,,System.FileMode; set to 0 before Reset in P2_4473

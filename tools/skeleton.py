@@ -475,9 +475,52 @@ def merge_spec(base, *deltas):
         merge_list(out.setdefault('data', []), d.get('data', []), 'data')
         merge_list(out.setdefault('bind', []), d.get('bind', []), 'bind')
         merge_list(out.setdefault('objects', []), d.get('objects', []), 'objects')
+        merge_types(out, d.get('types') or [])
         for k, v in d.get('harness', {}).items():
-            merge_list(out['harness'].setdefault(k, []), v, 'harness.' + k)
+            if k in ('ds_order', 'sources') and isinstance(v, list):
+                merge_ordered(out['harness'].setdefault(k, []), v)
+            else:
+                merge_list(out['harness'].setdefault(k, []), v, 'harness.' + k)
     return out
+
+
+def merge_types(out, lines):
+    """Union of `types` line lists by type name (a block starts at `Name =`; a leading `type` line is kept once)."""
+    if not lines:
+        return
+    cur = out.setdefault('types', [])
+    names = set(re.findall(r'(?m)^\s*(\w+)\s*=', '\n'.join(cur)))
+    blocks, blk = [], None
+    for l in lines:
+        m = re.match(r'\s*(\w+)\s*=', l)
+        if m:
+            blk = [m.group(1), [l]]
+            blocks.append(blk)
+        elif l.strip().lower() == 'type':
+            blk = None
+        elif blk is not None:
+            blk[1].append(l)
+    new = [x for name, ls in blocks if name not in names for x in ls]
+    if new:
+        if not any(x.strip().lower() == 'type' for x in cur):
+            cur.insert(0, 'type')
+        cur += new
+
+
+def merge_ordered(dst, src_):
+    """Union of two orders (ds_order, sources): a new item goes right after its nearest predecessor in the slice's
+    list that the base already has (System must stay last in ds_order)."""
+    for i, x in enumerate(src_):
+        if x in dst:
+            continue
+        prev = next((src_[j] for j in range(i - 1, -1, -1) if src_[j] in dst), None)
+        dst.insert(dst.index(prev) + 1 if prev is not None else 0, x)
+
+
+def switches(text):
+    """Single-letter compiler switches of the first `{$A+,B-,...}` directive in TEXT."""
+    m = re.search(r'\{\$((?:[A-Z][+-],?)+)\}', text)
+    return dict(re.findall(r'([A-Z])([+-])', m.group(1))) if m else {}
 
 
 def merge_sources(spec, texts):
@@ -504,10 +547,31 @@ def merge_sources(spec, texts):
         line = 'uses ' + ', '.join(uses) + ';'
         htext = re.sub(r'^uses\s+[^;]*;', line, htext, flags=re.I | re.M) if re.search(r'^uses\b', htext, re.I | re.M) \
             else htext.rstrip('\n') + '\n\n' + line + '\n'
+    # other head lines of the slices (forward declarations, consts) join the base head
+    have = {l.strip() for l in htext.split('\n')}
+    extra = []
+    for _, h, _, _ in parts[1:]:
+        for l in h:
+            t = l.strip()
+            if t and t not in have and not re.match(r'(?i)uses\b', t) and not t.startswith('{$') \
+                    and not re.match(r'(?i)implementation\b', t):
+                extra.append(l)
+                have.add(t)
+    if extra:
+        htext = htext.rstrip('\n') + '\n\n' + '\n'.join(extra) + '\n'
+    base_sw = switches('\n'.join(iface))
+    base_names = {x.upper() for x, _ in parts[0][2]}
     blocks = {}
-    for _, _, bl, _ in parts:
+    for pi, (ifc, _, bl, _) in enumerate(parts):
+        sw = switches('\n'.join(ifc))
+        diff = {k: v for k, v in sw.items() if base_sw.get(k) != v}
         for n, b in bl:
             k = n.upper()
+            if diff and pi and k not in base_names:
+                # the slice was compiled under other unit switches ($I- for unchecked I/O): keep them per routine
+                on = '{$' + ','.join(f'{x}{v}' for x, v in sorted(diff.items())) + '}'
+                off = '{$' + ','.join(f'{x}{base_sw[x]}' for x in sorted(diff) if x in base_sw) + '}'
+                b = on + '\n' + b.rstrip() + ('\n' + off if off != '{$}' else '')
             if k in blocks and blocks[k].rstrip() != b.rstrip():
                 raise ValueError(f'{n} delivered twice with different text')
             if k not in order:

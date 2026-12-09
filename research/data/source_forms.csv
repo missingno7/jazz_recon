@@ -118,3 +118,4 @@ loc,routine,form,label,evidence
 1:018C,U1A.LoadSprites,asm statement,PROVEN,"frameless; hard: rep stosw, xlatb"
 1:1359,U1A.LoadLevel,asm statement,PROVEN,frameless; hard: lodsw
 1:19B0,U1A.LoadBlocks,asm statement,PROVEN,frameless; hard
+2:4041,?.FillRect,assembler,PROVEN,hard: rep stosw

@@ -219,7 +219,7 @@ def main():
     if a.dry_run:
         return
     if not a.no_verify:
-        rc, out = run([sys.executable, 'tools/verify.py'])
+        rc, out = run([sys.executable, 'tools/verify.py', '--record-upgrades'])
         if rc:
             fail(f'gate is red before landing; fix it first: {out[-800:]}')
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
@@ -267,7 +267,7 @@ def main():
             # the complete gate (every ledger proof rebuilt) inside the rollback boundary: a delivery that
             # changes a shared source, probe or harness and breaks another area's proof is rolled back
             run([sys.executable, 'tools/status.py'])
-            rc, out = run([sys.executable, 'tools/verify.py'])
+            rc, out = run([sys.executable, 'tools/verify.py', '--record-upgrades'])
             print(out.strip()[-1500:])
             if rc:
                 rollback(f'verify (full incremental gate): {out[-800:]}')

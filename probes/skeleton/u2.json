@@ -37,9 +37,64 @@
   "2:1870": {
    "name": "FillBar",
    "decl": "procedure FillBar(Ofs, Width, Color: Word)"
+  },
+  "2:37E4": {
+   "name": "ResetHiScores"
+  },
+  "2:3C53": {
+   "name": "DrawField"
+  },
+  "2:3CAD": {
+   "name": "ClearField"
+  },
+  "2:3CF1": {
+   "name": "BlinkCursor"
+  },
+  "2:3FBD": {
+   "name": "DrawJoyDialog"
+  },
+  "2:4041": {
+   "name": "FillRect"
+  },
+  "2:407D": {
+   "name": "DrawJoyGrid"
+  },
+  "2:4423": {
+   "name": "SetDefaultConfig"
+  },
+  "2:200F": {
+   "decl": "procedure P2_200F(L, T, R, B: Integer)"
+  },
+  "2:1C68": {
+   "decl": "procedure P2_1C68(L, T, R, B, Color: Integer)"
+  },
+  "2:1BEF": {
+   "decl": "procedure P2_1BEF(L, T, W, H, C1, C2: Integer)"
+  },
+  "2:29A1": {
+   "kind": "func",
+   "result": 2,
+   "decl": "function P2_29A1(const S: string): Integer"
+  },
+  "2:096C": {
+   "decl": "procedure P2_096C(Delay: Integer)"
   }
  },
- "types": [],
+ "types": [
+  "type",
+  "  THiScore = record",
+  "    Name: string[7];",
+  "    Score: Longint;",
+  "  end;",
+  "  TDialog = record",
+  "    X1, Y1, X2, Y2: Integer;",
+  "    B10, B11, B12, B13, B14: Byte;",
+  "    Title: string[39];",
+  "    U3D: array[0..10] of Byte;",
+  "    Line1: string[31];",
+  "    Line2: string[31];",
+  "  end;"
+ ],
  "data": [
   {
    "name": "C_0010",
@@ -76,6 +131,43 @@
    "storage": "var",
    "offset": "0x1D54",
    "size": 1
+  },
+  {
+   "name": "EpisodeChars",
+   "type": "array[0..10] of Char",
+   "storage": "const",
+   "offset": "0x0014",
+   "size": 11,
+   "value": "'123456ABCXZ'"
+  },
+  {
+   "name": "DefaultNames",
+   "type": "array[0..9] of string[7]",
+   "storage": "const",
+   "offset": "0x0020",
+   "size": 80,
+   "value": "('ARJAN','CLIFF','NICK','ROBERT','TIM','MARK','NIGEL','MIKE','CRAIG','JAMES')"
+  },
+  {
+   "name": "Dlg",
+   "type": "TDialog",
+   "storage": "var",
+   "offset": "0x1B08",
+   "size": 128
+  },
+  {
+   "name": "PlayerName",
+   "type": "string[7]",
+   "storage": "var",
+   "offset": "0x1D66",
+   "size": 8
+  },
+  {
+   "name": "HiScores",
+   "type": "array[0..9] of THiScore",
+   "storage": "var",
+   "offset": "0x1D6E",
+   "size": 120
   }
  ],
  "harness": {
@@ -98,6 +190,8 @@
   "ds_order": [
    "U2",
    "U7A",
+   "U7_3530",
+   "U7_38A2",
    "U6_2CB1",
    "U6B",
    "U4E",
@@ -278,6 +372,222 @@
     "type": "Byte",
     "offset": "0x0A51",
     "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A55",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A55",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A56",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A56",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A57",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A57",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A58",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A58",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A59",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A59",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A5A",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A5A",
+    "size": 1
+   },
+   {
+    "unit": "U6B",
+    "name": "B_0A5B",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0A5B",
+    "size": 1
+   },
+   {
+    "unit": "U7A",
+    "name": "B_0702",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0702",
+    "size": 1
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39D6",
+    "storage": "var",
+    "type": "Word",
+    "offset": "0x39D6",
+    "size": 2
+   },
+   {
+    "unit": "U7A",
+    "name": "W_39D8",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x39D8",
+    "size": 2
+   },
+   {
+    "unit": "U7_3530",
+    "name": "KeyPressed",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0796",
+    "size": 1
+   },
+   {
+    "unit": "U7_3530",
+    "name": "B_0797",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0797",
+    "size": 1
+   },
+   {
+    "unit": "U7_3530",
+    "name": "ChainOld",
+    "storage": "const",
+    "type": "Boolean",
+    "offset": "0x0798",
+    "size": 1
+   },
+   {
+    "unit": "U7_3530",
+    "name": "KeyCfg",
+    "storage": "var",
+    "type": "array[0..7] of Byte",
+    "offset": "0x3DD6",
+    "size": 8
+   },
+   {
+    "unit": "U7_3530",
+    "name": "Keys",
+    "storage": "var",
+    "type": "array[0..95] of Byte",
+    "offset": "0x3DDE",
+    "size": 96
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyOn",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E5C",
+    "size": 1
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E5E",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E60",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyCount",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E66",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyMinX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E68",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyMaxX",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E6A",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyMinY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E6C",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "JoyMaxY",
+    "storage": "var",
+    "type": "Integer",
+    "offset": "0x3E6E",
+    "size": 2
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "Button1",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E70",
+    "size": 1
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "Button2",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E71",
+    "size": 1
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "Button3",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E72",
+    "size": 1
+   },
+   {
+    "unit": "U7_38A2",
+    "name": "Button4",
+    "storage": "var",
+    "type": "Boolean",
+    "offset": "0x3E73",
+    "size": 1
    }
   ],
   "main_attributes": "discardable",
@@ -291,7 +601,18 @@
   "stubs": [
    {
     "unit": "U7A",
-    "routines": []
+    "routines": [
+     {
+      "declaration": "function TextWidth(S: string): Integer",
+      "body": "TextWidth := 0;"
+     },
+     {
+      "declaration": "procedure DrawText(X, Y: Integer; S: string)",
+      "body": ""
+     }
+    ],
+    "uses": [],
+    "types": []
    },
    {
     "unit": "U6B",
@@ -302,9 +623,43 @@
      {
       "declaration": "procedure P6_38AC",
       "body": ""
+     },
+     {
+      "declaration": "procedure PlaySfx(N: Word)",
+      "body": ""
      }
     ],
     "types": []
+   },
+   {
+    "unit": "U7_3530",
+    "routines": [
+     {
+      "declaration": "procedure SetDefaultKeys",
+      "body": ""
+     }
+    ]
+   },
+   {
+    "unit": "U7_38A2",
+    "routines": [
+     {
+      "declaration": "function InitJoystick: Boolean",
+      "body": "InitJoystick := False;"
+     },
+     {
+      "declaration": "procedure PollJoystick",
+      "body": ""
+     },
+     {
+      "declaration": "function ButtonsChanged: Boolean",
+      "body": "ButtonsChanged := False;"
+     },
+     {
+      "declaration": "function ButtonDown(Mask: Byte): Boolean",
+      "body": "ButtonDown := False;"
+     }
+    ]
    }
   ]
  },

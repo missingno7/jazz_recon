@@ -65,7 +65,7 @@
       "name": "U2.P2_64AA",
       "oracle": "2:6476",
       "length": 92,
-      "class": "PARTIAL",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U2.PAS"
     },
@@ -82,6 +82,150 @@
       "oracle": "2:65B5",
       "length": 38,
       "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_2F58",
+      "oracle": "2:2F58",
+      "length": 363,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_31D3",
+      "oracle": "2:30C3",
+      "length": 1825,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ResetHiScores",
+      "oracle": "2:37E4",
+      "length": 76,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_383A",
+      "oracle": "2:3830",
+      "length": 112,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_38D9",
+      "oracle": "2:38A0",
+      "length": 191,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_398C",
+      "oracle": "2:395F",
+      "length": 735,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_3C3E",
+      "oracle": "2:3C3E",
+      "length": 21,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawField",
+      "oracle": "2:3C53",
+      "length": 90,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.ClearField",
+      "oracle": "2:3CAD",
+      "length": 68,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.BlinkCursor",
+      "oracle": "2:3CF1",
+      "length": 126,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_3D6F",
+      "oracle": "2:3D6F",
+      "length": 590,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawJoyDialog",
+      "oracle": "2:3FBD",
+      "length": 132,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.FillRect",
+      "oracle": "2:4041",
+      "length": 60,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.DrawJoyGrid",
+      "oracle": "2:407D",
+      "length": 396,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_428D",
+      "oracle": "2:4209",
+      "length": 538,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.SetDefaultConfig",
+      "oracle": "2:4423",
+      "length": 61,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_4473",
+      "oracle": "2:4460",
+      "length": 867,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U2.PAS"
+    },
+    {
+      "name": "U2.P2_481D",
+      "oracle": "2:47C3",
+      "length": 732,
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U2.PAS"
     }

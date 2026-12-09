@@ -120,10 +120,22 @@ def verify_full() -> list[str]:
             f"0x{diffs[0]:X}" if diffs else f"FULL: sizes differ {len(data)} vs {len(orig)}"]
 
 
+def upgrade(area, key, cls):
+    """Record a proof class better than the ledger's (e.g. a skeleton stub callee has been matched since)."""
+    p = ROOT / "config" / "ledger" / f"{area}.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    for e in d["entries"]:
+        if (e["oracle"].upper(), e["length"]) == key:
+            e["class"] = cls
+    p.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--area")
+    ap.add_argument("--record-upgrades", action="store_true",
+                    help="write a better proven class into the ledger (a callee matched since; integrate.py uses it)")
     ap.add_argument("--summary-md", action="store_true")
     ap.add_argument("--full", action="store_true", help="fresh whole-program build must equal the oracle file")
     a = ap.parse_args(argv)
@@ -145,6 +157,10 @@ def main(argv=None):
                 if RANK.get(cls, 99) > RANK[e["class"]]:
                     failures.append(f"REGRESSION {led['area']}:{e['name']} {e['oracle']}+{e['length']}: "
                                     f"ledger {e['class']}, proof {cls}")
+                elif RANK.get(cls, 99) < RANK[e["class"]] and a.record_upgrades:
+                    print(f"[verify] UPGRADE {led['area']}:{e['name']} {e['oracle']}: {e['class']} -> {cls}",
+                          file=sys.stderr)
+                    upgrade(led["area"], key, cls)
                 elif RANK.get(cls, 99) < RANK[e["class"]]:
                     failures.append(f"STALE {led['area']}:{e['name']} {e['oracle']}+{e['length']}: "
                                     f"ledger {e['class']} understates proof {cls}; record the proven class")

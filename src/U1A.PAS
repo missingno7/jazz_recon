@@ -1196,7 +1196,7 @@ begin
   W_E1D4 := 0;
   W_E1D6 := 0;
   B_E44C := 0;
-  B_C53C := 0;
+  B_C53C := False;
   if ParamCount > 0 then
   begin
     I := 1;
@@ -1216,7 +1216,7 @@ begin
         UseAltRegs := True;
       end
       else if (S = 'CONFIG') or (S = 'SETUP') or (S = 'C') then
-        B_C53C := 1
+        B_C53C := True
       else
       begin
         for J := 1 to 8 do S[J] := Chr(Ord(S[J]) - $60 + $20);

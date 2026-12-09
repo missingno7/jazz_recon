@@ -71,3 +71,11 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 | U1A | A_89E6 typed Longint (U9 assigns Longints) but holds far pointers; U1A casts Longint(Ptr(..)) / Pointer(A_89E6[K])^ | src/U6_3CD7.PAS, src/U1A.PAS LoadBlocks | U9.PAS:786 type mismatch with Pointer (w4_u1a) | type |
 | U1A | A_C54C kept as array of array[0..31] of Byte for U9; U1A reads it through EventRec(A_C54C[I]) | src/U1A.PAS LoadWorld | U9 indexes bytes (w4_u1a) | type |
 | U1A | A_80E6 is 256 eight-byte records, but U9 indexes it (and A_89E6) with B+$F0 up to 287, i.e. into B_88E6 and A_89E6/S_8DE6 | src/U6_3CD7.PAS DS 80E6-8DEF; src/U9.PAS | U1A sees separate direct references to B_88E6 and S_8DE6 (string[9]); U9 index arithmetic compiles identically under $R-; either the arrays are longer or the U9 index is a genuine overrun (w4_u1a) | shared-layout |
+| ? | unused locals Unused1, Unused2 (two Integer slots) | P2_2F58 (2:2F58) | frame 0x30E: slots bp-30A/bp-30C never referenced (w6_u2c) | low |
+| ? | unused local Unused: Integer | P2_383A (2:383A) | F sits at bp-82; removing it shifts the frame (measured, 4 bytes) (w6_u2c) | low |
+| ? | unused local Unused: Integer | P2_3D6F (2:3D6F) | Higher/Enter/Esc sit at bp-3..bp-5; removing it shifts the frame (measured) (w6_u2c) | low |
+| ? | unused locals Unused1, Unused2, Unused3 (assigned 0, never read) | P2_428D (2:428D) | frame 0xC: slots bp-2, bp-4 unreferenced; bp-6 only written (xor ax,ax) (w6_u2c) | low |
+| ? | unused local Unused (Integer slot) | DrawJoyGrid (2:407D) | frame 0x14: slot bp-4 unreferenced (w6_u2c) | low |
+| ? | unused local Unused: Real (6 bytes) and write-only Sig string | P2_4473 (2:4473) | Sig at bp-18E needs 6 bytes between Check and Sig; Sig := "END.0SC" is never read (w6_u2c) | low |
+| ? | unused local Unused: Longint next to Pos | P2_481D (2:481D) | R at bp-8A, Pos at bp-84: 4 bytes between never referenced (w6_u2c) | low |
+| ? | TDialog fields B10..B14 and U3D (roles unknown) at DS:1B08 | src/U2.PAS spec data | fields not word aligned => record; layout 128 bytes (w6_u2c) | shared-layout |
