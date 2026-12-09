@@ -1,0 +1,124 @@
+# Bonus stage (U3)
+
+Source: `src/U3.PAS`. Labels: PROVEN (data flow in the source or the shipped files) / STRONG / HYPOTHESIS.
+Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000` tile set, `BONUS.000`).
+
+## Entry, frame order, results
+`BonusLevel` is entered from `LevelEndFlow` (hidden warp, LevelResult 9; debug start `B n`), from the bonus statistics
+loop and from the attract mode (a demo macro, MacroNo > 0, replays it). It first discards the sound state and loads
+everything itself, so the caller needs no preparation. Frame (70 Hz, one page flip per frame, `GameTick` counts frames):
+
+1. Input, only every 4th tick: demo macro byte (bit 0-1 X+1, bit 2-3 Y+1, $10 fire, $40 jump, $80 end) or joystick
+   (buttons $10 fire/accelerate, $20 jump, $80 dash). Keys are read every tick. Opening spin and finish bypass input.
+2. Dash timer, `FloorDiv`/`JumpY` integration, `MovePlayer`.
+3. HUD redraw on both pages when the clock or the gem count changes; TIME UP text.
+4. `UpdateFloorTexture`, floor renderer, `DrawSky`, `WarpRows`, `UpdateBonus` (events, hero, shadow, sprites).
+5. Page flip on retrace, `CyclePalette`, fade step.
+
+`LevelResult`: 0 gem goal reached (fade to white, caller gives +1 life and the next map), 1 demo ended (also LivesLeft := 0),
+2 exit event touched, 3 time up, 8 ESC then Y/Z. The loop ends 60 frames after `LevelEndTimer` starts; during that time
+input is ignored and the camera spins (TurnSpeed up to 30). PROVEN.
+
+## Map file (BONUSMAP.0nn)
+Layout is in the header of `LoadBonusMap`. Both 256 x 256 chunks are expanded to offset $4040 of a 64 KB segment and wrap,
+so file byte i is map offset (i + $4040) mod $10000: the map is a torus rotated by 64 cells in each direction (PROVEN: `rep
+stosb` wrap, $FFFF chunk). The engine indexes it as `Mem[MapSeg: row shl 8 + column]`; the community note that the file is
+stored column by column is consistent with that and means file "x" is the engine row (HYPOTHESIS, not needed by the code).
+Trailer words (first = $FFFF marker, else the three values keep their earlier contents): time s, gem goal, start tile X,
+start tile Y. Shipped: 027 = 120 s / 35 gems / (19, 7); 028 = 120 / 45 / (1, 1); 029 = 15 / 35 / (1, 1) (PROVEN, data).
+The hero starts at map cell (StartTileX + 56, StartTileY + 64), heading $80 after the opening spin.
+
+Event table (16 x 16 bytes, identical in all three maps; `BonusEvent`):
+
+| ev | anim | sprite | Kind | Sound | meaning |
+|----|------|--------|------|-------|---------|
+| 1 | 11 | 46 | 1 | 3 GODLIKE | +60 s (max 599) |
+| 2 | 12 | 47 | 2 | 3 GODLIKE | gem (5 frames, all sprite 47; the bob offsets in the anim are ignored) |
+| 3 | 13 | 48 | 8 | 0 | bumper: reverses speed (-5 - v, limited to +-30), stays on the map |
+| 4 | 14 | 49 | 7 | 4 OW | exit: LevelResult 2, fade to black |
+| 5 | 15 | 50 | 5 | 0 | defined, no effect other than vanishing; placed in no shipped map |
+
+Placed counts (event map): 027 time x1, gems x42; 028 gems x51, bumpers x9, exit x1; 029 time x3, gems x38, bumpers x5, exit x1.
+Unnamed bytes: U0, UC, UE, U8[10] are 0 everywhere; U8[8] is 1 for events 1, 2, 5 and 0 for 3, 4; U8[9] is 3 for all. Nothing
+in `JAZZ.EXE` reads any of them (PROVEN, whole-unit data flow); their purpose is unknown. Sound numbers are slots 1..4 of the
+map's sound list: JUMPA11, STOP1, GODLIKE, OW; jump uses 1, braking 2, time-up 4 (speaker: +32). The event index is not range
+checked: `Events` has 16 entries and the code would read past it for a map byte above 15 (no shipped map does this).
+
+## Memory overlays
+Five arrays sit at fixed DS addresses of main-game data: `Tabs` (BonusTables, 2304 B) on BlockMask + BlockFlags, `FramePtr`
+(2048 B) on ActorTab (+32 B of ActorHitTimer), `Events` (256 B) on the first half of EventDefs, `DrawList` on DrawQueue,
+`RowDistance` (168 B) on the start of Paths. Accessed with direct DS addressing, so neither a pointer nor a copy: `absolute`
+or an equivalent fixed declaration (PROVEN for the addressing; `absolute` itself is the natural Pascal form, STRONG, a variant
+record cannot be excluded). The sizes fit exactly (BonusTables = 2304 = BlockMask 2048 + BlockFlags 256; FirstFrame = BlockFlags).
+Nothing of the main game needs to survive: after every call the caller runs the level load again (`LoadLevel` reads
+BlockFlags, BlockMask, Paths, EventDefs; `LoadBlocks` BlockPtrs, which InitTables also touches; `StartLevel` clears ActorUsed and
+DrawQueue and the sprite loader redoes FrameData/FrameInfo/...). The stale tail of ActorHitTimer is zero (LoadSprites clears the
+2048 B before use, and only 246 of 512 slots are filled). Lives, score, weapons are untouched (PROVEN).
+InitTables' ramp and `RowOfs` table are dead code: built, never read.
+
+## Fixed point and coordinates
+- `CamX/CamY`: 24 bits, tile in bits 16..23, texel in bits 11..15, so 1 texel = 2048 units; wraps at 256 tiles. `CamTile` is `Cam shr 16`.
+- The hero is 4 tiles ahead of the camera: floor origin `FloorOrg = Cam * 32 + $800000` (16.16 texels, +128 texels), and
+  `MovePlayer` tests `Cam + $40000`.
+- `CamAngle`: 512 per turn (SinTab index = 2 * angle; cos = +$80). Heading 0 steps -Y; positive TurnSpeed turns toward +X.
+- Heading step per sub-step = sin/128 (<= 255 units, about 1/8 texel); speed unit = one sub-step per frame.
+- `FloorDiv`: camera height divisor, 600 on the ground; sin/cos for the floor are divided by it, sprites use `$400 - FloorDiv`.
+
+## Floor and sky
+Screen: 84-byte rows (336 px), 200 visible lines: sky gradient to line 95, 20-line horizon panorama 96..115, floor 116..199
+(84 lines, drawn from line 199 upward). Floor line r (0 = bottom) has `d = RowDistance[r] = 66736 div (446 - 5r)` (149..2152).
+Per line: start = org + d * SinA * (r-30) in U and d * CosA * (30-r) in V; step per sample = d * (CosA, SinA); the line is
+centred 40 steps in; only the integer byte indexes the 256 x 256 texture, so the texture is a torus. Line 30 has zero forward
+offset. Sampling width: `DrawFloor` 80 samples of 4 pixels, `DrawFloorFast` 160 of 2 (planes 0+1, then 2+3 half a step
+later), `DrawFloorFull` 320 (one plane per pass, quarter steps). Start-up choice: 386 (Test8086 = 2) mode 0, else mode 1; F1 cycles.
+`UpdateFloorTexture` keeps the texture current by rebuilding the columns/rows that scrolled in (at most a few per frame);
+`ResetFloorTexture` forces a full rebuild by jumping the camera 256 texels. The sky redraw starts at the highest line a sprite
+reached on that page (`SpriteTop`), at most line 80. The panorama (832 x 20, copied twice to video memory, once shifted by
+2 pixels) advances 2 pixels per heading unit and repeats every 256 units. The shadow ORs colour 3 under the hero.
+
+## Sprites and projection
+`BONUS.000`: 91 entries = 46 masked hero sprites (0..45) + 5 plain object sprites (46..50) + 40 font entries (a-z, 0-9, ':',
+'!', '/', '.'): parsed to the byte (PROVEN). Plain sprites are compiled in 32 sizes (k/10, k = 1..32); the whole set is 246
+frames. Hero entries used: 0-9 run, 10-13 jump (by vertical speed), 15-18 braking, 19 standing (rear view), 21 / 28 turning right / left,
+29-33 idle, 34-37 dash, 38-45 bump; 19, 21-26 and 28 are also the eight headings `HeroAnimByAngle` picks for the spins.
+
+`ProjectSprite(X, Y)` (texels): rel = ((pos + 16) * 4) - Cam texel*4 in quarter texels, culled beyond +-450 (no wrap handling:
+across the torus seam an object simply disappears); rotate with CA/CB = sin/cos / ($400 - FloorDiv); depth `Z = (RelX*CA -
+RelY*CB) div 64` must lie in (-41, 450]; row = 112 + 2024 div (Z+41), column = 160 + lateral * 50 div (Z div 4 + 20); accepted
+when 0 < row < 210, -8 < column < 320. Queue depth is Z + 100. Hero is queued at depth 90 so objects with Z < -10 draw in front
+of it. Draw: bubble sort far first; frame = first + 31 - clamp(((600 - FloorDiv) div 2 + depth) div 16, 0..31), size = (32 - Scale)/10 of
+the original (2.6x at the hero's depth on the ground); Size+1 copies stacked upward. The floor and sprite perspectives are separate
+formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to floor tiles was not measured (HYPOTHESIS: tuned by eye).
+
+## Player physics (frames at 70 Hz)
+| thing | rule |
+|---|---|
+| turn | key: TurnSpeed -/+1 every other frame up to +-5; joystick -/+1 every 4th frame up to +-4; release: negative side decays 1 per frame, positive side 1 per other frame (asymmetric) |
+| accelerate | UP (or joystick fire): +1 every other frame to 10; release: -1 every 4th frame (not while dashing); DOWN: -1 every other frame to -8; at speed > 7 on the ground it first snaps to 7 with the skid sound |
+| dash | FIRE key, joystick button 4, or UP tapped twice 2..5 frames apart: DashTimer 60; while > 20 speed climbs +1/frame to 20 and does not decay |
+| jump | JUMP key/button on the ground (FloorDivVel >= 8) or a pad tile: FloorDiv 600, JumpY 0, FloorDivVel -8, JumpVel -4; JumpVel +1 every 8th tick, FloorDivVel +1 every 4th; ends when FloorDivVel reaches 8 (61 frames), peak JumpY -48 lines, FloorDiv bottoms at 488 (simulated; clamp 400 never reached) |
+| step | Speed = ForwardSpeed - JumpY div 16 (jumping adds up to 3), X and Y tested separately against the floor class |
+| floor class | colour of the floor texel under the hero, group = pixel shr 4: $70 turntable (5), $C0 wall (1), $D0 (2), $E0 (3), $F0 pad (4), else 0 |
+| class 1 | blocks; if ForwardSpeed > 12 (dash only) and not bumping: BumpAnim 1, speed negated, dash ends, fire key cleared |
+| classes 2, 3 | on the ground (FloorDiv > 530): speed capped at 5 (10 while dashing); class 2 also blocks while FloorDiv < 530 (airborne) |
+| class 4 | on the ground: jump launch as above; class 5: heading +1 per frame and TurnSpeed +1 up to 8 |
+| bump | BumpAnim advances every 4th frame, sprites 38..45, speed forced to 0 from step 9, ends after step 20; keys for turn/accelerate/dash ignored meanwhile |
+| pickups | touched when the projected spot is in screen box x 97..203, y 151..189, depth < 180, and FloorDiv > 530 (or Size > 1): a jump high enough avoids them |
+
+HUD: clock `m:ss` (TimeLeft is decremented by the 70 Hz timer interrupt, saved/restored around pause and ESC), gems shown
+`!nn/gg` (the displayed value follows BonusGems one step per frame; the goal is a 2-character string, so goals above 99 show their
+first two digits). "GET n GEMS" is wiped by `WarpRows` after 180 frames; pause (P) and ESC are accepted after that. P: PAUSE text
+bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: none (U3 never calls it).
+
+## Quirks that matter for a port
+- `DrawSprites` tests `FrameInfo[First]` (compiled frame number) where `FrameInfo` is filled per sprite number: sprites 46, 47 work
+  by coincidence, 48 is special-cased, 49 (exit) and 50 depend on stale FrameInfo[142]/[174] left by the main game (not measured).
+- Write-only state: W_2886, B_2888, W_288A, W_289C/E, C_0190/2, W_2F4C, W_2F50, B_2F54, W_2F5E; they only mark where an earlier
+  version kept data. `Hits` has 64 entries for 64 cells; U_2EA0 behind it is unused.
+- The unused animation fields of `AnimDef` (offsets, hot spots) are ignored for events.
+
+## Experiments proposed (not run)
+1. Start the stage through the debug option `B 28` (fresh DS) and again after playing a level; compare whether the exit sign
+   (sprite 49) and bumpers draw in both cases (FrameInfo staleness).
+2. In map 028 jump while touching a class-2 tile ($D0 texels) at apex and on the ground to confirm which case blocks.
+3. Stand near a gem and compare its screen position against the floor tile it was placed on (registration of the two perspectives).

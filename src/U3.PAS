@@ -1,78 +1,93 @@
 unit U3;
-{ Bonus level: the rotating 3D bonus stage (BONUSMAP.0xx map, BONUS.000 graphics) (provisional unit name). }
+{ The bonus stage. A 256 x 256 tile map (BONUSMAP.0nn, 32 x 32 texel tiles of the set it names, BONUS.000 sprites) is
+  seen from behind the hero in a Mode-7 style projection: the floor is a perspective-resampled 256 x 256 texel window
+  (FloorTexSeg) turned by CamAngle, a sky gradient and a 20-line horizon strip are drawn above it and the objects
+  (gems, time, bumpers, exit) are projected and drawn as pre-scaled compiled sprites. The hero steers with turn and
+  speed, dashes, jumps (the camera height FloorDiv dips and the sprite rises by JumpY) and must collect GemGoal gems
+  before the clock (TimeLeft) runs out. The unit reuses the level memory of the main game (see the absolute
+  variables below); the next level load rebuilds everything it overwrites. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
 interface
 
 type
+  { An event cell found around the player this frame: event number, world position of the cell in texels (low byte
+    of the tile number times 32) and the offset of the cell in the event map (to clear it when collected). }
   BonusHit = record
     Ev, X, Y, Ofs: Word;
   end;
 
 const
   QuitMsg: string[8] = 'QUIT Y/N';
+  { Gem counter currently drawn in the HUD; follows BonusGems one step per frame. }
   GemsShown: Word = 1;
+  { Set to 1 at the start of the stage and never read (a counterpart of GemsShown that is no longer used). }
   C_0190: Word = 1;
   C_0192: Word = 1;
+  { Added to the camera position (times 32) to centre the 256-texel floor window: 128 texels = 4 tiles ahead. }
   FloorOrgBias: Longint = $800000;
+  { Hero sprite (BONUS.000 entries 19..28 are the hero seen from eight sides) for each 64-unit sector of the heading,
+    used while the stage spins at the start and at the end. }
   HeroAnimByAngle: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
 
 var
-  FrameCount: Word;
-  DrawMode: Word;
-  HitIdx: Integer;
-  TurnSpeed: Integer;
-  ForwardSpeed: Integer;
-  JumpY: Integer;
-  CamTileX: Integer;
+  FrameCount: Word;          { compiled frames in FramePtr (plain sprites count ScaleSteps each) }
+  DrawMode: Word;            { floor renderer: 0 DrawFloor (80 samples/line), 1 DrawFloorFast (160), 2 DrawFloorFull (320);
+                               F1 cycles it }
+  HitIdx: Integer;           { loop counter over Hits }
+  TurnSpeed: Integer;        { CamAngle change per frame (1/512 turn); keys change it, turntables and the finish spin set it }
+  ForwardSpeed: Integer;     { signed speed along the heading, 1/8 texel per frame }
+  JumpY: Integer;            { hero sprite height above the ground in lines, 0 or negative }
+  CamTileX: Integer;         { tile column of the camera (CamX shr 16); the hero's cell is 4 tiles further }
   CamTileY: Integer;
-  SpriteTop: array[0..1] of Integer;
-  FloorOrgX, FloorOrgY: Longint;
-  CamX, CamY: Longint;
-  JumpPhase: Integer;
-  JumpVel: Integer;
-  FloorDivVel: Integer;
-  StartTileX: Word;
-  TexX: Word;
+  SpriteTop: array[0..1] of Integer; { per page: topmost line a sprite reached, where DrawSky redraws from }
+  FloorOrgX, FloorOrgY: Longint;     { texel position (16.16) of the floor point under the hero, with 128 texels bias }
+  CamX, CamY: Longint;       { camera position, tile in bits 16..23, texel in bits 11..15, 24 bits wrap }
+  JumpPhase: Integer;        { GameTick and 7 at take-off: the tick that advances JumpVel; FloorDivVel uses the low 2 bits }
+  JumpVel: Integer;          { vertical speed of JumpY, grows by 1 every 8 ticks }
+  FloorDivVel: Integer;      { speed of FloorDiv; negative while rising, 8 or more means on the ground }
+  StartTileX: Word;          { start tile from the map file }
+  TexX: Word;                { texel column / row of the floor texture window origin last rendered }
   StartTileY: Word;
   TexY: Word;
-  CamAngle: Integer;
-  RunFrame: Integer;
-  W_2886: Integer;
-  B_2888: Byte;
-  W_288A: Word;
-  FloorDiv: Integer;
-  TileSeg: Word;
-  MapSeg: Word;
-  FloorTexSeg: Word;
-  EventSeg: Word;
-  DashTimer: Integer;
-  Braking: Boolean;
-  IntroSpin: Word;
-  W_289C: Word;
+  CamAngle: Integer;         { heading in 1/512 turn; 0 = map up (-Y), increasing turns to +X }
+  RunFrame: Integer;         { run cycle position 0..9 }
+  W_2886: Integer;           { set to CamAngle at the start and on a turntable, never read }
+  B_2888: Byte;              { cleared at the start, never read }
+  W_288A: Word;              { cleared at the start, never read }
+  FloorDiv: Integer;         { camera height divisor: 600 on the ground, falls while jumping; floor step = sin / FloorDiv }
+  TileSeg: Word;             { segment of the 60 tiles (32 x 32 bytes each) of the tile set }
+  MapSeg: Word;              { segment of the 256 x 256 tile map (row = high byte of the offset) }
+  FloorTexSeg: Word;         { segment of the 256 x 256 texel floor window (row = high byte) }
+  EventSeg: Word;            { segment of the 256 x 256 event map }
+  DashTimer: Integer;        { frames of dash left, 60 at the start }
+  Braking: Boolean;          { DOWN pressed on the ground while moving forward: braking animation }
+  IntroSpin: Word;           { frames of the opening spin left (64) }
+  W_289C: Word;              { both set to $2F06 at the start and never read }
   W_289E: Word;
-  FrameW: array[0..511] of Byte;
-  FrameH: array[0..511] of Byte;
-  Hits: array[0..63] of BonusHit;
+  FrameW: array[0..511] of Byte;   { width in pixels of each compiled frame }
+  FrameH: array[0..511] of Byte;   { height in lines of each compiled frame }
+  Hits: array[0..63] of BonusHit;  { events found in the 8 x 8 cells around the player this frame }
   U_2EA0: array[$2EA0..$2F1F] of Byte;
   TextBuf: string[19];
   NumBuf: string[2];
-  TileSetName: string[8];
-  SavedFrame: Word;
-  IdleTicks, IdlePhase, IdleStep, BumpAnim: Word;
-  W_2F4C: Word;
-  BumpPhase: Word;
-  W_2F50: Word;
-  TapTimer: Word;
-  B_2F54: Byte;
-  GemGoal: Word;
-  PauseVel: Integer;
-  WarpCounter: Integer;
+  TileSetName: string[8];   { tile set named in the map file; <name>.000 is loaded }
+  SavedFrame: Word;         { GameTick on entry, restored on exit }
+  IdleTicks, IdlePhase, IdleStep, BumpAnim: Word; { frames without input; idle animation phase and step; bump sequence 0..20 }
+  W_2F4C: Word;             { set to $26 on a bump, never read }
+  BumpPhase: Word;          { GameTick and 3 at the bump: BumpAnim advances on that tick }
+  W_2F50: Word;             { cleared at the start and while the joystick is centred, never read }
+  TapTimer: Word;           { frames since UP / fire was last pressed (double tap = dash) }
+  B_2F54: Byte;             { GameTick shr 1 and 1 each frame, never read }
+  GemGoal: Word;            { gems needed, from the map file }
+  PauseVel: Integer;        { PAUSE text speed in the pause animation }
+  WarpCounter: Integer;     { starts at -180; WarpRows wipes the opening message while it counts 1..40; pause and quit
+                              are accepted once it passes 38 }
   PauseY: Integer;
-  W_2F5E: Word;
-  PausePage: Byte;
-  ProjX, ProjY, ProjDepth: Integer;
+  W_2F5E: Word;             { GameTick copy kept while paused, never read }
+  PausePage: Byte;          { page drawn by the pause loop }
+  ProjX, ProjY, ProjDepth: Integer; { screen position and depth of the last sprite ProjectSprite accepted (also scratch) }
 
 procedure BonusLevel;
 
@@ -87,13 +102,89 @@ const
 const
   Page2 = $4440;  { start offset of the second screen page (VisPageOfs page flipping) }
 
+  { Screen layout (mode X, 84-byte rows, 336 x 200 visible 320 x 200): sky lines 0..SkyLines-1, a 20-line horizon
+    strip, then FloorRows lines of floor down to the last line. }
+  FloorRows = 84;
+  FloorBottomOfs = 199 * 84;  { video offset of the last floor line (the floor is drawn bottom-up) }
+  SkyLines = $60;
+  SkyTopMax = 80;
+
+  { Perspective of the floor: line r (0 = bottom) looks RowDistance[r] = (65536 + 1200) div (446 - 5 * r) texels away,
+    the player's own ground point is PlayerRow lines above the bottom. }
+  DistBase = 446;
+  DistStep = 5;
+  DistNumLo = $4B0;
+  DistNumHi = 1;
+  PlayerRow = 30;
+
+  { FloorDiv (camera height divisor): the floor step is sin/cos divided by FloorDiv, sprites use DivBase - FloorDiv. }
+  DivBase = $400;
+  GroundDiv = $258;   { standing on the floor }
+  LowestDiv = $190;   { clamp of a jump (never reached by the jump curve, which bottoms out at 488) }
+  NearGroundDiv = $212;  { at or above this the player counts as being on the floor (pickups, slow tiles) }
+
+  { ProjectSprite: relative positions are in quarter texels, culled beyond +-CullRange. Depth Z (rotated forward
+    distance, 1/64 units) maps to screen line HorizonY + ProjFocal / (Z + NearZ) and the lateral offset to column
+    ScreenMidX + lateral * LateralScale / (Z / 4 + 20); queued sprites sort by Z + DepthBias (the hero is drawn at 90). }
+  CullRange = 450;
+  OffScreen = $7FFF;
+  RotShift = 64;
+  NearZ = 41;
+  ProjFocal = 2024;
+  HorizonY = 112;
+  ScreenMidX = 160;
+  LateralScale = 50;
+  DepthBias = 100;
+  ScaleSteps = 32;  { every plain bonus sprite is compiled in ScaleSteps sizes, size k = k / 10 of the original }
+
+  { Pickup test of UpdateBonus: an event whose projected position falls in this screen box is touched. }
+  TouchMaxDepth = 180;
+  TouchMinX = 96;
+  TouchMaxX = 204;
+  TouchMinY = 150;
+  TouchMaxY = 190;
+
+  { BonusEvent.Kind }
+  EvTime = 1;    { +60 seconds, at most 599 }
+  EvGem = 2;     { one gem }
+  EvExit = 7;    { ends the stage at once (result BonusExit) }
+  EvBumper = 8;  { bounces the player back; stays on the map }
+
+  { LevelResult values of the bonus stage }
+  BonusWon = 0;      { gem goal reached }
+  BonusDemoEnd = 1;  { demo macro finished }
+  BonusExit = 2;     { exit event touched }
+  BonusTimeUp = 3;
+  BonusQuit = 8;     { ESC answered Y }
+
+  { Floor classes returned by CellKind (the colour of the floor texel under the player) }
+  FloorWall = 1;     { solid; a fast player is bumped back }
+  FloorSoft2 = 2;    { slows the player; solid while jumping high }
+  FloorSoft3 = 3;    { slows the player }
+  FloorPad = 4;      { launches a jump }
+  FloorTurn = 5;     { turntable: turns the player }
+
+  { Speeds in 1/8 texel per frame }
+  MaxRunSpeed = 10;
+  MaxDashSpeed = 20;
+  BumpSpeed = 12;
+  DashFrames = 60;
+
 type
+  { Scratch tables of the stage laid over BlockMask (2048 bytes) and BlockFlags (256 bytes) of the main game, which
+    together are exactly SizeOf(BonusTables). RowOfs (line offsets built by InitTables) is never read afterwards;
+    FirstFrame maps a sprite number of BONUS.000 to its first compiled frame in FramePtr. }
   BonusTables = record
     U0: array[0..9] of Byte;
     RowOfs: array[0..599] of Word;
     U4BA: array[$4BA..$7FF] of Byte;
     FirstFrame: array[0..127] of Word;
   end;
+  { Event definition of the map file (16 of them, read raw over the first 256 bytes of EventDefs): Level is the lowest
+    difficulty it appears on, Anim an animation of the map (AnimDefs) whose frame is a BONUS.000 sprite, Kind the effect
+    when touched (EvTime..EvBumper; 5 is defined by the map files but has no effect), Size the number of extra sprites
+    stacked above it, Sound the effect number played. U8[8] is 1 for time, gem and kind 5 and 0 for exit and bumper,
+    U8[9] is 3 everywhere; the other unnamed bytes are 0 in all shipped maps and nothing reads any of them. }
   BonusEvent = record
     U0: array[0..3] of Byte;
     Level: Byte;
@@ -106,36 +197,46 @@ type
     Sound: Byte;
     UE: array[14..15] of Byte;
   end;
+  { Entry of the depth-sorted draw list: screen position, sprite number (or hero animation), copies stacked upward
+    minus one (Attr $FF = unscaled planar hero sprite) and depth (larger = farther). }
   BonusDrawRec = record
     PosX, PosY: Integer;
     Sprite, Attr: Byte;
     Depth: Integer;
   end;
 
+{ The stage reuses the main game's level memory instead of owning storage (all five are DS-relative, directly
+  addressed variables, so the original declared them at fixed addresses, most plausibly with `absolute`). Everything
+  they overlay is reloaded by the next level load (LoadLevel reads BlockFlags, BlockMask, Paths and EventDefs, LoadBlocks
+  fills BlockPtrs, StartLevel clears ActorUsed and DrawQueue, the sprite loader rebuilds FrameData and friends). The
+  16-byte BonusEvent records cover the first half of the 32-byte EventRec entries; FramePtr (2048 bytes) ends 32 bytes
+  into ActorHitTimer, which LoadSprites has cleared. }
 var
   Tabs: BonusTables absolute BlockMask;
-  FramePtr: array[0..511] of Pointer absolute ActorTab;
+  FramePtr: array[0..511] of Pointer absolute ActorTab;  { compiled frame code, Seg:Ofs in the code aliases }
   Events: array[0..15] of BonusEvent absolute EventDefs;
-  DrawList: array[0..255] of BonusDrawRec absolute DrawQueue;
+  DrawList: array[0..127] of BonusDrawRec absolute DrawQueue;  { QueueDraw stops at 128 entries }
   RowDistance: array[0..83] of Word absolute Paths;
 
-{ Fills the perspective tables: row distances RowDistance, the doubled ramp at DS:89EB and the row offsets
-  (multiples of 84) at DS:80F0 derived from it; the game's BlockMask/BlockPtrs memory is reused. }
+{ Fills the perspective tables once per stage. RowDistance[r] = (65536 + 1200) div (446 - 5 * r) for the 84 floor lines
+  (r = 0 is the bottom line, distances 149 .. 2152; the divisor reaches 31 at the horizon side). The rest is dead: a
+  ramp 84, 84, 85, 85 .. 254, 254 is stored at BlockPtrs + 5 and RowOfs[i] = (ramp[i] div 8) * 84 at BlockMask + 10;
+  the loop reads past the ramp's 342 bytes for the last 258 entries, and nothing ever reads RowOfs. }
 procedure InitTables; assembler;
 var
   Unused: Word; { keeps frame size }
 asm
-  mov cx, 446
+  mov cx, DistBase
   mov ax, ds
   mov es, ax
   mov di, offset RowDistance
-  mov bx, 84
+  mov bx, FloorRows
 @1:
-  mov ax, 04B0h
-  mov dx, 1
+  mov ax, DistNumLo
+  mov dx, DistNumHi
   idiv cx
   stosw
-  sub cx, 5
+  sub cx, DistStep
   dec bx
   jne @1
   mov di, offset BlockPtrs
@@ -171,8 +272,17 @@ asm
   jne @3
 end;
 
-{ Loads BONUSMAP.0nn (header, animations, names, tile map, events, event map, properties) and the
-  tile set it names (<name>.000: tiles, palette, background). }
+{ Loads BONUSMAP.0nn and the tile set it names. File layout: 90 bytes of editor text, tile set name (Pascal string,
+  9 bytes), 22 bytes skipped, music name (13), 32 animation definitions of 64 bytes (AnimDefs), 32 animation names of
+  16 bytes (read and ignored), then three RLE chunks: the 256 x 256 tile map, 16 event definitions of 16 bytes
+  (BonusEvent) and the 256 x 256 event map, then 16 sound rates, 16 sound names and the trailer: $FFFF, time in seconds,
+  gem goal, start tile X and Y and six more words that are read and dropped. A different first word leaves TimeLeft,
+  GemGoal and the start at their earlier values. Both maps are expanded to offset $4040 of their segments and, as the
+  chunk is $FFFF long, wrap in the 64 KB segment: file byte i lands at offset (i + $4040) mod $10000, that is row
+  (i shr 8) + 64, column (i and $FF) + 64, modulo 256 (the map is a torus). The tile set file holds an
+  832 x 20 background ($4100 bytes: a 512-pixel panorama whose first 320 columns are repeated after it to allow
+  wrap-around scrolling), the 768-byte palette and the tiles (up to 60 of 32 x 32 bytes). The background is copied to
+  video memory twice, the second copy starting at plane 2 (shifted by two pixels), for DrawSky. }
 procedure LoadBonusMap;
 var
   F: File;
@@ -244,8 +354,14 @@ asm
   db 11h, 22h, 44h, 88h
 end;
 
-{ Loads the bonus sprites from Name (BONUS.000): every sprite is compiled to code, plain sprites in 32 scaled
-  sizes; the code is packed into the 64000-byte buffers segscr[6..15] and indexed by FramePtr/FrameW/FrameH. }
+{ Loads the bonus sprites from Name (BONUS.000: entry count, index of the first font entry, then 8-byte entry
+  headers w, h, kind, size). Three kinds are compiled to code, packed into the 64000-byte buffers segscr[6..15] and
+  addressed by FramePtr/FrameW/FrameH; Tabs.FirstFrame[entry] gives the first frame of an entry:
+    plain (kind $FFFF, the map objects): scaled to ScaleSteps sizes (size k = k / 10, k = 1..32), one frame each;
+    masked hero sprites (entries before the font): planar data goes to off-screen video memory from $A900, the code
+      (CompileSpriteA) draws it with the four planes;
+    font entries (from BonusFontBase): CompileSpriteB.
+  Fatal 0 when the buffers or the 512 frame slots run out. }
 procedure LoadSprites(Name: string);
 var
   DstPos: Word;
@@ -331,7 +447,7 @@ begin
       Tabs.FirstFrame[I] := FrameCount;
       Src := Ptr(sseg, 0);
       Dst := Ptr(ScratchSeg, $7D00);
-      for Scale := 1 to 32 do
+      for Scale := 1 to ScaleSteps do
       begin
         SW := Scale * W div 10 + 1;
         SH := Scale * H div 10 + 1;
@@ -519,6 +635,11 @@ begin
     end;
 end;
 
+{ Draws the hero's elliptical shadow on the floor: seven lines of 6, 10, 12, 12, 12, 10 and 6 bytes (up to 48 pixels)
+  at a fixed spot (line 164) that does not follow JumpY, so the sprite leaves its shadow when jumping. Colour 3 is
+  ORed into the existing pixels through the VGA data-rotate function (read-modify-write of every byte), which moves
+  each floor colour to the darker one of its group of four; six single bytes with their own plane masks round the
+  corners. }
 procedure P3_0DB5; assembler;
 asm
   push ds
@@ -784,8 +905,12 @@ asm
   pop ds
 end;
 
-{ Projects world position (X, Y) through the camera (CamX/CamY, angle CamAngle) to the screen and queues the
-  sprite when it is visible; result 1 when queued. }
+{ Projects the map position (X, Y) (texels) through the camera (CamX/CamY, CamAngle) and queues sprite Frame with
+  stack count Attr when it lands on the screen; result 1 when queued, then ProjX/ProjY/ProjDepth hold its screen
+  position and depth. Steps: position relative to the camera in quarter texels (a wrapped map edge is not handled: such
+  a cell is simply too far away), rotation by CamAngle with sin and cos divided by (DivBase - FloorDiv), depth Z and
+  lateral offset in 1/64 units, then the two perspective divisions of the constants above. While it runs ProjY and ProjX
+  also serve as scratch for the relative X and Y. }
 function ProjectSprite(X, Y: Integer; Frame, Attr: Word): Integer;
 var
   U4: array[0..4] of Integer;
@@ -804,9 +929,9 @@ begin
     add bx, 10h
     shl bx, 2
     sub bx, ax
-    cmp bx, 450
+    cmp bx, CullRange
     jge @Off
-    cmp bx, -450
+    cmp bx, -CullRange
     jle @Off
     mov RelX, bx
     mov ProjY, bx
@@ -816,26 +941,26 @@ begin
     add bx, 10h
     shl bx, 2
     sub bx, ax
-    cmp bx, 450
+    cmp bx, CullRange
     jge @Off
-    cmp bx, -450
+    cmp bx, -CullRange
     jle @Off
     mov RelY, bx
     mov ProjX, bx
     jmp @Done
   @Off:
-    mov ax, 7FFFh
+    mov ax, OffScreen
     mov RelX, ax
     mov RelY, ax
   @Done:
   end;
-  if (RelX = $7FFF) and (RelY = $7FFF) then
+  if (RelX = OffScreen) and (RelY = OffScreen) then
   begin
     ProjectSprite := 0;
     Exit;
   end;
   asm
-    mov cx, 400h
+    mov cx, DivBase
     sub cx, FloorDiv
     mov bx, CamAngle
     shl bx, 2
@@ -852,22 +977,22 @@ begin
     idiv cx
     mov CB, ax
   end;
-  L := (RelX * CA - RelY * CB) div 64;
-  if (L <= -41) or (L > 450) then
+  L := (RelX * CA - RelY * CB) div RotShift;
+  if (L <= -NearZ) or (L > CullRange) then
   begin
     ProjectSprite := 0;
     Exit;
   end;
   Z := L;
-  SY := 2024 div (Z + 41) + 112;
-  L2 := (RelY * CA + RelX * CB) div 64;
-  L2 := L2 * 50 div (Z div 4 + 20) + 160;
+  SY := ProjFocal div (Z + NearZ) + HorizonY;
+  L2 := (RelY * CA + RelX * CB) div RotShift;
+  L2 := L2 * LateralScale div (Z div 4 + 20) + ScreenMidX;
   SX := L2;
   if (SY > 0) and (SY < 210) and (SX > -8) and (SX < 320) then
   begin
     ProjY := SY;
     ProjX := SX;
-    ProjDepth := Z + 100;
+    ProjDepth := Z + DepthBias;
     QueueDraw(SX, SY, ProjDepth, Frame, Attr);
     ProjectSprite := 1;
   end
@@ -875,8 +1000,13 @@ begin
     ProjectSprite := 0;
 end;
 
-{ Sorts the draw list by depth (far first) and draws it: scaled sprites (Attr+1 copies stacked upwards, the
-  topmost row per FrameParity kept in SpriteTop) or, for Attr = $FF, unscaled planar sprites. }
+{ Sorts the draw list by depth (far first, bubble sort) and draws it. Map objects: the compiled frame First + 31 - Scale,
+  Scale = ((GroundDiv - FloorDiv) div 2 + Depth) div 16 clamped to 0..31 (nearer and lower camera = larger), drawn Attr + 1
+  times, each copy one frame height higher; lines at or above 60 are skipped. The topmost line reached goes to
+  SpriteTop for the next DrawSky. Attr = $FF (the hero): the unscaled planar sprite. The object test indexes FrameInfo
+  by the first compiled frame instead of by the sprite number FrameInfo is filled with: that happens to give 1 for
+  sprite 46 and 3 (a font entry) for 47, while 48, 49 and 50 land beyond the 91 entries the stage fills (the $30
+  clause rescues 48; 49 and 50 read whatever the main game left in FrameInfo[142] and [174]). }
 procedure DrawSprites;
 var
   Y, X, H: Integer;
@@ -927,17 +1057,17 @@ begin
       First := Tabs.FirstFrame[Sprite];
       if (Sprite = $30) or (FrameInfo[First] <= 3) then
       begin
-        if Depth < 100 then
+        if Depth < DepthBias then
           Scale := 0
         else
         begin
-          Scale := ((600 - FloorDiv) div 2 + Depth) div 16;
+          Scale := ((GroundDiv - FloorDiv) div 2 + Depth) div 16;
           if Scale < 0 then
             Scale := 0
-          else if Scale > 31 then
-            Scale := 31;
+          else if Scale > ScaleSteps - 1 then
+            Scale := ScaleSteps - 1;
         end;
-        FrameNo := First + 31 - Scale;
+        FrameNo := First + (ScaleSteps - 1) - Scale;
         if FrameW[FrameNo] + PosX > 336 then Continue;
         P := FramePtr[FrameNo];
         Y := PosY;
@@ -1006,8 +1136,13 @@ begin
     end;
 end;
 
-{ One frame of the bonus stage: collects the events of the 8x8 map cells around the player, projects and queues
-  them (and handles touching one), chooses the player sprite, queues it and draws the scene. }
+{ One frame of the bonus stage. Collects the non-empty event map cells of the 8 x 8 window starting at the camera tile
+  (from 4 tiles before to 3 tiles after the hero's cell), projects each visible one and, when
+  its projected spot lies in the touch box, applies its Kind (see BonusEvent); the cell is cleared except for bumpers.
+  Event animation advances every second frame and is shared by all cells of the same event number. Then it picks the
+  hero sprite by a priority chain (opening/finishing spin, dash, jump phases, braking, run cycle, idle animation,
+  turning, standing, then the bump sequence), queues the hero at depth 90, draws shadow and sprites, and starts the
+  white fade when the gem goal is met. }
 procedure UpdateBonus;
 var
   U2: array[0..4] of Integer;
@@ -1079,10 +1214,10 @@ begin
           Inc(Frame, FrameParity);
           if AnimDefs^[Anim].Count <= Frame then Frame := 0;
           R := ProjectSprite(Hits[HitIdx].X, Hits[HitIdx].Y, AnimDefs^[Anim].Frames[Frame], Size);
-          if (R = 1) and (ProjDepth < 180) and ((FloorDiv > 530) or (Size > 1)) and (ProjX > 96) and
-            (ProjX < 204) and (ProjY > 150) and (ProjY < 190) then
+          if (R = 1) and (ProjDepth < TouchMaxDepth) and ((FloorDiv > NearGroundDiv) or (Size > 1)) and
+            (ProjX > TouchMinX) and (ProjX < TouchMaxX) and (ProjY > TouchMinY) and (ProjY < TouchMaxY) then
           begin
-            if Kind <> 8 then Mem[EventSeg:Hits[HitIdx].Ofs] := 0;
+            if Kind <> EvBumper then Mem[EventSeg:Hits[HitIdx].Ofs] := 0;
             if Kind > 0 then
             begin
               if SpeakerOnly then
@@ -1090,20 +1225,20 @@ begin
               else
                 PlaySfx(Sound);
               case Kind of
-                1:
+                EvTime:
                   begin
                     Inc(TimeLeft, 60);
                     if TimeLeft > 599 then TimeLeft := 599;
                   end;
-                2: Inc(BonusGems);
-                7:
+                EvGem: Inc(BonusGems);
+                EvExit:
                   begin
                     LevelEndTimer := 1;
-                    LevelResult := 2;
+                    LevelResult := BonusExit;
                     FillBytes(FadePal, $300, 0);
                     StartFade(@FadePal, @PalA, $3F);
                   end;
-                8:
+                EvBumper:
                   if ForwardSpeed >= 0 then
                   begin
                     ForwardSpeed := -5 - ForwardSpeed;
@@ -1241,7 +1376,7 @@ begin
   DrawSprites;
   if (LevelEndTimer = 0) and (BonusGems >= GemGoal) then
   begin
-    LevelResult := 0;
+    LevelResult := BonusWon;
     LevelEndTimer := 1;
     asm
       les di, Ptr6304
@@ -1254,8 +1389,14 @@ begin
   end;
 end;
 
-{ Draws the rotated floor: 84 rows (distance RowDistance) sampled from the 256x256 texture at FloorTexSeg around the
-  player position FloorOrgX/FloorOrgY, turned by CamAngle. }
+{ Draws the floor, FloorRows lines from the bottom line of the screen upward. Line r looks at texel distance
+  d = RowDistance[r]; SinA = sin(CamAngle) / FloorDiv and CosA likewise (15-bit sine, so the per-texel steps are
+  fractions of 1/2). The 80 samples of the line start at
+      org + d * SinA * (r - 30) * (1, 0) + d * CosA * (30 - r) * (0, 1)  -  40 steps of  d * (CosA, SinA)
+  with org = (FloorOrgX, FloorOrgY): forward is (SinA, -CosA) and the line is perpendicular to it, centred 40 samples
+  in; line 30 (PlayerRow) is where the hero's ground point is. Coordinates are 16.16 texels and only the integer byte
+  (bits 16..23) addresses the 256 x 256 texture at FloorTexSeg (wrapping, row = high byte). This version writes each
+  sample to all four planes: 80 samples of 4 pixels. }
 procedure DrawFloor; assembler;
 var
   U2: Word;
@@ -1285,7 +1426,7 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
-  mov bx, 0FFE2h
+  mov bx, -PlayerRow
   mov ax, SinA
   imul bx
   mov StepU, ax
@@ -1293,11 +1434,11 @@ asm
   imul bx
   neg ax
   mov StepV, ax
-  mov di, 414Ch
+  mov di, FloorBottomOfs
   add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
-  mov Rows, 54h
+  mov Rows, FloorRows
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -1793,8 +1934,9 @@ asm
 @Done:
 end;
 
-{ DrawFloor at half horizontal resolution: planes 0+1 then planes 2+3 with the sample positions shifted by half
-  a step, 80 bytes per row. }
+{ DrawFloor at half horizontal resolution (the start-up choice on a 486 or better; a 386, Test8086 = 2, starts with
+  DrawFloor): planes 0+1 take one sample per 2 pixels, then planes 2+3 are written with the sample positions shifted
+  by half a step: 160 samples per line. }
 procedure DrawFloorFast; assembler;
 var
   U2: Word;
@@ -1824,7 +1966,7 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
-  mov bx, 0FFE2h
+  mov bx, -PlayerRow
   mov ax, SinA
   imul bx
   mov StepU, ax
@@ -1832,11 +1974,11 @@ asm
   imul bx
   neg ax
   mov StepV, ax
-  mov di, 414Ch
+  mov di, FloorBottomOfs
   add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
-  mov Rows, 54h
+  mov Rows, FloorRows
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -2795,7 +2937,7 @@ asm
   out dx, ax
 end;
 
-{ DrawFloor at full resolution, one plane per pass (4 passes, each shifted by a quarter step). }
+{ DrawFloor at full resolution, one plane per pass (4 passes, each shifted by a quarter step): 320 samples per line. }
 procedure DrawFloorFull; assembler;
 var
   U2: Word;
@@ -2825,7 +2967,7 @@ asm
   cwd
   idiv FloorDiv
   mov CosA, ax
-  mov bx, 0FFE2h
+  mov bx, -PlayerRow
   mov ax, SinA
   imul bx
   mov StepU, ax
@@ -2833,11 +2975,11 @@ asm
   imul bx
   neg ax
   mov StepV, ax
-  mov di, 414Ch
+  mov di, FloorBottomOfs
   add di, VisPageOfs
   mov RowIdx, 0
   mov es, SegA000
-  mov Rows, 54h
+  mov Rows, FloorRows
 @Row:
   mov bx, RowIdx
   mov ax, word ptr RowDistance[bx]
@@ -4733,9 +4875,11 @@ asm
   dd 0, 0
 end;
 
-{ Draws the sky above the horizon row Horizon (at most 80) from SkyRows and the 80-row background strip (offset
-  8880h or 98C0h in video memory, scrolled by CamAngle) below it. }
-procedure DrawSky(Horizon: Integer); assembler;
+{ Redraws the sky from line FromLine (clamped to 80) down to line 95 with the per-line colours of SkyRows, which also wipes
+  sprites that reached above the floor, then the 20-line horizon strip below it (lines 96..115; the panorama copy at
+  video offset $8880, or $98C0 for odd CamAngle, advanced by CamAngle div 2 bytes: one heading unit is 2 pixels and the
+  strip repeats every 256 units, twice per turn). The floor takes lines 116..199. }
+procedure DrawSky(FromLine: Integer); assembler;
 asm
   push ds
   mov ax, 0F02h
@@ -4749,19 +4893,19 @@ asm
 @Even:
   and ax, 7Fh
   add si, ax
-  cmp Horizon, 50h
+  cmp FromLine, SkyTopMax
   jle @Clip
-  mov Horizon, 50h
+  mov FromLine, SkyTopMax
 @Clip:
   mov di, VisPageOfs
-  mov ax, Horizon
+  mov ax, FromLine
   mov bx, 54h
   mul bx
   add di, ax
-  mov bx, Horizon
+  mov bx, FromLine
   shl bx, 2
-  mov dx, 60h
-  sub dx, Horizon
+  mov dx, SkyLines
+  sub dx, FromLine
   mov ax, SegA000
   mov es, ax
   mov ds, ax
@@ -4863,8 +5007,10 @@ asm
   pop ds
 end;
 
-{ Keeps the 256x256 floor texture at FloorTexSeg in step with the camera: renders the texture columns/rows that
-  scrolled in from the 32x32-pixel tiles (TileSeg) named by the 256x256 tile map (MapSeg). }
+{ Keeps the 256 x 256 texel floor window at FloorTexSeg in step with the camera. The window is a torus indexed by
+  absolute texel position modulo 256 (one texel = 1/2048 of a CamX unit, CamX shr 11); TexX/TexY are its origin. Each
+  texel column or row that scrolled in (the player moves at most a few texels per frame) is rebuilt from the tile map
+  (MapSeg, 8 x 8 window of tiles) and the tiles (TileSeg). }
 procedure UpdateFloorTexture;
 var
   CX, CY: Word;
@@ -4926,7 +5072,9 @@ begin
     until Y = TexY;
 end;
 
-{ Puts the camera 256 texels ahead so that UpdateFloorTexture redraws the whole floor texture. }
+{ Initialises the window origin at the camera, then moves the camera by 256 texels (CamX + $80000) and lets
+  UpdateFloorTexture scroll the window to it, which renders all 256 columns; the camera stays at the shifted value, which
+  is only reset by the next stage start. }
 procedure ResetFloorTexture;
 var
   U2: Word;
@@ -5133,8 +5281,13 @@ asm
   inc WarpCounter
 end;
 
-{ Moves the player: turns by TurnSpeed, steps along the heading Speed times with collision against the floor tiles
-  and reacts to the first special tile touched. }
+{ Moves the camera (the hero stands 4 tiles ahead of CamX/CamY). The heading changes by TurnSpeed. The step vector is
+  (sin, -cos) of CamAngle divided by 128 (a 15-bit sine gives at most 255 units of 1/2048 texel, about 1/8 texel).
+  Speed = ForwardSpeed - JumpY div 16 sub-steps are taken, each axis separately so that the player slides along walls; a
+  negative Speed walks backward. The floor class under the hero is the colour group (pixel shr 4) of the floor texel at
+  the new position, mapped by CellKind: walls (and, while jumping high, class-2 tiles) refuse the step; the first
+  non-zero class met during the frame selects the reaction (bump back when faster than BumpSpeed, speed limit on soft
+  floor, launch on a pad, turn on a turntable). The position wraps at 24 bits (the 256-tile torus). }
 procedure MovePlayer;
 var
   StepX, StepY: Integer;
@@ -5184,7 +5337,7 @@ begin
         Tile := Mem[MapSeg:TY shl 8 + TX];
         Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
         Kind := CellKind[Cell shr 4];
-        if (Kind = 1) or (FloorDiv < $212) and (Kind = 2) then
+        if (Kind = FloorWall) or (FloorDiv < NearGroundDiv) and (Kind = FloorSoft2) then
         begin
           Dec(PX, StepX);
           TX := PX shr 16;
@@ -5211,7 +5364,7 @@ begin
         Tile := Mem[MapSeg:TY shl 8 + TX];
         Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
         Kind := CellKind[Cell shr 4];
-        if (Kind = 1) or (FloorDiv < $212) and (Kind = 2) then
+        if (Kind = FloorWall) or (FloorDiv < NearGroundDiv) and (Kind = FloorSoft2) then
         begin
           Dec(PY, StepY);
           TY := PY shr 16;
@@ -5240,8 +5393,8 @@ begin
   end;
   if Hit <> 0 then
     case Hit of
-      1:
-        if (ForwardSpeed > 12) and (BumpAnim = 0) then
+      FloorWall:
+        if (ForwardSpeed > BumpSpeed) and (BumpAnim = 0) then
         begin
           BumpAnim := 1;
           W_2F4C := $26;
@@ -5250,21 +5403,21 @@ begin
           DashTimer := 0;
           Keys[KeyCfg[4]] := 0;
         end;
-      2, 3:
-        if FloorDiv > $212 then
+      FloorSoft2, FloorSoft3:
+        if FloorDiv > NearGroundDiv then
           if DashTimer > 0 then
           begin
-            if ForwardSpeed > 10 then ForwardSpeed := 10;
+            if ForwardSpeed > MaxRunSpeed then ForwardSpeed := MaxRunSpeed;
           end
           else if ForwardSpeed > 5 then
             ForwardSpeed := 5;
-      4:
-        if FloorDiv > $212 then
+      FloorPad:
+        if FloorDiv > NearGroundDiv then
         begin
           IdleTicks := 0;
           if FloorDivVel >= 8 then
           begin
-            FloorDiv := $258;
+            FloorDiv := GroundDiv;
             JumpY := 0;
             FloorDivVel := -8;
             JumpVel := -4;
@@ -5275,8 +5428,8 @@ begin
               PlaySfx(1);
           end;
         end;
-      5:
-        if FloorDiv > $212 then
+      FloorTurn:
+        if FloorDiv > NearGroundDiv then
         begin
           Inc(CamAngle);
           W_2886 := CamAngle;
@@ -5289,9 +5442,19 @@ begin
   CamTileY := CamY shr 16;
 end;
 
-{ The bonus stage: sets up the bonus video mode, sprites, map, music and palette, then runs the frame loop
-  (input or demo macro, steering, jumping, pause and quit keys, timer and gem counter, floor/sky/sprite
-  rendering with page flipping) until the stage has ended, fades out and restores the game state. }
+{ The bonus stage, run from LevelEndFlow (after a bonus warp or from the debug start), from the stats screen and as an
+  attract demo. Sets up the video mode, drops the main game's sound, loads sprites, map and music, builds the tables
+  and the first two pages, shows "GET n GEMS", then loops once per video frame (70 Hz, page flip on the vertical
+  retrace) until LevelEndTimer passes 60:
+    1. input every 4th tick (demo macro byte, joystick) and keys every tick; the opening spin (IntroSpin) and the
+       finish (LevelEndTimer > 0) bypass input;
+    2. dash and jump counters, FloorDiv / JumpY integration, MovePlayer;
+    3. HUD: clock, gem counter (both pages when they change), TIME UP;
+    4. UpdateFloorTexture, floor (FloorOrg = camera * 32 + bias), sky, warp wipe, UpdateBonus (events, hero, shadow,
+       sprites), demo label, PC speaker, music fade at the end;
+    5. page flip, palette cycling, fade step, tick counters.
+  The result is left in LevelResult (BonusWon .. BonusQuit). Afterwards the screen fades, the music fades out and
+  GameTick is restored. }
 procedure BonusLevel;
 var
   U2: array[0..7] of Byte;   { unused: keeps frame size }
@@ -5342,27 +5505,29 @@ begin
   else
     SongLoaded := False;
   InitTables;
-  CamAngle := 0;
+  CamAngle := 0;  { overwritten below by the opening spin }
   SlowMotion := False;
   ForwardSpeed := 0;
   TurnSpeed := 0;
   B_2888 := 0;
-  FloorDiv := $258;
+  FloorDiv := GroundDiv;
   W_289C := $2F06;
   W_289E := W_289C;
+  { map cell = file cell + 64; the hero's cell is 4 tiles beyond the camera, so it ends up at (StartTileX + 56,
+    StartTileY + 64) in map cells }
   CamTileX := StartTileX + $40 - 11;
   CamTileY := StartTileY + $40 - 3;
   CamX := Longint(CamTileX) shl 16 - $8000;
   CamY := Longint(CamTileY) shl 16 - $8000;
   ResetFloorTexture;
-  FloorDivVel := 20;
+  FloorDivVel := 20;  { 8 or more: on the ground }
   GameTick := 0;
   JumpY := 0;
   JumpVel := 5;
   DashTimer := 0;
   BumpAnim := 0;
-  SubSecond := $45;
-  SavedTimeLeft := $C9;
+  SubSecond := $45;      { a full second of 70 Hz ticks (TimerInt counts it down) }
+  SavedTimeLeft := $C9;  { last time shown in the HUD; anything but the real time makes the first frame redraw it }
   LevelResult := 0;
   LevelEndTimer := 0;
   BonusGems := 0;
@@ -5373,7 +5538,7 @@ begin
   W_288A := 0;
   IdleTicks := 0;
   CamAngle := $180;
-  IntroSpin := $40;
+  IntroSpin := $40;  { 64 frames of CamAngle - 4: a half turn that ends at heading $80 }
   asm
     cld
     mov es, SegA000
@@ -5412,7 +5577,7 @@ begin
   DrawText($50, $14, TextBuf);
   VisPageOfs := 0;
   DrawText($50, $14, TextBuf);
-  WarpCounter := -180;
+  WarpCounter := -180;  { 180 frames before the opening message is wiped away }
   if SoundReady then
     for I := 0 to VoiceCount - 1 do
       DrvFn15(Handles[I]);
@@ -5444,7 +5609,7 @@ begin
           JumpPressed := C and $40 = $40;
           if C and $80 = $80 then
           begin
-            LevelResult := 1;
+            LevelResult := BonusDemoEnd;
             LevelEndTimer := 1;
             MacroNo := 0;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
@@ -5561,7 +5726,7 @@ begin
         if (Keys[KeyCfg[4]] <> 0) and (BumpAnim = 0) then
         begin
           IdleTicks := 0;
-          DashTimer := 60;
+          DashTimer := DashFrames;
           Keys[KeyCfg[4]] := 0;
         end;
         Inc(TapTimer);
@@ -5571,14 +5736,14 @@ begin
           case Lo(TapTimer) of
             2..5:
               begin
-                DashTimer := 60;
+                DashTimer := DashFrames;
                 FirePressed := False;
                 Keys[KeyCfg[0]] := 0;
               end;
           end;
           TapTimer := 0;
           IdleTicks := 0;
-          if ForwardSpeed < 10 then Inc(ForwardSpeed, FrameParity);
+          if ForwardSpeed < MaxRunSpeed then Inc(ForwardSpeed, FrameParity);
         end
         else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (DashTimer = 0) and (ForwardSpeed > 0) and
           (GameTick and 3 = 1) then
@@ -5588,7 +5753,7 @@ begin
           IdleTicks := 0;
           if ForwardSpeed > -8 then
           begin
-            if FloorDiv = $258 then
+            if FloorDiv = GroundDiv then
             begin
               if (ForwardSpeed > 7) and not Braking then
               begin
@@ -5611,7 +5776,7 @@ begin
           IdleTicks := 0;
           if (BumpAnim = 0) and (FloorDivVel >= 8) then
           begin
-            FloorDiv := $258;
+            FloorDiv := GroundDiv;
             JumpY := 0;
             FloorDivVel := -8;
             JumpVel := -4;
@@ -5709,7 +5874,7 @@ begin
           until KeyPressed;
           if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
           begin
-            LevelResult := 8;
+            LevelResult := BonusQuit;
             LevelEndTimer := 1;
             FillBytes(FadePal, SizeOf(PaletteType), 0);
             StartFade(@FadePal, @PalA, $3F);
@@ -5729,7 +5894,7 @@ begin
     if DashTimer > 0 then
     begin
       Dec(DashTimer);
-      if (DashTimer > 20) and (ForwardSpeed < 20) then Inc(ForwardSpeed);
+      if (DashTimer > 20) and (ForwardSpeed < MaxDashSpeed) then Inc(ForwardSpeed);
     end;
     if FloorDivVel < 8 then
     begin
@@ -5738,14 +5903,14 @@ begin
       if JumpY > 0 then JumpY := 0;
       if GameTick and 3 = JumpPhase and 3 then Inc(FloorDivVel);
       Inc(FloorDiv, FloorDivVel);
-      if FloorDiv > $258 then
-        FloorDiv := $258
-      else if FloorDiv < $190 then
-        FloorDiv := $190;
+      if FloorDiv > GroundDiv then
+        FloorDiv := GroundDiv
+      else if FloorDiv < LowestDiv then
+        FloorDiv := LowestDiv;
     end
     else
     begin
-      FloorDiv := $258;
+      FloorDiv := GroundDiv;
       JumpY := 0;
     end;
     if LevelEndTimer > 0 then
@@ -5766,7 +5931,7 @@ begin
       if (TimeLeft <= 0) and (LevelEndTimer = 0) then
       begin
         LevelEndTimer := 1;
-        LevelResult := 3;
+        LevelResult := BonusTimeUp;
       end;
       SavedTimeLeft := TimeLeft;
     end

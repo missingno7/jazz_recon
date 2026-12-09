@@ -1187,7 +1187,7 @@ DS:5BF8,var,ScratchTab,U6_2CB1,array[0..255] of Byte,PROV,S20:tools/prove_u2.py,
 3:0BC0,proc,DrawFrame,U3,"(X, Y: Integer; Frame, Plane: Word); near",PROV,S20:tools/prove_u3.py,,"calls compiled frame FramePtr[Frame] with DS=SegA000, SI=DI=screen offset, map mask 11h rol Plane"
 3:0C29,proc,DrawText,U3,"(X, Y: Integer; S: string); near",PROV,S20:tools/prove_u3.py,,"bonus font text: a..z, 0..9, ':', '!', '/', '.' map to frames after BonusFontBase"
 3:0D73,proc,QueueDraw,U3,"(X, Y, Z: Integer; Spr, A: Byte); near",PROV,S20:tools/prove_u3.py,,appends one DrawList record (DrawQueueLen count)
-3:0DB5,proc,P3_0DB5,U3,; near; assembler (frameless),PROV,S20:tools/prove_u3.py,,frameless drawing helper (purpose not decoded)
+3:0DB5,proc,P3_0DB5,U3,; near; assembler (frameless),IMPL,S20:src/U3.PAS UpdateBonus (engine_bonus.md),,"hero drop shadow: ORs colour 3 into 7 lines at line 164 (data-rotate OR); position fixed, does not follow JumpY"
 3:0F8C,func,ProjectSprite,U3,"(X, Y: Integer; Frame, Attr: Word): Integer; near",PROV,S20:tools/prove_u3.py,,rotates a map point by CamAngle relative to the camera and queues it with QueueDraw (386 head via db 66h)
 3:1136,proc,DrawSprites,U3,; near,PROV,S20:tools/prove_u3.py,,depth-sorts DrawList (386 bubble sort) and draws the scaled sprites
 3:13A4,proc,UpdateBonus,U3,; near,PROV,S20:tools/prove_u3.py,,"per-frame scan of the map cells around the camera: events, hits, item pickups"
@@ -1204,7 +1204,7 @@ DS:5BF8,var,ScratchTab,U6_2CB1,array[0..255] of Byte,PROV,S20:tools/prove_u2.py,
 3:3E92,proc,SetBonusMode,U3,; near,PROV,S20:tools/prove_u3.py,,"mode X with 84-byte rows (CRTC 13h=2Ah, BIOS columns 42), split line, black border"
 3:3ECF,proc,WarpRows,U3,; near; assembler,PROV,S20:tools/prove_u3.py,,"shifts 8 screen row pairs by WarpCounter..1 bytes, then Inc(WarpCounter)"
 3:3F43,proc,MovePlayer,U3,; near,PROV,S20:tools/prove_u3.py,,"turn by TurnSpeed, step along the heading with floor-tile collision (CellKind), react to the first special tile"
-DS:2850,var,FrameCount,U3,Word,PROV,S20:tools/prove_u3.py,,frames since the bonus stage started
+DS:2850,var,FrameCount,U3,Word,IMPL,S20:src/U3.PAS LoadSprites counts compiled frames (<= $1FF) / BuildFrames,,number of compiled frames in FramePtr (246 for BONUS.000: 46 hero + 5 x 32 scaled + 40 font); not a frame counter
 DS:2854,var,HitIdx,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS UpdateBonus loop variable over Hits,I_2854(PROV S20:tools/rename.py),loop index over the collected Hits of the current frame
 DS:2856,var,TurnSpeed,U3,Integer,IMPL,"S20:tools/prove_u3.py ; S20:src/U3.PAS MovePlayer: Inc(CamAngle, W_2856)",W_2856(PROV S20:tools/rename.py),turn speed (added to CamAngle each frame)
 DS:2858,var,ForwardSpeed,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS MovePlayer Speed := W_2858 - W_285A div 16,W_2858(PROV S20:tools/rename.py),forward speed along the heading (negative = backwards)
@@ -1214,30 +1214,30 @@ DS:285E,var,CamTileY,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS MovePla
 DS:2860,var,SpriteTop,U3,array[0..1] of Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS DrawSprites keeps minimum Y per B_E200 / DrawSky(W_2860[page]),W_2860(PROV S20:tools/rename.py),"topmost sprite row per page (indexed by FrameParity), argument of DrawSky"
 DS:2864,var,FloorOrgX,U3,Longint,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS L_2864 := CamX * 32 + C_0194,L_2864(PROV S20:tools/rename.py),floor view origin X (16.16)
 DS:2868,var,FloorOrgY,U3,Longint,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS L_2868 := CamY * 32 + C_0194,L_2868(PROV S20:tools/rename.py),floor view origin Y (16.16)
-DS:286C,var,CamX,U3,Longint,PROV,S20:tools/prove_u3.py,,16.16 camera X in map units (24-bit wrap)
-DS:2870,var,CamY,U3,Longint,PROV,S20:tools/prove_u3.py,,16.16 camera Y
+DS:286C,var,CamX,U3,Longint,IMPL,S20:src/U3.PAS MovePlayer wraps it with and $FFFFFF / UpdateFloorTexture shr 11 = texel,,"camera X: tile in bits 16..23, texel in bits 11..15 (1 texel = 2048), 24-bit torus; the hero is 4 tiles ahead (engine_bonus.md)"
+DS:2870,var,CamY,U3,Longint,IMPL,S20:src/U3.PAS see CamX,,camera Y in the format of CamX
 DS:2874,var,JumpPhase,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS set to W_E18A and 7 at take-off / compared with W_E18A each frame,W_2874(PROV S20:tools/rename.py),frame phase (GameTick and 7) at take-off; the jump physics tick when the frame counter matches it
 DS:2876,var,JumpVel,U3,Integer,IMPL,"S20:tools/prove_u3.py ; S20:src/U3.PAS -4 at take-off, +1 per tick, added to JumpY / picks jump frames 10..19",W_2876(PROV S20:tools/rename.py),"vertical velocity of the jump (-4 at take-off), added to JumpY"
 DS:2878,var,FloorDivVel,U3,Integer,IMPL,"S20:tools/prove_u3.py ; S20:src/U3.PAS -8 at take-off, +1 per tick up to 8 / added to W_288C",W_2878(PROV S20:tools/rename.py),"rate of change of FloorDiv (-8 at take-off up to 8; 8 or more means no jump is running, 20 at start)"
 DS:287A,var,StartTileX,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS ReadBlock from the map header / CamTileX := W_287A + $40 - 11,W_287A(PROV S20:tools/rename.py),start map column read from the bonus map header
-DS:287C,var,TexX,U3,Word,PROV,S20:tools/prove_u3.py,,texture column origin in texels (and 1FFFh) last rendered by UpdateFloorTexture
+DS:287C,var,TexX,U3,Word,IMPL,S20:src/U3.PAS UpdateFloorTexture scrolls it to CamX shr 11 one texel at a time,,origin column (absolute texel mod 8192) of the 256-texel floor window last rendered
 DS:287E,var,StartTileY,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS ReadBlock from the map header / CamTileY := W_287E + $40 - 3,W_287E(PROV S20:tools/rename.py),start map row read from the bonus map header
-DS:2880,var,TexY,U3,Word,PROV,S20:tools/prove_u3.py,,texture row origin (see TexX)
-DS:2882,var,CamAngle,U3,Integer,PROV,S20:tools/prove_u3.py,,heading 0..511 (SinTab index / 2)
+DS:2880,var,TexY,U3,Word,IMPL,S20:src/U3.PAS UpdateFloorTexture,,origin row of the floor window (see TexX)
+DS:2882,var,CamAngle,U3,Integer,IMPL,S20:src/U3.PAS SinTab[(angle and 511) * 2] / +128 = cosine ; S20:src/U3.PAS MovePlayer Inc(CamAngle by TurnSpeed),,"heading, 512 per turn; 0 steps toward -Y"
 DS:2884,var,RunFrame,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS B_E253 := W_2884 (run) or +34 (dash),W_2884(PROV S20:tools/rename.py),animation index of the player run frames 0..9 (dash frames 34..37 use +34)
 DS:2886,var,W_2886,U3,Integer,PROV,S20:tools/prove_u3.py,,
 DS:288C,var,FloorDiv,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS idiv W_288C in the floor routines / $258 (600) on the ground,W_288C(PROV S20:tools/rename.py),"divisor of the sin/cos steps of the floor projection (600 on the ground, 400..600 during a jump)"
-DS:288E,var,TileSeg,U3,Word,PROV,S20:tools/prove_u3.py,,segment of the 32x32-pixel floor tiles
-DS:2890,var,MapSeg,U3,Word,PROV,S20:tools/prove_u3.py,,segment of the 256x256 tile map
+DS:288E,var,TileSeg,U3,Word,IMPL,S20:src/U3.PAS LoadBonusMap reads the tile set into it / UpdateFloorTexture and MovePlayer index it,,segment of the tile set: tile n at n * 1024 as 32 x 32 bytes; also the floor class source of MovePlayer
+DS:2890,var,MapSeg,U3,Word,IMPL,S20:src/U3.PAS Mem[MapSeg:row shl 8 + column],,segment of the 256 x 256 tile map (file chunk expanded at $4040 with 64 KB wrap)
 DS:2892,var,FloorTexSeg,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS DrawFloor* load ds from it / texture update writes Mem[W_2892:..],W_2892(PROV S20:tools/rename.py),segment of the 256x256 floor texture sampled by DrawFloor*
-DS:2894,var,EventSeg,U3,Word,PROV,S20:tools/prove_u3.py,,segment of the event map
+DS:2894,var,EventSeg,U3,Word,IMPL,S20:src/U3.PAS UpdateBonus reads event numbers from it and clears collected cells,,segment of the 256 x 256 event map
 DS:2896,var,DashTimer,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS set to 60 by KeyCfg[4]/double tap / speeds up while > 20 / picks dash frames,W_2896(PROV S20:tools/rename.py),dash timer (60 frames after the dash key or a double tap; ForwardSpeed grows while above 20)
 DS:2898,var,Braking,U3,Boolean,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS set when backing at speed / picks brake frames 15..18,B_2898(PROV S20:tools/rename.py),braking flag (selects the brake frames of the player sprite)
 DS:289A,var,IntroSpin,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS set to $40 at start / Dec each frame with CamAngle -4,W_289A(PROV S20:tools/rename.py),intro spin counter: $40 frames in which CamAngle drops by 4 per frame
-DS:28A0,var,FrameW,U3,array[0..511] of Byte,PROV,S20:tools/prove_u3.py,,compiled frame widths
-DS:2AA0,var,FrameH,U3,array[0..511] of Byte,PROV,S20:tools/prove_u3.py,,compiled frame heights
-DS:2CA0,var,Hits,U3,array[0..63] of BonusHit,PROV,S20:tools/prove_u3.py,,cells hit this frame (UpdateBonus)
-DS:2F38,var,TileSetName,U3,string[8],PROV,S20:tools/prove_u3.py,,tile set file name read from the map header
+DS:28A0,var,FrameW,U3,array[0..511] of Byte,IMPL,S20:src/U3.PAS LoadSprites / DrawSprites,,width in pixels of each compiled frame
+DS:2AA0,var,FrameH,U3,array[0..511] of Byte,IMPL,S20:src/U3.PAS LoadSprites / DrawSprites,,height in lines of each compiled frame
+DS:2CA0,var,Hits,U3,array[0..63] of BonusHit,IMPL,S20:src/U3.PAS UpdateBonus collects the non-empty cells of the 8 x 8 window,,"events found around the hero this frame (event number, world texel X/Y, event map offset)"
+DS:2F38,var,TileSetName,U3,string[8],IMPL,S20:src/U3.PAS LoadBonusMap reads 9 bytes and opens <name>.000,,tile set named by the map file (CDBONUS1 in v1.3)
 DS:2F44,var,IdleTicks,U3,Word,IMPL,"S20:tools/prove_u3.py ; S20:src/U3.PAS cleared by every control input, Inc per frame / > 200 starts idle frames 29..33",W_2F44(PROV S20:tools/rename.py),frames since the last control input; above 200 the idle animation plays
 DS:2F46,var,IdlePhase,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS W_E18A mod 6 when idle starts,W_2F46(PROV S20:tools/rename.py),frame phase (GameTick mod 6) of the idle animation steps
 DS:2F48,var,IdleStep,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS case W_2F48 selects idle frames 29..33,W_2F48(PROV S20:tools/rename.py),current step of the idle animation
@@ -1245,7 +1245,7 @@ DS:2F4A,var,BumpAnim,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS set to 
 DS:2F4C,var,W_2F4C,U3,Word,PROV,S20:tools/prove_u3.py,,
 DS:2F4E,var,BumpPhase,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS W_E18A and 3 at bump start / BumpAnim advances when it matches,W_2F4E(PROV S20:tools/rename.py),frame phase (GameTick and 3) at which BumpAnim advances
 DS:2F56,var,GemGoal,U3,Word,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS read from the bonus map header / shown GET nn GEMS and nn/mm,W_2F56(PROV S20:tools/rename.py),number of gems to collect (map header value shown as GET nn GEMS and the mm of the HUD nn/mm)
-DS:2F5A,var,WarpCounter,U3,Integer,PROV,S20:tools/prove_u3.py ; S20:w10_nm4 src/U3.PAS WarpRows shifts row pairs by it and increments it / -180 at start -1 after pause STRONG,W_2F5A(PROV S20:tools/rename.py),WarpRows effect counter (0 off 1..40 running; negative delays the start)
+DS:2F5A,var,WarpCounter,U3,Integer,IMPL,S20:src/U3.PAS starts at -180 / WarpRows acts while 1..40 / pause and ESC need > 38,W_2F5A(PROV S20:tools/rename.py),frame counter of the opening message: -180 .. 40; WarpRows shears lines 19..34 (text rows y 20) away while it runs
 DS:2F62,var,ProjX,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS ProjectSprite stores SX,W_2F62(PROV S20:tools/rename.py),screen X of the last projected sprite
 DS:2F64,var,ProjY,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS ProjectSprite stores SY,W_2F64(PROV S20:tools/rename.py),screen Y of the last projected sprite
 DS:2F66,var,ProjDepth,U3,Integer,IMPL,S20:tools/prove_u3.py ; S20:src/U3.PAS ProjectSprite stores Z + 100,W_2F66(PROV S20:tools/rename.py),depth (Z + 100) of the last projected sprite

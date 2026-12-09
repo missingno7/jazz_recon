@@ -421,13 +421,13 @@ BonusHit,Ofs,6,2,Word,Ofs,PROV,S20:tools/prove_u3.py,,map cell offset
 BonusTables,,,2304,record,BonusTables,PROV,S20:tools/prove_u3.py,,U3 overlay of DS:80E6 (Tabs)
 BonusTables,RowOfs,10,1200,array[0..599] of Word,RowOfs,PROV,S20:tools/prove_u3.py,,
 BonusTables,FirstFrame,2048,256,array[0..127] of Word,FirstFrame,PROV,S20:tools/prove_u3.py,,first compiled frame per sprite
-BonusEvent,,,16,record,BonusEvent,PROV,S20:tools/prove_u3.py,,"U3 overlay of DS:C54C (Events, 16 records)"
-BonusEvent,Level,4,1,Byte,Level,PROV,S20:tools/prove_u3.py,,
-BonusEvent,Anim,5,1,Byte,Anim,PROV,S20:tools/prove_u3.py,,
-BonusEvent,Frame,6,1,Byte,Frame,PROV,S20:tools/prove_u3.py,,
-BonusEvent,Kind,7,1,Byte,Kind,PROV,S20:tools/prove_u3.py,,
-BonusEvent,Size,11,1,Byte,Size,PROV,S20:tools/prove_u3.py,,
-BonusEvent,Sound,13,1,Byte,Sound,PROV,S20:tools/prove_u3.py,,
+BonusEvent,,,16,record,BonusEvent,PROV,S20:tools/prove_u3.py,,"U3 overlay of DS:C54C (Events, 16 records) | IMPL: BonusEvent (S20:BONUSMAP.027..029 data (all 0) ; S20:src/U3.PAS never accessed)"
+BonusEvent,Level,4,1,Byte,Level,PROV,S20:tools/prove_u3.py,,IMPL: Level (S20:src/U3.PAS UpdateBonus Level <= DifficultyLevel)
+BonusEvent,Anim,5,1,Byte,Anim,PROV,S20:tools/prove_u3.py,,IMPL: Anim (S20:src/U3.PAS AnimDefs^[Anim].Frames[Frame] ; S20:BONUSMAP.027 anims 11..15 name sprites 46..50)
+BonusEvent,Frame,6,1,Byte,Frame,PROV,S20:tools/prove_u3.py,,IMPL: Frame (S20:src/U3.PAS UpdateBonus advances it by FrameParity)
+BonusEvent,Kind,7,1,Byte,Kind,PROV,S20:tools/prove_u3.py,,IMPL: Kind (S20:src/U3.PAS UpdateBonus case Kind ; S20:BONUSMAP data)
+BonusEvent,Size,11,1,Byte,Size,PROV,S20:tools/prove_u3.py,,IMPL: Size (S20:src/U3.PAS passed as the Attr of ProjectSprite (copies stacked upward minus one) and tested > 1)
+BonusEvent,Sound,13,1,Byte,Sound,PROV,S20:tools/prove_u3.py,,IMPL: Sound (S20:src/U3.PAS PlaySfx(Sound) ; S20:BONUSMAP data (3 GODLIKE and 4 OW))
 BonusDrawRec,,,8,record,BonusDrawRec,PROV,S20:tools/prove_u3.py,,U3 overlay of DS:E66A (DrawList)
 BonusDrawRec,PosX,0,2,Integer,PosX,PROV,S20:tools/prove_u3.py,,
 BonusDrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u3.py,,
@@ -650,3 +650,7 @@ EventRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as 
 ActRec,EventNo,20,1,Byte,EventNo,IMPL,S20:src/U1A.PAS LoadLevel stores the event number in every template (w11_actors),,replaces Idx: own event number; SpawnActor and SpawnTemplate store the actor slot instead
 ActRec,InFront,2,1,Byte,InFront,IMPL,S20:src/U1A.PAS LoadLevel result used as DrawRec.Attr bit 7 (w11_actors),,"replaces Tint: 0 / $80, drawn in the second sprite pass over the foreground tiles"
 TMasiSample,PlayRate,69,4,Longint,PlayRate,IMPL,"S20:src/U6B.PAS LoadSfxFile Rate, src/U4.PAS Sfx[9] 3000, src/U7A.PAS pitch",MASI,"sampling rate in Hz of a digitized effect, stored by Jazz at +69 (PSM files keep the rate in Rate at +73; which one the drivers read is HYPOTHESIS)"
+BonusEvent,U0,0,4,array[0..3] of Byte,U0,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/U3.PAS never accessed,,unused in every shipped map; no code reads it
+BonusEvent,U8,8,3,array[8..10] of Byte,U8,IMPL,"S20:BONUSMAP.027..029 data (byte 8: 1 for events 1 2 5 and 0 for 3 4, byte 9: 3 for all, byte 10: 0) ; S20:src/U3.PAS never accessed",,not read by JAZZ.EXE; purpose unknown
+BonusEvent,UC,12,1,Byte,UC,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/U3.PAS never accessed,,unused
+BonusEvent,UE,14,2,array[14..15] of Byte,UE,IMPL,S20:BONUSMAP.027..029 data (all 0) ; S20:src/U3.PAS never accessed,,unused
