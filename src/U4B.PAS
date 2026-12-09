@@ -101,8 +101,11 @@ begin
 end;
 
 { Loads SAVE.<Slot>: replays the random generator to skip the filler and unmask the words; -1 when LEVEL0.<world> or
-  SPRITES.<world> does not exist. Restores level, world, difficulty, start position, episode, world count, bonus map and
-  cheat flag; everything else is reset as for a new game (3 lives, full energy, score 0, no ammunition, no shield). }
+  SPRITES.<world> does not exist. Restores level, world, difficulty, episode, world count, bonus map and cheat flag, and
+  reads the start position, which LoadLevel overwrites from the level file before it is used (a loaded game starts at the
+  level's start). UseUnchain is not recomputed from the loaded difficulty (the refresh stays that of the last difficulty
+  menu: a Turbo save may run at 60 Hz, a Hard one after a Turbo game at 70 Hz); everything else is reset as for a new game
+  (3 lives, full energy, score 0, no ammunition, no shield). }
 function ReadSaveFile(Slot: Byte): Integer;
 var
   S: string[1];

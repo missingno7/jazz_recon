@@ -118,7 +118,8 @@ begin
   end;
 end;
 
-{ Latches one video byte and copies it into 7 rows (write mode 1). }
+{ Blanks a digit cell (2 bytes x 7 rows) at Dst by latch copies from PanelBlank (write mode 1); used for the third ammo
+  digit beside the infinity sign. }
 procedure BlankDigit(Dst: Word); assembler;
 asm
   mov ax, SegA000
@@ -916,6 +917,8 @@ begin
   end;
   if ShownScore > PlayerScore then
   begin
+    { original bug: the test is inverted (ShownScore - 10 < PlayerScore was meant), so the display always steps by 10,
+      passes below PlayerScore and then counts up again }
     if ShownScore + 10 > PlayerScore then
       Dec(ShownScore, 10)
     else

@@ -110,8 +110,8 @@ Horizontal: target `ScrollX + $92`; request = distance +- shake, capped at `MaxS
 centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8), then smoothed:
 request := (request div 2 + request + previous smoothed request) div 2, so a constant request settles at 1.5 times
 itself. `LookOffset`: after 60 passes of crouching (+) or standing up-pressed (-) it moves 2 px per pass
-to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading 1 px per pass. `CamMode` 1 glides to a target
-(end of level), 2 shows the results. `LevelKind` >= 3 (boss levels, see world.md)
+to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading 1 px per pass. `CamMode`: 0 play, 1 glides to a target
+(end of level), 2 the results tally runs (enemy shots frozen, `HeroVsActors` not run), 3 the tally is finished (fade-out, `LevelEndTimer` $28). `LevelKind` >= 3 (boss levels, see world.md)
 moves the zone down by $1E/$32; value 1 draws the sky orb (`SkyOrbBlock`). `ScrollBy` moves 1 px at a time, bounded to ScrollY <= $759, ScrollCol <= $7AB; the video ring is 179
 rows x 84 bytes (`PageBaseOfs` $AD4..$4590, wrap $3ABC); each new column/row calls `OnScroll*` of the level theme.
 

@@ -120,7 +120,8 @@ begin
   end;
 end;
 
-{ INT 9 handler during a demo: a key press ends the demo (MacroNo := 0) once LevelEndTimer is 0; keys are not stored. }
+{ INT 9 handler during a demo: a key event ends the demo (MacroNo := 0) once LevelEndTimer is 0 and always sets
+  LevelEndTimer := $46, so the level ends in the next pass; keys are not stored, so the keyboard is dead in a demo. }
 procedure MacroKeyInt;
 begin
   asm

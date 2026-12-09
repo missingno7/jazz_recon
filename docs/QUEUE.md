@@ -37,12 +37,9 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 |---|---|---|
 | `w14_visual` | visuals and asset decoding: what is computed, apart from how VGA does it | Sonnet |
 | `w14_model` | comprehension test: throw-away model of the hero against recorded traces; finds gaps in the pages | Opus |
-| `w14_fix` | review findings: comment corrections, original-bug remarks, rules an implementer could not decide | Sonnet |
 
 ### Next
-1. Land wave 12 (three-way merge on a6487ba; rename lists last); act on the remaining
-   review findings (`w14_fix`).
-2. ~~KB checker~~ installed: `tools/kbcheck_src.py`, part of the gate.
-3. Apply the unit names (marked as ours) once no source-editing worker is running.
-5. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?
-6. Retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).
+1. Land wave 14.
+2. Apply the unit names (marked as ours) once no source-editing worker is running.
+3. Readability review by a reader who has not worked on the project: can each subsystem be followed from `src/`?
+4. Retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).

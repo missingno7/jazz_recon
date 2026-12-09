@@ -21,7 +21,7 @@ const
 const
   ModeKind: Byte = 0;             { 0 text, 1 mode 13h (chained), 2 planar 320-wide mode set by SetModeX/ProgramModeXAlt }
 const
-  UseUnchain: Boolean = False;    { set from the options menu: use UnchainMode13 instead of SetModeX }
+  UseUnchain: Boolean = False;    { Turbo (U2): UnchainMode13, 70 Hz passes; else SetModeX, 59.7 Hz }
 const
   UseAltRegs: Boolean = False;    { command line switch VGA ("Compatible VGA mode init"): ProgramModeXAlt }
 
@@ -187,8 +187,9 @@ asm
 end;
 
 { Unchains the current mode 13h picture: read-modify-write of the sequencer, graphics controller and CRTC registers
-  (chain-4 off and sequential access on, odd/even off, doubleword off, byte mode on), display end 12h := 8Dh. Unlike
-  SetModeX it leaves ModeKind unchanged (so SetUpVideoMode repeats the whole sequence on its next call). }
+  (chain-4 off and sequential access on, odd/even off, doubleword off, byte mode on), display end 12h := 8Dh; the vertical
+  total stays mode 13h's 449 lines (70 Hz). Unlike SetModeX it leaves ModeKind unchanged (so SetUpVideoMode repeats the
+  whole sequence on its next call). }
 procedure UnchainMode13; assembler;
 asm
   cmp UseAltRegs, 0

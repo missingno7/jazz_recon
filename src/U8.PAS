@@ -52,8 +52,10 @@ const
   WalkMax   = $FA6; { right limit of walkers (beyond the 2048 columns: no effect) }
 
 { Level completed: lets the camera glide to (CamX, CamY) in pixels (CamMode 1) and computes the results. The enemy
-  percentage is measured against the level file's total for this difficulty; 1000 points each for 100 % enemies and
-  100 % items; time bonus 100 per full minute left, 1000 above nine minutes. }
+  percentage is measured against the level file's total for this difficulty; 1000 each for 100 % enemies and
+  100 % items; time bonus 100 per full minute left, 1000 above nine minutes. The bonuses are in PlayerScore units
+  (tens of points: the score is displayed with a 0 appended), so 1000 adds 10000 to the displayed score although the
+  bonus line itself shows 1000. }
 procedure StartLevelEnd(CamY, CamX: Integer);
 begin
   if SoundReady and not SpeakerOnly then SongPlaying := True;
@@ -96,7 +98,8 @@ begin
 end;
 
 { Sets up a bridge: claims a Bridges entry (the last one when all are taken) and computes how far each plank can sag,
-  half a sine over the length. At most 32 planks. }
+  half a sine over the length. At most 32 planks (0 planks count as 32, the byte wraps). Original bug: one plank
+  divides 512 by zero (runtime error 200). }
 procedure StartBridge(ActorNo: Integer);
 var
   BaseY, Ang, AngStep, I: Integer;
@@ -1612,7 +1615,8 @@ end;
 
 { itHomer: wanders towards the hero on a drifting Lissajous figure around him that tightens over time. OrgX holds its
   x in pixels, OrgY the figure's size (at first the distance to the hero, down to 160), Par19 its angle. One hit
-  point, none once its parent is dead. Up to two pixels per frame on hard and turbo where no wall is in the way. }
+  point, none once its parent is dead. Up to two pixels per frame on hard and turbo where no wall is in the way.
+  Original bug: the start size compares the signed offsets Dx > Dy where |Dx| > |Dy| was meant. }
 procedure MoveHomer(ActorNo: Integer);
 var
   Pad: array[0..3] of Integer;
@@ -1683,11 +1687,11 @@ begin
 end;
 
 { itWhirlBoss: floats on the water line (column StartX, swaying 160 pixels) ringed by 3 + DifficultyLevel itOrbiters
-  (event $74); Par18 = radius of the ring, pulsating. Every 256 frames it spins up a whirlpool of 32 bubbles (Par17 =
-  animation period, counts down), which at speed draws a submerged hero within 120 pixels towards the boss. OrgX is x
-  in pixels, OrgY the frame counter of the state, Par19 = 1 once started. The bubbles borrow the bridge table:
-  Bridges[0].Pts[I] = angle and radius, Bridges[1].Pts[I].Y0 = height above Bridges[0].Y, so such a level can have no
-  bridges. }
+  (event $74); Par18 = radius of the ring, pulsating. 256 calm frames alternate with 1024 frames of whirlpool of 32
+  bubbles (Par17 = animation period, counts down; the first 900 draw a submerged hero within 120 pixels one pixel per
+  frame towards the boss once the spin is fast, then the bubbles die down). OrgX is x in pixels, OrgY the frame counter of
+  the state, Par19 = 1 once started. The bubbles borrow the bridge table: Bridges[0].Pts[I] = angle and radius,
+  Bridges[1].Pts[I].Y0 = height above Bridges[0].Y, so such a level can have no bridges. }
 procedure MoveWhirlBoss(ActorNo: Integer);
 var
   Step, I: Integer;
@@ -1850,7 +1854,7 @@ begin
 end;
 
 { Removes all actors: gives destructible tiles their own tile number back, frees the bridges and lets every event tile
-  spawn again. }
+  spawn again. Original bug: only 47 of the 48 slots are cleared. }
 procedure ClearActors;
 var
   I: Integer;
@@ -1870,9 +1874,21 @@ begin
   FillBytes(ActorUsed, MaxActor, 0);  { one short: the last slot survives }
 end;
 
-{ One frame of all actors, in slot order. Per actor: a dying boss only explodes and sinks; otherwise firing (the
-  sprite shows FireL/FireR and the actor stands still until the animation ends, the shot leaves two steps before that),
-  animation, the kind's movement, removal off screen, sprite. Platform motion goes to PlatformDX/DY for the hero. }
+{ One frame of all actors, in slot order. Order of work inside one slot:
+    1. draw attribute: InFront plus the ActorHitTimer flash;
+    2. a Devan boss without hit points, or any boss with Hitpoints <= 0, only plays its death (explosions, sinking, then
+       ClearActors and StartLevelEnd) and nothing else of the slot runs;
+    3. MoveTimer + 1; the bird's EnemyInRange test and, for the platform the hero rides, the position snapshot, both
+       from the position before this pass's move;
+    4. firing: FireTimer + 1; at FireSpeed the shot leaves at once (FireL/R = WalkL/R), or the actor stands and plays
+       FireL/R, shooting two steps before its end; that draws the actor and skips 5 and 6;
+    5. animation timer and frame (AnimTimer > AnimSpeed advances), sprite number and foot offset of the current frame;
+    6. the kind's movement (jump table), which may queue the sprite itself (ActorDrawn);
+    7. removal: outside the window of ActorsPrevFrame (the actor count of the previous pass) the slot is freed and
+       EventSpawned of its StartX/StartY cleared, so the tile may start it afresh; for an actor made by SpawnActor
+       or SpawnMinion that is the tile it was made on, which can belong to another, living event. The platform ridden
+       by the hero turns its snapshot into PlatformDX/DY (pixels moved this pass);
+    8. the sprite is queued unless 4 or 6 did; a slot freed in 7 is still drawn in this pass. }
 procedure UpdateActors;
 label
   Animate, Drawn, DoStill, DoFaller, DoLedgeWalker, DoLedgeChaser, DoWalker, DoPathFlyer, DoSnake, DoAimFlyer,
@@ -2041,7 +2057,8 @@ begin
         Inc(MoveTimer);
         if (BirdY - $10 < ActY) and (BirdY + $20 + $10 > ActY) and
           ((FacingRight and (BirdX < ActX)) or ((not FacingRight) and (BirdX > ActX))) and
-          (Modifier in [mdEnemy, mdBoss, $15]) then
+          (Modifier in [mdEnemy, mdBoss, $15]) then  { $15 as a Modifier is a small-ammo pickup; the
+          destructible tile is IntelType $15, which was probably meant }
           EnemyInRange := True;
         if (Modifier = mdPlatform) and (PlatformActor = I) then
         begin
@@ -2453,7 +2470,8 @@ begin
           ActY := OrgY;
         end;
         goto Drawn;
-      DoRoller:  { Par1B = 1 until the first shot (UpdateShots); slows down with time }
+      DoRoller:  { Par1B = 1 until the first shot (UpdateShots); slows down with time: MoveDelay + 1 every 128th clock tick
+        (Ticks, wall clock, so not a function of the frame count) }
         if (MoveTimer > MoveDelay) and (Par1B = 0) then
         begin
           MoveTimer := 0;
@@ -2693,7 +2711,7 @@ begin
       DoCrawlShot:  { a column per frame, sinks four pixels where there is no floor }
         if Facing < 0 then
         begin
-          if CellFree(ActX - AnimDefs^[WalkL].OffX[Spr] - 1, ActY) then
+          if CellFree(ActX - AnimDefs^[WalkL].OffX[Spr] - 1, ActY) then  { original bug: Spr, not AnimFrame, indexes OffX }
             Dec(ActX)
           else
             ActorUsed[I] := False;
@@ -2847,7 +2865,8 @@ begin
             Facing := 0;
         end;
         goto Drawn;
-      DoLauncher:  { HoldTimer: 0 = waiting, $FF = recovering for 200 frames }
+      DoLauncher:  { HoldTimer: 0 = waiting, $FF = recovering for 200 frames. The sideways pull and the hold write
+        PlayerCol only, which PlayLevel recomputes from PlayerX later in the pass: no lasting effect (PlayerY is held) }
         if ActX < PlayerCol then
           Facing := 1
         else if ActX > PlayerCol then

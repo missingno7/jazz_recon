@@ -16,4 +16,5 @@ these pages do not repeat it.
 | [ui.md](ui.md) | menus, configuration, saves, demos, scenes, fonts, keyboard and joystick | U2 U4 U4B U7A U7_3530 U7_38A2 |
 | [sound.md](sound.md) | sound drivers, music, effects, PC speaker; video mode switch | MASI U6B U7B U4E |
 
-Start with player.md (units, timing, order of one frame); the other pages use its terms.
+Start with player.md (units, timing, order of one frame); the other pages use its terms. The Pascal arithmetic conventions
+(`div` and `mod` truncate toward 0, `shr` is logical, Byte and ShortInt fields wrap) are in exactness.md section 2.

@@ -16,7 +16,8 @@ type
   { Animation: up to 19 frames (sprite number, $FF = none) with per-frame offsets (OffX in columns, OffY in pixels), and
     an optional chained animation Next drawn at (NextDX, NextDY) from this one (QueueAnim and the hit tests follow at
     most 9 links); HotX/HotY is the point where shots and spawned objects leave the sprite, FootOfs the distance from
-    the animation origin to the actor's base (0 is loaded as 31). }
+    the animation origin to the actor's base (0 is loaded as 31). The platform contact test (HeroVsActors) can index the
+    arrays with a frame up to 30, so it reads the fields that follow: the layout is part of that behaviour. }
   AnimDef = record
     HotX, HotY: ShortInt;
     Next: Byte;
@@ -32,7 +33,8 @@ type
     PosX in columns, PosY in pixels, SprNo; Mode: the pixel within the column 0..3 where the sprite starts (the VGA
     plane of its first pixel), or an entry type $F0..$FF drawn by its own routine; Attr: bit 7 = in front of the
     foreground tiles (drawn after the other sprites and not overdrawn by them), bits 0..6 <> 0 draw the sprite as a
-    silhouette in that palette colour (UpdateActors adds ActorHitTimer to an actor's InFront for its hit flash). }
+    silhouette in that palette colour (UpdateActors adds ActorHitTimer to an actor's InFront for its hit flash); colour
+    $35 (hurt blink, bird flash, speed boost) instead recolours it to $20 + (pixel and $0F). }
   DrawRec = record
     PosX, PosY, SprNo: Integer;
     Mode, Attr: Byte;

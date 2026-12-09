@@ -89,10 +89,11 @@ asm
 end;
 
 { Damages the hero; ignored while dying, respawning, invincible, already hurt or at the end of the level.
-  Without a shield (ShieldHits < 1) the hero is knocked back (HeroSpeedX -4/+4, PlayerVy -5, jump cancelled).
-  Invincibility lasts 120 frames. The damage is absorbed by the first of: the bird companion (it flies off: BirdState -1,
-  and its 32-entry position trail at segscr[1]:$F000, X/Y words in pixels, is re-laid as a diagonal line behind the
-  hero), the one-hit shield, one ShieldHits point; otherwise 8 energy points are lost. Sounds are panned by facing. }
+  Only ShieldHits > 0 prevents the knockback (HeroSpeedX -4/+4, PlayerVy -5, jump cancelled), whichever of the
+  absorbers below pays. Invincibility lasts 120 frames. The damage is absorbed by the first of: the bird companion
+  (BirdState := -1: it flashes for 60 passes while its 32-entry position trail at segscr[1]:$F000, X/Y words in pixels,
+  is re-laid as a diagonal line that it follows for 32 passes), the one-hit shield, one ShieldHits point; otherwise
+  8 energy points are lost. Sounds are panned by facing. }
 procedure HurtHero;
 var
   TrailY, TrailX, I: Integer;
@@ -137,9 +138,10 @@ begin
   end;
 end;
 
-{ Starts actor template Kind (1..$79 of EventDefs) in the first free of the 48 actor slots; Dir is the initial Facing
-  (only its sign matters). Col is the origin column, Y the pixel row of the tile base; the actor's feet are put on
-  that base using the FootOfs of its left walking animation. Does nothing when no slot is free. }
+{ Starts actor template Kind (1..$79 of EventDefs) in the first free of the 48 actor slots; Dir is stored as the initial
+  Facing as it is (FireShot passes Mask and Dir, 0 or 128, which a ShortInt stores as 0 or -128: never -1/+1, so kinds
+  that test Facing = -1 or 1 do not walk). Col is the origin column, Y the pixel row of the tile's top: the actor's feet
+  are put at Y + $20 using the FootOfs of its left walking animation. Does nothing when no slot is free. }
 procedure SpawnActor(Kind: Integer; Col, Y: Word; Dir: Integer);
 var
   I: Integer;
@@ -173,9 +175,9 @@ begin
 end;
 
 { Rising effect (FxRise): no horizontal motion; Y decreases by Vy, which starts at 0 and grows by GravityTick up to 6, so
-  it accelerates upwards. The animation AnimNo advances every second frame and the slot is freed above the view.
-  Started by killed actors that have a FxAnim. Effect slots: the first free of the eight (Anim = 0) is claimed, using
-  the global LoopIdx; nothing happens when all are in use. }
+  it accelerates upwards. The animation AnimNo advances every second frame and the slot is freed above the view. Started
+  by pickups when collected and by the water valve (actors with a FxAnim). Effect slots: the first free of the eight (Anim
+  = 0) is claimed, using the global LoopIdx; nothing happens when all are in use. }
 procedure SpawnFxRise(PosX, PosY, AnimNo: Integer);
 begin
   LoopIdx := 0;
@@ -217,7 +219,8 @@ begin
   until LoopIdx > 7;
 end;
 
-{ Hold effect (FxHold): like FxSprite but draws the animation AnimNo (bit 7 ignored) frozen on its first frame. }
+{ Hold effect (FxHold): like FxSprite but draws the animation AnimNo (bit 7 ignored) frozen on its first frame; moves and
+  draws only on frames with FrameParity <> 0. Used for the body of a beaten boss. }
 procedure SpawnFxHold(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
@@ -261,7 +264,8 @@ begin
 end;
 
 { Drifting effect (FxLoop): moves with (VelX, VelY), Vy growing by GravityTick up to 4 (on every second frame); the
-  animation AnimNo (bit 7 ignored) loops until the effect leaves the bottom of the view. Hero fly-pack puffs. }
+  animation AnimNo (bit 7 ignored) loops until the effect leaves the bottom of the view. Used for the airboard the hero
+  drops and the upper part the Devon ship throws off. }
 procedure SpawnFxLoop(PosX, PosY: Integer; VelX, VelY: ShortInt; AnimNo: Integer);
 begin
   LoopIdx := 0;
@@ -282,12 +286,12 @@ begin
   until LoopIdx > 7;
 end;
 
-{ Moves the 8 effect slots and queues their animations (QueueAnim, attribute $80 = drawn after the other sprites).
-  Every slot moves each frame; what differs between the two FrameParity values is the animation frame: FxOnce and
-  FxRise advance it (and FxOnce is freed at the end of its animation) only when FrameParity <> 0, FxLoop on every frame.
-  On frames with FrameParity = 0, FxLoop gets no gravity and FxSprite sets draw attribute $80 (the odd-frame record
-  keeps attribute 0, since DrawQueue is cleared each frame). A slot is freed when it passes the bottom of the view
-  (FxRise: the top). }
+{ Moves the 8 effect slots and queues their animations (QueueAnim, attribute $80 = drawn after the other sprites). With
+  FrameParity = 0 FxOnce, FxSprite, FxRise and FxLoop move and queue as with FrameParity <> 0, but FxOnce and FxRise do
+  not advance their animation frame (FxOnce is freed at the end of its animation only on odd frames), FxLoop gets no
+  gravity (so it gets it only when GravityTick and FrameParity <> 0 coincide) and FxHold neither moves nor draws. FxSprite
+  sets the draw attribute $80 on frames with FrameParity = 0 only (DrawQueue is cleared each frame). A slot is freed when
+  it passes the bottom of the view (FxRise: the top). }
 procedure UpdateFx;
 var
   J, I: Integer; { J unused: keeps frame size }
@@ -478,11 +482,12 @@ begin
 end;
 
 { Aiming for a walking shooter at (X, Y) with direction Facing. Returns the direction (-1..1) in which to step so that the
-  fall of shot type Kind lands on the hero. For the entries 0 and 1 of the type, whose sprite, VelX and VelY are
-  not zero, the landing column is X + HeroDy * VelX div VelY, HeroDy being the vertical distance to the hero; when
-  AimOnly is False and that column lies within 10 columns of the hero's, the shot is created (so the shooter
-  fires as it passes under the target). When the shooter is below the hero it just walks towards it, keeping its direction
-  while within 40 columns. The returned step is minus half the smaller landing error, limited to -1..1. }
+  fall of shot type Kind lands on the hero. For the entries 0 and 1 of the type, whose sprite, VelX and VelY are not zero,
+  the landing column is X + HeroDy * VelX div VelY, HeroDy being the vertical distance to the hero; when AimOnly is False
+  and that column lies 1..9 columns right of the hero's, the shot is created (so the shooter fires as it passes under the
+  target; Timer and State stay unset and no FireSfx is played). Original bug: the landing columns divide by VelY without a
+  test (0 is runtime error 200). When the shooter is below the hero it just walks towards it, keeping its direction while
+  within 40 columns. The returned step is minus half the smaller landing error, limited to -1..1. }
 function ShotAim(X, Y, Facing: Integer; Kind: Byte; AimOnly: Boolean): Integer;
 var
   SpeedX, SpeedY, Dx, HeroDy, Unused1, Dy2, Land0, Land1, Step, Unused2, Unused3, Slot: Integer; { Dx, Dy2, Unused*: unread }
@@ -729,8 +734,10 @@ end;
   - hero shot (ShotPlayerBit): freed on leaving the view; hits the first actor in slot order that has Hitpoints > 0
     (rectangle test AnimHitsRectB), 1 point of damage; bouncing shots (State > 0) reflect off walls up to 16 times,
     the others burst on solid scenery; moves by Vx + ScrollDX div 4, so its speed relative to the screen does not
-    depend on camera scrolling.
-  - enemy shot: freed outside the view plus a margin; hurts the hero on contact (AnimHitsRectA) or bursts on scenery.
+    depend on camera scrolling. Original bug: a shot freed on leaving the view still runs the actor test once, with
+    Spr = 0 against actor slot 0, and can hit it.
+  - enemy shot: freed outside the view plus a margin and above the map (SY < 0); hurts the hero on contact
+    (AnimHitsRectA) or bursts on scenery. While CamMode = 2 (results tally) enemy shots neither move nor hit.
   Class bit 6 adds 1 to Vy on every second frame, for both owners. }
 procedure UpdateShots;
 var
@@ -825,7 +832,8 @@ begin
                   ActorHitTimer[J] := 4;
                   if BlastSpr = 0 then Spr := 0;
                   Dec(Hitpoints);
-                  { Modifier 8 is a boss: a hit only re-arms BossDeathTimer; BossHitGuard absorbs one hit }
+                  { Modifier 8 is a boss: a hit costs a hit point and arms BossDeathTimer; BossHitGuard (set by the owl,
+                    itOwlBoss, while it has eggs left) absorbs the arming of one hit but not the hit point }
                   if Modifier = mdBoss then
                   begin
                     if BossHitGuard then BossHitGuard := False else BossDeathTimer := $7E;
@@ -845,7 +853,9 @@ begin
                     end
                     else
                     begin
-                      { enemy, destructible scenery ($15) or platform: death spark, kill count, score; slot freed }
+                      { enemy, destructible scenery ($15) or platform: death spark, kill count, score; slot freed.
+                        ShotTypes[IntelType and $1F] below indexes by the victim's kind, inside the with of the actor;
+                        original bug (probably meant the shot's Kind), the same in the two other uses }
                       if (Modifier = mdEnemy) or (IntelType = itScenery) or (Modifier = mdPlatform) then
                       begin
                         if (Facing < 0) and (DeathSparkL <> 0) then
@@ -881,7 +891,7 @@ begin
                         Inc(DrawQueueLen);
                       end
                       else if (IntelType = itRoller) and (Par1B = 1) then
-                      begin
+                      begin  { woken with 1 hit point; original bug: it was counted in EnemiesKilled above and is again }
                         Par1B := 0;
                         ActorUsed[J] := True;
                         Hitpoints := 1;

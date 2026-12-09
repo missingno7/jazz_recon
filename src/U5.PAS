@@ -25,7 +25,8 @@ type
 const
   { Words that are "on" while an effect is active hold 1111 ($457): FlyMode (airboard), ShieldOneHit and the bird
     companion state (BirdState). FlyMode 2222 ($8AE) is set by the costume pickup 23 and is not cleared by the
-    airboard-off pickup. }
+    airboard-off pickup. The pickups $16..$19 (costumes) occur in none of the level sets checked (v1.1, HH94,
+    HH95), so FlyCostume is not reachable there. }
   FlagOn = $457;
   FlyAirboard = $457;
   FlyCostume = $8AE;
@@ -181,6 +182,8 @@ const
    11, 12, 12, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 16, 16);
   EdgeMaskL: array[0..3] of Byte = ($0F, $0E, $0C, $08);
   EdgeMaskR: array[0..3] of Byte = (0, 1, 3, 7);
+  { walking frame period by |HeroSpeedX|: 17 entries, but wind with Par18 <> 0 can set HeroSpeedX up to its Facing
+    (127) before the speed cap is applied; no shipped level does, so reads beyond the table are assumed not to occur }
   FrameDivTab: array[0..16] of Word = (5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1);
   CheatKeys: array[0..15] of string[7] = ( { keyboard scan codes: GUNHED, BOUF, SABLE, CSTRIKE, DARCY, DOOM,
     KEN, HOOKER, MARK, BAD, LAMER, HOCUS, CHECK, ARJAN, GREETZ, TIM }
@@ -546,7 +549,11 @@ end;
   the surface has crossed since the last call (PrevWaterLine to WaterLevel) are switched in the ring: SetWaterRow when
   the surface rose, ClearWaterRow when it sank; rows outside the window are left alone. Then, if the window reaches
   below the surface, every sprite queued this frame is tinted (MarkSpanUnderwater) with the graphics controller function
-  OR. }
+  OR.
+  WaterLevel is also the gameplay water line: swimming physics, the idle bubbles, floating and water actors all test
+  it. In the water themes it therefore moves by +-15 pixels with the period of 128 passes (the level file value is
+  WaterBase, eased towards WaterTarget by 2 per pass); and because this runs after the pass is drawn, the physics of a
+  pass sees the value of the previous one. Other themes keep the file value (9999 = no water is stored as $8A6). }
 procedure UpdateWaterLine;
 var
   Delta: Integer;
@@ -1752,7 +1759,8 @@ end;
   or its event's IntelType is
     itTubeOpen    like $7D          itTubeClosed  like $7C
     itXray        FillTileXray, detail >= 1                itMergeTile  BlitTileTinted, detail >= 1.
-  Nothing else redraws foreground: sprites are otherwise drawn over everything. }
+  Nothing else redraws foreground: sprites are otherwise drawn over everything. RenderFrame calls this for every sprite
+  except those with Attr bit 7, and not at all on a 386 (Test8086 = 2) at DetailLevel 0. }
 procedure DrawForegroundTiles(N: Integer);
 var
   Tile: Word;
@@ -1893,7 +1901,9 @@ end;
   counted below zero (left cut) or while it has not (right cut). The rows are cut at the top by skipping Y * Wd source bytes
   and at the bottom by Ht. Colour $35 (the hero's hurt blink and speed boost, QueueBird) selects the graphics controller
   function XOR with set/reset $3F and bit mask $0F and loads the latches from video byte $52 for the entry, and afterwards
-  restores function 0 and bit mask $FF; what this looks like is not known (HYPOTHESIS: a recolouring). Frames from
+  restores function 0 and bit mask $FF. LoadLevel stores $20 at video byte $52, so each pixel is XORed with that
+  latch in its low four bits and takes its high four bits from it: the colour becomes $20 + (pixel and $0F), a
+  recolouring into the $20 range that keeps the sprite's shading, not a flat silhouette. Frames from
   BonusFontBase up are glyphs that only DrawFontGlyph draws. }
 procedure DrawEntry(N: Integer);
 label
@@ -3316,7 +3326,8 @@ begin
       GetShield1:
         ShieldOneHit := FlagOn;
         goto Done;
-      GetBird:
+      GetBird:  { the bird's trail is laid from the pickup towards the hero; original bug: the 32 steps are divided by
+                  64, so the trail ends about half way to the hero }
         if BirdState = 0 then
         begin
           BirdState := FlagOn;
@@ -3386,12 +3397,17 @@ end;
 { Hero against every used actor, once per frame (not while dying or during the end-of-level camera). Platforms
   (Modifier 6): the first one under the feet makes OnPlatform, snaps PlayerY to its top and sets PlatformSide
   (-1/0/1 = hero overhangs its left end / neither / right end). Other actors collide when the hero's animation box
-  overlaps the actor's current frame box (AnimHitsBox) or when Hitpoints < 0 (a pickup lying in the level).
+  overlaps the actor's current frame box (AnimHitsBox) or when Hitpoints < 0 (a pickup that was shot, Hitpoints = -99:
+  it is collected at any distance).
   With a shield (and no invincibility) a touched enemy (Modifier 0, not IntelType $15) loses one hitpoint per frame;
   at 0 it dies and the shield loses one hit; the hero is not hurt. Without a shield an enemy with Hitpoints > 0
   (Modifier 0 or 8) calls HurtHero. Otherwise Modifier decides: $0D warp, $1D and $2B springs (PlayerVy := the
-  event's Facing), 7 destructible block, $1F water level trigger; any other value is a pickup (CollectPickup, then
-  the actor is removed). }
+  event's Facing), 7 no effect on touch (removed once shot), $1F water level trigger; any other value is a pickup
+  (CollectPickup, then the actor is removed). Effects other than HurtHero need Hitpoints <= 0, so a pickup with
+  Hitpoints > 0 must be shot first; a Modifier 0 actor with Hitpoints = 0 (unshootable) is taken as a pickup
+  without effect (its Score and Sample apply, the slot is freed and the tile event cleared). Original bug: with a
+  shield such an actor goes from 0 to -1; it then touches the hero at any distance and loses a hit point every frame
+  until it wraps to +127. }
 procedure HeroVsActors;
 var
   Unused1, Unused2: Integer;  { keep frame size }
@@ -3411,7 +3427,8 @@ begin
         begin
           if OnPlatform then Continue;
           PlatformActor := I;
-            with AnimDefs^[WalkL] do
+            with AnimDefs^[WalkL] do  { original bug: on the pass that starts the actor AnimFrame (0..30) is not yet
+              reduced by Count, and Frames/OffX/OffY have 19 entries: this reads past them (HH94 has no platform) }
             begin
               X := OffX[AnimFrame] + ActX;
               Y := OffY[AnimFrame] + ActY;
@@ -3556,14 +3573,21 @@ begin
         end;
 end;
 
-{ Queues the hero's sprites for this frame and runs the death / respawn bookkeeping (movement and animation choice
-  are in PlayLevel). Order: walking frame advance (every FrameDivTab[|HeroSpeedX|] ticks), airboard sprite and
-  its bobbing, trail record (8 positions, used by the speed-boost afterimages), then exactly one of: end-of-level
-  or respawn pose, dying (DeathTimer, DeathFrame animation), blinking when hurt (every 3 ticks of 6), speed-boost
-  afterimages (2 or 4 trail copies by DetailLevel), ice sliding jitter, normal. Then the HurtTimer, SpeedBoostTime
-  countdowns, energy < 0 starts the death (DeathTimer = 120 ticks), the time-up message and death on difficulty
-  Hard and Turbo, and when DeathTimer expires: Game over (LivesLeft < 0) or reload of the level state with the
-  loss of ammo, costume, bird, shield, fast fire; RespawnTimer = 31 frames. }
+{ Queues the hero's sprites for this frame and runs the death / respawn bookkeeping (movement and animation choice are in
+  PlayLevel). Order: walking frame advance (every FrameDivTab[|HeroSpeedX|] passes), airboard sprite and its bobbing,
+  trail record (8 positions, used by the speed-boost afterimages), then exactly one of: end-of-level or respawn pose,
+  dying (DeathTimer, DeathFrame animation), blinking when hurt (every 3 passes of 6), speed-boost afterimages (1 trail
+  copy at DetailLevel 2, 2 below it), ice sliding jitter, normal. Then the HurtTimer, SpeedBoostTime countdowns, energy <
+  0 starts the death (DeathTimer := $78), the time-up message and, on Hard and Turbo only, a death at TimeLeft = 0
+  (CamMode 0; it costs one life and does not end the game), and when DeathTimer expires: Game over (LivesLeft < 0) or
+  reload of the level state with the loss of ammo, costume, bird, shield, fast fire; RespawnTimer = 31 passes. Dying:
+  every pass re-arms DeathTimer to $78 until DeathFrame (one step per 8 ticks) has reached the animation's Count, then
+  sets it to 1, so the death lasts about 8 * Count passes and a knockback restarts it. Wind, movement and physics keep
+  running while dying and during the 31 respawn passes (PlayLevel forces the speeds to 0 while DeathTimer > 0).
+  HeroVsActors is not run while DeathTimer > 0, so OnPlatform and PlatformDX/DY keep their last values. Original bug: a
+  fall below the map (PlayerY > $7FF) sets DeathTimer to 0 and PlayerY to $7FF; when tile row 0 of that column is free
+  (CellFree wraps y), the falling loop in PlayLevel arms DeathTimer := $3C again, so a second life may be lost after the
+  respawn (STRONG from the code, not run). }
 procedure UpdateHero;
 var
   Unused1, Unused2: Integer;  { keep frame size }
@@ -3849,6 +3873,8 @@ begin
       until not SavedBlockUsed[I] or (I > $F);
       if I > $F then
       begin
+        { original bug: I is now the block index 16, not the new actor's slot: slot 16 is freed (possibly a live actor),
+          the new actor stays used with the template's position and EventSpawned returns to 0 (leaks again on re-entry) }
         EventSpawned^[X][Y] := 0;
         ActorUsed[I] := False;
         Exit;
@@ -3880,7 +3906,7 @@ begin
     else
     begin
       PlatformActor := I;
-      AnimFrame := Random(31);
+      AnimFrame := Random(31);  { the animation step starts anywhere in 0..30, even past the animation's Count }
       I := AnimDefs^[WalkL].Frames[AnimFrame mod AnimDefs^[WalkL].Count];
       OrgX := X shl 3;
       OrgY := Y shl 5;
@@ -4496,7 +4522,9 @@ end;
   per pixel row and by one byte per 4 pixels of horizontal scroll, and wraps by $3ABC. Every step into a new 4-pixel
   column or row calls the OnScroll* strip routine of the level theme, which draws the new edge. ScrollDX/ScrollDY
   leave the distance actually scrolled (the request is cut at the level edge); a wrap of the ring (ScrollWrap
-  1 = down/right, 2 = up/left) toggles FrameParity. }
+  1 = down/right, 2 = up/left; a horizontal wrap in a pass that already wrapped resets it to 0) toggles FrameParity once more
+  after the per-pass toggle: FrameParity is game state (speed boost, sinking, falling shots, effects, many actors),
+  so the game depends on PageBaseOfs. }
 procedure ScrollBy;
 begin
   ScrollDX := ScrollReqX;
@@ -4819,13 +4847,14 @@ begin
 end;
 
 procedure PlayLevel;
-{ The in-level main loop. Setup (theme strip routines, difficulty limits, RandSeed := 0 for reproducible demos), then one
-  pass per display frame, in this order: respawn and warp timers; water level easing; CheckPlayerTiles; input (every
-  4th frame demo macro or joystick; the keyboard every frame) and the hero's speed changes, weapon and fire logic;
-  idle timer; wind; horizontal move with slope following; vertical speed and move; UpdateActors; hero animation
-  choice (every second frame); platform carrying; camera; ScrollBy; frame counters; UpdateTileWindow, UpdateHero,
-  HeroVsActors, UpdateShots, UpdateSparks, UpdateFx, UpdateStatus; RenderFrame; the page flip at the vertical retrace;
-  palette animation and fades. Ends when LevelEndTimer passes $40, then fades the sound out. }
+{ The in-level main loop. Setup (theme strip routines, difficulty limits, RandSeed := 0; FrameParity is not reset, a level
+  inherits it), then one pass per display frame, in this order: respawn and warp timers; water level easing;
+  CheckPlayerTiles; input (every 4th frame demo macro or joystick; the keyboard every frame, but not in attract demos,
+  where INT 9 is replaced) and the hero's speed changes, weapon and fire logic; idle timer; wind; horizontal move with
+  slope following; vertical speed and move; UpdateActors; hero animation choice (every second frame); platform carrying;
+  camera; ScrollBy; frame counters; UpdateTileWindow, UpdateHero, HeroVsActors, UpdateShots, UpdateSparks, UpdateFx,
+  UpdateStatus; RenderFrame; the page flip at the vertical retrace; palette animation and fades. Ends when LevelEndTimer
+  passes $40, then fades the sound out. }
 var
   Shot, I: Integer;
   Unused: array[1..8] of Byte; { keeps frame layout: bp-5..bp-0C never referenced }
@@ -5029,7 +5058,8 @@ begin
     { 4. Input and speed changes (skipped while knocked back or dying). }
     if (not KnockedBack) and (DeathTimer <= 0) then
     begin
-      { A demo macro entry or the joystick is sampled every 4th frame; the keyboard (Keys) is read every frame.
+      { A demo macro entry or the joystick is sampled every 4th frame; the keyboard (Keys) is read every frame, except in
+        attract demos (INT 9 is replaced by MacroKeyInt).
         Macro byte: bits 0..1 = x direction + 1, bits 2..3 = y direction + 1, bit 4 fire, bit 5 next weapon,
         bit 6 jump, bit 7 end of demo. MacroNo < 0 records the joystick input in the same format. }
       if (GameTick and 3) = 1 then
@@ -5158,8 +5188,10 @@ begin
       if (Keys[KeyCfg[KeyRight]] = 0) and (Keys[KeyCfg[KeyLeft]] = 0) and (JoyDirX = 0) then WallPushTicks := 0;
       { Horizontal acceleration. From standstill the first step is +-1 at once; then +-1 every 8th frame
         (every 16th under water, every frame with speed boost on alternate frames via FrameParity); reversing brakes
-        1 every 2nd frame (4th on SlideMode 1); without input the speed decays by GravityTick (1 per 4 frames,
-        1 per 8 on SlideMode 1, 1 per 2 under water). The speed limits are applied where the hero moves, below. }
+        1 every 2nd frame (4th on SlideMode 1) and, because the other direction's no-input decay also runs, 1 more
+        per 4 frames: 3 per 4 frames (3 per 8 on SlideMode 1). Without input the speed decays by GravityTick (1 per
+        4 frames, 1 per 8 on SlideMode 1, 1 per 2 under water). The speed limits are applied where the hero moves,
+        below. }
       if ((Keys[KeyCfg[KeyRight]] = 0) and (Keys[KeyCfg[KeyLeft]] <> 0)) or (JoyDirX = -1) then
       begin
         IdleTimer := 0;
@@ -5470,6 +5502,7 @@ begin
       if ((Keys[KeyCfg[KeyFire]] <> 0) or FirePressed) and (DeathTimer = 0) then
       begin
         WallPushTicks := 0;
+        { with fast fire a new shot may come FireInterval + 1 passes after the last one }
         if FastFire then
           if (GameTick > LastShotTick + FireInterval) or (GameTick < LastShotTick - FireInterval) then FireHeld := False;
         if not FireHeld then
@@ -5540,7 +5573,11 @@ begin
     end
     else
       Inc(IdleTimer);
-    { 6. Wind and tubes set or push the speed. }
+    { 6. Wind and tubes set or push the speed. WindSnap (Par18) <> 0 sets the speed to (WindX, WindY) at once, where
+      WindX is the event's Facing, up to 127 before the speed limits of step 7. Otherwise the speed moves towards the
+      wind's by 1 per pass up to it; a key held against the wind does not brake: it adds 1 per 8 passes in the wind's
+      direction with no WindX cap. WindY is -Par16 when Par17 = 1 (upwards), else +Par16; leaving an upward wind gives
+      HeroSpeedY := WindY * 4 (CheckPlayerTiles). }
     MoveDir := 0;
     if InWind then
       if WindSnap <> 0 then
@@ -5959,11 +5996,13 @@ begin
       ShakeX := -10 + Random($14);
       ShakeY := -10 + Random($14);
     end;
-    { Camera. The hero is kept at ScrollX + $92; the request is the distance, limited to MaxSpeedX pixels per frame,
-      and the hero's own speed when centred. Vertically a 2-pixel dead zone at ScrollY + $4E..$50 (shifted by
-      LookOffset) with MaxSpeedY; the request is then averaged with the two previous ones. LevelKind >= 3 moves the
-      zone down (rows $1E / $32 above). CamMode 1 (end of level) glides to CamTargetX/Y at up to 2 pixels per frame,
-      then CamMode 2 shows the results. }
+    { Camera. The hero is kept at ScrollX + $92; the request is the distance, limited to MaxSpeedX pixels per frame, and
+      the hero's own speed when centred. Vertically a 2-pixel dead zone at ScrollY + $4E..$50 (shifted by LookOffset) with
+      MaxSpeedY; the Y request is then smoothed as (Req div 2 + Req + previous smoothed value) div 2: the history slot of
+      this pass already holds the raw request and is overwritten by the result (a recursive filter). X is not smoothed
+      (CamStepXHist is written and never read). LevelKind >= 3 moves the zone down (rows $1E / $32 above). CamMode: 0 play
+      (camera follows the hero), 1 end of level: glides to CamTargetX/Y at up to 2 pixels per frame, 2 the tally runs
+      (results screen, frozen enemy shots, HeroVsActors off), 3 the tally is finished. }
     if CamMode = 0 then
     begin
       if PlayerX < ScrollX + $92 then
@@ -6044,7 +6083,8 @@ begin
         if (Abs(CamTargetY - ScrollY) <= 1) and (Abs(CamTargetX - ScrollX) <= 1) then CamMode := 2;
       end;
     end;
-    { Display pages alternate every frame: VisPageOfs is the page just drawn, shown after the frame. }
+    { Display pages alternate every frame: VisPageOfs is the page just drawn, shown after the frame. FrameParity
+      is not reset by PlayLevel: a level inherits it from the previous level or bonus stage. }
     FrameParity := Byte(FrameParity = 0);
     ScrollBy;
     PlayerCol := PlayerX shr 2;

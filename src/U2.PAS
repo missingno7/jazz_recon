@@ -2877,9 +2877,10 @@ begin
 end;
 
 { Difficulty screen: EASY, MEDIUM, HARD, TURBO (DifficultyLevel 0..3, initially 1), each with a portrait from segscr[9].
-  Moving the choice morphs the old portrait into the new one (TransitionEffect mode 0), Enter dissolves the screen
-  (mode 2); Esc sets DifficultyLevel to $FF and dissolves differently (mode 1). TURBO sets UseUnchain, which only SetBonusMode
-  (U3) tests. }
+  Moving the choice morphs the old portrait into the new one (TransitionEffect mode 0), Enter dissolves the screen (mode
+  2); Esc sets DifficultyLevel to $FF and dissolves differently (mode 1). TURBO sets UseUnchain, which makes
+  U7B.SetUpVideoMode choose the 70 Hz mode instead of 59.7 Hz: a pass of the level loop is one retrace, so Turbo then
+  plays 17% faster (the mode is not set again after a planet approach, which ends in SetModeX). }
 procedure SelectDifficulty;
 var
   Dir: Integer;
@@ -4376,7 +4377,7 @@ begin
       begin
         Action := ActDirect;
         Dir := $B;
-        Keys[Scan0] := 0;
+        Keys[Scan0] := 0;  { original bug: clears 0, not Z, so Z stays down until released }
       end
       else if (Keys[ScanC] <> 0) or (Keys[ScanEnd] <> 0) then
       begin

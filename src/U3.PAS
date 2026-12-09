@@ -121,7 +121,7 @@ const
   DivBase = $400;
   GroundDiv = $258;   { standing on the floor }
   LowestDiv = $190;   { clamp of a jump (never reached by the jump curve, which bottoms out at 488) }
-  NearGroundDiv = $212;  { at or above this the player counts as being on the floor (pickups, slow tiles) }
+  NearGroundDiv = $212;  { strictly above this the player counts as being on the floor (pickups, slow tiles) }
 
   { ProjectSprite: relative positions are in quarter texels, culled beyond +-CullRange. Depth Z (rotated forward
     distance, 1/64 units) maps to screen line HorizonY + ProjFocal / (Z + NearZ) and the lateral offset to column
@@ -1137,12 +1137,12 @@ begin
 end;
 
 { One frame of the bonus stage. Collects the non-empty event map cells of the 8 x 8 window starting at the camera tile
-  (from 4 tiles before to 3 tiles after the hero's cell), projects each visible one and, when
-  its projected spot lies in the touch box, applies its Kind (see BonusEvent); the cell is cleared except for bumpers.
-  Event animation advances every second frame and is shared by all cells of the same event number. Then it picks the
-  hero sprite by a priority chain (opening/finishing spin, dash, jump phases, braking, run cycle, idle animation,
-  turning, standing, then the bump sequence), queues the hero at depth 90, draws shadow and sprites, and starts the
-  white fade when the gem goal is met. }
+  (from 4 tiles before to 3 tiles after the hero's cell), projects each visible one and, when its projected spot lies in
+  the touch box, applies its Kind (see BonusEvent); the cell is cleared except for bumpers. The animation frame belongs to
+  the event number: it advances by FrameParity once for every cell of that event in the window (so faster when several are
+  in view). Then it picks the hero sprite by a priority chain (opening/finishing spin, dash, jump phases, braking, run
+  cycle, idle animation, turning, standing, then the bump sequence), queues the hero at depth 90, draws shadow and
+  sprites, and starts the white fade when the gem goal is met. }
 procedure UpdateBonus;
 var
   Unused2: array[0..4] of Integer;
@@ -5061,7 +5061,10 @@ end;
 { Keeps the 256 x 256 texel floor window at FloorTexSeg in step with the camera. The window is a torus indexed by
   absolute texel position modulo 256 (one texel = 1/2048 of a CamX unit, CamX shr 11); TexX/TexY are its origin. Each
   texel column or row that scrolled in (the player moves at most a few texels per frame) is rebuilt from the tile map
-  (MapSeg, 8 x 8 window of tiles) and the tiles (TileSeg). }
+  (MapSeg, 8 x 8 window of tiles) and the tiles (TileSeg).
+  Original bugs: when the camera crosses the seam of the 8192-texel torus the comparison picks the wrong branch and
+  rebuilds about 8191 columns (a visible freeze); the left and up loops rebuild the old origin column or row, one step
+  late, instead of the one entering. }
 procedure UpdateFloorTexture;
 var
   CX, CY: Word;
@@ -5224,7 +5227,8 @@ begin
     end;
 end;
 
-{ Sets the CRTC line compare to 399 (split screen) during vertical retrace. }
+{ Sets the CRTC line compare to 399 during vertical retrace. With SetModeX timing the display ends after 398 lines
+  (display end $18D), so the compare is never reached: the split is off and all 199 doubled rows show. }
 procedure SetSplitLine; assembler;
 asm
   mov bx, 18Fh
@@ -5266,7 +5270,8 @@ asm
   sti
 end;
 
-{ Switches to the bonus-level video mode: mode X with 84-byte (336-pixel) rows, split screen, black border. }
+{ Switches to the bonus-level video mode: mode X with 84-byte (336-pixel) rows, line compare past the
+  last displayed line (SetSplitLine), black border. }
 procedure SetBonusMode;
 var
   Unused2: Word;
@@ -5573,8 +5578,9 @@ begin
   FloorDiv := GroundDiv;
   W_289C := $2F06;
   W_289E := W_289C;
-  { map cell = file cell + 64; the hero's cell is 4 tiles beyond the camera, so it ends up at (StartTileX + 56,
-    StartTileY + 64) in map cells }
+  { map cell = file cell + 64. The camera starts 11 / 3 tiles before the start cell; ResetFloorTexture moves it on by
+    8 tiles and the hero stands 4 tiles ahead of it, so the hero starts in the map cell (StartTileX + 64, StartTileY + 64),
+    which is the file cell (StartTileX, StartTileY) itself }
   CamTileX := StartTileX + $40 - 11;
   CamTileY := StartTileY + $40 - 3;
   CamX := Longint(CamTileX) shl 16 - $8000;
@@ -5793,7 +5799,7 @@ begin
         if TapTimer > 10000 then TapTimer := 1000;
         if ((Keys[KeyCfg[0]] <> 0) or FirePressed) and (BumpAnim = 0) then
         begin
-          case Lo(TapTimer) of
+          case Lo(TapTimer) of  { original bug: only the low byte, so 258..261 etc. also count as a double tap }
             2..5:
               begin
                 DashTimer := DashFrames;

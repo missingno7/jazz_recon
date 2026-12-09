@@ -26,6 +26,19 @@ it starts. `FrameParity` (0/1, also the display page) toggles between, hence `In
 that a wrap of the scroll ring keeps the same value for two frames (exactness.md). Slots are updated 0..47; a new actor
 takes the lowest free slot and, started in `UpdateActors` at a higher slot than its maker, is updated in the same frame.
 
+Order of work inside one slot (`UpdateActors`):
+
+1. draw attribute: `InFront` plus the hit flash (`ActorHitTimer` 4..1 added to it: palette colours 1..4);
+2. a Devan boss without hit points, or any boss with Hitpoints <= 0: only its death runs (explosions, sinking,
+   `ClearActors`, `StartLevelEnd`); nothing else of the slot;
+3. `MoveTimer` + 1; the bird's `EnemyInRange` test and the platform snapshot, both on the position **before** this pass's move;
+4. firing (`FireTimer`): at `FireSpeed` the shot leaves at once or the actor stands and plays `FireL/R` (this draws it
+   and skips 5 and 6);
+5. animation timer and step (`AnimTimer` > `AnimSpeed`), `AnimFrame` reduced by `Count`;
+6. the kind's movement (jump table); it may queue its own sprites;
+7. drop test (below), then the platform's snapshot becomes `PlatformDX/DY`;
+8. the sprite is queued unless 4 or 6 did: a slot dropped in 7 is still drawn in this pass.
+
 `RandSeed` := 0 at level start: all randomness is a function of the frame history (and of the starting `FrameParity`), which the
 demo macros rely on. Wall clock enters in one place: itRoller slows down on `Ticks and $7F = 0`.
 Consumers here: `Random(31)` per started actor (animation step), itStoneRain, itDevonShip debris, boss shakes and
@@ -74,9 +87,11 @@ Cheat DOOM: every positive Hitpoints + 10, MoveDelay 0.
    (a full scan at level start, then only the new row/column), if the difficulty admits it, `EventSpawned` = 0 and a slot
    is free. Origin = tile's left edge, feet on the tile's bottom. Events $7A.. and kinds $19 $25 $26 $28 $2D never start.
 2. **Fire / animate / move** (`UpdateActors`), by kind.
-3. **Drop** (end of `UpdateActors`): outside the window below the slot is freed, `EventSpawned` := 0: coming back starts
-   a fresh one at the start tile. Window in columns left/right of `ScrollCol`, pixels above/below `ScrollY`, by the number
-   of actors in the previous frame (bosses exempt in boss levels, `LevelKind` >= 3):
+3. **Drop** (step 7 above): outside the window below the slot is freed, `EventSpawned` of its `StartX/StartY` := 0:
+   coming back starts a fresh one at the start tile. For an actor made by `SpawnActor`/`SpawnMinion` `StartX/StartY` is the
+   tile it was made on, so the drop clears the `EventSpawned` of **that** cell, possibly one of another, still living event,
+   which may then start a second time. Window in columns left/right of `ScrollCol`, pixels above/below `ScrollY`, by the number
+   of actors counted in the **previous** pass (`ActorsPrevFrame`; bosses exempt in boss levels, `LevelKind` >= 3):
 
    | | left | above | right | below |
    |---|---|---|---|---|
@@ -89,18 +104,32 @@ Cheat DOOM: every positive Hitpoints + 10, MoveDelay 0.
 
 4. **Kill** (`UpdateShots`, TNT, shield): at Hitpoints <= 0
    - Modifier 0 or 6, or kind $15: spark, score, slot freed and the **event number erased from the tile** (never again);
-   - Modifier 7: removed; any pickup modifier: Hitpoints := -99, and the next `HeroVsActors` collects it at any distance;
+   - Modifier 7 and every pickup modifier: spark, Hitpoints := -99, the tile event erased; the slot stays used, and the
+     next `HeroVsActors` frees it (7) or collects it (pickup) at any distance;
    - kind 7 with segments left: loses one segment, gets its hit points back;
    - kind $18 dormant: wakes with 1 hit point;
    - Modifier 8: see bosses.
-5. **Touch** (`HeroVsActors`): Modifier 0/8 with Hitpoints > 0 hurts (a shield hurts the enemy instead); otherwise the
-   modifier's effect, pickups being removed like kills.
+5. **Touch** (`HeroVsActors`, once per pass, not while `DeathTimer` > 0, so `OnPlatform` and `PlatformDX/DY` keep their last
+   values then, and not at `CamMode` >= 2). Contact = the hero's box overlaps the actor's frame box, or Hitpoints < 0
+   (any distance). By the actor's state:
+
+   | actor | on contact |
+   |---|---|
+   | Modifier 0, Hitpoints > 0 (not itScenery) | `HurtHero`; with a shield (`ShieldHits` or one-hit, not invincible) the hero is not hurt and the enemy loses 1 hit point per pass of contact, dying at 0 (score, kill, shield loses one) |
+   | Modifier 8, Hitpoints > 0 | `HurtHero`; a shield does not hurt it |
+   | Modifier 6 | platform: carry |
+   | Hitpoints > 0, any other Modifier (pickups, 7, 0D, 1D, 1F...) | nothing: it must be shot first (Hitpoints := -99, then it is collected at any distance) |
+   | Modifier 0, Hitpoints = 0 | taken as a pickup without effect: Score, Sample, slot freed, tile event erased. With a shield 0 becomes -1 (original bug): from then on it touches at any distance and loses 1 per pass, wrapping to +127 after 128 passes |
+   | Modifier 7 | nothing; freed if Hitpoints < 0 |
+   | Modifier 8, Hitpoints <= 0 | nothing |
+   | $0D, $1D / $2B, $1F, pickups with Hitpoints <= 0 | their effect (below); pickups are freed and their tile event erased |
 
 Destructible tiles (kind $15) borrow one of 16 saved blocks and turn the map cell into block $F0 + slot while live.
 
 **Firing.** FireTimer counts to FireSpeed. If FireL/R = WalkL/R the shot leaves at once from the animation's hot spot and
 the actor keeps moving; else the actor stops, plays FireL/R, shoots at step Count-2 and resumes. Kind 8 fires by itself;
-`EnemyInRange` (lets the bird shoot) is set by any Modifier 0/8/$15 actor beside and in front of it.
+`EnemyInRange` (lets the bird shoot) is set by any actor with Modifier 0, 8 or $15 beside and in front of it. Modifier $15 is the small-ammo pickup; the
+destructible tile (IntelType $15) was probably meant, so scenery counts only when its Modifier is 0.
 
 **Platforms** (Modifier 6): only one actor is the platform (`PlatformActor`); its movement since the frame's start goes to
 `PlatformDX/DY` in pixels and is added to the hero.
@@ -111,6 +140,14 @@ sinks to the floor; at 0 all actors are cleared, the level ends (`StartLevelEnd`
 HYPOTHESIS: an owl whose hits were all guarded (one per frame, eggs left) dies with the timer at 0 or the previous boss's
 -10 and has to count through the whole 16-bit range, some 131000 frames: the level seems to hang. TNT does not arm
 the timer either.
+
+## Water line
+
+`WaterLevel` is a moving game value, not only a drawing line: in the water themes (3..7, 11) it is `WaterBase` + 16 +
+15 sin(8 `GameTick`) (period 128 passes, world.md); elsewhere it stays the file value (9999 = none is stored as $8A6).
+`UpdateWaterLine` computes it **after** the frame is drawn, so the physics, itFloater, itBubble, itWaterWalker, itSwimmer,
+itWaterTurret and the whirl boss of a pass test the value of the previous pass. `WaterBase` itself eases by 2 px per pass to
+`WaterTarget`, which Modifier $1F (water valve) sets to the actor's Y.
 
 ## Kinds (IntelType)
 
