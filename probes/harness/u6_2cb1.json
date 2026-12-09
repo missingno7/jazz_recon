@@ -1,5 +1,5 @@
 {
- "comment": "Jazz unit U6_2CB1 (incl. the former U6A cut) placed at 6:2222. Stubs U6B, MASI, U6_3CD7 stand for unreconstructed/object-linked owners (harness only). Crt/System are stock.",
+ "comment": "Jazz unit U6_2CB1 (without the U6A routines) placed at 6:23DB. Stubs U6B, MASI, U6_3CD7 stand for unreconstructed/object-linked owners (harness only). Crt/System are stock.",
  "unit": "U6_2CB1",
  "sources": [
   "src/U6_2CB1.PAS",
@@ -7,7 +7,7 @@
  ],
  "placement": {
   "seg": 6,
-  "start": "0x2222",
+  "start": "0x23DB",
   "attributes": "discardable"
  },
  "stock": [
@@ -60,14 +60,6 @@
   "System"
  ],
  "data": [
-  {
-   "unit": "U6_2CB1",
-   "name": "RowOfs",
-   "storage": "const",
-   "type": "array[0..199] of Word",
-   "offset": "0x79c",
-   "size": 400
-  },
   {
    "unit": "U6_2CB1",
    "name": "B_427A",
@@ -246,9 +238,6 @@
   }
  ],
  "retain": [
-  "U6_2CB1.SkipRleChunk",
-  "U6_2CB1.ReadRleChunk",
-  "U6_2CB1.BlitToPlanes",
   "U6_2CB1.WaitRetrace",
   "U6_2CB1.RetraceBlip",
   "U6_2CB1.Dissolve",

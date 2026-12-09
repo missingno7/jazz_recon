@@ -4,6 +4,7 @@
  "sources": [
   "src/U6_0994.PAS",
   "src/U6_2CB1.PAS",
+  "src/U6A.PAS",
   "src/U6_3CD7.PAS",
   "src/U7B.PAS",
   "probes/lib/LIBUSE.PAS"
@@ -43,6 +44,7 @@
  ],
  "ds_order": [
   "U6_0994",
+  "U6A",
   "U6_2CB1",
   "U6B",
   "U6_3CD7",
@@ -149,7 +151,7 @@
    "size": 794
   },
   {
-   "unit": "U6_2CB1",
+   "unit": "U6A",
    "name": "RowOfs",
    "storage": "const",
    "type": "array[0..199] of Word",
@@ -720,9 +722,9 @@
   "U6_0994.P6_1E82",
   "U6_0994.P6_2184",
   "U6_0994.P6_21C9",
-  "U6_2CB1.SkipRleChunk",
-  "U6_2CB1.ReadRleChunk",
-  "U6_2CB1.BlitToPlanes",
+  "U6A.SkipRleChunk",
+  "U6A.ReadRleChunk",
+  "U6A.BlitToPlanes",
   "U6_2CB1.WaitRetrace",
   "U6_2CB1.RetraceBlip",
   "U6_2CB1.Dissolve",

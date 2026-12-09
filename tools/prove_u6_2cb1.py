@@ -1,6 +1,6 @@
-"""Proof for the Jazz unit U6_2CB1 (JAZZ.EXE 6:2222-2CDC).
+"""Proof for the Jazz unit U6_2CB1 (JAZZ.EXE 6:23DB-2CDC).
 
-Builds probes/harness/u6_2cb1.json (src/U6_2CB1.PAS at 7:38C6, typed consts at DS:161E-1625) and compares every routine
+Builds probes/harness/u6_2cb1.json (src/U6_2CB1.PAS at 6:23DB) and compares every routine
 strictly (tools/compare.py). System is bound as a whole; Crt is bound by content. The unit calls no foreign Jazz code.
 
     python tools/prove_u6_2cb1.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)
@@ -19,10 +19,6 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = "probes/harness/u6_2cb1.json"
 ROUTINES = [  # name, oracle offset in seg 6, length
-    ('SkipRleChunk', 0x2222, 57),
-    ('ReadRleChunk', 0x225B, 89),
-    ('BlitToPlanes.Step', 0x22B4, 206),
-    ('BlitToPlanes', 0x2382, 89),
     ('WaitRetrace', 0x23DB, 14),
     ('RetraceBlip', 0x23E9, 36),
     ('Dissolve', 0x240D, 78),

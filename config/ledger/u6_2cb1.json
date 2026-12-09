@@ -6,38 +6,6 @@
   ],
   "entries": [
     {
-      "name": "U6_2CB1.SkipRleChunk",
-      "oracle": "6:2222",
-      "length": 57,
-      "class": "PARTIAL",
-      "category": "application",
-      "source": "src/U6_2CB1.PAS"
-    },
-    {
-      "name": "U6_2CB1.ReadRleChunk",
-      "oracle": "6:225B",
-      "length": 89,
-      "class": "PARTIAL",
-      "category": "application",
-      "source": "src/U6_2CB1.PAS"
-    },
-    {
-      "name": "U6_2CB1.BlitToPlanes.Step",
-      "oracle": "6:22B4",
-      "length": 206,
-      "class": "STRICT EXACT",
-      "category": "application",
-      "source": "src/U6_2CB1.PAS"
-    },
-    {
-      "name": "U6_2CB1.BlitToPlanes",
-      "oracle": "6:2382",
-      "length": 89,
-      "class": "STRICT EXACT",
-      "category": "application",
-      "source": "src/U6_2CB1.PAS"
-    },
-    {
       "name": "U6_2CB1.WaitRetrace",
       "oracle": "6:23DB",
       "length": 14,
@@ -233,17 +201,19 @@
       "name": "U6_2CB1.StepFadeSync",
       "oracle": "6:2A33",
       "length": 222,
-      "class": "STRICT EXACT",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
-      "source": "src/U6_2CB1.PAS"
+      "source": "src/U6_2CB1.PAS",
+      "note": "far call into System bound as a whole; the harness segment number of System moved when U6A became its own unit (2026-12-09)"
     },
     {
       "name": "U6_2CB1.StepFade",
       "oracle": "6:2B11",
       "length": 162,
-      "class": "STRICT EXACT",
+      "class": "RELOCATION EQUIVALENT",
       "category": "application",
-      "source": "src/U6_2CB1.PAS"
+      "source": "src/U6_2CB1.PAS",
+      "note": "far call into System bound as a whole; the harness segment number of System moved when U6A became its own unit (2026-12-09)"
     },
     {
       "name": "U6_2CB1.SetPaletteBios",

@@ -103,3 +103,4 @@ loc,routine,form,label,evidence
 2:1B6C,U2.CopyPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
 2:1B8C,U2.ClearPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
 2:1870,U2.FillBar,assembler,PROVEN,hard: rep stosb
+6:225B,U6A.ReadRleChunk,asm statement,PROVEN,"hard: jcxz, movsb, rep stosb"

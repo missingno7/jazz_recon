@@ -699,14 +699,6 @@
    "size": 1
   },
   {
-   "unit": "U6_2CB1",
-   "name": "RowOfs",
-   "storage": "const",
-   "type": "array[0..199] of Word",
-   "offset": "0x79c",
-   "size": 400
-  },
-  {
    "unit": "U6B",
    "name": "B_6D94",
    "storage": "var",
@@ -742,9 +734,6 @@
   "U7B.SetModeX",
   "U7B.UnchainMode13",
   "U7B.SetUpVideoMode",
-  "U6_2CB1.SkipRleChunk",
-  "U6_2CB1.ReadRleChunk",
-  "U6_2CB1.BlitToPlanes",
   "U6_2CB1.WaitRetrace",
   "U6_2CB1.RetraceBlip",
   "U6_2CB1.Dissolve",
