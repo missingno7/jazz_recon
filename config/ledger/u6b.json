@@ -1,0 +1,169 @@
+{
+  "area": "u6b",
+  "proof": [
+    "python",
+    "tools/prove_u6b.py"
+  ],
+  "entries": [
+    {
+      "name": "U6B.UnloadDriver",
+      "oracle": "6:2CDD",
+      "length": 32,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.SetVoicesGame",
+      "oracle": "6:2CFD",
+      "length": 49,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.SetVoicesMenu",
+      "oracle": "6:2D2E",
+      "length": 49,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.LoadSfxFile.FindEntry",
+      "oracle": "6:2D5F",
+      "length": 435,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.LoadSfxFile",
+      "oracle": "6:2F12",
+      "length": 692,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.SameSample",
+      "oracle": "6:31C6",
+      "length": 209,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.SpeakerSfx",
+      "oracle": "6:3297",
+      "length": 131,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.StepSpeakerSfx",
+      "oracle": "6:331A",
+      "length": 74,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.PlaySfx",
+      "oracle": "6:3364",
+      "length": 107,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.PlaySfxPan",
+      "oracle": "6:33CF",
+      "length": 193,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.FreeSfx",
+      "oracle": "6:3490",
+      "length": 159,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.FreeSong",
+      "oracle": "6:352F",
+      "length": 39,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.LoadSong",
+      "oracle": "6:3556",
+      "length": 320,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.LoadSfx",
+      "oracle": "6:3696",
+      "length": 192,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.StartSong",
+      "oracle": "6:3756",
+      "length": 183,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.StopSound",
+      "oracle": "6:380D",
+      "length": 107,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.ShutdownSound",
+      "oracle": "6:3878",
+      "length": 37,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.LoadVoices",
+      "oracle": "6:389D",
+      "length": 106,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.FreeVoices",
+      "oracle": "6:3907",
+      "length": 106,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    },
+    {
+      "name": "U6B.PlayVoice",
+      "oracle": "6:3971",
+      "length": 127,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U6B.PAS"
+    }
+  ]
+}

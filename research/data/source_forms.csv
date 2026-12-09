@@ -63,3 +63,6 @@ loc,routine,form,label,evidence
 4:31CF,U4C.LoadPortraitRows,assembler,PROVEN,hard: movsb
 1:3BEE,U1B.GetPix,assembler,STRONG,failed Pascal trial (d_u1b trials.jsonl line 8): GetPix in Pascal: PortW[3CE] := Plane shl 8 or 4; Mem[SegA000:Ofs]
 1:3C1B,U1B.SaveScreenshot,asm statement,PROVEN,hard: int
+6:2D5F,U6B.FindEntry,asm statement,PROVEN,"hard: jcxz, loop"
+6:3297,U6B.SpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"
+6:331A,U6B.StepSpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"

@@ -373,7 +373,7 @@ TMasiSample,Instrument,52,2,Word,Instrument,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Length,54,4,Longint,Length,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,LoopStart,58,4,Longint,LoopStart,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,LoopEnd,62,4,Longint,LoopEnd,PROV,S20:tools/prove_masi.py,MASI,
-TMasiSample,Unknown42,66,2,Word,Unknown42,PROV,S20:tools/prove_masi.py,MASI,
+TMasiSample,Unknown42,66,2,Word,Unknown42,PROV,S20:tools/prove_masi.py,MASI,PROV: Unknown42 (S20:tools/prove_u6b.py)
 TMasiSample,Volume,68,1,Byte,Volume,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Unknown45,69,4,array[0..3] of Byte,Unknown45,PROV,S20:tools/prove_masi.py,MASI,
 TMasiSample,Rate,73,4,Longint,Rate,PROV,S20:tools/prove_masi.py,MASI,
@@ -402,3 +402,10 @@ DrawRec,PosY,2,2,Integer,PosY,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3
 DrawRec,SprNo,4,2,Integer,SprNo,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 DrawRec,Tag1,6,1,Byte,Tag1,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
 DrawRec,Tag2,7,1,Byte,Tag2,PROV,S20:tools/prove_u4d.py ; S20:tools/prove_u6_3cd7.py,,
+TSpkSfx,,,8,record,TSpkSfx,PROV,S20:tools/prove_u6b.py,U6B,PC speaker effect record (packed)
+TSpkSfx,Base,0,2,Word,Base,PROV,S20:tools/prove_u6b.py,U6B,
+TSpkSfx,Step,2,2,Word,Step,PROV,S20:tools/prove_u6b.py,U6B,
+TSpkSfx,Shift,4,1,Byte,Shift,PROV,S20:tools/prove_u6b.py,U6B,
+TSpkSfx,Phase,5,2,Word,Phase,PROV,S20:tools/prove_u6b.py,U6B,
+TSpkSfx,Dur,7,1,Byte,Dur,PROV,S20:tools/prove_u6b.py,U6B,
+TMasiSample,Mode,67,1,Byte,Mode,PROV,S20:tools/prove_u6b.py,MASI,written by LoadSfxFile (7 for the effects)

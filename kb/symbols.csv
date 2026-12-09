@@ -51,11 +51,11 @@ loc,kind,name,unit,signature,tier,evidence,alt,note
 9:3513,proc,DrvFn09,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,9; CALL FAR [driver entry]"
 9:352D,proc,DrvFn10,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,10; CALL FAR [driver entry]"
 9:353D,proc,DrvFn18,MASI,(var Smp; P: Pointer); far,IMPL,S20:doc 12 ; S10 ; S20:tools/prove_masi.py (callers matched),,"stub: MOV BX,18; CALL FAR [driver entry]"
-9:355C,proc,DrvFn12,MASI,(var Smp): Byte; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,12; CALL FAR [driver entry] | IMPL: DrvFn12 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:355C,proc,DrvFn12,MASI,(var Smp): Byte; far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,12; CALL FAR [driver entry] | IMPL: DrvFn12 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG)) | IMPL: DrvFn12 (S20:tools/prove_u6b.py)"
 9:357F,proc,DrvFn13,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,13; CALL FAR [driver entry]"
 9:359D,proc,DrvFn15,MASI,(A: Word); far,IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,15; CALL FAR [driver entry] | IMPL: DrvFn15 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
 9:35B7,proc,DrvFn16,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,16; CALL FAR [driver entry]"
-9:35D4,proc,DrvFn17,MASI,"(A, B: Word); far",IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,17; CALL FAR [driver entry] | IMPL: DrvFn17 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG))"
+9:35D4,proc,DrvFn17,MASI,"(A, B: Word); far",IMPL,S20:doc 12 ; S10 ; S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG),,"stub: MOV BX,17; CALL FAR [driver entry] | IMPL: DrvFn17 (S20:probes/masi_iface/cmpsite.py call-site shape match (DS/bp displacements masked - STRONG)) | IMPL: DrvFn17 (S20:tools/prove_u6b.py)"
 9:35F1,proc,DrvFn19,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,19; CALL FAR [driver entry]"
 9:360D,proc,DrvFn20,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,20; CALL FAR [driver entry]"
 9:362A,proc,DrvFn02,MASI,,IMPL,S20:doc 12 ; S10,,"stub: MOV BX,2; CALL FAR [driver entry]"
@@ -767,15 +767,15 @@ DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot in
 7:1EA5,proc,P7_1EA5,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,,"called with (FONTMN1, 1): load font"
 7:13DB,func,F7_13DB,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,,width of a text string (used to scale the banners)
 7:1893,proc,P7_1893,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,,"draw S at X,Y into ScrPtr"
-6:2CFD,proc,P6_2CFD,U6B,; far,PROV,S20:tools/prove_u4.py,,called before DrvFn27 when sound is enabled
-6:3364,proc,P6_3364,U6B,(A: Integer); far,PROV,S20:tools/prove_u4.py,,"sound effect trigger (1, 9) from the planet screen"
+6:2CFD,proc,SetVoicesGame,U6B,; far,IMPL,S20:tools/prove_u6b.py,P6_2CFD(PROV S20),"W_7794 := 8 and DrvFn05($10,$C0) when MasiMode is 2, else 4 and DrvFn05(8,$C0)"
+6:3364,proc,PlaySfx,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,P6_3364(PROV S20),play digitized effect N (1..32) on the next of 4 voices (W_7796) via DrvFn15/DrvFn12; PC speaker when B_0A52
 DS:39CC,var,ScrPtr,U7A,Pointer,PROV,S20:tools/prove_u4.py,,set to W_78D4:7D00 by the planet screen
 DS:39D0,var,W_39D0,U7A,Word,PROV,S20:tools/prove_u4.py,,= W_78D4 in the planet screen; segment of the banner buffers
 DS:39D8,var,W_39D8,U7A,Word,PROV,S20:tools/prove_u4.py,,set to 1 by the planet screen
 DS:0796,const,B_0796,U7_3530,Byte,PROV,S20:tools/prove_u4.py,,cleared with Keys
-DS:0A4E,const,B_0A4E,U6B,Byte,PROV,S20:tools/prove_u4.py,,music/driver argument
+DS:0A4E,const,B_0A4E,U6B,Byte,PROV,S20:tools/prove_u4.py,,music/driver argument | PROV: B_0A4E (S20:tools/prove_u6b.py)
 DS:6D95,var,L_6D95,U6B,Longint,PROV,S20:tools/prove_u4.py,,set to 3000 during the planet screen and restored
-DS:7796,var,W_7796,U6B,Word,PROV,S20:tools/prove_u4.py,,
+DS:7796,var,W_7796,U6B,Word,PROV,S20:tools/prove_u4.py,,PROV: W_7796 (S20:tools/prove_u6b.py)
 DS:E1FE,var,B_E1FE,U6_3CD7,Byte,PROV,S20:tools/prove_u6_2cb1.py ; S20:tools/prove_u4.py,,"flag saved/cleared by the fades, set to 1 by the planet screen"
 4:2BFF,proc,DrawGlyph,U4C,"(Dst, Digit: Word); near; assembler",PROV,S20:tools/prove_u4c.py,,copy one 2x7 byte digit glyph (video memory offset Digit*16-C1h) to Dst with write mode 1 latches; rows 54h apart
 4:2C41,proc,DrawWord,U4C,"(Pos, Width: Integer; Value: Word); far",PROV,S20:tools/prove_u4c.py,,Str(Value:Width) then one glyph per character at Pos step 2 ('1'..'9' their glyph; anything else glyph 0)
@@ -793,8 +793,8 @@ DS:0768,const,C_0768,U4C,Word,PROV,S20:tools/prove_u4c.py,,displayed lives count
 DS:3B86,var,W_3B86,U4C,Word,PROV,S20:tools/prove_u4c.py,,only cleared in InitStatus
 DS:3B88,var,W_3B88,U4C,Word,PROV,S20:tools/prove_u4c.py,,only cleared in InitStatus
 DS:3B8A,var,W_3B8A,U4C,Word,PROV,S20:tools/prove_u4c.py,,unreferenced; fills the unit-map gap 3B86-3B8B
-DS:0A52,const,B_0A52,U6B,Boolean,PROV,S20:src/U6_2CB1.PAS,,sound flag
-DS:789A,var,W_789A,U6B,Word,PROV,S20:src/U6_2CB1.PAS,,sound value tested with B_0A52 before Sound(100)
+DS:0A52,const,B_0A52,U6B,Boolean,PROV,S20:src/U6_2CB1.PAS,,sound flag | PROV: B_0A52 (S20:tools/prove_u6b.py)
+DS:789A,var,W_789A,U6B,Word,PROV,S20:src/U6_2CB1.PAS,,sound value tested with B_0A52 before Sound(100) | PROV: W_789A (S20:tools/prove_u6b.py)
 DS:8DF8,var,P_8DF8,U6_3CD7,Pointer,PROV,S20:tools/prove_u4c.py,,portrait image bank
 DS:E18A,var,W_E18A,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,low nibble sets the energy bar colour
 DS:E18C,var,L_E18C,U6_3CD7,Longint,PROV,S20:tools/prove_u4c.py,,score
@@ -817,3 +817,50 @@ DS:E460,var,W_E460,U6_3CD7,Word,PROV,S20:tools/prove_u4c.py,,last drawn value of
 DS:076E,tconst,LbmHeader,U1B,array[0..39] of Byte,PROV,S20:tools/prove_u1b.py,,IFF FORM+PBM header with BMHD 320x200
 DS:8E52,var,W_8E52,U6_3CD7,Word,PROV,S20:tools/prove_u1b.py,,start offset of the visible screen read by the screenshot
 DS:C544,var,W_C544,U6_3CD7,Word,PROV,S20:tools/prove_u1b.py,,low 2 bits = first plane of the visible screen
+6:2CDD,proc,UnloadDriver,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"if B_0A50: DrvFn28, DoneDriver, FreeSoundImages, clear B_0A50"
+6:2D2E,proc,SetVoicesMenu,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"as SetVoicesGame but DrvFn05($C,$C0) for the 4-voice case"
+6:2D5F,proc,FindEntry,U6B,"(Key: string); near, nested in LoadSfxFile",IMPL,S20:tools/prove_u6b.py,,"upper-cases Key, reads the SOUNDS.00x directory (18-byte entries: name string[11], Longint offset, Word size) to W_78D4:0 and returns the entry's offset and size into LoadSfxFile's Ofs and Size (0 = not found)"
+6:2F30,func,LoadSfxFile,U6B,"(Name: string; var Smp: TMasiSample; Flags, Mode, Volume: Byte; Rate: Word): Integer; far",IMPL,S20:tools/prove_u6b.py,,"literal pool 2F12-2F2F; names without SAMPLES\ come from the SOUNDS.00<I_E1D8> archive (trailer = directory offset, negative offset = look in SOUNDS.000), others are plain files; fills Smp and calls LoadSample; -1 on empty name or open failure"
+6:31C6,func,SameSample,U6B,(Idx: Integer; Rate: Word; Name: string): Boolean; near,IMPL,S20:tools/prove_u6b.py,,looks for an earlier Sfx entry whose name byte 0 equals Name (compares the length byte as a Char) and copies it to Sfx[Idx]; never matches in practice
+6:3297,proc,SpeakerSfx,U6B,(N: Word); near,IMPL,S20:tools/prove_u6b.py,,PC speaker effect N (1..36 from SpkSfx): loads W_789C-W_78A4 from the table and sounds SinTab[..] sar shift + base
+6:331A,proc,StepSpeakerSfx,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"one tick of the PC speaker effect: count down W_78A4, NoSound at 0 else next Sound(W_78A6)"
+6:33CF,proc,PlaySfxPan,U6B,(N: Word; Pan: Integer); far,IMPL,S20:tools/prove_u6b.py,,"PlaySfx plus DrvFn17(handle, (Pan-$29)*3 clamped to -$7F..$7F)"
+6:3490,proc,FreeSfx,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"stops the voices and frees Sfx[1..32] (entries with name byte $FF share data and are not freed), clears B_0A58"
+6:352F,proc,FreeSong,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"DrvFn08 and FreePsm(Song), clears B_0A56"
+6:3562,proc,LoadSong,U6B,(Name: string); far,IMPL,S20:tools/prove_u6b.py,,"literal pool 3556-3561; adds .PSM when no dot, LoadPsm into Song, upper-cases SongName; Fatal(11) with the result number on failure"
+6:3696,proc,LoadSfx,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"loads the 32 effects (SfxName/SfxRate tables of U6_3CD7) into Sfx via SameSample/LoadSfxFile, sets B_0A58"
+6:376B,proc,StartSong,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"literal pool 3756-376A; voices by song name (MENUSNG.PSM or other), CurSong := MAINSONG, P9_33FC(Song, CurSong[1]), DrvFn26/DrvFn27 volumes B_0A4C/B_0A4E"
+6:380D,proc,StopSound,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"NoSound with the PC speaker, else DrvFn08, stops the voices, DrvFn28"
+6:3878,proc,ShutdownSound,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"FreeVoices, FreeSong, FreeSfx, UnloadDriver, clears B_0A54"
+6:38AC,proc,LoadVoices,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"literal pool 389D-38AB; loads JUMPA11 into VoiceA and ORB10S into Sfx[0], sets B_0A5A"
+6:3907,proc,FreeVoices,U6B,; far,IMPL,S20:tools/prove_u6b.py,,"stops the voices, DrvFn28, FreeSample of Sfx[0] and VoiceA, clears B_0A5A"
+6:3971,proc,PlayVoice,U6B,(N: Word); far,IMPL,S20:tools/prove_u6b.py,,play VoiceA (N=1) or Sfx[0] (N=2) on the next voice
+DS:092C,const,SpkSfx,U6B,array[1..36] of TSpkSfx,PROV,S20:tools/prove_u6b.py,,"PC speaker effect table (Base, Step, Shift, Phase, Dur); 36 records of 8 bytes end at 0A4B"
+DS:0A4C,const,B_0A4C,U6B,Byte = $A0,PROV,S20:tools/prove_u6b.py,,argument of DrvFn26 (0 gives 1)
+DS:0A50,const,B_0A50,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,sound driver loaded (set by the sound init in seg 2)
+DS:0A54,const,B_0A54,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,sound system initialised
+DS:0A56,const,B_0A56,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,song loaded
+DS:0A58,const,B_0A58,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,digitized effects loaded
+DS:0A5A,const,B_0A5A,U6B,Boolean,PROV,S20:tools/prove_u6b.py,,voice samples loaded (JUMPA11 and ORB10S)
+DS:6912,var,Song,U6B,TMasiSong,PROV,S20:tools/prove_u6b.py,,current PSM song
+DS:693E,var,Cfg,U6B,TMasiConfig,PROV,S20:tools/prove_u6b.py,,driver configuration passed to InitDriver by the sound init (seg 2:6513)
+DS:6982,var,Info,U6B,PMasiInfo,PROV,S20:tools/prove_u6b.py,,result of P9_3393 (seg 2:653A)
+DS:6986,var,CurSong,U6B,string[8],PROV,S20:tools/prove_u6b.py,,'MAINSONG' set by StartSong
+DS:6990,var,VoiceA,U6B,TMasiSample,PROV,S20:tools/prove_u6b.py,,sample JUMPA11
+DS:69F0,var,Sfx,U6B,array[0..32] of TMasiSample,PROV,S20:tools/prove_u6b.py,,effects 1..32; Sfx[0] holds ORB10S
+DS:7650,var,Handles,U6B,array[0..32] of Word,PROV,S20:tools/prove_u6b.py,,driver voice handles (-1 = none); 4 or 8 used (W_7794)
+DS:7692,var,W_7692,U6B,Integer,PROV,S20:tools/prove_u6b.py,,last LoadPsm / LoadSfxFile result
+DS:7694,var,NameBuf,U6B,string,PROV,S20:docs/notes/unitmap.md,,string at 7694 used by seg 7 (not by U6B routines)
+DS:7794,var,W_7794,U6B,Integer,PROV,S20:tools/prove_u6b.py,,number of voices (4 or 8)
+DS:7798,var,B_7798,U6B,Boolean,PROV,S20:docs/notes/unitmap.md,,flag used by seg 2 (not by U6B routines)
+DS:779A,var,SongName,U6B,string,PROV,S20:tools/prove_u6b.py,,upper-cased name of the loaded song
+DS:789C,var,W_789C,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect base frequency
+DS:789E,var,W_789E,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect phase step
+DS:78A0,var,W_78A0,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect phase
+DS:78A2,var,W_78A2,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect shift
+DS:78A4,var,W_78A4,U6B,Integer,PROV,S20:tools/prove_u6b.py,,PC speaker effect remaining ticks
+DS:78A6,var,W_78A6,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect current frequency
+DS:DD6C,var,SfxRate,U6_3CD7,array[1..32] of Word,PROV,S20:tools/prove_u6b.py,,sample rates read by LoadSfx
+DS:E1D8,var,I_E1D8,U6_3CD7,Integer,PROV,S20:tools/prove_u6b.py,,digit of the SOUNDS.00x archive name
+DS:E47A,var,Rgb_E47A,U6_3CD7,array[0..2] of Byte,PROV,S20:tools/prove_u6b.py,,bytes 0 and 2 written by StartSong ($7D and $A0)
+DS:E4B2,var,SfxName,U6_3CD7,array[1..32] of string[8],PROV,S20:tools/prove_u6b.py,,effect file names read by LoadSfx

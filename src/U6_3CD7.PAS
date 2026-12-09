@@ -185,7 +185,9 @@ var
   B_C542: Byte;
   U_C543: Byte;
   W_C544: Word;
-  U_C546: array[$C546..$E185] of Byte;
+  U_C546: array[$C546..$DD6B] of Byte;
+  SfxRate: array[1..32] of Word;
+  U_DDAC: array[$DDAC..$E185] of Byte;
   I_E186: Integer;
   I_E188: Integer;
   W_E18A: Word;
@@ -199,7 +201,7 @@ var
   U_E1CA: array[$E1CA..$E1D3] of Byte;
   W_E1D4: Word;
   W_E1D6: Word;
-  U_E1D8: array[$E1D8..$E1D9] of Byte;
+  I_E1D8: Integer;
   W_E1DA: Word;
   W_E1DC: Word;
   U_E1DE: array[$E1DE..$E1FD] of Byte;
@@ -236,7 +238,12 @@ var
   W_E45A: Word;
   L_E45C: Longint;
   W_E460: Word;
-  U_E462: array[$E462..$E665] of Byte;
+  U_E462: array[$E462..$E479] of Byte;
+  Rgb_E47A: array[0..2] of Byte;
+  U_E47D: Byte;
+  U_E47E: array[$E47E..$E4B1] of Byte;
+  SfxName: array[1..32] of string[8];
+  U_E5D2: array[$E5D2..$E665] of Byte;
   B_E666: Byte;
   B_E667: Byte;
   U_E668: array[$E668..$E669] of Byte;
