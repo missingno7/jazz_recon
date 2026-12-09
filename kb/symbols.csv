@@ -861,6 +861,41 @@ DS:78A2,var,W_78A2,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect shift
 DS:78A4,var,W_78A4,U6B,Integer,PROV,S20:tools/prove_u6b.py,,PC speaker effect remaining ticks
 DS:78A6,var,W_78A6,U6B,Word,PROV,S20:tools/prove_u6b.py,,PC speaker effect current frequency
 DS:DD6C,var,SfxRate,U6_3CD7,array[1..32] of Word,PROV,S20:tools/prove_u6b.py,,sample rates read by LoadSfx
-DS:E1D8,var,I_E1D8,U6_3CD7,Integer,PROV,S20:tools/prove_u6b.py,,digit of the SOUNDS.00x archive name
+DS:E1D8,var,I_E1D8,U6_3CD7,Integer,PROV,S20:tools/prove_u6b.py,,digit of the SOUNDS.00x archive name | PROV: I_E1D8 (S20:tools/prove_u4b.py)
 DS:E47A,var,Rgb_E47A,U6_3CD7,array[0..2] of Byte,PROV,S20:tools/prove_u6b.py,,bytes 0 and 2 written by StartSong ($7D and $A0)
 DS:E4B2,var,SfxName,U6_3CD7,array[1..32] of string[8],PROV,S20:tools/prove_u6b.py,,effect file names read by LoadSfx
+4:12D6,func,WriteSaveFile,U4B,(Slot: Byte; Title: string): Integer; far,IMPL,S20:tools/prove_u4b.py,,"writes SAVE.n: 16-char padded title, $1A, RandSeed, random filler, 9 header words XORed with Random(256) (world, level, difficulty, E22A, E22C, E1D8, E1DA, game mode, E216), filler, 34-byte greeting; -1 on I/O error; far caller 4:2769"
+4:1663,func,ReadSaveFile,U4B,(Slot: Byte): Integer; far,IMPL,S20:tools/prove_u4b.py,,"reads SAVE.n written by WriteSaveFile (seeks over the random filler by replaying Random(2000)), checks LEVEL0.nnn and SPRITES.nnn exist, restores the game state variables; 0 ok, -1 failure; far callers 2:79CE, 5:7407"
+4:1A1D,proc,RestoreStrip,U4B,; near,IMPL,S20:tools/prove_u4b.py,,copies the strip of the off-screen video planes back (two Move calls around DS:8E50/8E52) with write mode 0
+4:1AA8,proc,DrawText,U4B,"(X, Y, Style: Integer; const S: string); near",IMPL,S20:tools/prove_u4b.py,,"draws S with the glyph routines DS:9C10 (call per letter/digit, widths DS:9E10); Style>0 adds a latch shadow; end X to U4B.TextEnd; 32 near callers"
+4:1C0E,proc,FillRect,U4B,"(X1, Y1, X2, Y2: Word; Color: Byte); near; assembler",IMPL,S20:tools/prove_u4b.py,,"fills a rectangle (x in 4-pixel steps) in mode X with Color, all planes"
+4:1C5C,proc,Bevel,U4B,"(X1, Y1, X2, Y2: Word; Light, Dark: Byte); near; assembler",IMPL,S20:tools/prove_u4b.py,,"draws a one-pixel 3D frame: left/top Light, right/bottom Dark"
+4:1D61,proc,OpenBox,U4B,"(X1, Y1, X2, Y2: Integer); near",IMPL,S20:tools/prove_u4b.py,,"animated window: a frame grows from the centre to the rectangle (WaitRetrace every 4th step), then bevelled borders"
+4:1E58,func,MenuInput,U4B,(): Integer; near,IMPL,S20:tools/prove_u4b.py,,"waits for a menu action from joystick or keys: +-1 down/up, +-11 right/left, 1111 select, -1111 back"
+4:1F90,proc,VolumeBar,U4B,"(Ofs, Level: Word); near; assembler",IMPL,S20:tools/prove_u4b.py,,draws a 16-step level bar at video offset Ofs
+4:20A7,proc,ShowGreetings,U4B,; far,IMPL,S20:tools/prove_u4b.py,,"greetings box (""arjan greetz:""), waits for a key; 1 far caller 5:67D6"
+4:21EE,func,GameMenu,U4B,(): Integer; far,IMPL,S20:tools/prove_u4b.py,,"in-game ESC menu (continue, save, load, slow motion, detail, music, sound fx, quit); returns the selection; far caller 5:7347"
+4:2681,proc,Blink,U4B,; near; nested in SlotMenu (static link),IMPL,S20:tools/prove_u4b.py,,"blinking edit-cursor box of SlotMenu (WaitRetrace x2, Bevel 14 then 0)"
+4:2769,func,SlotMenu,U4B,(Saving: Integer): Integer; far,IMPL,S20:tools/prove_u4b.py,,"save (1) or load slot menu over SAVE.0-3 (FindFirst SAVE.?, title check), name editing, calls WriteSaveFile; returns slot or -1; far callers 5:73F5, 5:7487"
+DS:02B4,tconst,Greeting,U4B,string[33],PROV,S20:tools/prove_u4b.py,,"""try figure diz out! greetz, arjan"", appended to every save file"
+DS:3000,var,W_3000,U4B,Integer,PROV,S20:tools/prove_u4b.py,,joystick X direction last reported by MenuInput
+DS:3002,var,W_3002,U4B,Integer,PROV,S20:tools/prove_u4b.py,,joystick Y direction last reported by MenuInput
+DS:3004,var,TextEnd,U4B,Integer,PROV,S20:tools/prove_u4b.py,,X after the last DrawText (end of the text)
+DS:8E50,var,W_8E50,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,start of the strip copied by RestoreStrip
+DS:E178,var,W_E178,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E1C2,var,B_E1C2,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,copied to DS:E1C8 by ReadSaveFile
+DS:E1F1,var,B_E1F1,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,set to 1 by ReadSaveFile
+DS:E204,var,W_E204,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E208,var,W_E208,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E20A,var,W_E20A,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E20C,var,W_E20C,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E210,var,B_E210,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,slow motion on/off (GameMenu)
+DS:E216,var,B_E216,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,save file header byte (stored as word)
+DS:E22A,var,W_E22A,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,save file header word
+DS:E22C,var,W_E22C,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,save file header word
+DS:E418,var,W_E418,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E448,var,B_E448,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E454,var,B_E454,U6_3CD7,Byte,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:E456,var,W_E456,U6_3CD7,Word,PROV,S20:tools/prove_u4b.py,,cleared by ReadSaveFile
+DS:9C10,var,P_9C10,U6_3CD7,array[0..63] of Pointer,PROV,S20:tools/prove_u4b.py,,"glyph draw routine per character index (A-Z, a-z, 0-9); entry 0 = no glyph"
+DS:9E10,var,B_9E10,U6_3CD7,array[0..63] of Byte,PROV,S20:tools/prove_u4b.py,,glyph advance width per character index

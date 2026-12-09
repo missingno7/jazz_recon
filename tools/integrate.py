@@ -75,6 +75,27 @@ def record_forms(d, wd):
         w.writerows(out)
 
 
+DEBT = ROOT / 'docs/DEBT.md'
+
+
+def record_debt(d, wd):
+    """Append the delivery's "debt" rows to docs/DEBT.md (one table row each, tagged with the worker dir)."""
+    rows = d.get('debt', [])
+    if not rows:
+        return
+    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), '?')
+    cell = lambda x: str(x).replace('|', '/').replace(chr(10), ' ').strip()
+    text = DEBT.read_text(encoding='utf-8')
+    if not text.endswith(chr(10)):
+        text += chr(10)
+    for r in rows:
+        line = (f"| {unit} | {cell(r.get('what', ''))} | {cell(r.get('where', ''))} | "
+                f"{cell(r.get('evidence', ''))} ({wd.name}) | {cell(r.get('impact', ''))} |")
+        if line not in text:
+            text += line + chr(10)
+    DEBT.write_text(text, encoding='utf-8')
+
+
 def check_forms(d, plan, wd):
     """Pascal where the original was compiled: every delivered routine with an `assembler` body or an `asm`
     statement needs a deliver.json "forms" row {routine, loc, form, evidence}. Evidence is "hard" (frameless entry,
@@ -162,7 +183,7 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     bdir = ROOT / 'build' / 'landing_backup' / f'{wd.name}-{stamp}'
     bdir.mkdir(parents=True)
-    touched = list(touched) + [ROOT / 'docs' / 'STATUS.md', FORMS]   # regenerated below, restored on rollback
+    touched = list(touched) + [ROOT / 'docs' / 'STATUS.md', FORMS, DEBT]   # regenerated below, restored on rollback
     existed = {}
     for p in touched:
         existed[p] = p.exists()
@@ -190,6 +211,7 @@ def main():
             cur['entries'] = [e for e in cur['entries'] if (e['oracle'].upper(), e['length']) not in keys] + led['entries']
             ledpath.write_text(json.dumps(cur, indent=2) + '\n', encoding='utf-8')
         record_forms(d, wd)
+        record_debt(d, wd)
         for t, p in kbrows.items():
             rc, out = run([sys.executable, '-P', 'tools/kb_merge.py', t, str(p)])
             print(out.strip())

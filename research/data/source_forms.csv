@@ -66,3 +66,7 @@ loc,routine,form,label,evidence
 6:2D5F,U6B.FindEntry,asm statement,PROVEN,"hard: jcxz, loop"
 6:3297,U6B.SpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"
 6:331A,U6B.StepSpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"
+4:1AA8,U4B.DrawText,asm statement,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 20): DrawText: port setup as PortW[]/Mem[] Pascal instead of asm (expect mov ax first, dx reload per access) [1AA8]"
+4:1C0E,U4B.FillRect,assembler,PROVEN,hard: rep stosb
+4:1C5C,U4B.Bevel,assembler,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 21): Bevel: Pascal attempt with Port[]/Mem[] loops instead of assembler (expect frame locals, no hand register use) [1C5C]"
+4:1F90,U4B.VolumeBar,assembler,PROVEN,hard: rep stosw

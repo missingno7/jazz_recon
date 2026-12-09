@@ -46,7 +46,8 @@ over long reading, and never print more than you need.
   ad-hoc unit. Your `uses` clause then stays valid when the owner lands.
 - Names, types and signatures of foreign symbols come from `kb/` (`kb.py loc`). If kb/ has none, propose a PROV row
   in your kb_symbols.csv: neutral address names (`W_E44A`, `P_1234`, `Proc6_3B3B`) unless behaviour is proven;
-  your reading goes in `note`/`alt`. The first landed name wins; renames are the integrator's, done across src/
+  your reading goes in `note`/`alt`. A nested routine's kb name is its plain identifier (`Blink`, never
+  `SlotMenu.Blink`; kb.py check refuses dots); put `nested in SlotMenu (static link)` in the signature. The first landed name wins; renames are the integrator's, done across src/
   and probes/ in one change. Never invent a shared "types" unit: a type is declared by the unit that owns the first
   code/data using it (PROV until evidence), file-format records kept apart from runtime records.
 - Near/far, parameter sizes and calling form are byte evidence at every call site: record them as the signature.

@@ -1,0 +1,113 @@
+{
+  "area": "u4b",
+  "proof": [
+    "python",
+    "tools/prove_u4b.py"
+  ],
+  "entries": [
+    {
+      "name": "U4B.WriteSaveFile",
+      "oracle": "4:12CE",
+      "length": 889,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.ReadSaveFile",
+      "oracle": "4:1647",
+      "length": 982,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.RestoreStrip",
+      "oracle": "4:1A1D",
+      "length": 139,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.DrawText",
+      "oracle": "4:1AA8",
+      "length": 358,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.FillRect",
+      "oracle": "4:1C0E",
+      "length": 78,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.Bevel",
+      "oracle": "4:1C5C",
+      "length": 261,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.OpenBox",
+      "oracle": "4:1D61",
+      "length": 247,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.MenuInput",
+      "oracle": "4:1E58",
+      "length": 312,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.VolumeBar",
+      "oracle": "4:1F90",
+      "length": 145,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.ShowGreetings",
+      "oracle": "4:2021",
+      "length": 287,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.GameMenu",
+      "oracle": "4:2140",
+      "length": 1345,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.SlotMenu.Blink",
+      "oracle": "4:2681",
+      "length": 181,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    },
+    {
+      "name": "U4B.SlotMenu",
+      "oracle": "4:2736",
+      "length": 1225,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U4B.PAS"
+    }
+  ]
+}
