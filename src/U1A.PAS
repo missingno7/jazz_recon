@@ -1,6 +1,6 @@
 unit U1A;
-{ Startup and loader: banner, command line, exit and heap-error handlers, sprite/font/panel loading and the
-  mode X screen set-up (provisional name). }
+{ Startup and loader: banner, command line, exit and heap-error handlers, sprite/font/panel loading, the
+  mode X screen set-up and the level start (provisional name). }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
@@ -18,15 +18,20 @@ var
 
 procedure SetSplitScreen;
 procedure InitJazz;
-procedure P1_2ED3;
+procedure StartLevel;
 procedure ResetPlayer;
 
 implementation
 
-uses Crt, Dos, WinAPI, U6A, U6_2CB1, U6_3CD7, U4A, U4E, U7A, U6_0994, U1C, U7_3530, U7_38A2, U6B, U7B;
+uses Crt, Dos, WinAPI, U6A, U6_2CB1, U6_3CD7, U4A, U4E, U7A, U6_0994, U1C, U7_3530, U7_38A2, U6B, U7B, U4, MASI;
 
 const
   LevelCheat = False;
+
+var
+  LevelPal: PaletteType absolute Pal427C; { DS:427C-457B, split by U6_2CB1 }
+  BlockPal: array[0..2] of PaletteType absolute Pal487C;
+  FadePal: PaletteType absolute Buf6308;
 
 procedure SavePlanes;
 var
@@ -551,11 +556,11 @@ begin
   LoadFont('FONTMN2', 0);
   B_9E10[0] := 8;
   P_9C10[0] := nil;
-  W_36B2[0] := $FFFF;
+  W_36B2[0, 0] := $FFFF;
   for I := 1 to 62 do
-    if W_36B2[I] <> $FFFF then
+    if W_36B2[0, I] <> $FFFF then
     begin
-      P := Ptr(W_39C6, W_36B2[I] + 4);
+      P := Ptr(W_39C6[0], W_36B2[0, I] + 4);
       asm
         les di, P
         sub di, 4
@@ -1304,13 +1309,242 @@ begin
   StartTimer($46);
 end;
 
-procedure P1_2ED3;
-{ placeholder: the routine at 1:2ED3 is not reconstructed yet; this body only links the near loaders }
+{ Level start: loads the world, derives the theme palettes (B_E428) and the colour-cycling tables, reloads the
+  level music and sounds, clears the actor/shot/effect lists, shows the planet approach on a new episode and sets
+  up the split screen with the status panel before fading in. }
+procedure StartLevel;
+var
+  Unused2, Unused4, Unused6: Word; { keep frame size }
+  J, I: Integer;
 begin
-  LoadWorld(0, 0);
-  if IsVGA then ;
-  SavePlanes;
-  RestorePlanes;
+  LoadWorld(I_E1D4, W_E1D6);
+  if (B_427A = 0) and (B_E428 = 2) then
+    for I := 0 to 50 do
+    begin
+      LevelPal[I + $9C] := BlockPal[0][I * 2];
+      LevelPal[$FF - I] := BlockPal[0][I * 2 + 1];
+    end;
+  BlockPal[0][255] := BlockPal[1][0];
+  BlockPal[1][255] := BlockPal[0][0];
+  BlockPal[2] := BlockPal[0];
+  if W_E180 > $7FF then W_E180 := $8A6;
+  if W_E180 > $A7 then W_E17C := W_E180 - $A7 else W_E17C := 0;
+  W_E182 := W_E180;
+  I_E17E := W_E180;
+  Pal517C := LevelPal;
+  FillBytes(B_78E6, $7FF, $7F);
+  if B_E428 = 0 then
+    asm { clear bit 15 of the $4000 words at P_8DF0^ }
+      les di, P_8DF0
+      mov cx, $4000
+    @1:
+      mov ax, es:[di]
+      and ah, $7F
+      mov es:[di], ax
+      add di, 2
+      dec cx
+      jne @1
+    end
+  else if B_E428 = 2 then
+    for I := 0 to $7FF do B_78E6[I] := I shr 1 mod 100 + $9C
+  else if B_E428 in [3..7, 11] then
+  begin
+    for I := 0 to W_E17C do B_78E6[I] := I shr 1 mod 100 + $9C;
+    for I := W_E17C to $7FF do B_78E6[I] := $7F;
+    if W_E17C div 3 > $1FF then
+    begin
+      LevelPal[127] := BlockPal[2][W_E17C div 3 - $1FF];
+      for I := W_E17C div 3 - $1FF to $FF do BlockPal[2][I] := LevelPal[127];
+    end
+    else if W_E17C div 3 > $FF then
+    begin
+      LevelPal[127] := BlockPal[1][W_E17C div 3 - $FF];
+      for I := W_E17C div 3 - $FF to $FF do BlockPal[1][I] := LevelPal[127];
+      for I := 0 to $FF do BlockPal[1][I] := LevelPal[127]; { BlockPal[1] again, as in the original }
+    end
+    else
+    begin
+      LevelPal[127] := BlockPal[0][W_E17C div 3 and $FF];
+      for I := W_E17C div 3 to $FF do BlockPal[0][I] := LevelPal[127];
+      for I := 0 to $FF do BlockPal[1][I] := LevelPal[127];
+      for I := 0 to $FF do BlockPal[2][I] := LevelPal[127];
+    end;
+    if B_E428 = 3 then
+      for I := 0 to $7F do
+        with LevelPal[I + $80] do
+        begin
+          R := Pal517C[I].R shr 1;
+          G := Pal517C[I].G shr 1 + 8;
+          B := Pal517C[I].B - Pal517C[I].B shr 2;
+          if B > $3F then B := $3F;
+        end
+    else if B_E428 = 11 then
+    begin
+      for I := 0 to $7F do
+        with LevelPal[I + $80] do
+        begin
+          R := Pal517C[I].R shr 1;
+          G := Pal517C[I].G shr 1 + 8;
+          B := Pal517C[I].B - Pal517C[I].B shr 2;
+          if B > $3F then B := $3F;
+        end;
+      LevelPal[255].R := 0;
+      LevelPal[255].G := 0;
+      LevelPal[255].B := $3F;
+    end
+    else if B_E428 = 4 then
+      for I := 0 to $7F do
+      begin
+        LevelPal[I + $80].R := Pal517C[I].R shr 2 + 0;
+        LevelPal[I + $80].G := Pal517C[I].G * 2 shr 2 + 30;
+        LevelPal[I + $80].B := Pal517C[I].B * 2 shr 2 + 10;
+      end
+    else if B_E428 = 5 then
+      for I := 0 to $7F do
+      begin
+        LevelPal[I + $80].R := $17 - Pal517C[I].R shr 2;
+        LevelPal[I + $80].G := $2B - Pal517C[I].G shr 1;
+        LevelPal[I + $80].B := $21 - Pal517C[I].B shr 1;
+      end
+    else if B_E428 = 6 then
+      for I := 0 to $7F do
+      begin
+        LevelPal[I + $80].R := Pal517C[I].R * 3 shr 2 + $0F;
+        LevelPal[I + $80].G := Pal517C[I].G * 2 div 3;
+        LevelPal[I + $80].B := Pal517C[I].B * 3 shr 2 + $0F;
+      end
+    else if B_E428 = 7 then
+      for I := 0 to $7F do
+        with LevelPal[I + $80] do
+        begin
+          R := Pal517C[I].R + Pal517C[I].R shr 2;
+          if R > $3F then R := $3F;
+          G := Pal517C[I].G + Pal517C[I].G shr 2;
+          if G > $3F then G := $3F;
+          B := Pal517C[I].B shr 2;
+        end
+    else if B_E428 = 8 then
+      asm
+        les di, P_8DF0
+        mov cx, $4000
+      @1:
+        mov ax, es:[di]
+        and ah, $7F
+        mov es:[di], ax
+        add di, 2
+        dec cx
+        jne @1
+      end;
+  end;
+  for I := 0 to 7 do
+    for J := 0 to 3 do
+      Pal547C[I * 16 + J] := LevelPal[(I + 4 - J) and 3 + $70];
+  for I := 0 to 7 do
+    for J := 0 to 7 do
+      Pal547C[I * 16 + 4 + J] := LevelPal[$7B - (I + 8 - J) and 7];
+  for I := 0 to 7 do
+    for J := 0 to 2 do
+      Pal547C[I * 16 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $7C];
+  if B_E428 in [3..7, 11] then
+  begin
+    for I := 0 to 7 do
+      for J := 0 to 3 do
+        Pal547C[I * 16 + $80 + J] := LevelPal[(I + 4 - J) and 3 + $F0];
+    for I := 0 to 7 do
+      for J := 0 to 7 do
+        Pal547C[I * 16 + $80 + 4 + J] := LevelPal[$FB - (I + 8 - J) and 7];
+    for I := 0 to 7 do
+      for J := 0 to 2 do
+        Pal547C[I * 16 + $80 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $FC];
+  end;
+  if B_0A54 then
+  begin
+    if B_E1FE <> 0 then
+    begin
+      StopSound;
+      B_E1FE := 0;
+    end;
+    FreeSfx;
+    FreeSong;
+    if P9_3380 = 2 then
+    begin
+      LoadSong(S_E5D2);
+      LoadSfx;
+    end
+    else
+    begin
+      LoadSfx;
+      LoadSong(S_E5D2);
+    end;
+  end;
+  FillBytes(B_D52C, SizeOf(B_D52C), 0);
+  I_EA6A := -1;
+  I_EA6C := -1;
+  FillBytes(A_E66A, $400, 0);
+  FillBytes(P_78E0^, $4000, 0);
+  FillBytes(A_DDAC, SizeOf(A_DDAC), 0);
+  FillBytes(B_E154, SizeOf(B_E154), 0);
+  FillBytes(B_E164, SizeOf(B_E164), 0);
+  FillBytes(B_8E00, SizeOf(B_8E00), 0);
+  FillBytes(A_E0CC, SizeOf(A_E0CC), 0);
+  W_E21C := 0;
+  B_E202 := 0;
+  I_E1C8 := 32;
+  I_E1C4 := 0;
+  W_E204 := 0;
+  W_E418 := 0;
+  W_E20A := 0;
+  if (C_148E <> I_E1D4) and (B_E248 = 0) and (MacroNo = 0) then
+  begin
+    Inc(W_E1DA);
+    SavePlanes;
+    ShowApproach(I_E1D4);
+    SetModeX;
+    FillBytes(Buf6308, $300, $3F);
+    RestorePlanes;
+  end
+  else
+  begin
+    if C_148E <> I_E1D4 then Inc(W_E1DA);
+    WaitRetrace;
+    FillBytes(Buf6308, $300, 0);
+    Palette(FadePal);
+  end;
+  MoveBytes(LevelPal, PalA, $300);
+  StartFade(@PalA, @Buf6308, $3F);
+  SetSplitScreen;
+  W_8E50 := $AD4;
+  SetPage(2);
+  SelectAllPlanes;
+  I := BlitToPlanes(sseg, 0, 0, $150, $1F, 0);
+  SelectAllPlanes;
+  Mem[SegA000:$50] := 2;
+  Mem[SegA000:$51] := $1F;
+  Mem[SegA000:$52] := $20;
+  Mem[SegA000:$53] := $30;
+  Mem[SegA000:$A4] := $80;
+  FillBytes(Mem[SegA000:$A80], $54, $1F1F);
+  for J := 0 to $27 do
+    I := BlitToPlanes(sseg, J * 8, $28, J * 8 + 8, $2F, J * 16 + $FCBF);
+  for J := 0 to 11 do
+    I := BlitToPlanes(sseg, J * 8 + 8, $30, J * 8 + $10, $36, J * 16 + $FF3F);
+  C_1486 := 0;
+  W_E20C := 0;
+  W_C546 := W_E22A;
+  W_C544 := W_E22A * 4;
+  if W_E22C < $4E then I_C548 := 0 else I_C548 := W_E22C - $4E;
+  I_E186 := W_E22A;
+  I_E184 := I_E186 * 4;
+  I_E188 := W_E22C;
+  W_E226 := W_C544;
+  I_E228 := I_C548;
+  I_E222 := I_E184;
+  I_E224 := I_E188;
+  I_3E4A := W_E17A;
+  P6_0974(True);
+  B_C538 := 1;
+  P6_0002;
+  StartFade(@PalA, @Buf6308, $1F);
 end;
 
 end.

@@ -1,6 +1,6 @@
 unit U7A;
 { Text/page renderer unit (provisional name): RLE picture decoders, sprite blits, font text drawing, page/chunk
-  reader. }
+  reader, font loader and the .0SC scene player. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V-,X+}
 
@@ -16,7 +16,6 @@ type
   end;
 
 var
-  U_369C: array[$369C..$36B1] of Byte;
   W_36B2: array[0..2, 0..127] of Word;
   B_39B2: array[0..2] of Byte;
   B_39B6: array[0..2] of Byte;
@@ -38,12 +37,20 @@ var
   W_39E2: Integer;
   W_39E4: Integer;
   B_39E6: array[0..3] of Byte;
-  U_39EA: array[$39EA..$3A6D] of Byte;
+  B_39EA: Boolean;
+  U_39EB: Byte; { unreferenced DS:39EB }
+  B_39EC: Boolean;
+  U_39ED: Byte; { unreferenced DS:39ED }
+  U_39EE: array[$39EE..$3A6D] of Byte;
   F_3A6E: File;
   W_3AEE: Integer;
   W_3AF0: Integer;
   W_3AF2: Integer;
-  U_3AF4: array[$3AF4..$3AFB] of Byte;
+  W_3AF4: Word;
+  W_3AF6: Word;
+  B_3AF8: Boolean;
+  U_3AF9: Byte; { unreferenced DS:3AF9 }
+  B_3AFA: Boolean;
   W_3AFC: Integer;
   B_3AFE: Byte;
   U_3AFF: Byte;
@@ -62,10 +69,12 @@ function TextWidth(S: string): Integer;
 procedure DrawText(X, Y: Integer; S: string);
 function DrawTextKey(X, Y: Integer; S: string): Integer;
 procedure ClearFont(Idx: Integer);
+procedure LoadFont(S: string; Idx: Integer);
+procedure PlayScene(Name: string; FontSeg, BufSeg, DataSeg: Word);
 
 implementation
 
-uses MASI, U6_2CB1, U6_3CD7, U6B, U1C;
+uses Crt, MASI, U6A, U6_2CB1, U6_3CD7, U6B, U1C, U7B, U7_3530, U7_38A2;
 
 const
   Tag_11: string[2] = '11';
@@ -1192,30 +1201,663 @@ begin
   end;
 end;
 
+procedure LoadFont(S: string; Idx: Integer);
+var
+  Spare1, Spare2: Longint; { unused locals, keep frame layout }
+  P: Integer;
+  Len: Integer;
+  Spare3: Integer; { unused local, keeps frame layout }
+  I: Integer;
+  Total: Word;
+  SegV, OfsV: Word;
+  Hdr: string[19];
+  F: File;
+  Data: Pointer;
 begin
-{$IFDEF DEV}
-  if Ofs(Unpack_0002) = 0 then;
-  if Ofs(Unpack_007E) = 0 then;
-  if Ofs(Unpack_00E2) = 0 then;
-  if Ofs(Unpack_0117) = 0 then;
-  if Ofs(StartDriver) = 0 then;
-  if Ofs(StopDriver) = 0 then;
-  if Ofs(LoadPage) = 0 then;
-  if Ofs(PlaySlot) = 0 then;
-  if Ofs(ScanSlots) = 0 then;
-  if Ofs(DrawSprite_09B0) = 0 then;
-  if Ofs(DrawSpriteColor_0A5A) = 0 then;
-  if Ofs(DrawSpriteKey_0AA4) = 0 then;
-  if Ofs(DrawSpriteAdd_0AEB) = 0 then;
-  if Ofs(DecodeMacros) = 0 then;
-  if Ofs(EncodeText) = 0 then;
-  if Ofs(TextWidth) = 0 then;
-  if Ofs(ExpandText) = 0 then;
-  if Ofs(DrawText) = 0 then;
-  if Ofs(DrawTextKey) = 0 then;
-  if Ofs(DrawTextAligned) = 0 then;
-  if Ofs(NextTextLine) = 0 then;
-  if Ofs(ClearFont) = 0 then;
-  if Ofs(ShiftFont) = 0 then;
-{$ENDIF}
+  if Idx > 2 then
+    Fatal(2, S);
+  if B_39E6[Idx] = 0 then
+  begin
+    P := Pos('.', S);
+    if P > 0 then
+      Delete(S, P, Length(S) - P + 1);
+    S := S + '.0FN';
+    OpenFile(S, F);
+    ReadBlock(F, Hdr[1], 19);
+    Hdr[0] := #19;
+    if Hdr <> Company then
+      Fatal(3, S);
+    ReadBlock(F, B_39B6[Idx], 1);
+    ReadBlock(F, B_39B2[Idx], 1);
+    SegV := Seg(P_39CC^);
+    W_39C6[Idx] := SegV;
+    OfsV := Ofs(P_39CC^);
+    W_39C0[Idx] := OfsV;
+    Total := 0;
+    I := 0;
+    while not Eof(F) do
+    begin
+      ReadBlock(F, Len, 2);
+      if Len <= 0 then
+        W_36B2[Idx, I] := $FFFF
+      else
+      begin
+        W_36B2[Idx, I] := OfsV;
+        Data := Ptr(W_39C6[Idx], W_36B2[Idx, I]);
+        ReadRleChunk(F, Data^, Len);
+        Inc(OfsV, Len);
+        Inc(Total, Len);
+        if OfsV > $FA00 then
+          Fatal(3, S);
+      end;
+      Inc(I);
+    end;
+    W_39BA[Idx] := Total;
+    P_39CC := Ptr(SegV, OfsV);
+    Close(F);
+    if IOResult <> 0 then
+      Fatal(8, S);
+    B_39E6[Idx] := 1;
+  end;
+end;
+
+const
+  CmdPalette: Char = 'P';
+  CmdEnd: Char = 'E';
+  CmdSprite: Char = 'L';
+  CmdMusic: Char = '*';
+  CmdMusicName: Char = '(';
+  CmdStopMusic: Char = '-';
+  CmdTextAdd: Char = 'A';
+  CmdFont: Char = 'X';
+  CmdSelectFont: Char = 'F';
+  CmdShiftFont: Char = 'R';
+  CmdShow: Char = 'S';
+  CmdTransition: Char = '?';
+  CmdTextPos: Char = 'G';
+  CmdText: Char = '@';
+  CmdTextExpand: Char = '^';
+  CmdTile: Char = 'T';
+  CmdWindow: Char = 'W';
+  CmdAlign: Char = 'J';
+  CmdTime: Char = ']';
+  CmdShadow: Char = #$DB;
+  CmdRemap: Char = #$B1;
+  CmdAnim: Char = #$A6;
+  CmdAnimPlay: Char = #$A7;
+  CmdNext: Char = 'Q';
+  CmdHold: Char = '>';
+  CmdFill: Char = ' ';
+  CmdLineSpace: Char = '_';
+  CmdTextScreen: Char = '|';
+  CmdCursor: Char = '"';
+  CmdUpCase: Char = 'H';
+  CmdYesNo: Char = '#';
+
+var
+  ScenePal: PaletteType absolute Pal427C; { Pal427C is declared as 128 entries in U6_2CB1 }
+
+{$I+}
+procedure PlayScene(Name: string; FontSeg, BufSeg, DataSeg: Word);
+var
+  Spare1: Longint; { unused local, keeps frame layout }
+  PagePos: Longint;
+  TablePos: Longint;
+  Spare2: Longint; { unused local, keeps frame layout }
+  Count: Integer;
+  I, J: Integer;
+  Spare3: Byte; { unused local, keeps frame layout }
+  Hold: Boolean;
+  FadeNeeded: Boolean;
+  ModeNeeded: Boolean;
+  Quit: Boolean;
+  ResumeMusic: Boolean;
+  MusicName: string[13];
+  YesNo: Boolean;
+  StopMusic: Boolean;
+
+  procedure LeavePage;
+  begin
+    case W_3B00 of
+      3: ScrollClear;
+      4: ;
+    else
+      FadeOut(15);
+    end;
+    FadeNeeded := False;
+  end;
+
+  procedure RunPage(Page: Integer);
+  var
+    SavePos: Longint;
+    DataPos: Longint;
+    TX, TY: Integer;
+    I: Integer;
+    X, Y: Integer;
+    Cmd: Char;
+    Color: Byte;
+    Slot: Byte;
+    Rate: Byte;
+    Text: string;
+    Anim: Boolean;
+    Done: Boolean;
+
+    procedure RevealPage;
+    begin
+      if ModeNeeded then
+      begin
+        SetMode13;
+        ModeNeeded := False;
+      end;
+      case W_3B00 of
+        1:
+          begin
+            asm
+              mov ax, SegA000
+              mov es, ax
+              xor di, di
+              mov cx, 3E80h
+              cld
+              db 66h; xor ax, ax
+              db 66h; rep stosw
+            end;
+            Palette(ScenePal);
+            Move(ScenePal, PalA, $300);
+            Dissolve(W_39D0, 8);
+            W_39D0 := SegA000;
+          end;
+        2:
+          begin
+            asm
+              mov ax, SegA000
+              mov es, ax
+              xor di, di
+              mov cx, 3E80h
+              cld
+              db 66h; xor ax, ax
+              db 66h; rep stosw
+            end;
+            Palette(ScenePal);
+            Move(ScenePal, PalA, $300);
+            CircleWipe(W_39D0);
+            W_39D0 := SegA000;
+          end;
+        4:
+          begin
+            Palette(ScenePal);
+            Move(ScenePal, PalA, $300);
+            asm
+              mov dx, ds
+              mov es, SegA000
+              mov ds, W_39D0
+              xor di, di
+              xor si, si
+              mov cx, 3E80h
+              cld
+              db 66h; rep movsw
+              mov ds, dx
+              mov W_39D0, es
+            end;
+          end;
+      else
+        asm
+          mov dx, ds
+          mov ax, SegA000
+          mov es, ax
+          mov ax, W_39D0
+          mov ds, ax
+          xor di, di
+          xor si, si
+          mov cx, 3E80h
+          cld
+          db 66h; rep movsw
+          mov ds, dx
+        end;
+        W_39D0 := SegA000;
+        FadeIn(ScenePal, 15);
+      end;
+    end;
+
+  begin
+    if FadeNeeded then
+      LeavePage;
+    YesNo := False;
+    ResumeMusic := False;
+    StopMusic := False;
+    for I := 0 to 7 do
+      A_3B02[I].FlagC := 0;
+    Hold := False;
+    FadeNeeded := True;
+    W_3AF6 := 0;
+    Anim := False;
+    B_3AF8 := True;
+    Ticks := 0;
+    L_3B82 := 0;
+    W_39DA := 0;
+    W_39DE := 319;
+    W_39DC := 0;
+    W_39E0 := 199;
+    W_39E2 := 0;
+    W_39E4 := 0;
+    W_39D0 := BufSeg;
+    asm
+      mov ax, W_39D0
+      mov es, ax
+      db 66h; xor ax, ax
+      xor di, di
+      mov cx, 3E80h
+      db 66h; rep stosw
+    end;
+    if (Page < 1) or (Page > W_3AEE) then
+      Fatal(2, Name);
+    SeekPos(F_3A6E, Page * 4 + 25 - 4);
+    ReadBlock(F_3A6E, PagePos, 4);
+    SeekPos(F_3A6E, PagePos);
+    while True do
+    begin
+      ReadBlock(F_3A6E, Cmd, 1);
+      if Cmd = CmdPalette then
+      begin
+        ReadBlock(F_3A6E, W_3AF0, 2);
+        ReadBlock(F_3A6E, W_3AF4, 2);
+        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+          Fatal(2, Name);
+        SavePos := FilePos(F_3A6E);
+        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
+        ReadBlock(F_3A6E, DataPos, 4);
+        SeekPos(F_3A6E, DataPos);
+        ReadRleChunk(F_3A6E, ScenePal, 0);
+        SeekPos(F_3A6E, SavePos);
+      end
+      else if Cmd = CmdShow then
+        RevealPage
+      else if Cmd = CmdEnd then
+      begin
+        if W_39D0 <> SegA000 then
+          RevealPage;
+        Break;
+      end
+      else if Cmd = CmdSprite then
+      begin
+        ReadBlock(F_3A6E, X, 2);
+        ReadBlock(F_3A6E, Y, 2);
+        ReadBlock(F_3A6E, W_3AF4, 2);
+        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+          Fatal(2, Name);
+        SavePos := FilePos(F_3A6E);
+        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
+        ReadBlock(F_3A6E, DataPos, 4);
+        SeekPos(F_3A6E, DataPos);
+        ReadRleChunk(F_3A6E, Mem[DataSeg: 0], 0);
+        DrawSprite_09B0(X, Y, Mem[DataSeg: 0]);
+        SeekPos(F_3A6E, SavePos);
+      end
+      else if Cmd = CmdTile then
+      begin
+        ReadBlock(F_3A6E, W_3AF4, 2);
+        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+          Fatal(2, Name);
+        SavePos := FilePos(F_3A6E);
+        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
+        ReadBlock(F_3A6E, DataPos, 4);
+        SeekPos(F_3A6E, DataPos);
+        ReadRleChunk(F_3A6E, Mem[DataSeg: 0], 0);
+        X := MemW[DataSeg: 0];
+        Y := MemW[DataSeg: 2];
+        for TY := 200 div Y downto 0 do
+          for TX := 320 div X downto 0 do
+            DrawSprite_09B0(TX * X, TY * Y, Mem[DataSeg: 0]);
+        SeekPos(F_3A6E, SavePos);
+      end
+      else if Cmd = CmdSelectFont then
+      begin
+        ReadBlock(F_3A6E, W_39D8, 2);
+        if B_39E6[W_39D8] = 0 then
+          Fatal(2, '');
+      end
+      else if Cmd = CmdLineSpace then
+        ReadBlock(F_3A6E, W_3AFC, 2)
+      else if Cmd = CmdTextAdd then
+        ReadBlock(F_3A6E, W_39D6, 2)
+      else if Cmd = CmdShadow then
+      begin
+        ReadBlock(F_3A6E, B_39D2, 1);
+        ReadBlock(F_3A6E, B_39D4, 1);
+      end
+      else if Cmd = CmdAlign then
+        ReadBlock(F_3A6E, B_3AFE, 1)
+      else if Cmd = CmdTransition then
+        ReadBlock(F_3A6E, W_3B00, 1)
+      else if Cmd = CmdYesNo then
+        YesNo := True
+      else if Cmd = CmdWindow then
+      begin
+        ReadBlock(F_3A6E, W_39DA, 2);
+        W_39E2 := W_39DA;
+        ReadBlock(F_3A6E, W_39DC, 2);
+        W_39E4 := W_39DC;
+        ReadBlock(F_3A6E, W_39DE, 2);
+        ReadBlock(F_3A6E, W_39E0, 2);
+      end
+      else if Cmd = CmdRemap then
+      begin
+        ReadBlock(F_3A6E, I, 2);
+        MapPalette(ScenePal, XlatTab, I);
+        RemapRect(W_39D0, W_39DA, W_39DC, W_39DE, W_39E0, XlatTab);
+      end
+      else if Cmd = CmdFill then
+      begin
+        ReadBlock(F_3A6E, Color, 1);
+        asm
+          mov ax, W_39D0
+          mov es, ax
+          mov di, W_39DC
+          mov dx, di
+          shl di, 8
+          shl dx, 6
+          add di, dx
+          add di, W_39DA
+          mov bx, W_39DE
+          sub bx, W_39DA
+          mov al, Color
+          mov ah, al
+          mov dx, W_39E0
+          sub dx, W_39DC
+        @row:
+          mov cx, bx
+          shr cx, 1
+          rep stosw
+          add di, 140h
+          sub di, bx
+          dec dx
+          jne @row
+        end;
+      end
+      else if Cmd = CmdShiftFont then
+      begin
+        ReadBlock(F_3A6E, I, 2);
+        ShiftFont(I);
+      end
+      else if Cmd = CmdNext then
+        B_3AFA := True
+      else if Cmd = CmdTextPos then
+      begin
+        ReadBlock(F_3A6E, W_39E2, 2);
+        ReadBlock(F_3A6E, W_39E4, 2);
+      end
+      else if Cmd = CmdTime then
+      begin
+        ReadBlock(F_3A6E, Rate, 1);
+        ChainCount := 0;
+        W_3AF6 := Rate * 18;
+        ReadBlock(F_3A6E, B_3AF8, 1);
+      end
+      else if Cmd = CmdAnim then
+      begin
+        ReadBlock(F_3A6E, Slot, 1);
+        ReadBlock(F_3A6E, X, 2);
+        ReadBlock(F_3A6E, Y, 2);
+        ReadBlock(F_3A6E, Rate, 1);
+        ReadBlock(F_3A6E, W_3AF4, 2);
+        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+          Fatal(2, Name);
+        SavePos := FilePos(F_3A6E);
+        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
+        ReadBlock(F_3A6E, DataPos, 4);
+        SeekPos(F_3A6E, DataPos);
+        LoadPage(Slot, Rate, DataSeg, Y * 320 + X);
+        SeekPos(F_3A6E, SavePos);
+      end
+      else if Cmd = CmdUpCase then
+        ReadBlock(F_3A6E, B_0702, 1)
+      else if Cmd = CmdHold then
+        Hold := True
+      else if Cmd = CmdAnimPlay then
+      begin
+        ReadBlock(F_3A6E, Slot, 1);
+        A_3B02[Slot].FlagC := 1;
+        Anim := True;
+      end
+      else if Cmd = CmdFont then
+      begin
+        ReadBlock(F_3A6E, W_39D8, 2);
+        ReadBlock(F_3A6E, Text[0], 1);
+        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        LoadFont(Text, W_39D8);
+      end
+      else if Cmd = CmdMusic then
+      begin
+        ReadBlock(F_3A6E, Text[0], 1);
+        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        if B_0A54 then
+        begin
+          if StopMusic then
+            StopDriver;
+          StartDriver(Text);
+        end;
+      end
+      else if Cmd = CmdMusicName then
+      begin
+        ReadBlock(F_3A6E, MusicName[0], 1);
+        ReadBlock(F_3A6E, MusicName[1], Ord(MusicName[0]));
+        if B_0A54 then
+        begin
+          if StopMusic then
+            StopDriver;
+          StartDriver(Text);
+        end;
+      end
+      else if Cmd = CmdStopMusic then
+      begin
+        if B_0A54 then
+          StopMusic := True;
+      end
+      else if Cmd = CmdTextScreen then
+      begin
+        SetTextMode;
+        ReadBlock(F_3A6E, W_3AF4, 2);
+        if (W_3AF4 < 0) or (W_3AF4 > Count) then
+          Fatal(2, Name);
+        SavePos := FilePos(F_3A6E);
+        SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
+        ReadBlock(F_3A6E, DataPos, 4);
+        SeekPos(F_3A6E, DataPos);
+        ReadRleChunk(F_3A6E, Mem[SegB800: 0], 4000);
+        SeekPos(F_3A6E, SavePos);
+        B_3AFA := True;
+      end
+      else if Cmd = CmdCursor then
+      begin
+        ReadBlock(F_3A6E, X, 2);
+        ReadBlock(F_3A6E, Y, 2);
+        GotoXY(X, Y);
+      end
+      else if Cmd = CmdText then
+      begin
+        ReadBlock(F_3A6E, Text[0], 1);
+        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        NextTextLine(Text);
+      end
+      else if Cmd = CmdTextExpand then
+      begin
+        ReadBlock(F_3A6E, Text[0], 1);
+        ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
+        ExpandText(Text);
+        NextTextLine(Text);
+      end;
+    end;
+    Done := False;
+    repeat
+      Anim := ScanSlots(DataSeg);
+      if YesNo then
+      begin
+        if JoyOn = True then
+        begin
+          PollJoystick;
+          if JoyDirX = -1 then
+            Keys[$15] := 1;
+          if JoyDirX = 1 then
+            Keys[$31] := 1;
+        end;
+        if (Keys[$01] <> 0) or (Keys[$31] <> 0) then
+        begin
+          Done := True;
+          B_3AFA := True;
+          Keys[$01] := 0;
+          Keys[$31] := 0;
+          B_39EC := False;
+        end;
+        if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then
+        begin
+          Inc(W_3AF0);
+          if W_3AF0 > W_3AEE then
+          begin
+            W_3AF0 := W_3AEE;
+            Quit := True;
+          end;
+          Done := True;
+          Keys[$15] := 0;
+          Keys[$2C] := 0;
+          B_39EC := True;
+        end;
+      end
+      else
+      begin
+        if JoyOn = True then
+        begin
+          PollJoystick;
+          if (JoyDirX = -1) or (JoyDirY = -1) then
+            Keys[$48] := 1;
+          if (JoyDirX = 1) or (JoyDirY = 1) or ButtonsChanged then
+            Keys[$50] := 1;
+        end;
+        if Keys[$01] <> 0 then
+        begin
+          Quit := True;
+          Done := True;
+        end
+        else if B_3AF8 then
+        begin
+          if (Keys[$48] <> 0) or (Keys[$4B] <> 0) or (Keys[$49] <> 0) then
+          begin
+            if W_3AF0 > 1 then
+            begin
+              Dec(W_3AF0);
+              Done := True;
+              B_3AFA := False;
+            end;
+            Keys[$48] := 0;
+            Keys[$49] := 0;
+            Keys[$4B] := 0;
+            KeyPressed := False;
+            Hold := False;
+          end
+          else if (Keys[$39] <> 0) or (Keys[$50] <> 0) or (Keys[$4D] <> 0) or (Keys[$51] <> 0) or
+            (Keys[$1C] <> 0) then
+          begin
+            Inc(W_3AF0);
+            if W_3AF0 > W_3AEE then
+            begin
+              W_3AF0 := W_3AEE;
+              Quit := True;
+            end;
+            Done := True;
+            Hold := False;
+            KeyPressed := False;
+            Keys[$4D] := 0;
+            Keys[$1C] := 0;
+            Keys[$50] := 0;
+            Keys[$39] := 0;
+            Keys[$51] := 0;
+          end;
+        end;
+        if ((W_3AF6 = 0) and not Anim and not B_3AF8) or ((W_3AF6 <> 0) and (ChainCount > W_3AF6)) then
+        begin
+          Done := True;
+          Inc(W_3AF0);
+          if W_3AF0 > W_3AEE then
+          begin
+            W_3AF0 := W_3AEE;
+            Quit := True;
+          end;
+        end;
+      end;
+    until Done;
+    if B_0A58 then
+      FreeSfx;
+    LeavePage;
+    if StopMusic then
+      StopDriver;
+    if ResumeMusic then
+    begin
+      StartDriver(MusicName);
+      ResumeMusic := False;
+    end;
+  end;
+
+begin
+  if B_0A54 and not B_0A52 then
+    B_E1FE := 1;
+  KeyPressed := False;
+  B_39EC := False;
+  StopMusic := False;
+  B_0702 := False;
+  FadeNeeded := False;
+  DirectVideo := False;
+  ModeNeeded := True;
+  B_39D2 := False;
+  W_3AFC := 0;
+  B_3AFE := 0;
+  W_3B00 := 0;
+  W_39D6 := 0;
+  W_3AF0 := 1;
+  W_39D8 := $FF;
+  Quit := False;
+  for I := 0 to 2 do
+    B_39E6[I] := 0;
+  for I := 0 to 2 do
+    for J := 0 to 127 do
+      W_36B2[I, J] := $FFFF;
+  P_39CC := Ptr(FontSeg, 0);
+  if Pos('.', Name) = 0 then
+    Name := Name + '.0SC';
+  Assign(F_3A6E, Name);
+  {$I-}
+  Reset(F_3A6E, 1);
+  {$I+}
+  if IOResult <> 0 then
+    B_39EA := False
+  else
+  begin
+    SeekPos(F_3A6E, 19);
+    ReadBlock(F_3A6E, TablePos, 4);
+    ReadBlock(F_3A6E, W_3AEE, 2);
+    SeekPos(F_3A6E, TablePos);
+    ReadBlock(F_3A6E, Count, 2);
+    B_3AFA := False;
+    if B_E218 then
+    begin
+      FillChar(Keys, SizeOf(Keys), 0);
+      KeyPressed := False;
+    end;
+    repeat
+      RunPage(W_3AF0);
+    until Quit or B_3AFA;
+    if StopMusic then
+      StopDriver;
+    if ResumeMusic then
+      StartDriver(MusicName);
+    if FadeNeeded then
+      FadeOut(15);
+    Close(F_3A6E);
+    W_39DA := 0;
+    W_39DE := 319;
+    W_39DC := 0;
+    W_39E0 := 199;
+    B_39EA := True;
+    B_0702 := True;
+    NoSound;
+  end;
+end;
+
 end.

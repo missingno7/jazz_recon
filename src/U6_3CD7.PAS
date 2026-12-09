@@ -44,12 +44,12 @@ type
     B6, B7, B8: Byte;
   end;
   ActRec = record
-    U0: array[0..1] of Byte;
+    B0, B1: Byte;
     B2, B3: Byte;
     B4, B5, B6, B7: Byte;
     B8, B9: ShortInt;
     BA, BB: Byte;
-    BC, B0D, BE, BF, B10, U11: Byte;
+    BC, B0D, BE, BF, B10, B11: Byte;
     B12: Byte;
     U13: Byte;
     Idx, B15, B16, B17: Byte;
@@ -73,6 +73,7 @@ type
     B10, B11, B12, B13: Byte;
   end;
   TileMap = array[0..255] of array[0..63] of Word;
+  ByteMap = array[0..255] of array[0..63] of Byte;
 
 const
   SinTab: SinArr = (
@@ -212,7 +213,7 @@ var
   I_78D6: Integer;
   P_78D8: ^TileMap;
   P_78DC: ^AnimArr;
-  P_78E0: Pointer;
+  P_78E0: ^ByteMap;
   W_78E4: Word;
   B_78E6: array[0..2047] of Byte;
   A_80E6: array[0..255] of array[0..7] of Byte;
@@ -285,7 +286,7 @@ var
   I_E188: Integer;
   W_E18A: Word;
   L_E18C: Longint;
-  W_E190: Word;
+  I_E190: Integer;
   I_E192: Integer;
   W_E194: Word;
   B_E196: Byte;
@@ -327,7 +328,7 @@ var
   B_E1DE: Boolean;
   U_E1DF: Byte;
   I_E1E0: Integer;
-  W_E1E2: Word;
+  I_E1E2: Integer;
   I_E1E4: Integer;
   I_E1E6: Integer;
   I_E1E8: Integer;
@@ -370,10 +371,10 @@ var
   B_E21B: Byte;
   W_E21C: Word;
   L_E21E: Longint;
-  W_E222: Word;
-  W_E224: Word;
+  I_E222: Integer;
+  I_E224: Integer;
   W_E226: Word;
-  W_E228: Word;
+  I_E228: Integer;
   W_E22A: Word;
   W_E22C: Word;
   W_E22E: Word;
@@ -486,8 +487,8 @@ var
   P_E4A2: procedure;
   P_E4A6: procedure;
   P_E4AA: procedure;
-  W_E4AE: Word;
-  U_E4B0: array[$E4B0..$E4B1] of Byte;
+  I_E4AE: Integer;
+  I_E4B0: Integer;
   SfxName: array[1..32] of string[8];
   S_E5D2: string[12];
   U_E5DF: Byte;

@@ -3856,10 +3856,6 @@ var
   end;
 
   procedure GrayPalette;
-  type
-    TRgb = record
-      R, G, B: Byte;
-    end;
   var
     J: Integer;
     V: Byte;
@@ -3867,7 +3863,7 @@ var
     Move(Pal487C[512], PalA, $300);
     Move(Pal487C[512], Pal457C, $300);
     for J := $50 to $EF do
-      with TRgb(Pal457C[J]) do
+      with Pal457C[J] do
       begin
         V := (R * 30 + G * 59 + B * 11) div 100;
         R := V;
@@ -3937,14 +3933,14 @@ begin
   Close(F);
   Move(Pal457C, PalA, $300);
   FillChar(Pal457C, $30, $3F);
-  Pal457C[0][0] := 7;
-  Pal457C[0][1] := 7;
-  Pal457C[0][2] := $F;
+  Pal457C[0].R := 7;
+  Pal457C[0].G := 7;
+  Pal457C[0].B := $F;
   MapPalette(Pal457C, Table, 100);
   FillChar(Table, $12, $12);
   Move(PalA, Pal457C, $300);
   for I := 0 to 255 do
-    Gray[I] := (Pal457C[I][0] * 30 + Pal457C[I][1] * 59 + Pal457C[I][2] * 11) div 100;
+    Gray[I] := (Pal457C[I].R * 30 + Pal457C[I].G * 59 + Pal457C[I].B * 11) div 100;
   ClearPage(segscr[8]);
   ClearPage(segscr[9]);
   W_39D0 := segscr[6];

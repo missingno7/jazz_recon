@@ -30,7 +30,6 @@ var
   B_369C: Byte;
   W_369E, W_36A0, W_36A2, W_36A4, W_36A6, W_36A8, W_36AA, W_36AC, W_36AE: Word;
   B_36B0: Byte;
-  U_36B2: array[$36B2..$39CB] of Byte;
 
 implementation
 

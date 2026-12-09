@@ -1,4 +1,4 @@
-"""Proof for the Jazz unit U1A (JAZZ.EXE 1:0053-3BED: startup, loaders, exit/heap-error handlers, screen set-up).
+"""Proof for the Jazz unit U1A (JAZZ.EXE 1:0053-3BED: startup, loaders, exit/heap-error handlers, level start).
 
 Builds probes/harness/u1a.json (src/U1A.PAS at oracle 1:0053, built in segment 2 at the same offset; MASI with its
 {$L} object, the landed units it uses as real callees, harness-only stubs for unreconstructed owners) and compares
@@ -21,11 +21,13 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = 'probes/harness/u1a.json'
 ASM = 'src/MASIASM.ASM'
+ASM2 = 'src/U6_0994.ASM'
 ROUTINES = [  # name, oracle offset in seg 1 (literal pool included), length
     ('SavePlanes', 0x0053, 0x66), ('RestorePlanes', 0x00B9, 0x66), ('SetSplitScreen', 0x011F, 0x6D),
     ('LoadSprites', 0x018C, 0x11CD), ('LoadLevel', 0x1359, 0x5F2), ('LoadPanel', 0x194B, 0x65),
     ('LoadBlocks', 0x19B0, 0x278), ('IsVGA', 0x1C28, 0x3C), ('JazzExit', 0x1C64, 0xFA), ('HeapFunc', 0x1D5E, 0x1E),
     ('LoadWorld', 0x1D7C, 0x22B), ('ResetPlayer', 0x1FA7, 0x5F), ('InitJazz', 0x2006, 0xECD),
+    ('StartLevel', 0x2ED3, 0xD1B),
 ]
 FOREIGN = [  # map public, oracle range start, oracle entry, length (ranges proven by their owners' proofs)
     ('FILLBYTES', '6:269F', 0x269F, 0x1A), ('MOVEBYTES', '6:2683', 0x2683, 0x1C),
@@ -39,6 +41,12 @@ FOREIGN = [  # map public, oracle range start, oracle entry, length (ranges prov
     ('OPENFILE', '6:3C20', 0x3C20, 0x64),
     ('COMPILESPRITEA', '4:00A9', 0x00A9, 0x1DA), ('COMPILESPRITEB', '4:0283', 0x0284, 0x14D),
     ('COMPILEBITMAP', '4:03D0', 0x03D0, 0x143),
+    ('STOPSOUND', '6:380D', 0x380D, 0x6B), ('FREESFX', '6:3490', 0x3490, 0x9F), ('FREESONG', '6:352F', 0x352F, 0x27),
+    ('LOADSONG', '6:3556', 0x3562, 0x140), ('LOADSFX', '6:3696', 0x3696, 0xC0), ('P9_3380', '9:31E9', 0x3380, 0x576),
+    ('SETMODEX', '7:3978', 0x3978, 0x5F),
+    ('WAITRETRACE', '6:23DB', 0x23DB, 0xE), ('PALETTE', '6:2766', 0x2766, 0x2E), ('STARTFADE', '6:29E8', 0x29E8, 0x4B),
+    ('SETPAGE', '6:2794', 0x2794, 0x1D), ('SELECTALLPLANES', '6:266B', 0x266B, 0x8),
+    ('BLITTOPLANES', '6:2382', 0x2382, 0x59), ('P6_0974', '6:0974', 0x0974, 0x20), ('P6_0002', '6:0002', 0x0002, 0x5DB),
 ]
 
 
@@ -47,8 +55,12 @@ def build(base, work):
     a = bpc.tasm(asm, options=('/ml', '/m'), out=work / 'obj')
     if not a.ok:
         raise SystemExit('assembly failed:\n' + a.log)
+    asm2 = base / ASM2 if (base / ASM2).is_file() else ROOT / ASM2
+    a2 = bpc.tasm(asm2, options=('/ml', '/m'), out=work / 'obj2')
+    if not a2.ok:
+        raise SystemExit('assembly failed:\n' + a2.log)
     spec = json.loads((base / SPEC).read_text(encoding='utf-8'))
-    spec['sources'] = [str((base / x) if (base / x).is_file() else ROOT / x) for x in spec['sources']] + [str(a.exe)]
+    spec['sources'] = [str((base / x) if (base / x).is_file() else ROOT / x) for x in spec['sources']] + [str(a.exe), str(a2.exe)]
     return build_harness(spec, out=work / 'harness')
 
 

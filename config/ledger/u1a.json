@@ -108,6 +108,14 @@
       "class": "PARTIAL",
       "category": "application",
       "source": "src/U1A.PAS"
+    },
+    {
+      "name": "U1A.StartLevel",
+      "oracle": "1:2ED3",
+      "length": 3355,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U1A.PAS"
     }
   ]
 }

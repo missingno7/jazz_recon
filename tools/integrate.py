@@ -52,7 +52,7 @@ def record_forms(d, wd):
         return
     trials = wd / 'trials.jsonl'
     tl = trials.read_text(encoding='utf-8').splitlines() if trials.is_file() else []
-    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), '?')
+    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), None)         or next((e['name'].split('.')[0] for e in (d.get('ledger') or {}).get('entries', []) if '.' in e['name']), '?')
     old = list(csv.DictReader(open(FORMS, newline='', encoding='utf-8')))
     keep = {r['routine'].lower() for r in rows}
     out = [r for r in old if r['routine'].split('.')[-1].lower() not in keep or not r['routine'].startswith(unit + '.')]
@@ -83,7 +83,7 @@ def record_debt(d, wd):
     rows = d.get('debt', [])
     if not rows:
         return
-    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), '?')
+    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), None)         or next((e['name'].split('.')[0] for e in (d.get('ledger') or {}).get('entries', []) if '.' in e['name']), '?')
     cell = lambda x: str(x).replace('|', '/').replace(chr(10), ' ').strip()
     text = DEBT.read_text(encoding='utf-8')
     if not text.endswith(chr(10)):

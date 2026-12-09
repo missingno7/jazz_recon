@@ -21,6 +21,7 @@ type
 procedure CalcLevelStats(A, B: Integer);
 procedure StartBridge(ActorNo: Integer);
 procedure ClearActors;
+procedure UpdateActors;
 
 var
   B_3B8C, B_3B8D, B_3B8E: Byte;
@@ -628,7 +629,7 @@ begin
     end;
 end;
 
-procedure MoveStateActor(ActorNo: Integer; Tag: Byte);
+procedure MoveStateActor(ActorNo: Integer; Tag: Integer);
 var
   Anim: Integer;
 begin
@@ -1420,7 +1421,7 @@ begin
       with A_D55C[I] do
       begin
         Idx := I;
-        W_E1E2 := I;
+        I_E1E2 := I;
         B7 := 0;
         B16 := P16;
         B17 := P17;
@@ -1791,6 +1792,1224 @@ begin
           ReleaseBridge(I);
   FillBytes(P_78E0^, $4000, 0);
   FillBytes(B_D52C, $2F, 0);
+end;
+
+
+procedure UpdateActors;
+label
+  Animate, Drawn,
+  Kind00, Kind01, Kind02, Kind03, Kind04, Kind06, Kind07, Kind08, Kind0B, Kind0C,
+  Kind0D, Kind0E, Kind0F, Kind10, Kind14, Kind15, Kind16, Kind18, Kind1A, Kind1B,
+  Kind1C, Kind1D, Kind1E, Kind1F, Kind20, Kind21, Kind22, Kind23, Kind24, Kind27,
+  Kind29, Kind2A, Kind2B, Kind2C, Kind2E, Kind2F, Kind30, Kind31, Kind32, Kind33,
+  Kind34, Kind35, Kind36, Kind37, Kind38, Kind39, Kind3A, Kind3B, Kind3C, Kind3D,
+  Kind3E, Kind3F;
+var
+  I: Word;
+  FireAt, Roll: Integer;
+  Spare1: Integer;  { unreferenced; keeps the frame layout }
+  Px, Py: Integer;
+  Spare2: array[1..6] of Integer;  { unreferenced; keeps the frame layout }
+  Ammo, Hgt, Spr: Integer;
+  Kind: Word;
+begin
+  B_E198 := 0;
+  I_E192 := 0;
+  B_E422 := 0;
+  B_E430 := 0;
+  I_E4B0 := 0;
+  I_E1E6 := 0;
+  I_E1E8 := 0;
+  for I := 0 to $2F do
+    if B_D52C[I] <> 0 then
+      with A_D55C[I] do
+      begin
+        I_E1E4 := 0;
+        Inc(I_E4B0);
+        B_3B8C := 0;
+        B_3B8D := 0;
+        B_3B8E := B2;
+        if B_DD3C[I] > 0 then Inc(B_3B8E, B_DD3C[I]);
+        if B4 = $3C then
+        begin
+          if B9 > 0 then
+          begin
+            W_E194 := I;
+            I_E192 := B9;
+            goto Kind3C;
+          end;
+          if P_78D8^[19][6] = $9C then
+          begin
+            SetTile($14, 5, $6E);
+            SetTile($15, 5, $36);
+            SetTile($13, 6, $AA);
+            SetTile($14, 6, $AB);
+            SetTile($15, 6, $AC);
+            SetTile($11, 7, $A1);
+            I_E186 := $88;
+            I_E184 := I_E186 shl 2;
+            I_E188 := $100;
+          end;
+          if I_E190 > $50 then
+          begin
+            with A_E66A[W_E21C] do
+            begin
+              SprNo := $F0;
+              PosX := P_78DC^[4].OffX[0] + $98;
+              PosY := P_78DC^[4].OffY[0] + $8C;
+              Tag1 := 0;
+              Tag2 := 0;
+            end;
+            Inc(W_E21C);
+            W26 := $98;
+          end
+          else
+          begin
+            Dec(W26);
+            if W26 >= -10 then QueueAnim(6, W26, $8C, W_E18A shr 2, 0, 0);
+          end;
+          if W26 <= $7C then
+          begin
+            if W26 > -20 then QueueAnim(5, W26 + $C, $83, W_E18A shr 2, 0, 0);
+          end
+          else
+            QueueAnim(1, $88, $83, 0, 0, 0);
+          if I_E190 > $5A then
+          begin
+            SpawnSpark(Random($10) + $98, Random($20) + $C0, 8, 0);
+            SpawnSpark(Random($10) + $98, Random($20) + $C0, $79, 0);
+          end;
+          if W_E18A and 3 = 0 then
+          begin
+            Dec(I_E190);
+            if I_E190 = 0 then
+            begin
+              ClearActors;
+              I_E190 := -10;
+              Inc(W_E178);
+              Inc(L_E18C, BB);
+              PlaySfxPan(B15, W26 - W_C546);
+              CalcLevelStats(I_C548, W_C544);
+              B_D52C[I] := 0;
+              P_78E0^[B20][B21] := 2;
+            end;
+          end;
+          Break;
+        end;
+        if BA = 8 then
+        begin
+          if B9 <= 0 then
+          begin
+            if B8 < 0 then
+              with P_78DC^[B5] do
+              begin
+                B7 := B7 mod Count;
+                Spr := Frames[B7];
+                Hgt := Unk5;
+              end
+            else
+              with P_78DC^[B6] do
+              begin
+                B7 := B7 mod Count;
+                Spr := Frames[B7];
+                Hgt := Unk5;
+              end;
+            W_E1EC := 0;
+            if B_E200 <> 0 then
+            begin
+              Dec(I_E190);
+              if I_E190 = 0 then
+              begin
+                if B8 < 0 then B12 := B5 else B12 := B6;
+                A_E0CC[0].B6 := 0;
+                A_E0CC[1].B6 := 0;
+                NewFx4(W26, W28, 0, -10, B12);
+                ClearActors;
+                I_E190 := -10;
+                Inc(W_E178);
+                Inc(L_E18C, BB);
+                PlaySfxPan(B15, W26 - W_C546);
+                CalcLevelStats(W28 - $64, W26 shl 2 - $94);
+                B_D52C[I] := 0;
+                P_78E0^[B20][B21] := 2;
+              end;
+            end;
+            if CellFree(B_A09E[Spr] shr 1 + W26, W28 + Hgt) then Inc(W28, B_E200);
+            if (I_E212 = 0) and Odd(W_E18A shr 2) then
+            begin
+              if B8 < 0 then
+                QueueAnim(B5, W26, W28, B7, 0, 0)
+              else
+                QueueAnim(B6, W26, W28, B7, 0, 0);
+              if Spr <> 0 then
+              begin
+                I_E468 := Random(8) + (-4);
+                I_E46A := Random(8) + (-4);
+                Roll := Random(3);
+                case Roll of
+                  0: SpawnSpark(W26 - 3 + Random(B_A09E[Spr]), W28 - 8 + Random(B_A1C4[Spr]), C_1484, $80);
+                  1: NewFx0(W26 - 3 + Random(B_A09E[Spr]), W28 - 8 + Random(B_A1C4[Spr]), 2 - Random(5),
+                       3 - Random(10), B_E40E);
+                  2: SpawnSpark(W26 + Random(B_A09E[Spr]), W28 + Random(B_A1C4[Spr]), $7A, $80);
+                end;
+              end;
+            end;
+            Continue;
+          end;
+          W_E194 := I;
+          I_E192 := B9;
+        end;
+        Inc(B10);
+        if (I_E1FA - $10 < W28) and (I_E1FA + $20 + $10 > W28) and
+          (((B_E1F1 <> 0) and (I_E1F8 < W26)) or ((B_E1F1 = 0) and (I_E1F8 > W26))) and
+          (BA in [0, 8, $15]) then
+          B_E422 := 1;
+        if (BA = 6) and (I_E1E2 = I) then
+        begin
+          I_E1E6 := W26;
+          I_E1E8 := W28;
+        end;
+        if (B0D > 0) and (A_D55C[I].B4 <> 8) then
+        begin
+          Inc(BE);
+          Ammo := A_C54C[A_D55C[I].Idx][1];
+          if BE >= B0D then
+            if (Ammo = 0) or ((Ammo <> 0) and (A_D55C[I].B1 > 0)) then
+            begin
+              Dec(A_D55C[I].B1);
+              if BE = B0D then B7 := 0;
+              if B8 < 0 then
+              begin
+                if B5 <> B1E then
+                begin
+                  if (B4 <> $15) and (B4 <> $1C) then
+                  begin
+                    Inc(B12);
+                    if B12 > B11 then
+                    begin
+                      Inc(B7);
+                      B12 := 0;
+                    end;
+                    if P_78DC^[B1E].Count <= B7 then
+                    begin
+                      B7 := 0;
+                      BE := 0;
+                      goto Animate;
+                    end;
+                    FireAt := P_78DC^[B1E].Count - 2;
+                    if FireAt < 0 then FireAt := 0;
+                    if B7 = FireAt then
+                    begin
+                      FireShot(P_78DC^[B1E].SprX + W26, P_78DC^[B1E].SprY + W28, B8, BC, 0);
+                      Inc(B7);
+                    end;
+                    QueueAnim(B1E, W26, W28, B7, 0, B_3B8E);
+                    B_3B8C := 1;
+                    goto Drawn;
+                  end;
+                end
+                else
+                begin
+                  FireShot(P_78DC^[B5].SprX + W26, P_78DC^[B5].SprY + W28, B8, BC, 0);
+                  BE := 0;
+                end;
+              end
+              else
+              begin
+                if B6 <> B1F then
+                begin
+                  if (B4 <> $15) and (B4 <> $1C) then
+                  begin
+                    Inc(B12);
+                    if B12 > B11 then
+                    begin
+                      Inc(B7);
+                      B12 := 0;
+                    end;
+                    if P_78DC^[B1F].Count <= B7 then
+                    begin
+                      B7 := 0;
+                      BE := 0;
+                      goto Animate;
+                    end;
+                    FireAt := P_78DC^[B1F].Count - 2;
+                    if FireAt < 0 then FireAt := 0;
+                    if B7 = FireAt then
+                    begin
+                      FireShot(P_78DC^[B1F].SprX + W26, P_78DC^[B1F].SprY + W28, B8, BC, 0);
+                      Inc(B7);
+                    end;
+                    QueueAnim(B1F, W26, W28, B7, 0, B_3B8E);
+                    B_3B8C := 1;
+                    goto Drawn;
+                  end;
+                end
+                else
+                begin
+                  FireShot(P_78DC^[B6].SprX + W26, P_78DC^[B6].SprY + W28, B8, BC, 0);
+                  BE := 0;
+                end;
+              end;
+            end;
+        end;
+      Animate:
+        Inc(B12);
+        if B12 > B11 then
+        begin
+          B12 := 0;
+          Inc(B7);
+        end;
+        if (B4 = $1A) and (P_78DC^[B16].Count <= B7) then
+        begin
+          B5 := B6;
+          B7 := 1;
+          B17 := 0;
+        end;
+        if B8 < 0 then
+          with P_78DC^[B5] do
+          begin
+            B7 := B7 mod Count;
+            Spr := Frames[B7];
+            Hgt := Unk5;
+          end
+        else
+          with P_78DC^[B6] do
+          begin
+            B7 := B7 mod Count;
+            Spr := Frames[B7];
+            Hgt := Unk5;
+          end;
+        Kind := B4;
+        asm  { jump table on the actor kind; the arms below end with goto Drawn }
+          mov bx, Kind
+          cmp bx, 3Fh
+          jbe @Dispatch
+          jmp Drawn
+        @Dispatch:
+          mov bx, Kind
+          add bx, bx
+          jmp word ptr cs:@Table[bx]
+        @Table:
+          dw Kind00, Kind01, Kind02, Kind03, Kind04, Drawn, Kind06, Kind07
+          dw Kind08, Drawn, Drawn, Kind0B, Kind0C, Kind0D, Kind0E, Kind0F
+          dw Kind10, Drawn, Drawn, Drawn, Kind14, Kind15, Kind16, Drawn
+          dw Kind18, Kind15, Kind1A, Kind1B, Kind1C, Kind1D, Kind1E, Kind1F
+          dw Kind20, Kind21, Kind22, Kind23, Kind24, Drawn, Drawn, Kind27
+          dw Drawn, Kind29, Kind2A, Kind2B, Kind2C, Drawn, Kind2E, Kind2F
+          dw Kind30, Kind31, Kind32, Kind33, Kind34, Kind35, Kind36, Kind37
+          dw Kind38, Kind39, Kind3A, Kind3B, Kind3C, Kind3D, Kind3E, Kind3F
+        end;
+      Kind00:
+        if W26 < I_E186 then
+          B8 := 1
+        else if W26 > I_E186 then
+          B8 := -1
+        else
+          B8 := 0;
+        goto Drawn;
+      Kind01:
+        if B10 > BF then
+        begin
+          Inc(W28);
+          if (B16 > 0) and (I_C548 + $A7 < W28) then W28 := I_C548;
+          B10 := 0;
+        end;
+        goto Drawn;
+      Kind02:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            if CellFree(W26 - 1, W28 + 2 + Hgt shr 1) and not CellFree(W26 - 1, W28 + 2 + Hgt) and (W26 > 1) then
+              Dec(W26)
+            else
+              B8 := 1;
+          end
+          else if CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt shr 1) and not CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt) and
+            (W26 < $FA6) then
+            Inc(W26)
+          else
+            B8 := -1;
+        end;
+        goto Drawn;
+      Kind03:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if I_E186 + $A < W26 then
+          begin
+            if CellFree(W26 - 1, W28 + Hgt shr 1) and not CellFree(W26 - 1, W28 + Hgt + 2) and (W26 > 1) then
+            begin
+              Dec(W26);
+              B8 := -1;
+            end;
+          end
+          else if W26 + $A < I_E186 then
+            if CellFree(B_A09E[Spr] + W26, W28 + Hgt shr 1) and not CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt) and
+              (W26 < $FA6) then
+            begin
+              Inc(W26);
+              B8 := 1;
+            end;
+        end;
+        goto Drawn;
+      Kind04:
+        if B16 > 0 then
+        begin
+          if B16 = 1 then Inc(W26, B8);
+          Inc(B16, B_E200);
+          if B16 > 3 then B16 := 3;
+          Inc(W28, B16);
+          if not CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then B16 := 0;
+        end;
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            if CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then
+            begin
+              if B16 = 0 then B16 := 1;
+            end
+            else
+            begin
+              B16 := 0;
+              if CellFree(W26, W28 + Hgt shr 1) and (W26 > 1) then
+                Dec(W26)
+              else
+                B8 := 1;
+            end;
+          end
+          else if CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then
+          begin
+            if B16 = 0 then B16 := 1;
+          end
+          else
+          begin
+            B16 := 0;
+            if CellFree(B_A09E[Spr] + W26, W28 + Hgt shr 1) and (W26 < $FA6) then
+              Inc(W26)
+            else
+              B8 := -1;
+          end;
+        end;
+        goto Drawn;
+      Kind06:
+        if (B10 > BF) or (B1B < 2) or (B1B > Paths[B16][0]) then
+        begin
+          B10 := 0;
+          Px := W26;
+          Py := W28;
+          if B1B >= Paths[B16][0] then
+            B1B := 2
+          else if B1B < 2 then
+            B1B := 2
+          else
+            Inc(B1B);
+          W26 := A_D55C[I].W22 + ShortInt(Paths[B16][B1B] shr 8);
+          W28 := A_D55C[I].W24 + ShortInt(Paths[B16][B1B] and $FF);
+          if W26 > Px then
+            B8 := 1
+          else if W26 < Px then
+            B8 := -1;
+        end;
+        goto Drawn;
+      Kind07:
+        MovePathActor(I);
+        goto Drawn;
+      Kind08:
+        Inc(BE);
+        if BE > B0D then BE := 0;
+        if B8 < 0 then
+          B8 := ShotAim(P_78DC^[B5].SprX + W26, P_78DC^[B5].SprY + W28, B8, BC, Boolean(BE))
+        else
+          B8 := ShotAim(P_78DC^[B6].SprX + W26, P_78DC^[B6].SprY + W28, B8, BC, Boolean(BE));
+        if B10 > BF then
+        begin
+          B10 := 0;
+          W26 := W26 + B8;
+        end;
+        goto Drawn;
+      Kind0B:
+        if CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then
+          B16 := 1
+        else
+          B16 := 0;
+        if B16 > 0 then
+        begin
+          Inc(B16, B_E200);
+          if B16 > 3 then B16 := 3;
+          Inc(W28, B16);
+          if not CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then B16 := 0;
+        end
+        else if W26 < I_E186 then
+          B8 := 1
+        else if W26 > I_E186 then
+          B8 := -1
+        else
+          B8 := 0;
+        goto Drawn;
+      Kind0C:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            if CellFree(W26 - 1, W28 + Hgt shr 1) then
+            begin
+              if W26 > 1 then Dec(W26);
+            end
+            else
+              B8 := 1;
+          end
+          else if CellFree(B_A09E[Spr] + W26 + 1, W28 + Hgt shr 1) then
+          begin
+            if B_A09E[Spr] + W26 < $7AF then Inc(W26);
+          end
+          else
+            B8 := -1;
+        end;
+        goto Drawn;
+      Kind0D:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            if CellFree(W26 + 4, W28 - 1) and (W28 > 1) then
+              Dec(W28)
+            else
+              B8 := 1;
+          end
+          else if CellFree(W26 + 4, W28 + Hgt + 1) and (W28 + Hgt < $7FF) then
+            Inc(W28)
+          else
+            B8 := -1;
+        end;
+        goto Drawn;
+      Kind0E:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            Dec(W26);
+            Inc(B1B);
+            if B1B > B16 then
+            begin
+              W26 := A_D55C[I].W22 - A_C54C[A_D55C[I].Idx][$16];
+              B16 := A_C54C[A_D55C[I].Idx][$16] shl 1;
+              B1B := 0;
+              B8 := 1;
+            end;
+          end
+          else
+          begin
+            Inc(W26);
+            Inc(B1B);
+            if B1B > B16 then
+            begin
+              W26 := A_D55C[I].W22 + A_C54C[A_D55C[I].Idx][$16];
+              B16 := A_C54C[A_D55C[I].Idx][$16] shl 1;
+              B1B := 0;
+              B8 := -1;
+            end;
+          end;
+        end;
+        goto Drawn;
+      Kind0F:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if W28 > I_E188 then
+          begin
+            if CellFree(W26 + 3, W28 - 1) and (W28 > 1) then Dec(W28);
+          end
+          else if W28 < I_E188 then
+            if CellFree(W26 + 3, W28 + Hgt + 1) and (W28 + Hgt < $7FF) then Inc(W28);
+        end;
+        if W26 > I_E186 then
+          B8 := -1
+        else
+          B8 := 1;
+        goto Drawn;
+      Kind10:
+        if B10 > BF then
+        begin
+          Inc(W26, B8);
+          if (W26 > W_C546 + $9F) or (W26 + $50 < W_C546) then
+          begin
+            B_D52C[I] := 0;
+            P_78E0^[B20][B21] := 0;
+          end;
+          B10 := 0;
+        end;
+        goto Drawn;
+      Kind14:
+        if B10 > BF then B10 := 0;
+        goto Drawn;
+      Kind15:
+        B_3B8C := 1;
+        goto Drawn;
+      Kind16:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          FireShot(W26 - 8 + Random($40), I_C548 + 4, 0, BC, 0);
+        end;
+        Inc(W28, 4);
+        if I_C548 + $A7 < W28 then
+        begin
+          W26 := Random($40) + W22;
+          W28 := W24;
+        end;
+        goto Drawn;
+      Kind18:
+        if (B10 > BF) and (B1B = 0) then
+        begin
+          B10 := 0;
+          if CellFree(W26 + 1, W28 + Hgt) then Inc(W28, 2);
+          if Ticks and $7F = 0 then Inc(BF);
+          if B8 = -1 then
+          begin
+            if CellFree(W26, W28 + 6) then
+              Dec(W26)
+            else
+            begin
+              Dec(W28, 4);
+              B8 := 1;
+            end;
+          end
+          else if B8 = 1 then
+            if CellFree(W26 + 2, W28 + 6) then
+              Inc(W26)
+            else
+            begin
+              Dec(W28, 4);
+              B8 := -1;
+            end;
+        end;
+        goto Drawn;
+      Kind1A:
+        if B17 = 1 then
+          B5 := B16
+        else
+          B5 := B6;
+        goto Drawn;
+      Kind1B:
+        if W26 < I_E186 then
+          B8 := 1
+        else if W26 > I_E186 then
+          B8 := -1
+        else
+          B8 := 0;
+        Py := W28;
+        if (W_E180 > I_C548) and (I_C548 + $A7 > W_E180) then
+        begin
+          W28 := W_E180 - Hgt;
+          if W28 > Py then
+            W28 := Py + 1
+          else if W28 < Py then
+            W28 := Py - 1;
+          if not CellFree(W26, W28 + Hgt) then W28 := Py;
+        end
+        else
+          W28 := W24 + $20 - Hgt;
+        goto Drawn;
+      Kind1C:
+        UpdateBridge(I);
+        B_3B8C := 1;
+        goto Drawn;
+      Kind1D:
+        MoveSwingC(I);
+        goto Drawn;
+      Kind1E:
+        MoveSwingD(I);
+        goto Drawn;
+      Kind1F:
+        MoveSwingA(I);
+        goto Drawn;
+      Kind20:
+        MoveSwingB(I);
+        goto Drawn;
+      Kind21:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if (I_E186 - $B > W26) and (B_E1F1 <> 0) then
+          begin
+            Inc(W26);
+            B8 := 1;
+            if I_E188 - $20 > W28 then
+              Inc(W28)
+            else if I_E188 + $20 < W28 then
+              Dec(W28);
+          end
+          else if (I_E186 + $A < W26) and (B_E1F1 = 0) then
+          begin
+            Dec(W26);
+            B8 := -1;
+            if I_E188 - $20 > W28 then
+              Inc(W28)
+            else if I_E188 + $20 < W28 then
+              Dec(W28);
+          end;
+        end;
+        goto Drawn;
+      Kind22:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B1A = 1 then
+          begin
+            PlaySfxPan(B15, W26 - W_C546);
+            B1A := 0;
+            B8 := -B16;
+            B19 := 0;
+          end;
+        end;
+        Inc(B19);
+        if B19 and 3 = 0 then Inc(B8);
+        if B8 > 5 then B8 := 5;
+        Inc(W28, B8);
+        if W28 >= W24 then
+        begin
+          W28 := W24;
+          if B17 > 0 then
+            Dec(B17)
+          else
+          begin
+            B17 := A_C54C[Idx][$17];
+            B1A := 1;
+          end;
+        end;
+        goto Drawn;
+      Kind23:
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if (I_E186 + $A < W26) and (B_E1F1 = 0) then
+          begin
+            if CellFree(W26 - 1, W28 + Hgt shr 1) and not CellFree(W26 - 1, W28 + Hgt + 2) and (W26 > 1) then
+            begin
+              Dec(W26);
+              B8 := -1;
+            end;
+          end
+          else if (W26 + $A < I_E186) and (B_E1F1 <> 0) then
+            if CellFree(B_A09E[Spr] + W26, W28 + Hgt shr 1) and not CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt) and
+              (W26 < $FA6) then
+            begin
+              Inc(W26);
+              B8 := 1;
+            end;
+        end;
+        goto Drawn;
+      Kind24:
+        if B16 > 0 then
+        begin
+          if B16 = 1 then Inc(W26, B8);
+          Inc(B16, B_E200);
+          if B16 > 3 then B16 := 3;
+          Inc(W28, B16);
+          if not CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then B16 := 0;
+        end;
+        if B10 > BF then
+        begin
+          B10 := 0;
+          if B8 = -1 then
+          begin
+            if CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then
+            begin
+              if B16 = 0 then B16 := 1;
+            end
+            else
+            begin
+              if I_E186 - $1E > W26 then B8 := 1;
+              B16 := 0;
+              if CellFree(W26, W28 + Hgt shr 1) and (W26 > 1) then
+                Dec(W26)
+              else
+                B8 := 1;
+            end;
+          end
+          else if CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then
+          begin
+            if B16 = 0 then B16 := 1;
+          end
+          else
+          begin
+            if I_E186 + $1E < W26 then B8 := -1;
+            B16 := 0;
+            if CellFree(B_A09E[Spr] + W26, W28 + Hgt shr 1) and (W26 < $FA6) then
+              Inc(W26)
+            else
+              B8 := -1;
+          end;
+        end;
+        goto Drawn;
+      Kind27:
+        if ((BA = 6) and B_E1DE and (I_E1E2 = I)) or ((I_E186 - 4 < W26) and (I_E186 + 8 > W26)) then
+        begin
+          if B17 >= B16 then
+          begin
+            if B17 = B16 then PlaySfxPan(B15, W26 - W_C546);
+            if B_E200 <> 0 then
+            begin
+              Inc(B18);
+              if B18 > 6 then B18 := 6;
+            end;
+            Inc(W28, B18);
+          end
+          else
+            Inc(B17);
+        end
+        else
+          B17 := 0;
+        goto Drawn;
+      Kind29:
+        MoveDropActor(I, Spr, Hgt);
+        goto Drawn;
+      Kind2A:
+        with A_E66A[W_E21C] do
+        begin
+          SprNo := B_E42A + W_C544 and 3;
+          PosX := W26;
+          PosY := W28 - 2;
+          Tag1 := $FA;
+          Tag2 := B_3B8E;
+        end;
+        Inc(W_E21C);
+        B_3B8C := 1;
+        goto Drawn;
+      Kind2B:
+        with A_E66A[W_E21C] do
+        begin
+          SprNo := B_E42A + W_C544 and 3;
+          PosX := W26;
+          PosY := W28 - 2;
+          Tag1 := $F9;
+          Tag2 := B_3B8E;
+        end;
+        Inc(W_E21C);
+        B_3B8C := 1;
+        goto Drawn;
+      Kind2C:
+        MoveBoss(I);
+        goto Drawn;
+      Kind2E:
+        MoveStateActor(I, B_3B8E);
+        goto Drawn;
+      Kind2F:
+        if B8 < 0 then
+        begin
+          if CellFree(W26 - P_78DC^[B5].OffX[Spr] - 1, W28) then
+            Dec(W26)
+          else
+            B_D52C[I] := 0;
+        end
+        else if CellFree(B_A09E[Spr] + W26 + 1, W28) then
+          Inc(W26)
+        else
+          B_D52C[I] := 0;
+        if CellFree(W26, W28 + Hgt + 4) then
+        begin
+          Inc(W28, 4);
+          if B8 < 0 then
+            QueueAnim(B1E and $7F, W26, W28, B7, B_3B8D, B_3B8E)
+          else
+            QueueAnim(B1F and $7F, W26, W28, B7, B_3B8D, B_3B8E);
+          B_3B8C := 1;
+        end;
+        goto Drawn;
+      Kind30:
+        MoveWalkActor(I);
+        goto Drawn;
+      Kind31:
+        StepSideways(Spr, Hgt, I);
+        goto Drawn;
+      Kind32:
+        if B1B = 0 then
+        begin
+          B1B := 1;
+          B1A := $F8;
+          B16 := $F8;
+        end;
+        if (B_E200 <> 0) and (ShortInt(B16) < 8) then Inc(B16);
+        Inc(W28, ShortInt(B16));
+        if not CellFree(W26 + 4, W28) then
+        begin
+          Inc(B1A);
+          B16 := B1A;
+          B19 := 2;
+        end;
+        if B8 < 0 then
+        begin
+          Dec(W26, B_E200 + 1);
+          if not CellFree(W26, W28 - $14) then
+          begin
+            B18 := 2;
+            B_D52C[I] := 0;
+            SpawnSpark(W26, W28, B1C, 0);
+          end;
+        end
+        else
+        begin
+          Inc(W26, B_E200 + 1);
+          if not CellFree(W26 + 6, W28 - $14) then
+          begin
+            B18 := 2;
+            B_D52C[I] := 0;
+            SpawnSpark(W26, W28, B1C, 0);
+          end;
+        end;
+        if B18 > 0 then
+        begin
+          Dec(B18);
+          I_E468 := Random($11) + (-8);
+        end;
+        if B19 > 0 then
+        begin
+          Dec(B19);
+          I_E46A := Random($11) + (-8);
+        end;
+        goto Drawn;
+      Kind33:
+        MoveFlyActor(Hgt, I);
+        goto Drawn;
+      Kind34:
+        MoveShuttleActor(I, Hgt);
+        goto Drawn;
+      Kind35:
+        if W28 + Hgt - 3 > W_E180 then
+        begin
+          if B10 > BF then
+          begin
+            B10 := 0;
+            if B8 = -1 then
+            begin
+              if CellFree(W26 - 1, W28 + 2 + Hgt shr 1) and not CellFree(W26 - 1, W28 + 2 + Hgt) and (W26 > 1) then
+                Dec(W26)
+              else
+                B8 := 1;
+            end
+            else if CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt shr 1) and not CellFree(B_A09E[Spr] + W26, W28 + 2 + Hgt) and
+              (W26 < $FA6) then
+              Inc(W26)
+            else
+              B8 := -1;
+          end;
+        end
+        else
+        begin
+          if B8 < 0 then
+            QueueAnim(B16, W26, W28, B7, B_3B8D, B_3B8E)
+          else
+            QueueAnim(B17, W26, W28, B7, B_3B8D, B_3B8E);
+          B_3B8C := 1;
+        end;
+        goto Drawn;
+      Kind36:
+        if W28 + Hgt - 3 > W_E180 then
+        begin
+          if (B10 > BF) or (B1B < 2) or (B1B > Paths[B18][0]) then
+          begin
+            B10 := 0;
+            Px := W26;
+            Py := W28;
+            if B1B >= Paths[B18][0] then
+              B1B := 2
+            else if B1B < 2 then
+              B1B := 2
+            else
+              Inc(B1B);
+            W26 := A_D55C[I].W22 + ShortInt(Paths[B18][B1B] shr 8);
+            W28 := A_D55C[I].W24 + ShortInt(Paths[B18][B1B] and $FF);
+            if W28 < W_E180 then W28 := W_E180;
+            if W26 > Px then
+              B8 := 1
+            else if W26 < Px then
+              B8 := -1;
+          end;
+        end
+        else
+        begin
+          if not CellFree(B_A09E[Spr] shr 1 + W26, W28 + 2 + Hgt) then Inc(W28);
+          if B8 < 0 then
+            QueueAnim(B16, W26, W28, B7, B_3B8D, B_3B8E)
+          else
+            QueueAnim(B17, W26, W28, B7, B_3B8D, B_3B8E);
+          B_3B8C := 1;
+        end;
+        goto Drawn;
+      Kind37:
+        if B17 < B16 then
+          Inc(B17)
+        else
+        begin
+          B17 := 0;
+          if W26 < I_E186 then
+            B8 := 1
+          else if W26 > I_E186 then
+            B8 := -1
+          else
+            B8 := 0;
+        end;
+        goto Drawn;
+      Kind38:
+        if W26 < I_E186 then
+          B8 := 1
+        else if W26 > I_E186 then
+          B8 := -1
+        else
+          B8 := 0;
+        if B17 = $FF then
+        begin
+          Dec(B1B);
+          if B1B = 0 then B17 := 0;
+        end
+        else if B17 = 0 then
+        begin
+          if ((I_E186 + 3) shr 2 = (B_A09E[Spr] shr 1 + W26) shr 2) and (W28 - $40 < I_E188) and
+            (I_E188 < W28) then
+          begin
+            if I_E186 > W26 then
+              Dec(I_E186)
+            else if I_E186 < W26 then
+              Inc(I_E186);
+            I_E46C := 0;
+            if I_E188 < W28 then
+              if I_E188 + B18 > W28 then
+              begin
+                B17 := B16;
+                I_E188 := W28;
+              end
+              else
+              begin
+                Inc(I_E188, 3);
+                I_E46E := 2;
+              end;
+          end;
+        end
+        else
+        begin
+          I_E188 := W28;
+          I_E186 := W26;
+          I_E46C := 0;
+          I_E46E := 0;
+          Dec(B17);
+          if B17 = 0 then
+          begin
+            B17 := $FF;
+            B1B := $C8;
+            I_E188 := W28 - 6;
+            I_E1FC := -15;
+            B_E1F0 := 0;
+            B_E1F2 := 0;
+            W_E1EC := 0;
+            PlaySfx(B15);
+          end;
+        end;
+        goto Drawn;
+      Kind39:
+        if W28 + Hgt < W_E180 then
+        begin
+          BE := 0;
+          B_3B8C := 1;
+        end
+        else
+        begin
+          if W26 < I_E186 then
+            B8 := 1
+          else if W26 > I_E186 then
+            B8 := -1
+          else
+            B8 := 0;
+          Inc(B1B);
+          if A_C54C[Idx][$D] < B1B then
+          begin
+            if B_E200 <> 0 then
+              BE := B0D + 2
+            else
+              BE := 0;
+            if B1B > A_C54C[Idx][$D] + B16 then B1B := 0;
+          end
+          else
+            BE := 0;
+        end;
+        goto Drawn;
+      Kind3A:
+        if B16 = 0 then
+        begin
+          W22 := W26 shl 2;
+          B16 := 1;
+        end;
+        if (W28 > 0) and CellFree(W22 shr 2, W28 - 1) then
+          Dec(W28)
+        else if CellFree((W22 - 1) shr 2, W28 - 1) then
+        begin
+          B8 := -1;
+          Dec(W22);
+          Dec(W28);
+        end
+        else if CellFree((W22 + 1) shr 2, W28 - 1) then
+        begin
+          B8 := 1;
+          Inc(W22);
+          Dec(W28);
+        end
+        else
+          B_D52C[I] := 0;
+        Px := W22 + SinMul(8, W_E18A shl 4 + I shl 7 + W28);
+        W26 := Px shr 2;
+        B_3B8D := Px and 3;
+        if W28 < W_E180 then B_D52C[I] := 0;
+        goto Drawn;
+      Kind3B:
+        MoveGunner(I);
+        goto Drawn;
+      Kind3C:
+        MoveSpawner(I);
+        goto Drawn;
+      Kind3D:
+        MoveHomingActor(I);
+        goto Drawn;
+      Kind3E:
+        MoveCurtainBoss(I);
+        goto Drawn;
+      Kind3F:
+        MoveFallActor(I);
+      Drawn:
+        if (B_E429 < 3) or (BA <> 8) then
+        begin
+          if BA = 6 then
+          begin
+            if I_E1E2 = I then
+            begin
+              I_E1E6 := (W26 - I_E1E6) shl 2 + I_E1E4;
+              I_E1E8 := W28 - I_E1E8;
+            end;
+            with A_D55C[I] do
+              if (W26 + $78 < W_C546) or (W28 + $C0 < I_C548) or (W26 > W_C546 + $C8) or (I_C548 + $180 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end
+          else if I_E4AE > $1E then
+          begin
+            with A_D55C[I] do
+              if (W26 + $20 < W_C546) or (W28 + $60 < I_C548) or (W26 > W_C546 + $68) or (I_C548 + $120 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end
+          else if I_E4AE > $14 then
+          begin
+            with A_D55C[I] do
+              if (W26 + $30 < W_C546) or (W28 + $80 < I_C548) or (W26 > W_C546 + $80) or (I_C548 + $120 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end
+          else if I_E4AE > $A then
+          begin
+            with A_D55C[I] do
+              if (W26 + $50 < W_C546) or (W28 + $A0 < I_C548) or (W26 > W_C546 + $A0) or (I_C548 + $140 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end
+          else if I_E4AE > 5 then
+          begin
+            with A_D55C[I] do
+              if (W26 + $A0 < W_C546) or (W28 + $C0 < I_C548) or (W26 > W_C546 + $F0) or (I_C548 + $180 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end
+          else
+          begin
+            with A_D55C[I] do
+              if (W26 + $140 < W_C546) or (W28 + $140 < I_C548) or (W26 > W_C546 + $190) or (I_C548 + $200 < W28) or
+                (W28 > $7FF) or (W26 > $7FF) then
+                with A_D55C[I] do
+                begin
+                  B_D52C[I] := 0;
+                  P_78E0^[B20][B21] := 0;
+                  if B4 = $15 then
+                  begin
+                    B_8E00[B1B] := 0;
+                    A_89E6[B1A] := A_8E10[B1B];
+                    P_78D8^[B20][B21] := B1A + (P_78D8^[B20][B21] and $FF00);
+                  end
+                  else if B4 = $1C then
+                    ReleaseBridge(I);
+                end;
+          end;
+        end;
+        if B_3B8C = 0 then
+          if B8 < 0 then
+            QueueAnim(B5, W26, W28, B7, B_3B8D, B_3B8E)
+          else
+            QueueAnim(B6, W26, W28, B7, B_3B8D, B_3B8E);
+      end;
+  I_E4AE := I_E4B0;
 end;
 
 end.

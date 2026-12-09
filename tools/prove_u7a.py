@@ -1,6 +1,7 @@
-"""Proof for the Jazz unit U7A (JAZZ.EXE 7:0002-324F: text/page renderer, RLE picture decoders, sprite blits).
+"""Proof for the Jazz unit U7A (JAZZ.EXE 7:0002-324F: text/page renderer, RLE picture decoders, sprite blits, fonts,
+.0SC scene player).
 
-Builds probes/harness/u7a.json (src/U7A.PAS at 7:0002, typed consts at DS:0702-0767, variables at DS:39CC-3B85;
+Builds probes/harness/u7a.json (src/U7A.PAS at 7:0002, typed consts at DS:0702-0767, variables at DS:36B2-3B85;
 owners not yet landed are harness-only stubs) and compares every routine strictly (tools/compare.py). System is
 bound as a whole.
 
@@ -26,6 +27,8 @@ ROUTINES = [  # name, oracle offset in seg 7 (literal pool included), length
     ('DecodeMacros', 0x0B37, 1362), ('EncodeText', 0x1089, 850), ('TextWidth', 0x13DB, 184), ('ExpandText', 0x1493, 454),
     ('DrawText', 0x1659, 570), ('DrawTextKey', 0x1893, 217), ('DrawTextAligned', 0x196C, 933), ('NextTextLine', 0x1D11, 73),
     ('ClearFont', 0x1D5A, 51), ('ShiftFont', 0x1D8D, 273),
+    ('LoadFont', 0x1E9E, 596), ('LeavePage', 0x20F2, 45), ('RevealPage', 0x211F, 285), ('RunPage', 0x223C, 3547),
+    ('PlayScene', 0x3017, 569),
 ]
 
 
@@ -61,7 +64,13 @@ def main():
     for pub, oseg, ooff, n in (('READBLOCK', 6, 0x3B77, 92), ('SEEKPOS', 6, 0x3BD3, 77), ('FATAL', 6, 0x3A7C, 190),
                                ('LOADSONG', 6, 0x3562, 308), ('STARTSONG', 6, 0x376B, 162), ('STOPSOUND', 6, 0x380D, 107),
                                ('FREESONG', 6, 0x352F, 39), ('FREESFX', 6, 0x3490, 159), ('PLAYSFX', 6, 0x3364, 107),
-                               ('LOADSFXFILE', 6, 0x2F30, 662)):
+                               ('LOADSFXFILE', 6, 0x2F30, 662), ('READRLECHUNK', 6, 0x225B, 89),
+                               ('DISSOLVE', 6, 0x240D, 78), ('CIRCLEWIPE', 6, 0x25A0, 86), ('SCROLLCLEAR', 6, 0x25F6, 117),
+                               ('PALETTE', 6, 0x2766, 46), ('FADEOUT', 6, 0x27EF, 180), ('FADEIN', 6, 0x28A3, 207),
+                               ('MAPPALETTE', 6, 0x2BD7, 149), ('REMAPRECT', 6, 0x2C6C, 69),
+                               ('POLLJOYSTICK', 7, 0x3702, 153), ('BUTTONSCHANGED', 7, 0x37B6, 185),
+                               ('SETTEXTMODE', 7, 0x38C6, 83), ('SETMODE13', 7, 0x3919, 58),
+                               ('NOSOUND', 9, 0x3A7C, 7)):
         if pub in pubs:
             bseg, boff = pubs[pub][0]
             bind.append(Binding(bseg, boff, n, oseg, ooff))

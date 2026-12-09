@@ -188,6 +188,46 @@
       "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.LoadFont",
+      "oracle": "7:1E9E",
+      "length": 596,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.LeavePage",
+      "oracle": "7:20F2",
+      "length": 45,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.RevealPage",
+      "oracle": "7:211F",
+      "length": 285,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.RunPage",
+      "oracle": "7:223C",
+      "length": 3547,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7A.PAS"
+    },
+    {
+      "name": "U7A.PlayScene",
+      "oracle": "7:3017",
+      "length": 569,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U7A.PAS"
     }
   ]
 }

@@ -2229,7 +2229,7 @@ begin
         if BA = 6 then
         begin
           if B_E1DE then Continue;
-          W_E1E2 := I;
+          I_E1E2 := I;
             with P_78DC^[B5] do
             begin
               X := OffX[B7] + W26;
@@ -3068,7 +3068,7 @@ begin
         DrawWord(0, 5, MaxAvail div $400);
         DrawWord($3F0, 5, I_E184);
         DrawWord($3FA, 5, I_E188);
-        DrawWord($404, 5, W_E4AE);
+        DrawWord($404, 5, I_E4AE);
         Count := 0;
         for I := 0 to 15 do
           if B_8E00[I] <> 0 then Inc(Count);
@@ -3236,12 +3236,12 @@ begin
       Dec(I_E1DC);
       if I_E1DC = 0 then
       begin
-        I_E184 := W_E222;
+        I_E184 := I_E222;
         I_E186 := I_E184 shr 2;
-        I_E188 := W_E224;
+        I_E188 := I_E224;
         W_C544 := W_E226;
         W_C546 := W_C544 shr 2;
-        I_C548 := W_E228;
+        I_C548 := I_E228;
         I_E468 := 0;
         I_E46A := 0;
         P6_0974(False);
@@ -4019,7 +4019,7 @@ begin
       end;
     end;
     I_E186 := I_E184 shr 2;
-    P8_3D2B;
+    UpdateActors;
     if (B_E200 <> 0) or B_364C then
     begin
       if (B_E1F2 <> 0) and (W_E20A = 0) then

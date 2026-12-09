@@ -1,7 +1,7 @@
 """Proof for the Jazz unit U6_0994 (JAZZ.EXE 6:0002-2221: palette animation, scroll helpers, sprite-strip object).
 
 Assembles src/U6_0994.ASM with the pinned TASM 3.2 (`/ml /m`), builds probes/harness/u6_0994.json (src/U6_0994.PAS at
-6:0002 followed by the object, variables anchored at DS:369C-39CB) and compares every routine strictly
+6:0002 followed by the object, variables anchored at DS:369C-36B1) and compares every routine strictly
 (tools/compare.py). System is bound as a whole, sibling routines are peers.
 
     python tools/prove_u6_0994.py [--work DIR] [--files DIR]   (--files: read src/ and probes/ from DIR, for trials)

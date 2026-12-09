@@ -7,7 +7,10 @@ unit U6_2CB1;
 interface
 
 type
-  PaletteType = array[0..255] of array[0..2] of Byte;
+  RGBColor = record
+    R, G, B: Byte;
+  end;
+  PaletteType = array[0..255] of RGBColor;
 
 procedure WaitRetrace;
 procedure RetraceBlip;

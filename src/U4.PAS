@@ -567,7 +567,7 @@ begin
   SetPaletteBios(Pal);
   Pic := Ptr(W_78D4, $6F40);
   StarLive := $1F;
-  Timer := 0;
+  Ticks := 0;
   Pos := 2;
   Y := -140;
   StarCap := StarLive;
@@ -578,19 +578,19 @@ begin
   if B_E218 then
   begin
     FillChar(Keys, SizeOf(Keys), 0);
-    B_0796 := 0;
+    KeyPressed := False;
   end;
   if B_0A54 and not B_0A52 then
   begin
-    P6_2CFD;
+    SetVoicesGame;
     if B_0A4E <= 0 then
       DrvFn27(1)
     else
       DrvFn27(B_0A4E);
     W_7796 := 0;
     B_E1FE := 1;
-    Saved := L_6D95;
-    L_6D95 := 3000;
+    Saved := Longint(Sfx[9].Unknown45);
+    Longint(Sfx[9].Unknown45) := 3000;
   end;
   asm
     mov es, SegA000
@@ -600,25 +600,25 @@ begin
     cld
     rep stosw
   end;
-  Timer := 0;
+  Ticks := 0;
   repeat
-    if Timer = 0 then
+    if Ticks = 0 then
     begin
-      repeat until Timer <> 0;
+      repeat until Ticks <> 0;
       if StarLive <= StarCap then
         if StarCap < $1FD then Inc(StarCap, 2);
       if StarLive < StarCap then Inc(StarLive);
     end
     else if StarCap > 100 then
       Dec(StarCap, 3);
-    Dt := Timer + 1;
-    Timer := 0;
+    Dt := Ticks + 1;
+    Ticks := 0;
     if Y > 350 then
     begin
       if Y <> 701 then
       begin
         Y := 701;
-        if not B_0A52 then P6_3364(1);
+        if not B_0A52 then PlaySfx(1);
       end;
       Inc(Accel, Dt);
       Inc(Pos, Accel);
@@ -639,7 +639,7 @@ begin
       ScaleBanner(BannerB^, 75 - Zoom, BannerWB, 22, BannerWB * Zoom shr 6, 22 * Zoom shr 6);
       if Y > 0 then
       begin
-        if (Pos = 8) and not B_0A52 then P6_3364(9);
+        if (Pos = 8) and not B_0A52 then PlaySfx(9);
         if Pos < 64 then Inc(Pos);
         ScalePlanet(Pic^, Pos, Pos * 51 shr 6);
       end;
@@ -647,7 +647,7 @@ begin
     else
       UpdateStars;
     Inc(Y);
-  until Keys[1] or (Y > 900);
+  until (Keys[1] <> 0) or (Y > 900);
   asm
     mov dx, $3DA
   @1:
@@ -680,9 +680,9 @@ begin
     db 66h
     rep stosw
   end;
-  Keys[1] := False;
+  Keys[1] := 0;
   if B_0A54 and not B_0A52 then
-    L_6D95 := Saved;
+    Longint(Sfx[9].Unknown45) := Saved;
   NoSound;
 end;
 

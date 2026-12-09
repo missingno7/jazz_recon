@@ -339,7 +339,7 @@ PsmPatternEntry_file,ins,,1,byte,ins,COMM,S18:ProTracker_Studio_Module.txt:88,,i
 PsmPatternEntry_file,vol,,1,byte,vol,COMM,S18:ProTracker_Studio_Module.txt:89,,if flag $20; 0-127
 PsmPatternEntry_file,effect,,1,byte,effect,COMM,S18:ProTracker_Studio_Module.txt:90,,if flag $10; comm_terms psm-effect
 PsmPatternEntry_file,param,,,byte,param,COMM,S18:ProTracker_Studio_Module.txt:91,,if flag $10; length depends on effect
-PaletteType,,,768,array[0..255] of array[0..2] of Byte,PaletteType,PROV,S05:LBM 0206:065A (type PaletteType) ; S20:docs/notes/vga_names.md,,"Parameter of Palette 6:2766: 768 bytes (256 RGB triples, 6-bit DAC values) written to port 3C9h; Jazz type name not attested, LBM.PaletteType has the same role; layout of LBM.PaletteType itself not decoded"
+PaletteType,,,768,array[0..255] of array[0..2] of Byte,PaletteType,PROV,S05:LBM 0206:065A (type PaletteType) ; S20:docs/notes/vga_names.md,,"Parameter of Palette 6:2766: 768 bytes (256 RGB triples, 6-bit DAC values) written to port 3C9h; Jazz type name not attested, LBM.PaletteType has the same role; layout of LBM.PaletteType itself not decoded | PROV: PaletteType (S20:tools/prove_u1a.py)"
 TChunkId,,,4,array[1..4] of Char,TChunkId,PROV,S20:tools/prove_masi.py,MASI,PSM chunk id
 TMasiSong,,,44,record,TMasiSong,PROV,S20:tools/prove_masi.py,MASI,LoadPsm result; SDFT chunk read over its start
 TMasiSong,Defaults,0,8,array[0..7] of Byte,Defaults,PROV,S20:tools/prove_masi.py,MASI,
@@ -417,7 +417,7 @@ FxRec,B5,5,1,ShortInt,B5,PROV,S20:tools/prove_u9.py,,
 FxRec,B6,6,1,Byte,B6,PROV,S20:tools/prove_u9.py,,
 FxRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
 FxRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
-ActRec,,,14,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes
+ActRec,,,14,record,ActRec,PROV,S20:tools/prove_u9.py,,actor record (42 bytes | PROV: ActRec (S20:tools/prove_u8.py)
 ActRec,B5,5,1,Byte,B5,PROV,S20:tools/prove_u9.py,,
 ActRec,B7,7,1,Byte,B7,PROV,S20:tools/prove_u9.py,,
 ActRec,B8,8,1,Byte,B8,PROV,S20:tools/prove_u9.py,,
@@ -503,3 +503,11 @@ SpanRec,W8,8,2,Word,W8,PROV,S20:tools/prove_u5.py,,
 TrailRec,,,4,record,TrailRec,PROV,S20:tools/prove_u5.py,,hero position sample of A_367A (U5)
 TrailRec,TX,0,2,Integer,TX,PROV,S20:tools/prove_u5.py,,I_E184 (x in quarter pixels)
 TrailRec,TY,2,2,Integer,TY,PROV,S20:tools/prove_u5.py,,y
+RGBColor,,,3,record,RGBColor,PROV,S20:tools/prove_u1a.py,,"palette entry; record (not array) because StartLevel 1:2ED3 uses with LevelPal[I + $80] (4-byte with-temp) and copies entries with structured assignments (System BlockMove 10:0D2E, size 3)"
+RGBColor,R,0,1,Byte,R,PROV,S20:tools/prove_u1a.py,,6-bit DAC red
+RGBColor,G,1,1,Byte,G,PROV,S20:tools/prove_u1a.py,,6-bit DAC green
+RGBColor,B,2,1,Byte,B,PROV,S20:tools/prove_u1a.py,,6-bit DAC blue
+ActRec,B0,0,1,Byte,B0,PROV,S20:tools/prove_u8.py,,
+ActRec,B1,1,1,Byte,B1,PROV,S20:tools/prove_u8.py,,shots left; decremented per shot when the kind template byte A_C54C[Idx][1] is non-zero
+ActRec,B11,17,1,Byte,B11,PROV,S20:tools/prove_u8.py,,frame delay: B7 advances when B12 exceeds it
+ByteMap,,,16384,array,ByteMap,PROV,S20:tools/prove_u8.py,,array[0..255] of array[0..63] of Byte (P_78E0^)

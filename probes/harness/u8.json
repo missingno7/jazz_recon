@@ -1,11 +1,14 @@
 {
- "comment": "Jazz unit U8 prefix placed at 8:0002. Real units: U9, U4D, U6_2CB1, U6_3CD7, U7B; U6B, U1C and MASI are harness stubs (data and calls only). Crt/System are stock.",
+ "comment": "Jazz unit U8 placed at 8:0002. Real units: U9, U4D, U6_2CB1, U6B (with U4E, MASI and its object), U6_3CD7, U7B; U1C is a harness stub (data only). Crt/System are stock.",
  "unit": "U8",
  "sources": [
   "src/U8.PAS",
   "src/U9.PAS",
   "src/U4D.PAS",
   "src/U6_2CB1.PAS",
+  "src/U6B.PAS",
+  "src/U4E.PAS",
+  "src/MASI.PAS",
   "src/U6_3CD7.PAS",
   "src/U7B.PAS",
   "probes/lib/LIBUSE.PAS"
@@ -25,32 +28,6 @@
  ],
  "stubs": [
   {
-   "unit": "U6B",
-   "types": [
-    "var",
-    "W_789A: Word;"
-   ],
-   "routines": [
-    {
-     "declaration": "procedure PlaySfxPan(A, B: Word)",
-     "body": ""
-    },
-    {
-     "declaration": "procedure PlaySfx(A: Word)",
-     "body": ""
-    }
-   ]
-  },
-  {
-   "unit": "MASI",
-   "routines": [
-    {
-     "declaration": "procedure DrvFn04",
-     "body": ""
-    }
-   ]
-  },
-  {
    "unit": "U1C",
    "routines": []
   }
@@ -62,6 +39,8 @@
   "U1C",
   "U6_2CB1",
   "U6B",
+  "U4E",
+  "MASI",
   "U6_3CD7",
   "Crt",
   "LibUse",
@@ -294,7 +273,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E190",
+   "name": "I_E190",
    "storage": "var",
    "type": "Word",
    "offset": "0xe190",
@@ -334,7 +313,7 @@
   },
   {
    "unit": "U6_3CD7",
-   "name": "W_E1E2",
+   "name": "I_E1E2",
    "storage": "var",
    "type": "Word",
    "offset": "0xe1e2",
@@ -781,30 +760,6 @@
    "size": 2048
   },
   {
-   "unit": "U6B",
-   "name": "B_0A52",
-   "storage": "const",
-   "type": "Boolean",
-   "offset": "0xA52",
-   "size": 1
-  },
-  {
-   "unit": "U6B",
-   "name": "B_0A53",
-   "storage": "const",
-   "type": "Byte",
-   "offset": "0xA53",
-   "size": 1
-  },
-  {
-   "unit": "U6B",
-   "name": "B_0A54",
-   "storage": "const",
-   "type": "Boolean",
-   "offset": "0xA54",
-   "size": 1
-  },
-  {
    "unit": "U1C",
    "name": "I_3E4A",
    "storage": "var",
@@ -891,6 +846,302 @@
    "type": "Integer",
    "offset": "0x3DCA",
    "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "SpkSfx",
+   "storage": "const",
+   "type": "array[0..287] of Byte",
+   "offset": "0x92c",
+   "size": 288
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A4C",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa4c",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A4E",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa4e",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A50",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa50",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A52",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa52",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A54",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa54",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A56",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa56",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A58",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa58",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "B_0A5A",
+   "storage": "const",
+   "type": "Byte",
+   "offset": "0xa5a",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "Song",
+   "storage": "var",
+   "type": "array[0..43] of Byte",
+   "offset": "0x6912",
+   "size": 44
+  },
+  {
+   "unit": "U6B",
+   "name": "Cfg",
+   "storage": "var",
+   "type": "array[0..67] of Byte",
+   "offset": "0x693e",
+   "size": 68
+  },
+  {
+   "unit": "U6B",
+   "name": "Info",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x6982",
+   "size": 4
+  },
+  {
+   "unit": "U6B",
+   "name": "CurSong",
+   "storage": "var",
+   "type": "string[8]",
+   "offset": "0x6986",
+   "size": 9
+  },
+  {
+   "unit": "U6B",
+   "name": "VoiceA",
+   "storage": "var",
+   "type": "array[0..95] of Byte",
+   "offset": "0x6990",
+   "size": 96
+  },
+  {
+   "unit": "U6B",
+   "name": "Sfx",
+   "storage": "var",
+   "type": "array[0..3167] of Byte",
+   "offset": "0x69f0",
+   "size": 3168
+  },
+  {
+   "unit": "U6B",
+   "name": "Handles",
+   "storage": "var",
+   "type": "array[0..32] of Word",
+   "offset": "0x7650",
+   "size": 66
+  },
+  {
+   "unit": "U6B",
+   "name": "W_7692",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x7692",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "NameBuf",
+   "storage": "var",
+   "type": "string",
+   "offset": "0x7694",
+   "size": 256
+  },
+  {
+   "unit": "U6B",
+   "name": "W_7794",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x7794",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_7796",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x7796",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "B_7798",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x7798",
+   "size": 1
+  },
+  {
+   "unit": "U6B",
+   "name": "SongName",
+   "storage": "var",
+   "type": "string",
+   "offset": "0x779a",
+   "size": 256
+  },
+  {
+   "unit": "U6B",
+   "name": "W_789A",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x789a",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_789C",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x789c",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_789E",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x789e",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_78A0",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78a0",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_78A2",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78a2",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_78A4",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x78a4",
+   "size": 2
+  },
+  {
+   "unit": "U6B",
+   "name": "W_78A6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78a6",
+   "size": 2
+  },
+  {
+   "unit": "U4E",
+   "name": "CardName",
+   "storage": "var",
+   "type": "string[8]",
+   "offset": "0x78a8",
+   "size": 9
+  },
+  {
+   "unit": "U4E",
+   "name": "CardImage",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78b2",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "CardBlock",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78b6",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "DriverImage",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78ba",
+   "size": 4
+  },
+  {
+   "unit": "U4E",
+   "name": "DriverBlock",
+   "storage": "var",
+   "type": "Pointer",
+   "offset": "0x78be",
+   "size": 4
+  },
+  {
+   "unit": "MASI",
+   "name": "LoadFlags",
+   "storage": "const",
+   "type": "array[0..8] of Boolean",
+   "offset": "0xaae",
+   "size": 9
+  },
+  {
+   "unit": "MASI",
+   "name": "MasiMode",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x78c2",
+   "size": 2
+  },
+  {
+   "unit": "U1C",
+   "name": "Ticks",
+   "storage": "var",
+   "type": "Longint",
+   "offset": "0x3E42",
+   "size": 4
   }
  ],
  "retain": [
@@ -910,7 +1161,25 @@
   "U9.UpdateShots",
   "U8.CalcLevelStats",
   "U8.StartBridge",
-  "U8.ClearActors"
+  "U8.ClearActors",
+  "U8.UpdateActors",
+  "U6B.UnloadDriver",
+  "U6B.SetVoicesGame",
+  "U6B.SetVoicesMenu",
+  "U6B.LoadSfxFile",
+  "U6B.StepSpeakerSfx",
+  "U6B.PlaySfx",
+  "U6B.PlaySfxPan",
+  "U6B.FreeSfx",
+  "U6B.FreeSong",
+  "U6B.LoadSong",
+  "U6B.LoadSfx",
+  "U6B.StartSong",
+  "U6B.StopSound",
+  "U6B.ShutdownSound",
+  "U6B.LoadVoices",
+  "U6B.FreeVoices",
+  "U6B.PlayVoice"
  ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",

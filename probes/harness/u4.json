@@ -56,13 +56,16 @@
    "unit": "U6B",
    "routines": [
     {
-     "declaration": "procedure P6_2CFD",
+     "declaration": "procedure SetVoicesGame",
      "body": ""
     },
     {
-     "declaration": "procedure P6_3364(A: Integer)",
+     "declaration": "procedure PlaySfx(N: Word)",
      "body": ""
     }
+   ],
+   "uses": [
+    "MASI"
    ]
   }
  ],
@@ -156,9 +159,9 @@
   },
   {
    "unit": "U7_3530",
-   "name": "B_0796",
+   "name": "KeyPressed",
    "storage": "const",
-   "type": "Byte",
+   "type": "Boolean",
    "offset": "0x796",
    "size": 1
   },
@@ -166,13 +169,13 @@
    "unit": "U7_3530",
    "name": "Keys",
    "storage": "var",
-   "type": "array[0..95] of Boolean",
+   "type": "array[0..95] of Byte",
    "offset": "0x3dde",
    "size": 96
   },
   {
    "unit": "U1C",
-   "name": "Timer",
+   "name": "Ticks",
    "storage": "var",
    "type": "Longint",
    "offset": "0x3e42",
@@ -201,14 +204,6 @@
    "type": "Boolean",
    "offset": "0xa54",
    "size": 1
-  },
-  {
-   "unit": "U6B",
-   "name": "L_6D95",
-   "storage": "var",
-   "type": "Longint",
-   "offset": "0x6d95",
-   "size": 4
   },
   {
    "unit": "U6B",
@@ -700,11 +695,11 @@
   },
   {
    "unit": "U6B",
-   "name": "B_6D94",
+   "name": "Sfx",
    "storage": "var",
-   "type": "Byte",
-   "offset": "0x6d94",
-   "size": 1
+   "type": "array[0..32] of TMasiSample",
+   "offset": "0x69f0",
+   "size": 3168
   }
  ],
  "retain": [

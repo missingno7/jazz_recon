@@ -661,7 +661,7 @@ DS:14CC,tconst,ErrorMsgs,U6_3CD7,array[0..12] of string[25],IMPL,S20:tools/prove
 DS:78D4,var,W_78D4,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,loaded into ES/DS by several units (a selector or segment)
 DS:78D6,var,W_78D6,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,global loop counter (U2/U5/U8/U9) | PROV: I_78D6 (S20:tools/prove_u9.py)
 DS:78D8,var,P_78D8,U6_3CD7,^Buf32K,PROV,S20:tools/prove_u6_3cd7.py,,32 KB buffer allocated by the unit init
-DS:78E0,var,P_78E0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,far pointer (les) used by U1/U4/U5/U8
+DS:78E0,var,P_78E0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,far pointer (les) used by U1/U4/U5/U8 | PROV: P_78E0 (S20:tools/prove_u8.py)
 DS:80E6,var,B_80E6,U6_3CD7,array[$80E6..$8DEF] of Byte,PROV,S20:tools/prove_u6_3cd7.py,,indexed table; W_8DFC := Ofs(B_80E6) in the init; extent to the next known variable is a placeholder
 DS:8DF0,var,P_8DF0,U6_3CD7,Pointer,PROV,S20:tools/prove_u6_3cd7.py,,= @P_78D8^ in the init; read with lgs/les by the sprite object and U9
 DS:8DFC,var,W_8DFC,U6_3CD7,Word,PROV,S20:tools/prove_u6_3cd7.py,,= Ofs(B_80E6) in the init; read by 9:002C
@@ -764,7 +764,7 @@ DS:2FF8,var,StarZ,U4,^StarArr,PROV,S20:tools/prove_u4.py,,-1 = unused
 DS:2FFC,var,StarCap,U4,Integer,PROV,S20:tools/prove_u4.py,,target number of live stars
 DS:2FFE,var,StarLive,U4,Integer,PROV,S20:tools/prove_u4.py,,highest live slot index
 7:1D5A,proc,ClearFont,U7A,(A: Integer); far,PROV,S20:tools/prove_u4.py,P7_1D5A(PROV S20:tools/prove_u4.py),called with 1 after SetMode13 (font/text setup) | PROV: ClearFont (S20:tools/prove_u7a.py)
-7:1EA5,proc,LoadFont,U7A,(const S: string; A: Integer); far,PROV,S20:tools/prove_u4.py,P7_1EA5(PROV S20:tools/prove_u4.py),"called with (FONTMN1, 1): load font"
+7:1EA5,proc,LoadFont,U7A,(S: string; Idx: Integer); far,IMPL,S20:tools/prove_u7a.py,P7_1EA5(PROV S20:tools/prove_u4.py),"value string param (copied); loads font S (extension replaced by .0FN) into slot Idx 0..2 at P_39CC: Company header check, widths B_39B6/B_39B2, per-glyph RLE chunks (ReadRleChunk) indexed in W_36B2; Fatal 2 (Idx>2), 3 (header, >FA00 bytes), 8 (close); no-op if B_39E6[Idx] set"
 7:13DB,func,TextWidth,U7A,(const S: string): Integer; far,PROV,S20:tools/prove_u4.py,F7_13DB(PROV S20:tools/prove_u4.py),width of a text string (used to scale the banners) | PROV: TextWidth (S20:tools/prove_u7a.py)
 7:1893,proc,DrawTextKey,U7A,"(X, Y: Integer; const S: string); far",PROV,S20:tools/prove_u4.py,P7_1893(PROV S20:tools/prove_u4.py),"draw S at X,Y into ScrPtr"
 6:2CFD,proc,SetVoicesGame,U6B,; far,IMPL,S20:tools/prove_u6b.py,P6_2CFD(PROV S20),"W_7794 := 8 and DrvFn05($10,$C0) when MasiMode is 2, else 4 and DrvFn05(8,$C0)"
@@ -940,7 +940,7 @@ DS:36AA,var,W_36AA,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state of
 DS:36AC,var,W_36AC,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state: counter (P6_1AE6) or colour OR-mask in the high byte (Core8)
 DS:36AE,var,W_36AE,U6_0994,Word,PROV,S20:tools/prove_u6_0994.py,,object state of P6_1AE6: initial counter
 DS:36B0,var,B_36B0,U6_0994,Byte,PROV,S20:tools/prove_u6_0994.py,,object state: rows left in the current cell
-DS:36B2,var,U_36B2,U6_0994,array[$36B2..$39CB] of Byte,PROV,S20:tools/prove_u6_0994.py,,unreferenced DS:36B2-39CB
+DS:36B2,var,W_36B2,U7A,"array[0..2, 0..127] of Word",IMPL,S20:tools/prove_u7a.py,U_36B2(PROV S20),"glyph offsets per font slot 0..2 and character 0..127 into segment W_39C6[slot] ($FFFF = no glyph); set by LoadFont, cleared by ClearFont/ShiftFont, read by TextWidth/DrawText; slot 0 also by U1A 1:018C. Owner U7A, not U6_0994: only U7A (indexed) and U1A (direct) reference DS:36B2-39CB, and a U7A->U6_0994 uses edge would put U7A data before U6_0994 data (probes/usesorder f1/f2)"
 DS:78E6,var,B_78E6,U6_3CD7,array[0..2047] of Byte,PROV,S20:tools/prove_u6_0994.py,,byte table indexed by scroll row (W_C548 + row): shade / palette index
 DS:89E6,var,P_89E6,U6_3CD7,array[0..255] of Pointer,PROV,S20:tools/prove_u6_0994.py,,"pointer table indexed by tile number (cell data); first word of each entry is an offset, the second a selector"
 DS:8DFE,var,W_8DFE,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,read into a local by the strip routines (unused there)
@@ -981,7 +981,7 @@ DS:E134,var,A_E134,U6_3CD7,array[0..15] of Integer,PROV,S20:tools/prove_u9.py,,a
 DS:E154,var,B_E154,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,"animation list animation number (+ $80 flag), 0 = free"
 DS:E164,var,B_E164,U6_3CD7,array[0..15] of Byte,PROV,S20:tools/prove_u9.py,,animation list frame
 DS:E1EA,var,B_E1EA,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,gravity step added to the vertical velocity of effects
-DS:E1E2,var,W_E1E2,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,index of the last spawned actor
+DS:E1E2,var,W_E1E2,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,index of the last spawned actor | PROV: I_E1E2 (S20:tools/prove_u8.py)
 DS:E1EC,var,W_E1EC,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
 DS:E1EE,var,W_E1EE,U6_3CD7,Word,PROV,S20:tools/prove_u9.py,,
 DS:E1F0,var,B_E1F0,U6_3CD7,Byte,PROV,S20:tools/prove_u9.py,,
@@ -1172,7 +1172,7 @@ DS:78E4,var,W_78E4,U6_3CD7,Word,PROV,S20:build/workers/w6_u2b/prove_u2 (tools/pr
 2:6B4E,proc,Highlight,U2,"(Idx, Delta: Integer); near; assembler; nested in EpisodeMenu (static link)",PROV,S20:tools/prove_u2.py,,"146x15 box at (MenuX[Idx]+6, MenuY[Idx]+2) of W_39D0: pixel := Lo(Delta) - (pixel and 7)"
 2:6C21,proc,EpisodeMenu,U2,(); near,PROV,S20:tools/prove_u2.py,,"episode select screen (MENU.000, 11 pictures, keys 1-6 A B C X Z, joystick): sets I_E1D8, W_1D5C (cheat F10+F11+F12 selects an episode directly) and W_E41C=$FF on Esc"
 2:76C4,proc,P2_76C4,U2,(); far,PROV,S20:tools/prove_u2.py,,"unit main: startup/attract loop and main menu dispatch on B_1684 (new game, load, instructions, order, quit), END.0SC at exit"
-7:301E,proc,P7_301E,U7A,"(const Name: string; A, B, C: Word); far",PROV,S20:tools/prove_u2.py,,"shows the full-screen file Name (STARTUP.0SC, INSTRUCT.0SC, ...) with the three page selectors segscr[4], [3], [2]; harness stub declaration is a hypothesis"
+7:301E,proc,PlayScene,U7A,"(Name: string; FontSeg, BufSeg, DataSeg: Word); far",IMPL,S20:tools/prove_u7a.py,P7_301E(PROV S20),"plays a .0SC cutscene (.0SC appended when Name has no dot): fonts at FontSeg:0, page buffer BufSeg, image scratch DataSeg; header at 19 = page table position + page count W_3AEE; runs RunPage(W_3AF0) until Quit or B_3AFA; B_39EA := file opened; 16 far callers in seg 2"
 2:5035,func,P2_5035,U2,(): Integer; near,PROV,S20:tools/prove_u2.py,,result stored to W_281C and used as the save slot (>= 0) for ReadSaveFile; stub declaration is a hypothesis
 DS:0012,const,C_0012,U2,Word,PROV,S20:tools/prove_u2.py,,attract-mode step 1..5 (initial 1)
 DS:0070,const,EpisodeName,U2,array[0..10] of string[20],PROV,S20:tools/prove_u2.py,,episode names TURTLE TERROR .. BONUS LEVELS
@@ -1267,7 +1267,7 @@ DS:01A0,const,CellKind,U3,array[0..15] of Byte,PROV,S20:tools/prove_u3.py,,"coll
 8:0F25,proc,MovePathActor,U8,(ActorNo: Integer); near,PROV,S20:tools/prove_u8.py,,"moves an actor along a recorded path (Paths table DS:A536, 16 rows of 256 words)"
 8:118B,proc,MoveDropActor,U8,"(ActorNo, Spr, Unused: Integer); near",PROV,S20:tools/prove_u8.py,,falling actor that breaks tile cells and spawns effects when it lands
 8:1554,proc,MoveBoss,U8,(ActorNo: Integer); near,PROV,S20:tools/prove_u8.py,,"multi-phase boss movement (swing phase, then walk/charge phases)"
-8:17DB,proc,MoveStateActor,U8,(ActorNo: Integer; Tag: Byte); near,PROV,S20:tools/prove_u8.py,,"five-state actor movement (crawl, jump, glide, hop, return)"
+8:17DB,proc,MoveStateActor,U8,(ActorNo: Integer; Tag: Byte); near,PROV,S20:tools/prove_u8.py,,"five-state actor movement (crawl, jump, glide, hop, return) | PROV: MoveStateActor (S20:tools/prove_u8.py)"
 8:1BC2,proc,MoveFlyActor,U8,"(Dy, ActorNo: Integer); near",PROV,S20:tools/prove_u8.py,,"five-state flying actor (fall, wait, burst of fx, hover, orbit)"
 8:1F2F,proc,MoveWalkActor,U8,(ActorNo: Integer); near,PROV,S20:tools/prove_u8.py,,six-state walking actor that spawns kind-4 actors
 8:2364,proc,StepSideways,U8,"(Frame, Half, ActorNo: Integer); near",PROV,S20:tools/prove_u8.py,,one sideways step of an actor with a floor test (sprite width table B_A09E)
@@ -1314,8 +1314,8 @@ DS:3678,var,W_3678,U5,Integer,PROV,S20:tools/prove_u5.py,,HYPOTHESIS (reading of
 DS:0658,tconst,EdgeMaskL,U5,"array[0..3] of Byte = (0F,0E,0C,08)",PROV,S20:tools/prove_u5.py,,left edge plane masks by column and 3 (P5_075F)
 DS:065C,tconst,EdgeMaskR,U5,"array[0..3] of Byte = (0,1,3,7)",PROV,S20:tools/prove_u5.py,,right edge plane masks by column and 3 (P5_075F)
 DS:EA6E,var,A_EA6E,U6_3CD7,array[0..255] of SpanRec,PROV,S20:tools/prove_u5.py,,"two pages of 128 span records (B_E200*128+N); 10 bytes each; built by P5_04BC/P5_0693, drawn by P5_01B5/P5_0384"
-DS:EA6A,var,U_EA6A,U6_3CD7,array[$EA6A..$EA6D] of Byte,PROV,S20:tools/prove_u5.py,,4 bytes between A_E66A and A_EA6E | PROV: I_EA6A (S20:tools/prove_u5.py (build/workers/w8_u5e))
-DS:E182,var,W_E182,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,HYPOTHESIS (reading of the code): base of the line limit W_E180 (P5_0292)
+DS:EA6A,var,U_EA6A,U6_3CD7,array[$EA6A..$EA6D] of Byte,PROV,S20:tools/prove_u5.py,,4 bytes between A_E66A and A_EA6E | PROV: I_EA6A (S20:tools/prove_u5.py (build/workers/w8_u5e)) | PROV: I_EA6A (S20:tools/prove_u1a.py)
+DS:E182,var,W_E182,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,HYPOTHESIS (reading of the code): base of the line limit W_E180 (P5_0292) | PROV: W_E182 (S20:tools/prove_u1a.py)
 DS:E192,var,I_E192,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,"HYPOTHESIS (reading of the code): height of the fixed element, also row count of P5_075F"
 DS:E194,var,W_E194,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,index into B_DD3C (P5_075F)
 DS:E1BC,var,I_E1BC,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,
@@ -1376,18 +1376,18 @@ DS:365C,var,B_365C,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cl
 DS:3660,var,B_3660,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; use unknown | PROV: B_3660 (S20:tools/prove_u5.py)
 DS:3662,var,S_3662,U5,string[20],PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,"HUD message text (cheat names, BIG GUN ...) | PROV: S_3662 (S20:tools/prove_u5.py)"
 DS:E1DE,var,B_E1DE,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation; tested by CheckPlayerTiles | PROV: B_E1DE (S20:tools/prove_u5.py)
-DS:E1E6,var,W_E1E6,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E6 (S20:tools/prove_u5.py)
-DS:E1E8,var,W_E1E8,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E8 (S20:tools/prove_u5.py)
+DS:E1E6,var,W_E1E6,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E6 (S20:tools/prove_u5.py) | PROV: I_E1E6 (S20:tools/prove_u8.py)
+DS:E1E8,var,W_E1E8,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: I_E1E8 (S20:tools/prove_u5.py) | PROV: I_E1E8 (S20:tools/prove_u8.py)
 DS:E41E,var,B_E41E,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation | PROV: B_E41E (S20:tools/prove_u5.py)
 DS:E206,var,W_E206,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,cleared by the unit initialisation
 DS:E49E,var,P_E49E,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves left | PROV: P_E49E (S20:tools/prove_u5.py)
 DS:E4A2,var,P_E4A2,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves right | PROV: P_E4A2 (S20:tools/prove_u5.py)
 DS:E4A6,var,P_E4A6,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves up | PROV: P_E4A6 (S20:tools/prove_u5.py)
 DS:E4AA,var,P_E4AA,U6_3CD7,procedure,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,far procedure variable: scroll edge handler called by ScrollBy when the view moves down | PROV: P_E4AA (S20:tools/prove_u5.py)
-DS:E4AE,var,W_E4AE,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,shown by the CHECK cheat
+DS:E4AE,var,W_E4AE,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,shown by the CHECK cheat | PROV: I_E4AE (S20:tools/prove_u8.py)
 DS:E196,var,B_E196,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,animation frame counter of the fixed element drawn by RenderFrame (reset when it passes the animation frame count)
 DS:E24A,var,W_E24A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,last draw record index of the first sprite pass (set by RenderFrame / P5_56E6)
-DS:EA6C,var,I_EA6C,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,last span record index of page 1 (-1 = none)
+DS:EA6C,var,I_EA6C,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,last span record index of page 1 (-1 = none) | PROV: I_EA6C (S20:tools/prove_u1a.py)
 DS:E432,var,W_E432,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,event number of the tile under the player (CheckPlayerTiles)
 DS:E434,var,I_E434,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,"byte 8 of that event record, sign-extended | PROV: I_E434 (S20:tools/prove_u5.py)"
 DS:E436,var,I_E436,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,event record bytes 22/23: signed push speed | PROV: I_E436 (S20:tools/prove_u5.py)
@@ -1396,7 +1396,7 @@ DS:E43A,var,W_E43A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e
 DS:E431,var,B_E431,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,event sound already started | PROV: B_E431 (S20:tools/prove_u5.py)
 DS:E466,var,W_E466,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5e),,set to 1000 by cheat ARJAN | PROV: I_E466 (S20:tools/prove_u5.py)
 5:6828,proc,P5_6828,U5,; far,PROV,S20:tools/prove_u5.py,,"in-level main loop (called by U2 LevelEndFlow/EnterGraphics): level setup, then per frame input, demo macro record/playback, menus (GameMenu/SlotMenu), player movement against CellFree, animation choice B_E253, camera, actors, display flip; ends when B_E666 > $40; literal pool 681E-6827 (GET READY)"
-8:3D2B,proc,P8_3D2B,U8,; far,PROV,S20:tools/prove_u5.py,,called once per frame by P5_6828 after the player move; no arguments
+8:3D2B,proc,P8_3D2B,U8,; far,PROV,S20:tools/prove_u5.py,,called once per frame by P5_6828 after the player move; no arguments | PROV: UpdateActors (S20:tools/prove_u8.py)
 DS:3608,var,A_3608,U5,array[0..1] of Integer,PROV,S20:tools/prove_u5.py,,two-slot history of the camera X step
 DS:360C,var,A_360C,U5,array[0..1] of Integer,PROV,S20:tools/prove_u5.py,,"two-slot history of the camera Y step, smoothed"
 DS:3610,var,I_3610,U5,Integer,PROV,S20:tools/prove_u5.py,,history slot 0/1
@@ -1420,10 +1420,10 @@ DS:E19A,var,W_E19A,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,W_E18A frame of the 
 DS:E1E0,var,I_E1E0,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,PROV: I_E1E0 (S20:tools/prove_u5.py)
 DS:E1F8,var,I_E1F8,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,X base of the extra shot source (with B_E472/B_E473 sprite offsets)
 DS:E1FA,var,I_E1FA,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,Y base of the extra shot source
-DS:E222,var,W_E222,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E184 when I_E1DC runs out
-DS:E224,var,W_E224,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E188
-DS:E226,var,W_E226,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into W_C544
-DS:E228,var,W_E228,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_C548
+DS:E222,var,W_E222,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E184 when I_E1DC runs out | PROV: I_E222 (S20:tools/prove_u1a.py)
+DS:E224,var,W_E224,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_E188 | PROV: I_E224 (S20:tools/prove_u1a.py)
+DS:E226,var,W_E226,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into W_C544 | PROV: W_E226 (S20:tools/prove_u1a.py)
+DS:E228,var,W_E228,U6_3CD7,Word,PROV,S20:tools/prove_u5.py,,value restored into I_C548 | PROV: I_E228 (S20:tools/prove_u1a.py)
 DS:E254,var,B_E254,U6_3CD7,array[0..43] of Word,PROV,S20:tools/prove_u5.py,,"player animation table (copied from B_E2AC[n]); indexed by B_E253; entries 6..9 shot-source sprites; type was array[0..87] of Byte | PROV: B_E254 (S20:tools/prove_u5.py word reads DS:E260-E266 / E290; 5:8766 shl di,1)"
 DS:E416,var,W_E416,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,autofire interval (cwd in P5_6828); type was Word
 DS:E422,var,B_E422,U6_3CD7,Byte,PROV,S20:tools/prove_u5.py,,extra shot source active
@@ -1439,7 +1439,59 @@ DS:3006,var,B_3006,U5,array[0..$5FF] of Byte,PROV,S20:tools/prove_u5.py,,"first 
 DS:3640,var,B_3640,U5,Byte,PROV,S20:tools/prove_u5.py,,low byte of W_E21C each frame
 DS:367A,var,A_367A,U5,array[0..7] of TrailRec,PROV,S20:tools/prove_u5.py,,"ring of the last 8 hero positions (I_E184, y), index W_369A; drawn as after-images while W_E418 > 0"
 DS:369A,var,W_369A,U5,Word,PROV,S20:tools/prove_u5.py,,index into A_367A (and 7)
-DS:E17E,var,I_E17E,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,copied to W_E182 on respawn
+DS:E17E,var,I_E17E,U6_3CD7,Integer,PROV,S20:tools/prove_u5.py,,copied to W_E182 on respawn | PROV: I_E17E (S20:tools/prove_u1a.py)
 5:2CC4,proc,P5_2CC4,U5,"(Steps, R, G, B: Byte); near",PROV,S20:tools/prove_u5.py call sites 5:3A32 / 5:464F,,declaration hypothesis (w8_u5b): calls push 4 imm8 words
 5:31B8,proc,P5_31B8,U5,(var A: ActRec); near,PROV,S20:tools/prove_u5.py call site 5:3D8E pushes ds:di of A_D55C[I],,declaration hypothesis
 5:2BAC,proc,P5_2BAC,U5,"(Ext, Num: Integer); near",PROV,S20:tools/prove_u5.py call site 5:458F,,declaration hypothesis (w8_u5b)
+1:2ED3,proc,StartLevel,U1A,; far,IMPL,S20:tools/prove_u1a.py,P1_2ED3(PROV S20:src/U1A.PAS placeholder),"level start (far callers 2:1599, 2:184D): LoadWorld, theme palettes by B_E428 (DS:427C/487C/4B7C/4E7C/517C/547C), music/sfx reload, clears actor/shot/effect/draw lists, planet approach (ShowApproach) when C_148E <> W_E1D4, split screen + panel, scroll origin from W_E22A/W_E22C, fade-in"
+DS:E184,var,I_E184,U6_3CD7,Integer,PROV,S20:tools/prove_u1a.py,,I_E186 * 4 at level start (x origin in pixels)
+DS:39B2,var,B_39B2,U7A,array[0..2] of Byte,IMPL,S20:tools/prove_u7a.py,,line height per font slot (header byte 2 of the .0FN file; added to W_39E4 on a new text line)
+DS:39B6,var,B_39B6,U7A,array[0..2] of Byte,IMPL,S20:tools/prove_u7a.py,,space/missing-glyph advance per font slot (header byte 1 of the .0FN file)
+DS:39BA,var,W_39BA,U7A,array[0..2] of Word,IMPL,S20:tools/prove_u7a.py,,bytes of glyph data loaded per font slot (LoadFont; ShiftFont closes the gap)
+DS:39C0,var,W_39C0,U7A,array[0..2] of Word,IMPL,S20:tools/prove_u7a.py,,offset of the font slot data in the P_39CC arena (LoadFont)
+DS:39C6,var,W_39C6,U7A,array[0..2] of Word,IMPL,S20:tools/prove_u7a.py,,segment of the glyph data per font slot (Seg(P_39CC^) at LoadFont)
+7:20F2,proc,LeavePage,U7A,; nested in PlayScene (static link),IMPL,S20:tools/prove_u7a.py,,"page transition out by W_3B00: 3 ScrollClear, 4 none, else FadeOut(15); clears the FadeNeeded local"
+7:211F,proc,RevealPage,U7A,; nested in RunPage (static link),IMPL,S20:tools/prove_u7a.py,,"SetMode13 once per scene; shows the W_39D0 page buffer on A000 by W_3B00: 1 clear+Dissolve, 2 clear+CircleWipe, 4 direct copy, else copy+FadeIn(15); 386 rep stosd/movsd asm statements"
+7:223D,proc,RunPage,U7A,(Page: Integer); nested in PlayScene (static link),IMPL,S20:tools/prove_u7a.py,,"interprets the command bytes of page Page of the open .0SC file (codes DS:0748-0766) until E, then polls ScanSlots/keys/joystick/timeout and moves W_3AF0; literal pool 7:223C"
+DS:39EA,var,B_39EA,U7A,Boolean,PROV,S20:tools/prove_u7a.py,,PlayScene: True when the scene file opened
+DS:39EC,var,B_39EC,U7A,Boolean,PROV,S20:tools/prove_u7a.py,,"yes/no page answer: True = Y/Z/joystick left, False = N/Esc"
+DS:3AEE,var,W_3AEE,U7A,Integer,PROV,S20:tools/prove_u7a.py,,page count of the open .0SC scene (@NPAGE)
+DS:3AF0,var,W_3AF0,U7A,Integer,PROV,S20:tools/prove_u7a.py,,"current scene page, 1-based (@CPAGE)"
+DS:3AF4,var,W_3AF4,U7A,Word,PROV,S20:tools/prove_u7a.py,,picture index read by scene commands
+DS:3AF6,var,W_3AF6,U7A,Word,PROV,S20:tools/prove_u7a.py,,"page time in timer chains (seconds*18), 0 = none"
+DS:3AF8,var,B_3AF8,U7A,Boolean,PROV,S20:tools/prove_u7a.py,,page waits for keys (time command)
+DS:3AFA,var,B_3AFA,U7A,Boolean,PROV,S20:tools/prove_u7a.py,,scene end requested
+DS:3B00,var,W_3B00,U7A,Integer,PROV,S20:tools/prove_u7a.py,,"scene transition: 1 dissolve, 2 circle, 3 scroll clear, 4 cut (byte read)"
+DS:0748,tconst,CmdPalette,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneBreaker(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 50h, compared in RunPage"
+DS:0749,tconst,CmdEnd,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneFontFun(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 45h, compared in RunPage"
+DS:074A,tconst,CmdSprite,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneBackground(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 4Ch, compared in RunPage"
+DS:074B,tconst,CmdMusic,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneMusic(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 2Ah, compared in RunPage"
+DS:074C,tconst,CmdMusicName,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 28h, compared in RunPage"
+DS:074D,tconst,CmdStopMusic,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneStopMusic(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 2Dh, compared in RunPage"
+DS:074E,tconst,CmdTextAdd,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextColour(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 41h, compared in RunPage"
+DS:074F,tconst,CmdFont,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneFontDefine(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 58h, compared in RunPage"
+DS:0750,tconst,CmdSelectFont,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneFontIndex(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 46h, compared in RunPage"
+DS:0751,tconst,CmdShiftFont,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 52h, compared in RunPage"
+DS:0752,tconst,CmdShow,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 53h, compared in RunPage"
+DS:0753,tconst,CmdTransition,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTransitionType(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 3Fh, compared in RunPage"
+DS:0754,tconst,CmdTextPos,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextPosition(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 47h, compared in RunPage"
+DS:0755,tconst,CmdText,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextBlock(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 40h, compared in RunPage"
+DS:0756,tconst,CmdTextExpand,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextLine(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 5Eh, compared in RunPage"
+DS:0757,tconst,CmdTile,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 54h, compared in RunPage"
+DS:0758,tconst,CmdWindow,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextRect(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 57h, compared in RunPage"
+DS:0759,tconst,CmdAlign,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextAlign(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 4Ah, compared in RunPage"
+DS:075A,tconst,CmdTime,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTime(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 5Dh, compared in RunPage"
+DS:075B,tconst,CmdShadow,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextShadow(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code DBh, compared in RunPage"
+DS:075C,tconst,CmdRemap,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneBackgroundFade(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code B1h, compared in RunPage"
+DS:075D,tconst,CmdAnim,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneAnimation(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code A6h, compared in RunPage"
+DS:075E,tconst,CmdAnimPlay,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneAnimationPlayAndContinue(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code A7h, compared in RunPage"
+DS:075F,tconst,CmdNext,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneMusicTransition(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 51h, compared in RunPage"
+DS:0760,tconst,CmdHold,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 3Eh, compared in RunPage"
+DS:0761,tconst,CmdFill,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 20h, compared in RunPage"
+DS:0762,tconst,CmdLineSpace,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneTextVAdjust(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 5Fh, compared in RunPage"
+DS:0763,tconst,CmdTextScreen,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 7Ch, compared in RunPage"
+DS:0764,tconst,CmdCursor,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 22h, compared in RunPage"
+DS:0765,tconst,CmdUpCase,U7A,Char,IMPL,S20:tools/prove_u7a.py,,".0SC page command code 48h, compared in RunPage"
+DS:0766,tconst,CmdYesNo,U7A,Char,IMPL,S20:tools/prove_u7a.py,ESceneYesNo(COMM S15:src/jj1/scene/jj1scene.h),".0SC page command code 23h, compared in RunPage"
+DS:E190,var,I_E190,U6_3CD7,Integer,PROV,S20:tools/prove_u8.py,I_E190(PROV S20:tools/prove_u8.py),"end-of-level countdown (signed compares > $50/$5A, reset to -10)"
+DS:E4B0,var,I_E4B0,U6_3CD7,Integer,PROV,S20:tools/prove_u8.py,,live actor count of the current frame (UpdateActors)

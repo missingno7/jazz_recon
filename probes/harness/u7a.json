@@ -3,6 +3,8 @@
  "unit": "U7A",
  "sources": [
   "src/U7A.PAS",
+  "src/U7_3530.PAS",
+  "src/U7_38A2.PAS",
   "src/U1C.PAS",
   "src/U6_2CB1.PAS",
   "src/U6A.PAS",
@@ -35,7 +37,9 @@
  ],
  "ds_order": [
   "U7A",
+  "U7_3530",
   "U1C",
+  "U7_38A2",
   "U6A",
   "U6_2CB1",
   "U6B",
@@ -873,9 +877,127 @@
    "type": "Word",
    "offset": "0x6910",
    "size": 2
+  },
+  {
+   "unit": "U7A",
+   "name": "B_39EA",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x39ea",
+   "size": 1
+  },
+  {
+   "unit": "U7A",
+   "name": "B_39EC",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x39ec",
+   "size": 1
+  },
+  {
+   "unit": "U7A",
+   "name": "W_3AF4",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3af4",
+   "size": 2
+  },
+  {
+   "unit": "U7A",
+   "name": "W_3AF6",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0x3af6",
+   "size": 2
+  },
+  {
+   "unit": "U7A",
+   "name": "B_3AF8",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3af8",
+   "size": 1
+  },
+  {
+   "unit": "U7A",
+   "name": "B_3AFA",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3afa",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "KeyPressed",
+   "storage": "const",
+   "type": "Boolean",
+   "offset": "0x796",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "LastKey",
+   "storage": "var",
+   "type": "Byte",
+   "offset": "0x3dd4",
+   "size": 1
+  },
+  {
+   "unit": "U7_3530",
+   "name": "Keys",
+   "storage": "var",
+   "type": "array[0..95] of Byte",
+   "offset": "0x3dde",
+   "size": 96
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyOn",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3e5c",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3e62",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3e64",
+   "size": 2
+  },
+  {
+   "unit": "U6_2CB1",
+   "name": "XlatTab",
+   "storage": "var",
+   "type": "array[0..255] of Byte",
+   "offset": "0x5af8",
+   "size": 256
+  },
+  {
+   "unit": "U6_3CD7",
+   "name": "Company",
+   "storage": "const",
+   "type": "string[19]",
+   "offset": "0x149e",
+   "size": 20
   }
  ],
- "retain": [],
+ "retain": [
+  "U7A.PlayScene",
+  "U7A.DrawText",
+  "U7A.TextWidth",
+  "U7A.DrawTextKey",
+  "U7A.ClearFont"
+ ],
  "main_attributes": "discardable",
  "pad_attributes": "discardable",
  "statements": [
@@ -885,9 +1007,9 @@
   "if Ofs(U6B.B_0A5A)=0 then;",
   "if Ofs(U4E.CardName)=0 then;",
   "if Ofs(U1C.TimerOn)=0 then;",
-  "if Ofs(U6A.RowOfs)=0 then;"
+  "if Ofs(U6A.RowOfs)=0 then;",
+  "if Ofs(U6_3CD7.C_148C)=0 then;",
+  "if Ofs(U6_3CD7.C_148E)=0 then;"
  ],
- "options": [
-  "-DDEV"
- ]
+ "options": []
 }

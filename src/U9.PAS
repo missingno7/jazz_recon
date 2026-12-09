@@ -123,7 +123,7 @@ begin
       with A_D55C[I] do
       begin
         Idx := I;
-        W_E1E2 := I;
+        I_E1E2 := I;
         B7 := 0;
         B8 := Dir;
         W22 := PX;
@@ -744,7 +744,7 @@ begin
                   Dec(B9);
                   if BA = 8 then
                   begin
-                    if B_E198 <> 0 then B_E198 := 0 else W_E190 := $7E;
+                    if B_E198 <> 0 then B_E198 := 0 else I_E190 := $7E;
                   end
                   else if B9 = 0 then
                   begin

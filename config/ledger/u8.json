@@ -196,6 +196,14 @@
       "class": "RELOCATION EQUIVALENT",
       "category": "application",
       "source": "src/U8.PAS"
+    },
+    {
+      "name": "U8.UpdateActors",
+      "oracle": "8:3D2B",
+      "length": 12193,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U8.PAS"
     }
   ]
 }
