@@ -612,18 +612,18 @@ begin
     end;
     Hi := Byte(Sel = 7);
     DrawText(30, 129, Hi, 'QUIT GAME');
-    if B_0A52 then
+    if SpeakerOnly then
     begin
       Hi := Byte(Sel = 3);
       DrawText(30, 81, Hi, 'MUSIC');
       Hi := Byte(Sel = 4);
       FillRect(110, 93, 144, 105, 31);
-      if W_789A > 0 then
+      if SpeakerSfxOn > 0 then
         DrawText(30, 93, Hi, 'SOUND FX ON')
       else
         DrawText(30, 93, Hi, 'SOUND FX OFF');
     end
-    else if B_0A54 then
+    else if SoundReady then
     begin
       Hi := Byte(Sel = 3);
       DrawText(30, 81, Hi, 'MUSIC');
@@ -661,14 +661,14 @@ begin
         else
           Dec(C_148A);
       end;
-      if B_0A52 and (Sel = 4) then
+      if SpeakerOnly and (Sel = 4) then
       begin
-        if W_789A = 0 then
-          W_789A := 1
+        if SpeakerSfxOn = 0 then
+          SpeakerSfxOn := 1
         else
-          W_789A := 0;
+          SpeakerSfxOn := 0;
       end
-      else if B_0A54 and not B_0A52 and (Sel in [3..4]) then
+      else if SoundReady and not SpeakerOnly and (Sel in [3..4]) then
       begin
         PlaySfx($1B);
         if Sel = 3 then
@@ -697,14 +697,14 @@ begin
         Inc(C_148A);
         if C_148A > 2 then C_148A := 0;
       end;
-      if B_0A52 and (Sel = 4) then
+      if SpeakerOnly and (Sel = 4) then
       begin
-        if W_789A = 0 then
-          W_789A := 1
+        if SpeakerSfxOn = 0 then
+          SpeakerSfxOn := 1
         else
-          W_789A := 0;
+          SpeakerSfxOn := 0;
       end
-      else if B_0A54 and not B_0A52 and (Sel in [3..4]) then
+      else if SoundReady and not SpeakerOnly and (Sel in [3..4]) then
       begin
         PlaySfx($1B);
         if Sel = 3 then

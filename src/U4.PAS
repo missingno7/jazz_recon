@@ -580,14 +580,14 @@ begin
     FillChar(Keys, SizeOf(Keys), 0);
     KeyPressed := False;
   end;
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
   begin
     SetVoicesGame;
-    if B_0A4E <= 0 then
+    if SfxVolume <= 0 then
       DrvFn27(1)
     else
-      DrvFn27(B_0A4E);
-    W_7796 := 0;
+      DrvFn27(SfxVolume);
+    NextVoice := 0;
     B_E1FE := 1;
     Saved := Longint(Sfx[9].Unknown45);
     Longint(Sfx[9].Unknown45) := 3000;
@@ -618,7 +618,7 @@ begin
       if Y <> 701 then
       begin
         Y := 701;
-        if not B_0A52 then PlaySfx(1);
+        if not SpeakerOnly then PlaySfx(1);
       end;
       Inc(Accel, Dt);
       Inc(Pos, Accel);
@@ -639,7 +639,7 @@ begin
       ScaleBanner(BannerB^, 75 - Zoom, BannerWB, 22, BannerWB * Zoom shr 6, 22 * Zoom shr 6);
       if Y > 0 then
       begin
-        if (Pos = 8) and not B_0A52 then PlaySfx(9);
+        if (Pos = 8) and not SpeakerOnly then PlaySfx(9);
         if Pos < 64 then Inc(Pos);
         ScalePlanet(Pic^, Pos, Pos * 51 shr 6);
       end;
@@ -681,7 +681,7 @@ begin
     rep stosw
   end;
   Keys[1] := 0;
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
     Longint(Sfx[9].Unknown45) := Saved;
   NoSound;
 end;

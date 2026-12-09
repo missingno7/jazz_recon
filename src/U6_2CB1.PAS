@@ -88,8 +88,8 @@ end;
 { Short speaker blip timed by one retrace, when sound is enabled. }
 procedure RetraceBlip;
 begin
-  if B_0A52 then
-    if W_789A > 0 then
+  if SpeakerOnly then
+    if SpeakerSfxOn > 0 then
     begin
       Sound(100);
       WaitRetrace;
@@ -519,7 +519,7 @@ begin
   B_E1FE := 0;
   for I := Steps downto 0 do
   begin
-    if B_0A54 and not B_0A52 then
+    if SoundReady and not SpeakerOnly then
       DrvFn04;
     Fac := (256 div Steps) * I;
     asm
@@ -576,7 +576,7 @@ begin
   B_E1FE := 0;
   for I := 0 to Steps do
   begin
-    if B_0A54 and not B_0A52 then
+    if SoundReady and not SpeakerOnly then
       DrvFn04;
     Fac := (256 div Steps) * I;
     asm

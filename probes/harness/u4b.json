@@ -497,7 +497,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A4C",
+   "name": "MusicVolume",
    "storage": "const",
    "type": "Byte",
    "offset": "0xA4C",
@@ -513,7 +513,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A4E",
+   "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
    "offset": "0xA4E",
@@ -521,7 +521,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A52",
+   "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA52",
@@ -537,7 +537,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA54",
@@ -553,7 +553,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A56",
+   "name": "SongLoaded",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA56",
@@ -569,7 +569,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789A",
+   "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
    "offset": "0x789a",

@@ -15,43 +15,43 @@ const
   GemsShown: Word = 1;
   C_0190: Word = 1;
   C_0192: Word = 1;
-  C_0194: Longint = $800000;
+  FloorOrgBias: Longint = $800000;
   C_0198: array[0..7] of Byte = ($13, $15, $16, $17, $18, $19, $1A, $1C);
 
 var
   FrameCount: Word;
   DrawMode: Word;
-  I_2854: Integer;
-  W_2856: Integer;
-  W_2858: Integer;
-  W_285A: Integer;
-  W_285C: Integer;
-  W_285E: Integer;
-  W_2860: array[0..1] of Integer;
-  L_2864, L_2868: Longint;
+  HitIdx: Integer;
+  TurnSpeed: Integer;
+  ForwardSpeed: Integer;
+  JumpY: Integer;
+  CamTileX: Integer;
+  CamTileY: Integer;
+  SpriteTop: array[0..1] of Integer;
+  FloorOrgX, FloorOrgY: Longint;
   CamX, CamY: Longint;
-  W_2874: Integer;
-  W_2876: Integer;
-  W_2878: Integer;
-  W_287A: Word;
+  JumpPhase: Integer;
+  JumpVel: Integer;
+  FloorDivVel: Integer;
+  StartTileX: Word;
   TexX: Word;
-  W_287E: Word;
+  StartTileY: Word;
   TexY: Word;
   CamAngle: Integer;
-  W_2884: Integer;
+  RunFrame: Integer;
   W_2886: Integer;
   B_2888: Byte;
   U_2889: Byte;
   W_288A: Word;
-  W_288C: Integer;
+  FloorDiv: Integer;
   TileSeg: Word;
   MapSeg: Word;
-  W_2892: Word;
+  FloorTexSeg: Word;
   EventSeg: Word;
-  W_2896: Integer;
-  B_2898: Boolean;
+  DashTimer: Integer;
+  Braking: Boolean;
   U_2899: Byte;
-  W_289A: Word;
+  IntroSpin: Word;
   W_289C: Word;
   W_289E: Word;
   FrameW: array[0..511] of Byte;
@@ -64,21 +64,21 @@ var
   TileSetName: string[8];
   U_2F41: Byte;
   SavedFrame: Word;
-  W_2F44, W_2F46, W_2F48, W_2F4A: Word;
+  IdleTicks, IdlePhase, IdleStep, BumpAnim: Word;
   W_2F4C: Word;
-  W_2F4E: Word;
+  BumpPhase: Word;
   W_2F50: Word;
   TapTimer: Word;
   B_2F54: Byte;
   U_2F55: Byte;
-  W_2F56: Word;
+  GemGoal: Word;
   PauseVel: Integer;
   W_2F5A: Integer;
   PauseY: Integer;
   W_2F5E: Word;
   PausePage: Byte;
   U_2F61: Byte;
-  W_2F62, W_2F64, W_2F66: Integer;
+  ProjX, ProjY, ProjDepth: Integer;
 
 procedure BonusLevel;
 
@@ -206,9 +206,9 @@ begin
   if W = $FFFF then
   begin
     ReadBlock(F, I_3E4A, 2);
-    ReadBlock(F, W_2F56, 2);
-    ReadBlock(F, W_287A, 2);
-    ReadBlock(F, W_287E, 2);
+    ReadBlock(F, GemGoal, 2);
+    ReadBlock(F, StartTileX, 2);
+    ReadBlock(F, StartTileY, 2);
     ReadBlock(F, W, 2);
     ReadBlock(F, W, 2);
     ReadBlock(F, W, 2);
@@ -815,7 +815,7 @@ begin
     cmp bx, -450
     jle @Off
     mov RelX, bx
-    mov W_2F64, bx
+    mov ProjY, bx
     db 66h; mov ax, word ptr CamY
     db 66h; shr ax, 9
     mov bx, Y
@@ -827,7 +827,7 @@ begin
     cmp bx, -450
     jle @Off
     mov RelY, bx
-    mov W_2F62, bx
+    mov ProjX, bx
     jmp @Done
   @Off:
     mov ax, 7FFFh
@@ -842,7 +842,7 @@ begin
   end;
   asm
     mov cx, 400h
-    sub cx, W_288C
+    sub cx, FloorDiv
     mov bx, CamAngle
     shl bx, 2
     mov ax, word ptr SinTab[bx]
@@ -871,10 +871,10 @@ begin
   SX := L2;
   if (SY > 0) and (SY < 210) and (SX > -8) and (SX < 320) then
   begin
-    W_2F64 := SY;
-    W_2F62 := SX;
-    W_2F66 := Z + 100;
-    QueueDraw(SX, SY, W_2F66, Frame, Attr);
+    ProjY := SY;
+    ProjX := SX;
+    ProjDepth := Z + 100;
+    QueueDraw(SX, SY, ProjDepth, Frame, Attr);
     ProjectSprite := 1;
   end
   else
@@ -882,7 +882,7 @@ begin
 end;
 
 { Sorts the draw list by depth (far first) and draws it: scaled sprites (Attr+1 copies stacked upwards, the
-  topmost row per B_E200 kept in W_2860) or, for Attr = $FF, unscaled planar sprites. }
+  topmost row per B_E200 kept in SpriteTop) or, for Attr = $FF, unscaled planar sprites. }
 procedure DrawSprites;
 var
   Y, X, H: Integer;
@@ -937,7 +937,7 @@ begin
           Scale := 0
         else
         begin
-          Scale := ((600 - W_288C) div 2 + Depth) div 16;
+          Scale := ((600 - FloorDiv) div 2 + Depth) div 16;
           if Scale < 0 then
             Scale := 0
           else if Scale > 31 then
@@ -983,7 +983,7 @@ begin
             sub Y, ax
           @Skip:
           end;
-        if W_2860[B_E200] > Y then W_2860[B_E200] := Y;
+        if SpriteTop[B_E200] > Y then SpriteTop[B_E200] := Y;
       end
       else if Attr = $FF then
       begin
@@ -1025,8 +1025,8 @@ var
   U1E: array[0..2] of Integer;
 begin
   W_E21C := 0;
-  MapX := (W_285C - 4) and $FF;
-  MapY := (W_285E - 4) and $FF;
+  MapX := (CamTileX - 4) and $FF;
+  MapY := (CamTileY - 4) and $FF;
   asm
     mov ax, ds
     mov es, ax
@@ -1078,20 +1078,20 @@ begin
     mov N, bx
   end;
   if N >= 0 then
-    for I_2854 := 0 to N do
-      with Events[Hits[I_2854].Ev] do
+    for HitIdx := 0 to N do
+      with Events[Hits[HitIdx].Ev] do
         if Level <= Byte(W_E41C) then
         begin
           Inc(Frame, B_E200);
           if P_78DC^[Anim].Count <= Frame then Frame := 0;
-          R := ProjectSprite(Hits[I_2854].X, Hits[I_2854].Y, P_78DC^[Anim].Frames[Frame], Size);
-          if (R = 1) and (W_2F66 < 180) and ((W_288C > 530) or (Size > 1)) and (W_2F62 > 96) and
-            (W_2F62 < 204) and (W_2F64 > 150) and (W_2F64 < 190) then
+          R := ProjectSprite(Hits[HitIdx].X, Hits[HitIdx].Y, P_78DC^[Anim].Frames[Frame], Size);
+          if (R = 1) and (ProjDepth < 180) and ((FloorDiv > 530) or (Size > 1)) and (ProjX > 96) and
+            (ProjX < 204) and (ProjY > 150) and (ProjY < 190) then
           begin
-            if Kind <> 8 then Mem[EventSeg:Hits[I_2854].Ofs] := 0;
+            if Kind <> 8 then Mem[EventSeg:Hits[HitIdx].Ofs] := 0;
             if Kind > 0 then
             begin
-              if B_0A52 then
+              if SpeakerOnly then
                 PlaySfx(Sound + 32)
               else
                 PlaySfx(Sound);
@@ -1110,51 +1110,51 @@ begin
                     StartFade(@FadePal, @PalA, $3F);
                   end;
                 8:
-                  if W_2858 >= 0 then
+                  if ForwardSpeed >= 0 then
                   begin
-                    W_2858 := -5 - W_2858;
-                    if W_2858 < -30 then W_2858 := -30;
+                    ForwardSpeed := -5 - ForwardSpeed;
+                    if ForwardSpeed < -30 then ForwardSpeed := -30;
                   end
                   else
                   begin
-                    W_2858 := 5 - W_2858;
-                    if W_2858 > 30 then W_2858 := 30;
+                    ForwardSpeed := 5 - ForwardSpeed;
+                    if ForwardSpeed > 30 then ForwardSpeed := 30;
                   end;
               end;
             end;
           end;
         end;
-  if W_289A > 0 then
+  if IntroSpin > 0 then
     B_E253 := C_0198[((640 - CamAngle) and $1FF) div 64]
   else if B_E666 > 0 then
     B_E253 := C_0198[((512 - CamAngle) and $1FF) div 64]
-  else if W_2896 > 0 then
+  else if DashTimer > 0 then
   begin
-    if W_E18A and 3 = 0 then Inc(W_2884);
-    if W_2884 > 3 then W_2884 := 0;
-    B_E253 := W_2884 + 34;
+    if W_E18A and 3 = 0 then Inc(RunFrame);
+    if RunFrame > 3 then RunFrame := 0;
+    B_E253 := RunFrame + 34;
   end
-  else if W_288C < 600 then
+  else if FloorDiv < 600 then
   begin
-    if W_2876 < -3 then
+    if JumpVel < -3 then
       B_E253 := 10
-    else if W_2876 < 0 then
+    else if JumpVel < 0 then
       B_E253 := 11
-    else if W_2876 < 2 then
+    else if JumpVel < 2 then
       B_E253 := 12
-    else if W_2876 < 4 then
+    else if JumpVel < 4 then
       B_E253 := 13
     else
       B_E253 := 19;
   end
-  else if W_2858 <> 0 then
+  else if ForwardSpeed <> 0 then
   begin
-    if W_2858 > 64 then
-      W_2858 := 64
-    else if W_2858 < -64 then
-      W_2858 := -64;
-    if B_2898 then
-      case W_2858 of
+    if ForwardSpeed > 64 then
+      ForwardSpeed := 64
+    else if ForwardSpeed < -64 then
+      ForwardSpeed := -64;
+    if Braking then
+      case ForwardSpeed of
         10..65: B_E253 := 15;
         9, 6, 3, 0: B_E253 := 18;
         8, 5, 2: B_E253 := 16;
@@ -1163,48 +1163,48 @@ begin
       end
     else
     begin
-      if W_2858 < 0 then
+      if ForwardSpeed < 0 then
       begin
-        if W_2858 <= -12 then
+        if ForwardSpeed <= -12 then
         begin
-          if W_E18A and 1 = 0 then Dec(W_2884);
+          if W_E18A and 1 = 0 then Dec(RunFrame);
         end
-        else if W_2858 < -7 then
+        else if ForwardSpeed < -7 then
         begin
-          if W_E18A mod 3 = 0 then Dec(W_2884);
+          if W_E18A mod 3 = 0 then Dec(RunFrame);
         end
-        else if W_2858 < 0 then
-          if W_E18A mod 6 = 0 then Dec(W_2884);
-        if W_2884 < 0 then W_2884 := 9;
+        else if ForwardSpeed < 0 then
+          if W_E18A mod 6 = 0 then Dec(RunFrame);
+        if RunFrame < 0 then RunFrame := 9;
       end
       else
       begin
-        if W_2858 >= 10 then
+        if ForwardSpeed >= 10 then
         begin
-          if W_E18A mod 3 = 0 then Inc(W_2884);
+          if W_E18A mod 3 = 0 then Inc(RunFrame);
         end
-        else if W_2858 > 5 then
+        else if ForwardSpeed > 5 then
         begin
-          if W_E18A mod 6 = 0 then Inc(W_2884);
+          if W_E18A mod 6 = 0 then Inc(RunFrame);
         end
-        else if W_2858 > 0 then
-          if W_E18A and 15 = 0 then Inc(W_2884);
+        else if ForwardSpeed > 0 then
+          if W_E18A and 15 = 0 then Inc(RunFrame);
       end;
-      if W_2884 >= 10 then W_2884 := 0;
-      B_E253 := W_2884;
+      if RunFrame >= 10 then RunFrame := 0;
+      B_E253 := RunFrame;
     end;
   end
-  else if W_2F44 > 200 then
+  else if IdleTicks > 200 then
   begin
-    if W_2F44 = 201 then
+    if IdleTicks = 201 then
     begin
-      W_2F46 := W_E18A mod 6;
-      W_2F48 := 0;
+      IdlePhase := W_E18A mod 6;
+      IdleStep := 0;
     end
-    else if W_E18A mod 6 = W_2F46 then
-      Inc(W_2F48);
-    W_2F44 := 400;
-    case W_2F48 of
+    else if W_E18A mod 6 = IdlePhase then
+      Inc(IdleStep);
+    IdleTicks := 400;
+    case IdleStep of
       0: B_E253 := 29;
       1, 5, 9: B_E253 := 30;
       2, 6, 10: B_E253 := 31;
@@ -1212,19 +1212,19 @@ begin
       4, 8, 12: B_E253 := 33;
       13: B_E253 := 29;
     else
-      W_2F44 := 0;
+      IdleTicks := 0;
     end;
   end
-  else if W_2856 < -3 then
+  else if TurnSpeed < -3 then
     B_E253 := 28
-  else if W_2856 > 3 then
+  else if TurnSpeed > 3 then
     B_E253 := 21
   else
     B_E253 := 19;
-  if W_2F4A > 0 then
+  if BumpAnim > 0 then
   begin
-    if W_E18A and 3 = W_2F4E then Inc(W_2F4A);
-    case W_2F4A of
+    if W_E18A and 3 = BumpPhase then Inc(BumpAnim);
+    case BumpAnim of
       0..2: B_E253 := 38;
       3: B_E253 := 39;
       4: B_E253 := 40;
@@ -1234,18 +1234,18 @@ begin
       8: B_E253 := 44;
       9..20:
         begin
-          W_2858 := 0;
+          ForwardSpeed := 0;
           B_E253 := 45;
         end;
     else
-      W_2F4A := 0;
+      BumpAnim := 0;
     end;
   end;
-  QueueDraw(31, W_285A + 94, 90, B_E253, $FF);
-  W_2860[B_E200] := W_285A + 94;
+  QueueDraw(31, JumpY + 94, 90, B_E253, $FF);
+  SpriteTop[B_E200] := JumpY + 94;
   P3_0DB5;
   DrawSprites;
-  if (B_E666 = 0) and (W_78E4 >= W_2F56) then
+  if (B_E666 = 0) and (W_78E4 >= GemGoal) then
   begin
     B_E41A := 0;
     B_E666 := 1;
@@ -1260,8 +1260,8 @@ begin
   end;
 end;
 
-{ Draws the rotated floor: 84 rows (distance W_A536) sampled from the 256x256 texture at W_2892 around the
-  player position L_2864/L_2868, turned by CamAngle. }
+{ Draws the rotated floor: 84 rows (distance W_A536) sampled from the 256x256 texture at FloorTexSeg around the
+  player position FloorOrgX/FloorOrgY, turned by CamAngle. }
 procedure DrawFloor; assembler;
 var
   U2: Word;
@@ -1281,7 +1281,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov SinA, ax
   mov bx, CamAngle
   add bx, 80h
@@ -1289,7 +1289,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov CosA, ax
   mov bx, 0FFE2h
   mov ax, SinA
@@ -1309,14 +1309,14 @@ asm
   mov ax, word ptr W_A536[bx]
   mov bx, ax
   imul StepV
-  add ax, word ptr L_2868
-  adc dx, word ptr L_2868+2
+  add ax, word ptr FloorOrgY
+  adc dx, word ptr FloorOrgY+2
   mov byte ptr V+1, dl
   mov byte ptr V, ah
   mov ax, bx
   imul StepU
-  add ax, word ptr L_2864
-  adc dx, word ptr L_2864+2
+  add ax, word ptr FloorOrgX
+  adc dx, word ptr FloorOrgX+2
   mov byte ptr U+1, dl
   mov byte ptr U, ah
   mov ax, bx
@@ -1344,7 +1344,7 @@ asm
   mov dx, U
   sub dx, ax
   push ds
-  mov ds, W_2892
+  mov ds, FloorTexSeg
   push bp
   mov bp, W16
   mov bh, ch
@@ -1820,7 +1820,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov SinA, ax
   mov bx, CamAngle
   add bx, 80h
@@ -1828,7 +1828,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov CosA, ax
   mov bx, 0FFE2h
   mov ax, SinA
@@ -1848,14 +1848,14 @@ asm
   mov ax, word ptr W_A536[bx]
   mov bx, ax
   imul StepV
-  add ax, word ptr L_2868
-  adc dx, word ptr L_2868+2
+  add ax, word ptr FloorOrgY
+  adc dx, word ptr FloorOrgY+2
   mov byte ptr V+1, dl
   mov byte ptr V, ah
   mov ax, bx
   imul StepU
-  add ax, word ptr L_2864
-  adc dx, word ptr L_2864+2
+  add ax, word ptr FloorOrgX
+  adc dx, word ptr FloorOrgX+2
   mov byte ptr U+1, dl
   mov byte ptr U, ah
   mov ax, bx
@@ -1890,7 +1890,7 @@ asm
   out dx, ax
   mov dx, SaveU
   push ds
-  mov ds, W_2892
+  mov ds, FloorTexSeg
   push bp
   mov bp, W16
   mov bh, ch
@@ -2821,7 +2821,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov SinA, ax
   mov bx, CamAngle
   add bx, 80h
@@ -2829,7 +2829,7 @@ asm
   shl bx, 2
   mov ax, word ptr SinTab[bx]
   cwd
-  idiv W_288C
+  idiv FloorDiv
   mov CosA, ax
   mov bx, 0FFE2h
   mov ax, SinA
@@ -2849,14 +2849,14 @@ asm
   mov ax, word ptr W_A536[bx]
   mov bx, ax
   imul StepV
-  add ax, word ptr L_2868
-  adc dx, word ptr L_2868+2
+  add ax, word ptr FloorOrgY
+  adc dx, word ptr FloorOrgY+2
   mov byte ptr V+1, dl
   mov byte ptr V, ah
   mov ax, bx
   imul StepU
-  add ax, word ptr L_2864
-  adc dx, word ptr L_2864+2
+  add ax, word ptr FloorOrgX
+  adc dx, word ptr FloorOrgX+2
   mov byte ptr U+1, dl
   mov byte ptr U, ah
   mov ax, bx
@@ -2891,7 +2891,7 @@ asm
   out dx, ax
   mov dx, SaveU
   push ds
-  mov ds, W_2892
+  mov ds, FloorTexSeg
   push bp
   mov bp, W16
   mov bh, ch
@@ -4869,7 +4869,7 @@ asm
   pop ds
 end;
 
-{ Keeps the 256x256 floor texture at W_2892 in step with the camera: renders the texture columns/rows that
+{ Keeps the 256x256 floor texture at FloorTexSeg in step with the camera: renders the texture columns/rows that
   scrolled in from the 32x32-pixel tiles (TileSeg) named by the 256x256 tile map (MapSeg). }
 procedure UpdateFloorTexture;
 var
@@ -4890,7 +4890,7 @@ begin
       begin
         T := Mem[MapSeg:TexX shr 5 + ((I and $1FFF) shr 5) shl 8] shl 10;
         C := Mem[TileSeg:(TexX and $1F) + T + (I and $1F) shl 5];
-        Mem[W_2892:(TexX and $FF) + (I and $1FFF) shl 8] := C;
+        Mem[FloorTexSeg:(TexX and $FF) + (I and $1FFF) shl 8] := C;
       end;
       Dec(TexX);
       asm and TexX, 1FFFh end;
@@ -4901,7 +4901,7 @@ begin
       begin
         T := Mem[MapSeg:(TexX + 255) shr 5 + ((I and $1FFF) shr 5) shl 8] shl 10;
         C := Mem[TileSeg:((TexX + 255) and $1F) + T + (I and $1F) shl 5];
-        Mem[W_2892:((TexX + 255) and $FF) + I shl 8] := C;
+        Mem[FloorTexSeg:((TexX + 255) and $FF) + I shl 8] := C;
       end;
       Inc(TexX);
       asm and TexX, 1FFFh end;
@@ -4914,7 +4914,7 @@ begin
       begin
         T := Mem[MapSeg:(I and $1FFF) shr 5 + (TexY shr 5) shl 8] shl 10;
         C := Mem[TileSeg:(I and $1F) + T + (TexY and $1F) shl 5];
-        Mem[W_2892:(I and $FF) + TexY shl 8] := C;
+        Mem[FloorTexSeg:(I and $FF) + TexY shl 8] := C;
       end;
       Dec(TexY);
       asm and TexY, 1FFFh end;
@@ -4925,7 +4925,7 @@ begin
       begin
         T := Mem[MapSeg:(I and $1FFF) shr 5 + ((TexY + 255) shr 5) shl 8] shl 10;
         C := Mem[TileSeg:(I and $1F) + T + ((TexY + 255) and $1F) shl 5];
-        Mem[W_2892:(I and $FF) + (TexY + 255) shl 8] := C;
+        Mem[FloorTexSeg:(I and $FF) + (TexY + 255) shl 8] := C;
       end;
       Inc(TexY);
       asm and TexY, 1FFFh end;
@@ -5139,7 +5139,7 @@ asm
   inc W_2F5A
 end;
 
-{ Moves the player: turns by W_2856, steps along the heading Speed times with collision against the floor tiles
+{ Moves the player: turns by TurnSpeed, steps along the heading Speed times with collision against the floor tiles
   and reacts to the first special tile touched. }
 procedure MovePlayer;
 var
@@ -5158,11 +5158,11 @@ var
   Hit: Byte;
   U26: array[0..2] of Byte;
 begin
-  Inc(CamAngle, W_2856);
+  Inc(CamAngle, TurnSpeed);
   asm and CamAngle, 1FFh end;
   StepX := SinTab[CamAngle * 2] div 128;
   StepY := (-SinTab[((CamAngle + 128) and $1FF) * 2]) div 128;
-  Speed := W_2858 - W_285A div 16;
+  Speed := ForwardSpeed - JumpY div 16;
   if Speed < 0 then
   begin
     StepX := -StepX;
@@ -5190,7 +5190,7 @@ begin
         Tile := Mem[MapSeg:TY shl 8 + TX];
         Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
         Kind := CellKind[Cell shr 4];
-        if (Kind = 1) or (W_288C < $212) and (Kind = 2) then
+        if (Kind = 1) or (FloorDiv < $212) and (Kind = 2) then
         begin
           Dec(PX, StepX);
           TX := PX shr 16;
@@ -5217,7 +5217,7 @@ begin
         Tile := Mem[MapSeg:TY shl 8 + TX];
         Cell := Mem[TileSeg:SubY shl 5 + (Tile shl 10 + SubX)];
         Kind := CellKind[Cell shr 4];
-        if (Kind = 1) or (W_288C < $212) and (Kind = 2) then
+        if (Kind = 1) or (FloorDiv < $212) and (Kind = 2) then
         begin
           Dec(PY, StepY);
           TY := PY shr 16;
@@ -5247,52 +5247,52 @@ begin
   if Hit <> 0 then
     case Hit of
       1:
-        if (W_2858 > 12) and (W_2F4A = 0) then
+        if (ForwardSpeed > 12) and (BumpAnim = 0) then
         begin
-          W_2F4A := 1;
+          BumpAnim := 1;
           W_2F4C := $26;
-          W_2F4E := W_E18A and 3;
-          W_2858 := -W_2858;
-          W_2896 := 0;
+          BumpPhase := W_E18A and 3;
+          ForwardSpeed := -ForwardSpeed;
+          DashTimer := 0;
           Keys[KeyCfg[4]] := 0;
         end;
       2, 3:
-        if W_288C > $212 then
-          if W_2896 > 0 then
+        if FloorDiv > $212 then
+          if DashTimer > 0 then
           begin
-            if W_2858 > 10 then W_2858 := 10;
+            if ForwardSpeed > 10 then ForwardSpeed := 10;
           end
-          else if W_2858 > 5 then
-            W_2858 := 5;
+          else if ForwardSpeed > 5 then
+            ForwardSpeed := 5;
       4:
-        if W_288C > $212 then
+        if FloorDiv > $212 then
         begin
-          W_2F44 := 0;
-          if W_2878 >= 8 then
+          IdleTicks := 0;
+          if FloorDivVel >= 8 then
           begin
-            W_288C := $258;
-            W_285A := 0;
-            W_2878 := -8;
-            W_2876 := -4;
-            W_2874 := W_E18A and 7;
-            if B_0A52 then
+            FloorDiv := $258;
+            JumpY := 0;
+            FloorDivVel := -8;
+            JumpVel := -4;
+            JumpPhase := W_E18A and 7;
+            if SpeakerOnly then
               PlaySfx($21)
             else
               PlaySfx(1);
           end;
         end;
       5:
-        if W_288C > $212 then
+        if FloorDiv > $212 then
         begin
           Inc(CamAngle);
           W_2886 := CamAngle;
-          if W_2856 < 8 then Inc(W_2856);
+          if TurnSpeed < 8 then Inc(TurnSpeed);
         end;
     end;
   CamX := (CamX + MoveX) and $FFFFFF;
   CamY := (CamY + MoveY) and $FFFFFF;
-  W_285C := CamX shr 16;
-  W_285E := CamY shr 16;
+  CamTileX := CamX shr 16;
+  CamTileY := CamY shr 16;
 end;
 
 { The bonus stage: sets up the bonus video mode, sprites, map, music and palette, then runs the frame loop
@@ -5309,11 +5309,11 @@ var
 begin
   SavedFrame := W_E18A;
   W_78D4 := segscr[1];
-  W_2892 := segscr[3];
+  FloorTexSeg := segscr[3];
   TileSeg := segscr[5];
   MapSeg := segscr[2];
   EventSeg := segscr[4];
-  if B_0A54 then
+  if SoundReady then
   begin
     FreeSfx;
     FreeSong;
@@ -5337,36 +5337,36 @@ begin
   end;
   LoadSprites('BONUS.000');
   LoadBonusMap;
-  if B_0A54 then
+  if SoundReady then
   begin
     LoadSong(S_E5D2);
     LoadSfx;
-    B_E21B := B_0A4C;
-    B_E21A := B_0A4E;
+    B_E21B := MusicVolume;
+    B_E21A := SfxVolume;
     StartSong;
   end
   else
-    B_0A56 := False;
+    SongLoaded := False;
   InitTables;
   CamAngle := 0;
   B_E210 := 0;
-  W_2858 := 0;
-  W_2856 := 0;
+  ForwardSpeed := 0;
+  TurnSpeed := 0;
   B_2888 := 0;
-  W_288C := $258;
+  FloorDiv := $258;
   W_289C := $2F06;
   W_289E := W_289C;
-  W_285C := W_287A + $40 - 11;
-  W_285E := W_287E + $40 - 3;
-  CamX := Longint(W_285C) shl 16 - $8000;
-  CamY := Longint(W_285E) shl 16 - $8000;
+  CamTileX := StartTileX + $40 - 11;
+  CamTileY := StartTileY + $40 - 3;
+  CamX := Longint(CamTileX) shl 16 - $8000;
+  CamY := Longint(CamTileY) shl 16 - $8000;
   ResetFloorTexture;
-  W_2878 := 20;
+  FloorDivVel := 20;
   W_E18A := 0;
-  W_285A := 0;
-  W_2876 := 5;
-  W_2896 := 0;
-  W_2F4A := 0;
+  JumpY := 0;
+  JumpVel := 5;
+  DashTimer := 0;
+  BumpAnim := 0;
   I_3E48 := $45;
   I_3E4C := $C9;
   B_E41A := 0;
@@ -5377,9 +5377,9 @@ begin
   C_0192 := 1;
   FillBytes(A_E66A, SizeOf(A_E66A), 0);
   W_288A := 0;
-  W_2F44 := 0;
+  IdleTicks := 0;
   CamAngle := $180;
-  W_289A := $40;
+  IntroSpin := $40;
   asm
     cld
     mov es, SegA000
@@ -5394,8 +5394,8 @@ begin
   end;
   Move(LevelPal, FadePal, SizeOf(PaletteType));
   StartFade(@FadePal, @PalA, $1F);
-  W_2860[0] := $2B;
-  W_2860[1] := $2B;
+  SpriteTop[0] := $2B;
+  SpriteTop[1] := $2B;
   W_E18A := 1;
   B_E200 := 1;
   TextBuf := Chr(I_3E4A div 60 + 48) + ':' + Chr(I_3E4A mod 60 div 10 + 48) + Chr(I_3E4A mod 10 + 48);
@@ -5406,21 +5406,21 @@ begin
   DrawText($E6, 0, TextBuf);
   DrawSky($2B);
   if MacroNo > 0 then DrawText($82, $B4, 'demo');
-  L_2864 := CamX * 32 + C_0194;
-  L_2868 := CamY * 32 + C_0194;
+  FloorOrgX := CamX * 32 + FloorOrgBias;
+  FloorOrgY := CamY * 32 + FloorOrgBias;
   DrawFloorFast;
   UpdateBonus;
   Inc(W_E18A);
   B_E200 := W_E18A and 1;
-  Str(W_2F56, TextBuf);
+  Str(GemGoal, TextBuf);
   TextBuf := 'GET ' + TextBuf + ' GEMS';
   W_8E52 := Page2;
   DrawText($50, $14, TextBuf);
   W_8E52 := 0;
   DrawText($50, $14, TextBuf);
   W_2F5A := -180;
-  if B_0A54 then
-    for I := 0 to W_7794 - 1 do
+  if SoundReady then
+    for I := 0 to VoiceCount - 1 do
       DrvFn15(Handles[I]);
   W_2886 := CamAngle;
   FillBytes(Keys, SizeOf(Keys), 0);
@@ -5431,9 +5431,9 @@ begin
   else
     DrawMode := 1;
   repeat
-    if W_289A > 0 then
+    if IntroSpin > 0 then
     begin
-      Dec(W_289A);
+      Dec(IntroSpin);
       Dec(CamAngle, 4);
     end
     else
@@ -5529,7 +5529,7 @@ begin
         asm
           xor ax, ax
           mov JoyDirX, ax
-          mov W_2896, ax
+          mov DashTimer, ax
           mov JoyDirY, ax
           mov B_E230, al
           mov B_E231, al
@@ -5539,90 +5539,90 @@ begin
       begin
         B_2F54 := W_E18A shr 1 and 1;
         if (JoyOn = True) and (JoyDirX = 0) then W_2F50 := 0;
-        B_2898 := False;
-        if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (W_2F4A = 0) then
+        Braking := False;
+        if ((Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1)) and (BumpAnim = 0) then
         begin
-          W_2F44 := 0;
+          IdleTicks := 0;
           if JoyDirX = -1 then
           begin
-            if (W_2856 > -4) and (W_E18A and 3 = 0) then Dec(W_2856);
+            if (TurnSpeed > -4) and (W_E18A and 3 = 0) then Dec(TurnSpeed);
           end
-          else if W_2856 > -5 then
-            Dec(W_2856, B_E200);
+          else if TurnSpeed > -5 then
+            Dec(TurnSpeed, B_E200);
         end
-        else if (Keys[KeyCfg[3]] = 0) and (JoyDirX <> 1) and (W_2856 < 0) then
-          Inc(W_2856);
-        if ((Keys[KeyCfg[3]] <> 0) or (JoyDirX = 1)) and (W_2F4A = 0) then
+        else if (Keys[KeyCfg[3]] = 0) and (JoyDirX <> 1) and (TurnSpeed < 0) then
+          Inc(TurnSpeed);
+        if ((Keys[KeyCfg[3]] <> 0) or (JoyDirX = 1)) and (BumpAnim = 0) then
         begin
-          W_2F44 := 0;
+          IdleTicks := 0;
           if JoyDirX = 1 then
           begin
-            if (W_2856 < 4) and (W_E18A and 3 = 0) then Inc(W_2856);
+            if (TurnSpeed < 4) and (W_E18A and 3 = 0) then Inc(TurnSpeed);
           end
-          else if W_2856 < 5 then
-            Inc(W_2856, B_E200);
+          else if TurnSpeed < 5 then
+            Inc(TurnSpeed, B_E200);
         end
-        else if (Keys[KeyCfg[2]] = 0) and (JoyDirX <> -1) and (W_2856 > 0) then
-          Dec(W_2856, B_E200);
-        if (Keys[KeyCfg[4]] <> 0) and (W_2F4A = 0) then
+        else if (Keys[KeyCfg[2]] = 0) and (JoyDirX <> -1) and (TurnSpeed > 0) then
+          Dec(TurnSpeed, B_E200);
+        if (Keys[KeyCfg[4]] <> 0) and (BumpAnim = 0) then
         begin
-          W_2F44 := 0;
-          W_2896 := 60;
+          IdleTicks := 0;
+          DashTimer := 60;
           Keys[KeyCfg[4]] := 0;
         end;
         Inc(TapTimer);
         if TapTimer > 10000 then TapTimer := 1000;
-        if ((Keys[KeyCfg[0]] <> 0) or B_E230) and (W_2F4A = 0) then
+        if ((Keys[KeyCfg[0]] <> 0) or B_E230) and (BumpAnim = 0) then
         begin
           case Lo(TapTimer) of
             2..5:
               begin
-                W_2896 := 60;
+                DashTimer := 60;
                 B_E230 := False;
                 Keys[KeyCfg[0]] := 0;
               end;
           end;
           TapTimer := 0;
-          W_2F44 := 0;
-          if W_2858 < 10 then Inc(W_2858, B_E200);
+          IdleTicks := 0;
+          if ForwardSpeed < 10 then Inc(ForwardSpeed, B_E200);
         end
-        else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (W_2896 = 0) and (W_2858 > 0) and
+        else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (DashTimer = 0) and (ForwardSpeed > 0) and
           (W_E18A and 3 = 1) then
-          Dec(W_2858);
+          Dec(ForwardSpeed);
         if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
         begin
-          W_2F44 := 0;
-          if W_2858 > -8 then
+          IdleTicks := 0;
+          if ForwardSpeed > -8 then
           begin
-            if W_288C = $258 then
+            if FloorDiv = $258 then
             begin
-              if (W_2858 > 7) and not B_2898 then
+              if (ForwardSpeed > 7) and not Braking then
               begin
-                if B_0A52 then
+                if SpeakerOnly then
                   PlaySfx($22)
                 else
                   PlaySfx(2);
-                W_2858 := 7;
+                ForwardSpeed := 7;
               end;
-              if W_2858 > -2 then B_2898 := True;
-              if B_E230 then B_2898 := False;
+              if ForwardSpeed > -2 then Braking := True;
+              if B_E230 then Braking := False;
             end;
-            Dec(W_2858, B_E200);
+            Dec(ForwardSpeed, B_E200);
           end;
         end
-        else if (Keys[KeyCfg[0]] = 0) and (W_2858 < 0) then
-          Inc(W_2858, B_E200);
+        else if (Keys[KeyCfg[0]] = 0) and (ForwardSpeed < 0) then
+          Inc(ForwardSpeed, B_E200);
         if (Keys[KeyCfg[6]] <> 0) or B_E231 then
         begin
-          W_2F44 := 0;
-          if (W_2F4A = 0) and (W_2878 >= 8) then
+          IdleTicks := 0;
+          if (BumpAnim = 0) and (FloorDivVel >= 8) then
           begin
-            W_288C := $258;
-            W_285A := 0;
-            W_2878 := -8;
-            W_2876 := -4;
-            W_2874 := W_E18A and 7;
-            if B_0A52 then
+            FloorDiv := $258;
+            JumpY := 0;
+            FloorDivVel := -8;
+            JumpVel := -4;
+            JumpPhase := W_E18A and 7;
+            if SpeakerOnly then
               PlaySfx($21)
             else
               PlaySfx(1);
@@ -5636,9 +5636,9 @@ begin
           PausePage := B_E200;
           PauseVel := -13;
           PauseY := $BB;
-          if B_0A54 then
+          if SoundReady then
           begin
-            if B_0A56 then StopSound;
+            if SongLoaded then StopSound;
             DrvFn28;
           end;
           repeat
@@ -5652,13 +5652,13 @@ begin
               DrawFloorFast
             else
               DrawFloorFull;
-            DrawSky(W_2860[PausePage]);
+            DrawSky(SpriteTop[PausePage]);
             UpdateBonus;
             DrawText($7C, PauseY, 'PAUSE');
             if PausePage <> 0 then
-              W_2860[0] := $21
+              SpriteTop[0] := $21
             else
-              W_2860[1] := $21;
+              SpriteTop[1] := $21;
             Inc(PauseY, PauseVel);
             if PausePage = B_E200 then Inc(PauseVel);
             Inc(W_2F5E);
@@ -5666,10 +5666,10 @@ begin
             WaitRetrace;
           until PauseVel = 0;
           WaitKey;
-          if B_0A54 and B_0A56 then StartSong;
+          if SoundReady and SongLoaded then StartSong;
           W_2F5A := -1;
-          W_2860[0] := $21;
-          W_2860[1] := $21;
+          SpriteTop[0] := $21;
+          SpriteTop[1] := $21;
           I_3E4A := I_3E4C;
           I_3E48 := I_3E4E;
         end;
@@ -5711,7 +5711,7 @@ begin
           KeyPressed := False;
           NoSound;
           repeat
-            if B_0A54 then DrvFn04;
+            if SoundReady then DrvFn04;
           until KeyPressed;
           if (Keys[$15] <> 0) or (Keys[$2C] <> 0) then  { Y, or Z on German keyboards }
           begin
@@ -5725,42 +5725,42 @@ begin
           else
             W_8E52 := 0;
           W_2F5A := -1;
-          W_2860[0] := $21;
-          W_2860[1] := $21;
+          SpriteTop[0] := $21;
+          SpriteTop[1] := $21;
           I_3E4A := I_3E4C;
           I_3E48 := I_3E4E;
         end;
       end;
     end;
-    if W_2896 > 0 then
+    if DashTimer > 0 then
     begin
-      Dec(W_2896);
-      if (W_2896 > 20) and (W_2858 < 20) then Inc(W_2858);
+      Dec(DashTimer);
+      if (DashTimer > 20) and (ForwardSpeed < 20) then Inc(ForwardSpeed);
     end;
-    if W_2878 < 8 then
+    if FloorDivVel < 8 then
     begin
-      if W_E18A and 7 = W_2874 then Inc(W_2876);
-      Inc(W_285A, W_2876);
-      if W_285A > 0 then W_285A := 0;
-      if W_E18A and 3 = W_2874 and 3 then Inc(W_2878);
-      Inc(W_288C, W_2878);
-      if W_288C > $258 then
-        W_288C := $258
-      else if W_288C < $190 then
-        W_288C := $190;
+      if W_E18A and 7 = JumpPhase then Inc(JumpVel);
+      Inc(JumpY, JumpVel);
+      if JumpY > 0 then JumpY := 0;
+      if W_E18A and 3 = JumpPhase and 3 then Inc(FloorDivVel);
+      Inc(FloorDiv, FloorDivVel);
+      if FloorDiv > $258 then
+        FloorDiv := $258
+      else if FloorDiv < $190 then
+        FloorDiv := $190;
     end
     else
     begin
-      W_288C := $258;
-      W_285A := 0;
+      FloorDiv := $258;
+      JumpY := 0;
     end;
     if B_E666 > 0 then
     begin
       Inc(B_E666);
-      W_2858 := 0;
-      if W_2856 < 30 then Inc(W_2856);
+      ForwardSpeed := 0;
+      if TurnSpeed < 30 then Inc(TurnSpeed);
     end;
-    Inc(W_2F44);
+    Inc(IdleTicks);
     MovePlayer;
     if (I_3E4A <> I_3E4C) and (B_E666 = 0) then
     begin
@@ -5782,7 +5782,7 @@ begin
       begin
         FillBytes(FadePal, SizeOf(PaletteType), 0);
         StartFade(@FadePal, @PalA, $1F);
-        if B_0A52 then
+        if SpeakerOnly then
           PlaySfx($24)
         else
           PlaySfx(4);
@@ -5797,7 +5797,7 @@ begin
       else if W_78E4 < GemsShown then
         Dec(GemsShown);
       Str(GemsShown:2, TextBuf);
-      Str(W_2F56:2, NumBuf);
+      Str(GemGoal:2, NumBuf);
       if TextBuf[1] = ' ' then TextBuf[1] := '0';
       if NumBuf[1] = ' ' then NumBuf[1] := '0';
       TextBuf := '!' + TextBuf + '/' + NumBuf;
@@ -5811,23 +5811,23 @@ begin
     else
       W_8E52 := 0;
     UpdateFloorTexture;
-    L_2864 := CamX * 32 + C_0194;
-    L_2868 := CamY * 32 + C_0194;
+    FloorOrgX := CamX * 32 + FloorOrgBias;
+    FloorOrgY := CamY * 32 + FloorOrgBias;
     if DrawMode = 0 then
       DrawFloor
     else if DrawMode = 1 then
       DrawFloorFast
     else
       DrawFloorFull;
-    DrawSky(W_2860[B_E200]);
+    DrawSky(SpriteTop[B_E200]);
     if W_2F5A < 40 then WarpRows;
     UpdateBonus;
     if MacroNo > 0 then DrawText($82, $B4, 'demo');
-    if B_0A52 and (W_78A4 > 0) then
-      Sound(W_78A6)
+    if SpeakerOnly and (SpkTicks > 0) then
+      Sound(SpkFreq)
     else
       NoSound;
-    if B_0A54 and (B_E666 > 0) then
+    if SoundReady and (B_E666 > 0) then
     begin
       if B_E21B > 3 then
         Dec(B_E21B, 4)
@@ -5835,7 +5835,7 @@ begin
         B_E21B := 0;
       DrvFn26(B_E21B);
     end;
-    if B_0A54 and not B_0A52 then DrvFn04;
+    if SoundReady and not SpeakerOnly then DrvFn04;
     asm
       mov dx, 3DAh
     @InRetrace:
@@ -5872,7 +5872,7 @@ begin
         je @WaitRetrace
       end;
       StepFade;
-      if B_0A54 then DrvFn04;
+      if SoundReady then DrvFn04;
     end;
     StepSpeakerSfx;
     Inc(W_E18A);
@@ -5894,7 +5894,7 @@ begin
       je @WaitRetrace
     end;
     StepFadeSync;
-    if B_0A54 then
+    if SoundReady then
     begin
       if B_E21B > 3 then
         Dec(B_E21B, 4)
@@ -5904,7 +5904,7 @@ begin
       DrvFn04;
     end;
   end;
-  if B_0A54 and (B_E21B > 1) then
+  if SoundReady and (B_E21B > 1) then
     repeat
       asm
         mov dx, 3DAh
@@ -5924,10 +5924,10 @@ begin
       DrvFn26(B_E21B);
       DrvFn04;
     until B_E21B = 1;
-  if B_0A54 then
+  if SoundReady then
   begin
-    if B_0A56 then StopSound;
-    if B_0A56 then DrvFn08;
+    if SongLoaded then StopSound;
+    if SongLoaded then DrvFn08;
     FreeSong;
     FreeSfx;
   end;

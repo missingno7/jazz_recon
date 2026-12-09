@@ -21,33 +21,33 @@ I_C548		equ	0C548h
 A_89E6		equ	89E6h
 
 	dataseg
-	extrn	W_369E:word, W_36A0:word, W_36A2:word, W_36A4:word
-	extrn	W_36A6:word, W_36A8:word, B_36B0:byte
-	extrn	W_36AA:word, W_36AC:word, W_36AE:word
+	extrn	StripColOfs:word, StripCellRow:word, StripLineOfs:word, StripCellCol:word
+	extrn	StripPlane:word, StripDest:word, StripRowsLeft:byte
+	extrn	StripRun:word, StripCount:word, StripCountInit:word
 
 	codeseg
 	assume	ds:@data
 
-	public	P6_0C59, P6_0CA1, P6_0F68, P6_0FA0, P6_1168, P6_11B0, P6_135D, P6_1395
-	public	P6_1719, P6_1761, P6_1A51, P6_1A91, P6_1E30, P6_1E82, P6_2184, P6_21C9
+	public	RightStripB, LeftStripB, TopStripB, BottomStripB, RightStripA, LeftStripA, TopStripA, BottomStripA
+	public	RightStripC, LeftStripC, TopStripC, BottomStripC, RightStripD, LeftStripD, TopStripD, BottomStripD
 
 PlaneMask	db	00h,08h,04h,02h,0Fh	; plane masks, indexed by the plane counter (1..4)
 
-proc	P6_09B4	near
-	mov	[W_36A8],di
+proc	ColumnCoreB	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L09C1:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],0A7h
+	mov	[StripRowsLeft],0A7h
 	mov	ax,[word ptr gs:si]
 	add	si,2
 	xor	bh,bh
@@ -56,12 +56,12 @@ L09C1:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,400h
-	sub	cx,[W_36A2]
+	sub	cx,[StripLineOfs]
 	shr	cx,5
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L0A66
 	cmp	di,3B10h
@@ -146,12 +146,12 @@ L0AC0:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	mov	cl,[B_36B0]
+	add	bx,[StripColOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,20h
 	jbe	L0B9D
 	mov	cl,20h
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L0B40
 	cmp	di,3B10h
@@ -306,29 +306,29 @@ L0C42:
 	dec	cl
 	jne	L0BF8
 L0C4C:
-	inc	[W_369E]
-	dec	[W_36A6]
+	inc	[StripColOfs]
+	dec	[StripPlane]
 	jne	L09C1
 	ret
-endp	P6_09B4
+endp	ColumnCoreB
 
-proc	P6_0C59	far
+proc	RightStripB	far
 	mov	ax,[word ptr W_C546]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	shr	bx,3
-	mov	[W_36A0],bx
+	mov	[StripCellRow],bx
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,50h
@@ -336,47 +336,47 @@ proc	P6_0C59	far
 	jbe	L0C9D
 	sub	di,3ABCh
 L0C9D:
-	call	P6_09B4
+	call	ColumnCoreB
 	retf
-endp	P6_0C59
+endp	RightStripB
 
-proc	P6_0CA1	far
+proc	LeftStripB	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_09B4
+	call	ColumnCoreB
 	retf
-endp	P6_0CA1
+endp	LeftStripB
 
-proc	P6_0CD9	near
-	mov	[W_36A8],di
+proc	RowCoreB	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L0CE6:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],51h
+	mov	[StripRowsLeft],51h
 	mov	ax,[word ptr gs:si]
 	add	si,80h
 	xor	bh,bh
@@ -385,12 +385,12 @@ L0CE6:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,20h
-	sub	cx,[W_369E]
+	sub	cx,[StripColOfs]
 	shr	cx,2
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L0D88
 	cmp	di,4588h
@@ -475,12 +475,12 @@ L0DDE:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_36A2]
-	mov	cl,[B_36B0]
+	add	bx,[StripLineOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,8
 	jle	L0EB4
 	mov	cl,8
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L0E5B
 	cmp	di,4588h
@@ -635,51 +635,51 @@ L0F53:
 	dec	cl
 	jne	L0F0B
 L0F5B:
-	inc	[W_36A2]
-	dec	[W_36A6]
+	inc	[StripLineOfs]
+	dec	[StripPlane]
 	jne	L0CE6
 	ret
-endp	P6_0CD9
+endp	RowCoreB
 
-proc	P6_0F68	far
+proc	TopStripB	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_0CD9
+	call	RowCoreB
 	retf
-endp	P6_0F68
+endp	TopStripB
 
-proc	P6_0FA0	far
+proc	BottomStripB	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	and	bx,1Fh
 	shl	bx,5
-	mov	[W_36A2],bx
+	mov	[StripLineOfs],bx
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,3678h
@@ -687,25 +687,25 @@ proc	P6_0FA0	far
 	jbe	L0FE5
 	sub	di,3ABCh
 L0FE5:
-	call	P6_0CD9
+	call	RowCoreB
 	retf
-endp	P6_0FA0
+endp	BottomStripB
 
-proc	P6_0FE9	near
-	mov	[W_36A8],di
+proc	ColumnCoreA	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L0FF6:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],0A7h
+	mov	[StripRowsLeft],0A7h
 	mov	ax,[word ptr gs:si]
 	add	si,2
 	xor	bh,bh
@@ -714,12 +714,12 @@ L0FF6:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,400h
-	sub	cx,[W_36A2]
+	sub	cx,[StripLineOfs]
 	shr	cx,5
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	cmp	di,3B10h
 	jbe	L1056
 L104C:
@@ -760,12 +760,12 @@ L1094:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	mov	cl,[B_36B0]
+	add	bx,[StripColOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,20h
 	jbe	L110D
 	mov	cl,20h
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	cmp	di,3B10h
 	jbe	L10CD
 L10C3:
@@ -832,29 +832,29 @@ L1151:
 	dec	cl
 	jne	L1113
 L115B:
-	inc	[W_369E]
-	dec	[W_36A6]
+	inc	[StripColOfs]
+	dec	[StripPlane]
 	jne	L0FF6
 	ret
-endp	P6_0FE9
+endp	ColumnCoreA
 
-proc	P6_1168	far
+proc	RightStripA	far
 	mov	ax,[word ptr W_C546]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	shr	bx,3
-	mov	[W_36A0],bx
+	mov	[StripCellRow],bx
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,50h
@@ -862,47 +862,47 @@ proc	P6_1168	far
 	jbe	L11AC
 	sub	di,3ABCh
 L11AC:
-	call	P6_0FE9
+	call	ColumnCoreA
 	retf
-endp	P6_1168
+endp	RightStripA
 
-proc	P6_11B0	far
+proc	LeftStripA	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_0FE9
+	call	ColumnCoreA
 	retf
-endp	P6_11B0
+endp	LeftStripA
 
-proc	P6_11E8	near
-	mov	[W_36A8],di
+proc	RowCoreA	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L11F5:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],51h
+	mov	[StripRowsLeft],51h
 	mov	ax,[word ptr gs:si]
 	add	si,80h
 	xor	bh,bh
@@ -911,12 +911,12 @@ L11F5:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,20h
-	sub	cx,[W_369E]
+	sub	cx,[StripColOfs]
 	shr	cx,2
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	cmp	di,4588h
 	jbe	L1256
 L124C:
@@ -957,12 +957,12 @@ L1290:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_36A2]
-	mov	cl,[B_36B0]
+	add	bx,[StripLineOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,8
 	jle	L1306
 	mov	cl,8
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	cmp	di,4588h
 	jbe	L12CA
 L12C0:
@@ -1029,51 +1029,51 @@ L1348:
 	dec	cl
 	jne	L130C
 L1350:
-	inc	[W_36A2]
-	dec	[W_36A6]
+	inc	[StripLineOfs]
+	dec	[StripPlane]
 	jne	L11F5
 	ret
-endp	P6_11E8
+endp	RowCoreA
 
-proc	P6_135D	far
+proc	TopStripA	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_11E8
+	call	RowCoreA
 	retf
-endp	P6_135D
+endp	TopStripA
 
-proc	P6_1395	far
+proc	BottomStripA	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	and	bx,1Fh
 	shl	bx,5
-	mov	[W_36A2],bx
+	mov	[StripLineOfs],bx
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,3678h
@@ -1081,28 +1081,28 @@ proc	P6_1395	far
 	jbe	L13DA
 	sub	di,3ABCh
 L13DA:
-	call	P6_11E8
+	call	RowCoreA
 	retf
-endp	P6_1395
+endp	BottomStripA
 
-proc	P6_13DE	near
-	mov	[W_36A8],di
+proc	ColumnCoreC	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L13EB:
 	mov	bx,[word ptr I_C548]
-	mov	[W_36AA],bx
+	mov	[StripRun],bx
 	mov	ch,[byte ptr bx+78E6h]
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],0A7h
+	mov	[StripRowsLeft],0A7h
 	mov	ax,[word ptr gs:si]
 	add	si,2
 	xor	bh,bh
@@ -1111,14 +1111,14 @@ L13EB:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	al,ch
 	mov	cx,400h
-	sub	cx,[W_36A2]
+	sub	cx,[StripLineOfs]
 	shr	cx,5
-	add	[W_36AA],cx
-	sub	[B_36B0],cl
+	add	[StripRun],cx
+	sub	[StripRowsLeft],cl
 	mov	ch,al
 	test	ah,80h
 	jne	L14D0
@@ -1221,7 +1221,7 @@ L1520:
 	dec	cl
 	jne	L14D6
 L152A:
-	mov	bx,[W_36AA]
+	mov	bx,[StripRun]
 	mov	ch,[byte ptr bx+78E6h]
 L1532:
 	mov	ax,[word ptr gs:si]
@@ -1232,13 +1232,13 @@ L1532:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	mov	cl,[B_36B0]
+	add	bx,[StripColOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,20h
 	jbe	L163D
-	add	[W_36AA],20h
+	add	[StripRun],20h
 	mov	cl,20h
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L15D8
 	mov	ah,55h
@@ -1334,7 +1334,7 @@ L1628:
 	dec	cl
 	jne	L15DE
 L1632:
-	mov	bx,[W_36AA]
+	mov	bx,[StripRun]
 	mov	ch,[byte ptr bx+78E6h]
 	jmp	L1532
 L163D:
@@ -1433,29 +1433,29 @@ L1702:
 	dec	cl
 	jne	L16B8
 L170C:
-	inc	[W_369E]
-	dec	[W_36A6]
+	inc	[StripColOfs]
+	dec	[StripPlane]
 	jne	L13EB
 	ret
-endp	P6_13DE
+endp	ColumnCoreC
 
-proc	P6_1719	far
+proc	RightStripC	far
 	mov	ax,[word ptr W_C546]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	shr	bx,3
-	mov	[W_36A0],bx
+	mov	[StripCellRow],bx
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,50h
@@ -1463,47 +1463,47 @@ proc	P6_1719	far
 	jbe	L175D
 	sub	di,3ABCh
 L175D:
-	call	P6_13DE
+	call	ColumnCoreC
 	retf
-endp	P6_1719
+endp	RightStripC
 
-proc	P6_1761	far
+proc	LeftStripC	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_13DE
+	call	ColumnCoreC
 	retf
-endp	P6_1761
+endp	LeftStripC
 
-proc	P6_1799	near
-	mov	[W_36A8],di
+proc	RowCoreC	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L17A6:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],51h
+	mov	[StripRowsLeft],51h
 	mov	ax,[word ptr gs:si]
 	add	si,80h
 	xor	bh,bh
@@ -1512,13 +1512,13 @@ L17A6:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	al,ch
 	mov	cx,20h
-	sub	cx,[W_369E]
+	sub	cx,[StripColOfs]
 	shr	cx,2
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	mov	ch,al
 	test	ah,80h
 	jne	L1858
@@ -1612,12 +1612,12 @@ L18AE:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_36A2]
-	mov	cl,[B_36B0]
+	add	bx,[StripLineOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,8
 	jle	L1991
 	mov	cl,8
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L1938
 	cmp	di,4588h
@@ -1788,53 +1788,53 @@ L1A3C:
 	dec	cl
 	jne	L19F4
 L1A44:
-	inc	[W_36A2]
-	dec	[W_36A6]
+	inc	[StripLineOfs]
+	dec	[StripPlane]
 	jne	L17A6
 	ret
-endp	P6_1799
+endp	RowCoreC
 
-proc	P6_1A51	far
+proc	TopStripC	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	bx,[word ptr I_C548]
 	mov	ch,[byte ptr bx+78E6h]
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_1799
+	call	RowCoreC
 	retf
-endp	P6_1A51
+endp	TopStripC
 
-proc	P6_1A91	far
+proc	BottomStripC	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	and	bx,1Fh
 	shl	bx,5
-	mov	[W_36A2],bx
+	mov	[StripLineOfs],bx
 	mov	bx,[word ptr I_C548]
 	add	bx,0A6h
 	mov	ch,[byte ptr bx+78E6h]
@@ -1845,27 +1845,27 @@ proc	P6_1A91	far
 	jbe	L1AE2
 	sub	di,3ABCh
 L1AE2:
-	call	P6_1799
+	call	RowCoreC
 	retf
-endp	P6_1A91
+endp	BottomStripC
 
-proc	P6_1AE6	near
-	mov	[W_36A8],di
+proc	ColumnCoreD	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L1AF3:
-	mov	bx,[W_36AE]
-	mov	[W_36AC],bx
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	bx,[StripCountInit]
+	mov	[StripCount],bx
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],0A7h
+	mov	[StripRowsLeft],0A7h
 	mov	ax,[word ptr gs:si]
 	add	si,2
 	xor	bh,bh
@@ -1874,12 +1874,12 @@ L1AF3:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,400h
-	sub	cx,[W_36A2]
+	sub	cx,[StripLineOfs]
 	shr	cx,5
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L1BBA
 	cmp	di,3B10h
@@ -1890,10 +1890,10 @@ L1B56:
 	sub	di,3ABCh
 L1B60:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1B81
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1B74
 	add	al,80h
 L1B74:
@@ -1908,10 +1908,10 @@ L1B81:
 	jmp	L1BB8
 L1B8D:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1BAE
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1BA1
 	add	al,80h
 L1BA1:
@@ -1934,14 +1934,14 @@ L1BC0:
 	sub	di,3ABCh
 L1BCA:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1BF1
 	cmp	al,7Fh
 	jne	L1BDB
 	mov	al,1Fh
 L1BDB:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1BE4
 	add	al,80h
 L1BE4:
@@ -1956,14 +1956,14 @@ L1BF1:
 	jmp	L1C2E
 L1BFD:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1C24
 	cmp	al,7Fh
 	jne	L1C0E
 	mov	al,1Fh
 L1C0E:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1C17
 	add	al,80h
 L1C17:
@@ -1984,12 +1984,12 @@ L1C2E:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	mov	cl,[B_36B0]
+	add	bx,[StripColOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,20h
 	jbe	L1D40
 	mov	cl,20h
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L1CC9
 	cmp	di,3B10h
@@ -2000,10 +2000,10 @@ L1C64:
 	sub	di,3ABCh
 L1C6E:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1C8F
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1C82
 	add	al,80h
 L1C82:
@@ -2018,10 +2018,10 @@ L1C8F:
 	jmp	L1CC6
 L1C9B:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1CBC
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1CAF
 	add	al,80h
 L1CAF:
@@ -2044,14 +2044,14 @@ L1CCF:
 	sub	di,3ABCh
 L1CD9:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1D00
 	cmp	al,7Fh
 	jne	L1CEA
 	mov	al,1Fh
 L1CEA:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1CF3
 	add	al,80h
 L1CF3:
@@ -2066,14 +2066,14 @@ L1D00:
 	jmp	L1D3D
 L1D0C:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1D33
 	cmp	al,7Fh
 	jne	L1D1D
 	mov	al,1Fh
 L1D1D:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1D26
 	add	al,80h
 L1D26:
@@ -2098,10 +2098,10 @@ L1D4B:
 	sub	di,3ABCh
 L1D55:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1D76
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1D69
 	add	al,80h
 L1D69:
@@ -2116,10 +2116,10 @@ L1D76:
 	jmp	L1DAD
 L1D82:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1DA3
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1D96
 	add	al,80h
 L1D96:
@@ -2142,14 +2142,14 @@ L1DB5:
 	sub	di,3ABCh
 L1DBF:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1DE6
 	cmp	al,7Fh
 	jne	L1DD0
 	mov	al,1Fh
 L1DD0:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1DD9
 	add	al,80h
 L1DD9:
@@ -2164,14 +2164,14 @@ L1DE6:
 	jmp	L1E23
 L1DF2:
 	mov	al,[byte ptr fs:bx]
-	dec	[W_36AC]
+	dec	[StripCount]
 	cmp	al,0FFh
 	je	L1E19
 	cmp	al,7Fh
 	jne	L1E03
 	mov	al,1Fh
 L1E03:
-	cmp	[W_36AC],0
+	cmp	[StripCount],0
 	jns	L1E0C
 	add	al,80h
 L1E0C:
@@ -2184,32 +2184,32 @@ L1E19:
 	dec	cl
 	jne	L1DB5
 L1E23:
-	inc	[W_369E]
-	dec	[W_36A6]
+	inc	[StripColOfs]
+	dec	[StripPlane]
 	jne	L1AF3
 	ret
-endp	P6_1AE6
+endp	ColumnCoreD
 
-proc	P6_1E30	far
+proc	RightStripD	far
 	mov	ax,[word ptr W_C546]
 	add	ax,51h
 	mov	bx,ax
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	shr	bx,3
-	mov	[W_36A0],bx
+	mov	[StripCellRow],bx
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
 	sub	ax,[word ptr I_C548]
-	mov	[W_36AE],ax
+	mov	[StripCountInit],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,50h
@@ -2217,50 +2217,50 @@ proc	P6_1E30	far
 	jbe	L1E7E
 	sub	di,3ABCh
 L1E7E:
-	call	P6_1AE6
+	call	ColumnCoreD
 	retf
-endp	P6_1E30
+endp	RightStripD
 
-proc	P6_1E82	far
+proc	LeftStripD	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
 	sub	ax,[word ptr I_C548]
-	mov	[W_36AE],ax
+	mov	[StripCountInit],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_1AE6
+	call	ColumnCoreD
 	retf
-endp	P6_1E82
+endp	LeftStripD
 
-proc	P6_1EC4	near
-	mov	[W_36A8],di
+proc	RowCoreD	near
+	mov	[StripDest],di
 	mov	dx,3C5h
-	mov	[W_36A6],4
+	mov	[StripPlane],4
 L1ED1:
-	mov	di,[W_36A8]
-	mov	bx,[W_36A6]
+	mov	di,[StripDest]
+	mov	bx,[StripPlane]
 	mov	al,[byte ptr cs:bx+PlaneMask]
 	out	dx,al
 	lgs	si,[P_8DF0]
-	mov	ax,[W_36A0]
+	mov	ax,[StripCellRow]
 	shl	ax,7
-	add	ax,[W_36A4]
+	add	ax,[StripCellCol]
 	add	si,ax
-	mov	[B_36B0],51h
+	mov	[StripRowsLeft],51h
 	mov	ax,[word ptr gs:si]
 	add	si,80h
 	xor	bh,bh
@@ -2269,12 +2269,12 @@ L1ED1:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_369E]
-	add	bx,[W_36A2]
+	add	bx,[StripColOfs]
+	add	bx,[StripLineOfs]
 	mov	cx,20h
-	sub	cx,[W_369E]
+	sub	cx,[StripColOfs]
 	shr	cx,2
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L1F7B
 	cmp	di,4588h
@@ -2287,7 +2287,7 @@ L1F37:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L1F4F
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2301,7 +2301,7 @@ L1F59:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L1F71
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2327,7 +2327,7 @@ L1F8B:
 	jne	L1F98
 	mov	al,1Fh
 L1F98:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2345,7 +2345,7 @@ L1FB3:
 	jne	L1FC0
 	mov	al,1Fh
 L1FC0:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2363,12 +2363,12 @@ L1FD9:
 	add	bx,A_89E6
 	mov	fs,[word ptr bx+2]
 	mov	bx,[word ptr bx]
-	add	bx,[W_36A2]
-	mov	cl,[B_36B0]
+	add	bx,[StripLineOfs]
+	mov	cl,[StripRowsLeft]
 	cmp	cl,8
 	jle	L20C0
 	mov	cl,8
-	sub	[B_36B0],cl
+	sub	[StripRowsLeft],cl
 	test	ah,80h
 	jne	L205F
 	cmp	di,4588h
@@ -2381,7 +2381,7 @@ L201A:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L2032
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2395,7 +2395,7 @@ L203C:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L2054
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2421,7 +2421,7 @@ L206F:
 	jne	L207C
 	mov	al,1Fh
 L207C:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2439,7 +2439,7 @@ L2097:
 	jne	L20A4
 	mov	al,1Fh
 L20A4:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2463,7 +2463,7 @@ L20D5:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L20ED
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2477,7 +2477,7 @@ L20F7:
 	mov	al,[byte ptr fs:bx]
 	cmp	al,0FFh
 	je	L210F
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2503,7 +2503,7 @@ L2129:
 	jne	L2136
 	mov	al,1Fh
 L2136:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2521,7 +2521,7 @@ L2151:
 	jne	L215E
 	mov	al,1Fh
 L215E:
-	or	al,[byte ptr W_36AC+1]
+	or	al,[byte ptr StripCount+1]
 	mov	[byte ptr es:di],al
 	mov	[byte ptr es:di+3ABCh],al
 	mov	[byte ptr es:di+7578h],al
@@ -2531,60 +2531,60 @@ L216F:
 	dec	cl
 	jne	L211F
 L2177:
-	inc	[W_36A2]
-	dec	[W_36A6]
+	inc	[StripLineOfs]
+	dec	[StripPlane]
 	jne	L1ED1
 	ret
-endp	P6_1EC4
+endp	RowCoreD
 
-proc	P6_2184	far
+proc	TopStripD	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	mov	ax,[word ptr I_C548]
 	and	ax,1Fh
 	shl	ax,5
-	mov	[W_36A2],ax
+	mov	[StripLineOfs],ax
 	mov	ax,[word ptr 0E180h]
 	sub	ax,[word ptr I_C548]
 	and	ax,80FFh
-	mov	[W_36AC],ax
+	mov	[StripCount],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
-	call	P6_1EC4
+	call	RowCoreD
 	retf
-endp	P6_2184
+endp	TopStripD
 
-proc	P6_21C9	far
+proc	BottomStripD	far
 	mov	ax,[word ptr W_C546]
 	and	ax,7
 	shl	ax,2
-	mov	[W_369E],ax
+	mov	[StripColOfs],ax
 	mov	ax,[word ptr W_C546]
 	shr	ax,3
-	mov	[W_36A0],ax
+	mov	[StripCellRow],ax
 	mov	ax,[word ptr I_C548]
 	add	ax,0A6h
 	mov	bx,ax
 	shr	ax,5
 	shl	ax,1
-	mov	[W_36A4],ax
+	mov	[StripCellCol],ax
 	and	bx,1Fh
 	shl	bx,5
-	mov	[W_36A2],bx
+	mov	[StripLineOfs],bx
 	mov	ax,[word ptr 0E180h]
 	sub	ax,0A6h
 	sub	ax,[word ptr I_C548]
 	and	ax,80FFh
-	mov	[W_36AC],ax
+	mov	[StripCount],ax
 	mov	es,[word ptr SegA000]
 	mov	di,[word ptr W_8E50]
 	add	di,3678h
@@ -2592,8 +2592,8 @@ proc	P6_21C9	far
 	jbe	L221E
 	sub	di,3ABCh
 L221E:
-	call	P6_1EC4
+	call	RowCoreD
 	retf
-endp	P6_21C9
+endp	BottomStripD
 
 	end

@@ -197,7 +197,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA54",
@@ -269,7 +269,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "B_369C",
+   "name": "CycleStep",
    "storage": "var",
    "type": "Byte",
    "offset": "0x369C",

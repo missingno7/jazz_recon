@@ -25,7 +25,7 @@
    "routines": [],
    "types": [
     "const",
-    "B_0A54: Boolean = False;"
+    "SoundReady: Boolean = False;"
    ]
   },
   {
@@ -122,7 +122,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789A",
+   "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
    "offset": "0x789a",
@@ -306,7 +306,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A52",
+   "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA52",

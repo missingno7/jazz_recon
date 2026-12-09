@@ -5,7 +5,7 @@ unit U2;
 
 interface
 
-procedure P2_76C4;
+procedure MainMenuLoop;
 
 implementation
 
@@ -541,22 +541,22 @@ var
   F: File;
 begin
   NoSound;
-  if B_0A54 and not B_0A52 and (B_0A4C > 1) then
+  if SoundReady and not SpeakerOnly and (MusicVolume > 1) then
     repeat
       WaitRetrace;
-      if B_0A4C > 8 then
-        Dec(B_0A4C, 8)
+      if MusicVolume > 8 then
+        Dec(MusicVolume, 8)
       else
-        B_0A4C := 1;
-      if B_0A4E > 8 then
-        Dec(B_0A4E, 8)
+        MusicVolume := 1;
+      if SfxVolume > 8 then
+        Dec(SfxVolume, 8)
       else
-        B_0A4E := 1;
-      DrvFn26(B_0A4C);
-      DrvFn27(B_0A4E);
+        SfxVolume := 1;
+      DrvFn26(MusicVolume);
+      DrvFn27(SfxVolume);
       DrvFn04;
-    until B_0A4C = 1;
-  if B_0A54 and not B_0A52 then
+    until MusicVolume = 1;
+  if SoundReady and not SpeakerOnly then
     DrvFn28;
   FreeVoices;
   SetTextMode;
@@ -789,29 +789,29 @@ procedure StartMenuSong;
 var
   I: Integer;
 begin
-  if B_0A54 and not B_0A52 and not B_7798 then
+  if SoundReady and not SpeakerOnly and not MenuSongOn then
   begin
-    for I := 0 to W_7794 - 1 do
+    for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then
         DrvFn15(Handles[I]);
     B_E1FE := 0;
     LoadSong('MENUSNG.PSM');
     StartSong;
-    B_7798 := True;
+    MenuSongOn := True;
     B_E1FE := 1;
   end;
 end;
 
 procedure StopMenuSong;
 begin
-  if B_7798 and not B_0A52 then
+  if MenuSongOn and not SpeakerOnly then
   begin
     B_E1FE := 0;
     StopSound;
-    B_7798 := False;
+    MenuSongOn := False;
     FreeSong;
   end;
-  if B_0A54 then
+  if SoundReady then
     DrvFn28;
 end;
 
@@ -838,7 +838,7 @@ begin
       if B_39EA <> 0 then
         SetUpVideoMode;
     end;
-    if B_0A54 and B_0A56 then
+    if SoundReady and SongLoaded then
       DrvFn26(0);
     B_E44C := 0;
     W_E1D6 := 0;
@@ -857,10 +857,10 @@ begin
     else
       ShowLevelTitle(0);
     P1_2ED3;
-    P5_6828;
+    PlayLevel;
     if I_E1C6 < 0 then
     begin
-      if B_0A54 and B_0A56 then
+      if SoundReady and SongLoaded then
         DrvFn26(0);
       P7_301E('CONTINUE.0SC', segscr[4], segscr[3], segscr[2]);
       if B_39EC <> 0 then
@@ -880,7 +880,7 @@ begin
       case B_E41A of
         2, 4:
           begin
-            if B_0A54 and B_0A56 then
+            if SoundReady and SongLoaded then
               DrvFn26(0);
             C_148C := W_E1D6;
             C_148E := I_E1D4;
@@ -896,7 +896,7 @@ begin
       else
         if (B_E41A = 5) or (B_E41A = 6) then
         begin
-          if B_0A54 and B_0A56 then
+          if SoundReady and SongLoaded then
             DrvFn26(0);
           W_E1D6 := B_E244;
           I_E1D4 := B_E245;
@@ -905,7 +905,7 @@ begin
         end
         else if B_E41A = 9 then
         begin
-          if B_0A54 and B_0A56 then
+          if SoundReady and SongLoaded then
             DrvFn26(0);
           P7_301E(S_E5FC, segscr[4], segscr[3], segscr[2]);
           if B_39EA <> 0 then
@@ -920,7 +920,7 @@ begin
             if B_39EA <> 0 then
               SetUpVideoMode;
           end;
-          if B_0A54 and B_0A56 then
+          if SoundReady and SongLoaded then
             DrvFn26(0);
           C_148C := W_E1D6;
           C_148E := I_E1D4;
@@ -953,7 +953,7 @@ begin
   begin
     P1_2ED3;
     StartSong;
-    P5_6828;
+    PlayLevel;
     StopSound;
     FreeSong;
   end
@@ -983,11 +983,11 @@ procedure UpdateSoundLabels;
 var
   I, J: Integer;
 begin
-  if (B_0A4C = 0) and not B_0A52 then
+  if (MusicVolume = 0) and not SpeakerOnly then
     OptMenu.Items[0] := 'MUSIC OFF'
   else
     OptMenu.Items[0] := 'MUSIC VOLUME ';
-  if (B_0A4E = 0) and not B_0A52 then
+  if (SfxVolume = 0) and not SpeakerOnly then
     OptMenu.Items[1] := 'SOUND FX OFF'
   else
     OptMenu.Items[1] := 'SOUND FX VOLUME ';
@@ -1336,18 +1336,18 @@ begin
       if I = 0 then
       begin
         DrawText(M.Left + $14, Y, M.Items[0]);
-        if B_0A52 then
-          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $FF)
+        if SpeakerOnly then
+          FillBar(Y * 320 + M.Right - $32, MusicVolume shr 3, $FF)
         else
-          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $90);
+          FillBar(Y * 320 + M.Right - $32, MusicVolume shr 3, $90);
       end
       else if I = 1 then
       begin
         DrawText(M.Left + $14, Y, M.Items[1]);
-        if B_0A52 then
-          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $FF)
+        if SpeakerOnly then
+          FillBar(Y * 320 + M.Right - $32, SfxVolume shr 3, $FF)
         else
-          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $90);
+          FillBar(Y * 320 + M.Right - $32, SfxVolume shr 3, $90);
       end
       else
         DrawText(M.Left + $14, Y, M.Items[I]);
@@ -1388,18 +1388,18 @@ begin
       if I = 0 then
       begin
         DrawText(M.Left + $14, Y, M.Items[0]);
-        if B_0A52 then
-          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $FF)
+        if SpeakerOnly then
+          FillBar(Y * 320 + M.Right - $32, MusicVolume shr 3, $FF)
         else
-          FillBar(Y * 320 + M.Right - $32, B_0A4C shr 3, $90);
+          FillBar(Y * 320 + M.Right - $32, MusicVolume shr 3, $90);
       end
       else if I = 1 then
       begin
         DrawText(M.Left + $14, Y, M.Items[1]);
-        if B_0A52 then
-          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $FF)
+        if SpeakerOnly then
+          FillBar(Y * 320 + M.Right - $32, SfxVolume shr 3, $FF)
         else
-          FillBar(Y * 320 + M.Right - $32, B_0A4E shr 3, $90);
+          FillBar(Y * 320 + M.Right - $32, SfxVolume shr 3, $90);
       end
       else
         DrawText(M.Left + $14, Y, M.Items[I]);
@@ -1459,7 +1459,7 @@ begin
       Inc(N);
       Inc(Sum, W_78E4);
     end;
-    if B_0A54 and B_0A56 then
+    if SoundReady and SongLoaded then
       DrvFn26(0);
   until B_E41A = 8;
   MainMenu.Cur := 0;
@@ -1757,7 +1757,7 @@ begin
   end;
 end;
 
-procedure P2_2F58(S1, S2, S3: String);
+procedure InfoBox(S1, S2, S3: String);
 var
   Y1, Y2, X1, X2, Unused1, Unused2, W: Integer;
 begin
@@ -1790,7 +1790,7 @@ begin
   ShowScreen;
 end;
 
-function P2_31D3(Code: Byte): string;
+function KeyName(Code: Byte): string;
 var
   S: string[15];
 begin
@@ -1860,10 +1860,10 @@ begin
     83: S := 'Delete';
   else S := 'Unknown';
   end;
-  P2_31D3 := S;
+  KeyName := S;
 end;
 
-procedure P2_383A;
+procedure LoadHiScores;
 var
   Unused: Integer;
   F: file;
@@ -1889,7 +1889,7 @@ begin
     ResetHiScores;
 end;
 
-procedure P2_38D9;
+procedure SaveHiScores;
 var
   F: file;
   R: Integer;
@@ -1900,10 +1900,10 @@ begin
   Close(F);
   R := IOResult;
   if (R = 103) or (R = 101) or (R = 150) then
-    P2_2F58('error', 'WRITE PROTECTED FILE', 'CANT WRITE HISCORES');
+    InfoBox('error', 'WRITE PROTECTED FILE', 'CANT WRITE HISCORES');
 end;
 
-procedure P2_398C;
+procedure DrawHiScores;
 var
   W, I, Ofs: Integer;
   S: string;
@@ -1947,9 +1947,9 @@ begin
   end;
 end;
 
-procedure P2_3C3E;
+procedure ShowHiScores;
 begin
-  P2_398C;
+  DrawHiScores;
   ShowScreen;
   AnimWait(10);
   LoadPage(1);
@@ -1957,7 +1957,7 @@ end;
 
 {$I+}
 
-procedure P2_3D6F;
+procedure EnterHiScore;
 var
   Unused: Integer;
   Higher, Enter, Esc: Boolean;
@@ -2008,7 +2008,7 @@ var
   end;
 
 begin
-  P2_383A;
+  LoadHiScores;
   if (I_E1D8 < 0) or (I_E1D8 > 9) then
   begin
     Write(#7);
@@ -2018,14 +2018,14 @@ begin
   if L_E18C > HiScores[I_E1D8].Score then
     Higher := True;
   if not Higher then
-    P2_3C3E
+    ShowHiScores
   else
   begin
     if Length(PlayerName) > 7 then
       PlayerName[0] := #7;
     HiScores[I_E1D8].Score := L_E18C;
     HiScores[I_E1D8].Name := PlayerName;
-    P2_398C;
+    DrawHiScores;
     W_39D6 := 8;
     X := $5E;
     Y := I_E1D8 * 12 + $3C;
@@ -2064,7 +2064,7 @@ begin
     begin
       PlayerName := Name;
       HiScores[I_E1D8].Name := PlayerName;
-      P2_38D9;
+      SaveHiScores;
     end;
     PlaySfx(10);
     W_39D6 := 0;
@@ -2118,7 +2118,7 @@ begin
   end;
 end;
 
-procedure P2_428D;
+procedure CalibrateJoystick;
 var
   Unused1, Unused2, Unused3, Done, MaxX, MaxY: Integer;
 
@@ -2208,7 +2208,7 @@ var
 begin
   if not InitJoystick then
   begin
-    P2_2F58('error', 'NO JOYSTICK DETECTED !', 'CHECK IF CABLE IS CONNECTED');
+    InfoBox('error', 'NO JOYSTICK DETECTED !', 'CHECK IF CABLE IS CONNECTED');
     JoyOn := False;
     Exit;
   end;
@@ -2270,7 +2270,7 @@ begin
   LoadPage(2);
 end;
 
-function P2_4473: Boolean;
+function LoadConfig: Boolean;
 var
   F: file;
   Size: Longint;
@@ -2280,10 +2280,10 @@ var
 
   procedure SetDefaultConfig;
   begin
-    P2_4473 := False;
+    LoadConfig := False;
     SetDefaultKeys;
-    B_0A4C := $8C;
-    B_0A4E := $B4;
+    MusicVolume := $8C;
+    SfxVolume := $B4;
     JoyOn := False;
     B_C53A := 0;
     C_148A := 2;
@@ -2340,9 +2340,9 @@ begin
     BlockRead(F, B_1D54, 1);
     BlockRead(F, B_427A, 1);
     BlockRead(F, B_427B, 1);
-    BlockRead(F, B_0A4C, 1);
-    BlockRead(F, B_0A4E, 1);
-    BlockRead(F, W_789A, 2);
+    BlockRead(F, MusicVolume, 1);
+    BlockRead(F, SfxVolume, 1);
+    BlockRead(F, SpeakerSfxOn, 2);
     BlockRead(F, C_148A, 2);
     BlockRead(F, Check, 1);
     if Check <> Test8086 then
@@ -2358,7 +2358,7 @@ begin
       Exit;
     end
     else
-      P2_4473 := True;
+      LoadConfig := True;
   end
   else
   begin
@@ -2367,7 +2367,7 @@ begin
   end;
 end;
 
-procedure P2_481D;
+procedure SaveConfig;
 var
   F: file;
   Pos, Unused: Longint;
@@ -2392,9 +2392,9 @@ begin
   BlockWrite(F, B_1D54, 1);
   BlockWrite(F, B_427A, 1);
   BlockWrite(F, B_427B, 1);
-  BlockWrite(F, B_0A4C, 1);
-  BlockWrite(F, B_0A4E, 1);
-  BlockWrite(F, W_789A, 2);
+  BlockWrite(F, MusicVolume, 1);
+  BlockWrite(F, SfxVolume, 1);
+  BlockWrite(F, SpeakerSfxOn, 2);
   BlockWrite(F, C_148A, 2);
   BlockWrite(F, Test8086, 1);
   Pos := FilePos(F);
@@ -2402,9 +2402,9 @@ begin
   Close(F);
   R := IOResult;
   if (R = 103) or (R = 101) or (R = 150) then
-    P2_2F58('error', 'WRITE PROTECTED FILE', 'CANT WRITE CONFIG')
+    InfoBox('error', 'WRITE PROTECTED FILE', 'CANT WRITE CONFIG')
   else if R <> 0 then
-    P2_2F58('error', 'ERROR WHILE SAVING CONFIGURATION', '');
+    InfoBox('error', 'ERROR WHILE SAVING CONFIGURATION', '');
 end;
 
 procedure KeySetupMenu;
@@ -2422,25 +2422,25 @@ var
     W_39D0 := segscr[6];
     Y := Dlg.Top + 4 + $14 + Dlg.ItemH;
     if (Ev = $457) and (Dlg.Cur = 1) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[2]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[2]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 2) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[3]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[3]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 3) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[0]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[0]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 4) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[1]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[1]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 5) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[6]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[6]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 6) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[4]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[4]));
     Inc(Y, Dlg.ItemH);
     if (Ev = $457) and (Dlg.Cur = 7) then W_39D6 := 8 else W_39D6 := 0;
-    DrawText(Dlg.Left + $78, Y, P2_31D3(KeyCfg[5]));
+    DrawText(Dlg.Left + $78, Y, KeyName(KeyCfg[5]));
     ShowScreen;
     B_1D51 := 1;
   end;
@@ -2488,7 +2488,7 @@ var
       Done := True
     else
     begin
-      P2_2F58('key setup error', 'YOU USED THE SAME KEY TWICE !', 'TRY AGAIN');
+      InfoBox('key setup error', 'YOU USED THE SAME KEY TWICE !', 'TRY AGAIN');
       Dlg.Cur := 0;
     end;
   end;
@@ -3481,37 +3481,37 @@ begin
     else
       case OptMenu.Cur of
         0:
-          if B_0A54 and not B_0A52 then
+          if SoundReady and not SpeakerOnly then
           begin
             if Ev < 0 then
             begin
-              if B_0A4C <= 8 then B_0A4C := 0 else Dec(B_0A4C, 8);
+              if MusicVolume <= 8 then MusicVolume := 0 else Dec(MusicVolume, 8);
             end
             else if Ev > 0 then
             begin
-              Inc(B_0A4C, 8);
-              if B_0A4C > $F0 then B_0A4C := $F0;
+              Inc(MusicVolume, 8);
+              if MusicVolume > $F0 then MusicVolume := $F0;
             end;
             UpdateSoundLabels;
-            if B_7798 then
-              if B_0A4C <= 0 then DrvFn26(1) else DrvFn26(B_0A4C);
+            if MenuSongOn then
+              if MusicVolume <= 0 then DrvFn26(1) else DrvFn26(MusicVolume);
           end;
         1:
-          if B_0A54 and not B_0A52 then
+          if SoundReady and not SpeakerOnly then
           begin
             if Ev < 0 then
             begin
-              if B_0A4E <= 8 then B_0A4E := 1 else Dec(B_0A4E, 8);
+              if SfxVolume <= 8 then SfxVolume := 1 else Dec(SfxVolume, 8);
             end
             else if Ev > 0 then
             begin
-              Inc(B_0A4E, 8);
-              if B_0A4E > $F0 then B_0A4E := $F0;
+              Inc(SfxVolume, 8);
+              if SfxVolume > $F0 then SfxVolume := $F0;
             end;
             UpdateSoundLabels;
-            if B_0A4E <= 0 then DrvFn27(1) else DrvFn27(B_0A4E);
+            if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(SfxVolume);
           end;
-        2: if Ev = $457 then P2_428D;
+        2: if Ev = $457 then CalibrateJoystick;
         3: if Ev = $457 then KeySetupMenu;
         4:
           begin
@@ -3549,7 +3549,7 @@ begin
   ShowMenu;
 end;
 
-procedure P2_6438;
+procedure ResetMenuPages;
 begin
   B_1D54 := 0;
   UpdateColorLabel;
@@ -3564,69 +3564,69 @@ begin
   ClearPage(segscr[8]);
 end;
 
-procedure P2_64E4;
+procedure InitSoundCard;
 
-  procedure P2_64AA;
+  procedure SoundSetupFailed;
   begin
-    P2_6438;
-    P2_2F58('setup', 'PLEASE RUN SETUP TO', 'CONFIGURE YOUR SOUND CARD');
-    B_0A54 := False;
+    ResetMenuPages;
+    InfoBox('setup', 'PLEASE RUN SETUP TO', 'CONFIGURE YOUR SOUND CARD');
+    SoundReady := False;
     Halt;
   end;
 
 begin
-  B_0A54 := True;
+  SoundReady := True;
   if (LoadSoundCard(TSoundParams(Cfg_693E)) <> 0) or (LoadDriverImage <> 0) then
-    P2_64AA;
+    SoundSetupFailed;
   if InitDriver(DriverImage^, CardImage^, Cfg_693E) = -1 then
   begin
     FreeSoundImages;
-    P2_64AA;
+    SoundSetupFailed;
   end;
-  if B_0A54 then
+  if SoundReady then
   begin
-    B_0A50 := 1;
+    DriverLoaded := 1;
     Info := P9_3393;
     if CardName = 'NOSNDCRD' then
     begin
-      B_0A54 := False;
-      B_0A52 := False;
-      W_789A := 0;
-      B_0A4C := 0;
-      B_0A4E := 0;
+      SoundReady := False;
+      SpeakerOnly := False;
+      SpeakerSfxOn := 0;
+      MusicVolume := 0;
+      SfxVolume := 0;
     end
     else if CardName = 'PCSPEAKR' then
     begin
-      B_0A54 := True;
-      B_0A52 := True;
-      W_789A := 1;
-      B_0A4C := 0;
-      B_0A4E := 0;
+      SoundReady := True;
+      SpeakerOnly := True;
+      SpeakerSfxOn := 1;
+      MusicVolume := 0;
+      SfxVolume := 0;
     end
     else
     begin
-      B_0A52 := False;
-      W_789A := 0;
-      B_0A54 := True;
+      SpeakerOnly := False;
+      SpeakerSfxOn := 0;
+      SoundReady := True;
       P6_38AC;
     end;
   end;
 end;
 
-procedure P2_65B5;
+procedure StartupSetup;
 var
   I: Integer;
 begin
-  if not P2_4473 then
+  if not LoadConfig then
   begin
-    P2_6438;
-    P2_64E4;
+    ResetMenuPages;
+    InitSoundCard;
     StartMenuSong;
     OptionsMenu;
-    P2_481D;
+    SaveConfig;
   end
   else
-    P2_64E4;
+    InitSoundCard;
   C_0010 := True;
 end;
 
@@ -4226,15 +4226,15 @@ begin
   B_1D51 := 0;
 end;
 
-procedure P2_76C4;
+procedure MainMenuLoop;
 var
   Joy: Integer;
   Evt: Integer;
   Quit: Boolean;
 begin
   B_E1FE := 0;
-  B_7798 := False;
-  P2_65B5;
+  MenuSongOn := False;
+  StartupSetup;
   if MacroMark >= 0 then
   begin
     if MacroMark > 0 then
@@ -4291,7 +4291,7 @@ begin
         begin
           I_E1D8 := 0;
           L_E18C := 0;
-          P2_3D6F;
+          EnterHiScore;
         end;
         MacroNo := C_0012;
         LoadMacro(MacroNo);
@@ -4358,7 +4358,7 @@ begin
               B_1D51 := 0
             else
             begin
-              if (B_E1FE <> 0) and B_0A54 then
+              if (B_E1FE <> 0) and SoundReady then
               begin
                 StopMenuSong;
                 LevelEndFlow;
@@ -4372,7 +4372,7 @@ begin
                 B_1D51 := 0;
                 ShowMenu;
                 L_E18C := L_E18C * 10;
-                P2_3D6F;
+                EnterHiScore;
               end
               else
                 B_1D51 := 0;
@@ -4386,9 +4386,9 @@ begin
             begin
               if ReadSaveFile(Byte(W_281C)) = 0 then
               begin
-                if B_0A54 and not B_0A52 then
+                if SoundReady and not SpeakerOnly then
                   B_E1FE := 1;
-                if (B_E1FE <> 0) and B_0A54 then
+                if (B_E1FE <> 0) and SoundReady then
                 begin
                   StopMenuSong;
                   LevelEndFlow;
@@ -4410,7 +4410,7 @@ begin
         3:
           begin
             OptionsMenu;
-            P2_481D;
+            SaveConfig;
             if B_E668 then
               ClearSnowCols;
           end;

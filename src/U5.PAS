@@ -6,13 +6,13 @@ unit U5;
 
 interface
 
-procedure P5_6828;
+procedure PlayLevel;
 
 implementation
 
 uses U6_2CB1, U6B, U6_3CD7, U4B, U4C, U9, U4D, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U1B, U6_0994, U7B, U6A;
 
-procedure P5_0002(Ofs: Word); assembler;
+procedure ClearWaterRow(Ofs: Word); assembler;
 asm
   mov dx,3CEh
   mov ax,0803h
@@ -41,7 +41,7 @@ asm
   jnz @1
 end;
 
-procedure P5_004D(Ofs: Word); assembler;
+procedure SetWaterRow(Ofs: Word); assembler;
 asm
   mov dx,3CEh
   mov ax,1003h
@@ -70,7 +70,7 @@ asm
   jnz @1
 end;
 
-procedure P5_0098(Ofs, Count, Rows: Word; Value: Integer); assembler;
+procedure OrLatchRect(Ofs, Count, Rows: Word; Value: Integer); assembler;
 asm
   mov es,SegA000
   mov di,Ofs
@@ -251,7 +251,7 @@ asm
 @Done:
 end;
 
-procedure P5_01B5(N: Integer);
+procedure MarkSpanUnderwater(N: Integer);
 var
   K: Integer;
   Ofs: Word;
@@ -274,11 +274,11 @@ begin
       end;
       if B <= 0 then Exit;
       Inc(Ofs, Mul84[X - I_C548]);
-      P5_0098(Ofs, A + 1, B + 3, -$80);
+      OrLatchRect(Ofs, A + 1, B + 3, -$80);
     end;
 end;
 
-procedure P5_0292;
+procedure UpdateWaterLine;
 var
   Delta: Integer;
   I: Integer;
@@ -287,29 +287,29 @@ begin
   SelectAllPlanes;
   Delta := SinMul(15, W_E18A shl 3) + $10;
   W_E180 := W_E182 + Delta;
-  if W_E180 < W_3678 then
+  if W_E180 < PrevWaterLine then
     repeat
-      if (I_C548 <= W_3678) and (I_C548 + $A7 >= W_3678) then
-        P5_004D(Mul84[W_3678 - I_C548] + W_8E50);
-      Dec(W_3678);
-    until W_E180 >= W_3678
-  else if W_E180 > W_3678 then
+      if (I_C548 <= PrevWaterLine) and (I_C548 + $A7 >= PrevWaterLine) then
+        SetWaterRow(Mul84[PrevWaterLine - I_C548] + W_8E50);
+      Dec(PrevWaterLine);
+    until W_E180 >= PrevWaterLine
+  else if W_E180 > PrevWaterLine then
     repeat
-      Inc(W_3678);
-      if (I_C548 < W_3678) and (I_C548 + $A7 >= W_3678) then
-        P5_0002(Mul84[W_3678 - 1 - I_C548] + W_8E50);
-    until W_E180 <= W_3678;
-  W_3678 := W_E180;
+      Inc(PrevWaterLine);
+      if (I_C548 < PrevWaterLine) and (I_C548 + $A7 >= PrevWaterLine) then
+        ClearWaterRow(Mul84[PrevWaterLine - 1 - I_C548] + W_8E50);
+    until W_E180 <= PrevWaterLine;
+  PrevWaterLine := W_E180;
   if I_C548 + $A7 > W_E180 then
   begin
     SetGcRotate($10);
     for I := 0 to W_E21C do
-      P5_01B5(I);
+      MarkSpanUnderwater(I);
   end;
   SetGcRotate(0);
 end;
 
-procedure P5_0384(Page, N: Integer);
+procedure RestoreSpan(Page, N: Integer);
 var
   Y, Skip, Span: Integer;
   Src, Dst: Word;
@@ -401,7 +401,7 @@ begin
   end;
 end;
 
-procedure P5_04BC(N: Integer);
+procedure BuildSpan(N: Integer);
 var
   U1, U2: Integer;
   W, H, K, X, Y: Integer;
@@ -467,7 +467,7 @@ begin
   end;
 end;
 
-procedure P5_0693(N: Integer);
+procedure BuildFixedElementSpan(N: Integer);
 var
   U1, U2, U3, U4: Integer;
   K, X, Y: Integer;
@@ -489,7 +489,7 @@ begin
   end;
 end;
 
-procedure P5_075F;
+procedure FillFixedElement;
 var
   Fill: Word;
   K: Integer;
@@ -566,7 +566,7 @@ end;
     db 1,2,4,8
   end;
 
-procedure P5_0811(N: Integer);
+procedure DrawDitherStrip(N: Integer);
 var
   Spr: Integer;
   Ofs: Word;
@@ -670,7 +670,7 @@ begin
   end;
 end;
 
-procedure P5_09D5(N: Integer);
+procedure DrawEntryFF(N: Integer);
 var
   Spr: Integer;
   Ofs, Src: Word;
@@ -799,7 +799,7 @@ begin
   end;
 end;
 
-procedure P5_0B1B(N: Integer);
+procedure DrawEntryFB(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd, Ht: Word;
@@ -895,7 +895,7 @@ begin
   end;
 end;
 
-procedure P5_0CE7(N: Integer);
+procedure DrawEntryFD(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd: Word;
@@ -986,7 +986,7 @@ begin
   end;
 end;
 
-procedure P5_0E91(N: Integer);
+procedure DrawEntryFE(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd: Word;
@@ -1076,7 +1076,7 @@ begin
   end;
 end;
 
-procedure P5_1038(N: Integer);
+procedure DrawEntryFC(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip: Word;
@@ -1191,7 +1191,7 @@ begin
   end;
 end;
 
-procedure P5_1252(Spr, Ofs, Src, Wd, Ht: Word);
+procedure FillTileAnd(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
@@ -1228,7 +1228,7 @@ begin
   end;
 end;
 
-procedure P5_12B7(Spr, Ofs, Src, Wd, Ht: Word);
+procedure BlitTileFF(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
@@ -1282,7 +1282,7 @@ begin
   end;
 end;
 
-procedure P5_134E(Spr, Ofs, Src, Wd, Ht: Word);
+procedure BlitTile7FMerge(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
@@ -1350,7 +1350,7 @@ begin
   end;
 end;
 
-procedure P5_1403(Spr, Ofs, Src, Wd, Ht: Word);
+procedure BlitTile7F(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
@@ -1405,7 +1405,7 @@ begin
   end;
 end;
 
-procedure P5_1499(N: Integer);
+procedure DrawSpanTiles(N: Integer);
 var
   Tile: Word;
   Idx, Spare: Integer;
@@ -1497,34 +1497,34 @@ begin
         mov PY2,ax
       end;
       if (TileIdx = $7D) or (Attr = $25) then
-        P5_1403(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+        BlitTile7F(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
           (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
       else if (TileIdx = $7C) or (Attr = $26) then
-        P5_12B7(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+        BlitTileFF(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
           (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
       else if C_148A >= 1 then
       begin
         if TileIdx = $7B then
         begin
           if B_E200 <> 0 then
-            P5_1403(A_C54C[$7B][22], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+            BlitTile7F(A_C54C[$7B][22], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
           else
-            P5_1403(A_C54C[$7B][23], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+            BlitTile7F(A_C54C[$7B][23], W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
         end
         else if Attr = $28 then
-          P5_1252(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+          FillTileAnd(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
             (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
         else if Attr = $2D then
-          P5_134E(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
+          BlitTile7FMerge(Lo(Tile), W_8E52 + PX1 - W_C546 + Mul84[PY1 - I_C548],
             (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
       end;
       end;
     end;
 end;
 
-procedure P5_18C3(N: Integer);
+procedure DrawEntry(N: Integer);
 label
   Done;
 var
@@ -1551,32 +1551,32 @@ begin
       case Tag1 of
         $FF:
           begin
-            P5_09D5(N);
+            DrawEntryFF(N);
             Exit;
           end;
         $FE:
           begin
-            P5_0E91(N);
+            DrawEntryFE(N);
             Exit;
           end;
         $FD:
           begin
-            P5_0CE7(N);
+            DrawEntryFD(N);
             Exit;
           end;
         $FC:
           begin
-            P5_1038(N);
+            DrawEntryFC(N);
             Exit;
           end;
         $FB:
           begin
-            P5_0B1B(N);
+            DrawEntryFB(N);
             Exit;
           end;
         $FA, $F9:
           begin
-            P5_0811(N);
+            DrawDitherStrip(N);
             Exit;
           end;
         $F0: A_EA6E[B_E200 * 128 + N].W6 := 0;
@@ -2330,7 +2330,7 @@ Done:
     end;
 end;
 
-procedure P5_2534(Y: Integer; S: string);
+procedure QueueCenteredText(Y: Integer; S: string);
 var
   Idx, I, Spare: Integer;
   X: Word;
@@ -2376,7 +2376,7 @@ begin
   end;
 end;
 
-procedure P5_2705(X, Y: Integer; S: string);
+procedure QueueValueRight(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
 begin
@@ -2410,7 +2410,7 @@ begin
   end;
 end;
 
-procedure P5_284B(X, Y: Integer; Idx: Integer; Plane: Word);
+procedure DrawFontGlyph(X, Y: Integer; Idx: Integer; Plane: Word);
 var
   Ofs: Word;
   Draw: Pointer;
@@ -2442,7 +2442,7 @@ begin
   end;
 end;
 
-procedure P5_2903(X, Y: Integer; S: string);
+procedure DrawResultLabel(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
 begin
@@ -2464,12 +2464,12 @@ begin
       Continue;
     end;
     Idx := W_E176 + Idx;
-    P5_284B(Col, Row, Idx, W_C544 and 3);
+    DrawFontGlyph(Col, Row, Idx, W_C544 and 3);
     Inc(Col, B_A09E[Idx]);
   end;
 end;
 
-procedure P5_2A2A(X, Y: Integer; S: string);
+procedure DrawResultValue(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
 begin
@@ -2492,11 +2492,11 @@ begin
     end;
     Idx := W_E176 + Idx;
     Dec(Col, B_A09E[Idx]);
-    P5_284B(Col, Row, Idx, W_C544 and 3);
+    DrawFontGlyph(Col, Row, Idx, W_C544 and 3);
   end;
 end;
 
-procedure P5_2B54; assembler;
+procedure PixelDissolve; assembler;
 asm
   mov al,2
   mov dx,3C4h
@@ -2534,7 +2534,7 @@ end;
 
 {$I-}
 
-procedure P5_2BAC(Ext, Num: Integer);
+procedure LoadLevelMap(Ext, Num: Integer);
 var
   Spare: Longint;
   Name, S1, S2: string;
@@ -2554,7 +2554,7 @@ begin
   Close(F);
 end;
 
-procedure P5_2CC4(Steps, R, G, B: Byte); assembler;
+procedure FadeToColor(Steps, R, G, B: Byte); assembler;
 asm
   les di,Ptr6304
   mov cx,100h
@@ -2580,7 +2580,7 @@ asm
   call StartFade
 end;
 
-procedure P5_2CF9;
+procedure DetonateAllActors;
 var
   I: Integer;
 begin
@@ -2693,10 +2693,10 @@ begin
     mov cx,0C0h
   end;
   StartFade(@FadePal, @PalA, $F);
-  I_363A := $E;
+  CheatFadeTimer := $E;
 end;
 
-procedure P5_31B8(var A: ActRec);
+procedure CollectPickup(var A: ActRec);
 label
   L1, L2, L3, L4, L5, L9, L10, L11, L12, L13, L14, L15, L16, L17, L18, L19, L20, L21, L22, L23, L24, L25, L26,
   L27, L30, L33, L34, L35, L36, L37, L38, L39, L40, L41, Dflt, Done;
@@ -2790,7 +2790,7 @@ begin
             Inc(I_3E4A, $3C)
           else
             I_3E4A := $257;
-          W_362C := $FFEC;
+          MsgX := $FFEC;
         end;
         goto Done;
       L10:
@@ -2817,11 +2817,11 @@ begin
         goto Done;
       L13:
         begin
-          I_363A := $F;
-          P5_2CC4($F, 0, $3F, $3F);
-          B_3622 := True;
-          I_3626 := B16 shl 5;
-          I_3628 := B17 shl 5;
+          CheatFadeTimer := $F;
+          FadeToColor($F, 0, $3F, $3F);
+          WarpTargetFound := True;
+          WarpTargetX := B16 shl 5;
+          WarpTargetY := B17 shl 5;
         end;
         goto Done;
       L14:
@@ -2894,9 +2894,9 @@ begin
         begin
           if W_E418 = 0 then
           begin
-            if B_0A56 then DrvFn06(Rgb_E47A[2]);
-            P5_2CC4($F, 0, $3F, $3F);
-            I_363A := $A;
+            if SongLoaded then DrvFn06(Rgb_E47A[2]);
+            FadeToColor($F, 0, $3F, $3F);
+            CheatFadeTimer := $A;
           end;
           if W_E418 <> $FA00 then W_E418 := B16 * 60;
         end;
@@ -2942,8 +2942,8 @@ begin
         begin
           PlaySfx(B_E445);
           B_E448 := 1;
-          P5_2CC4($F, $3F, $3F, 0);
-          I_363A := $A;
+          FadeToColor($F, $3F, $3F, 0);
+          CheatFadeTimer := $A;
         end;
         goto Done;
       L38:
@@ -2970,7 +2970,7 @@ begin
           B_E666 := $3C;
           FillBytes(FadePal, $300, 0);
           StartFade(@FadePal, @PalA, 7);
-          I_363A := 6;
+          CheatFadeTimer := 6;
         end;
         goto Done;
       Dflt:
@@ -2980,7 +2980,7 @@ begin
 Done:
 end;
 
-procedure P5_369D;
+procedure HeroVsActors;
 var
   U1, U2: Integer;  { keep frame size }
   I: Integer;
@@ -3070,16 +3070,16 @@ begin
                 $0D:
                   begin
                     Inc(L_E18C, BB);
-                    I_363A := $0F;
-                    P5_2CC4($0F, 0, $3F, $3F);
-                    B_3622 := True;
-                    I_3626 := B16 shl 5;
-                    I_3628 := B17 shl 5;
+                    CheatFadeTimer := $0F;
+                    FadeToColor($0F, 0, $3F, $3F);
+                    WarpTargetFound := True;
+                    WarpTargetX := B16 shl 5;
+                    WarpTargetY := B17 shl 5;
                   end;
                 $1D:
                   begin
-                    I_3656 := 0;
-                    I_362A := 0;
+                    LookCounter := 0;
+                    LookOffset := 0;
                     B17 := 1;
                     I_E1FC := ShortInt(A_C54C[Idx][8]);
                     Dec(I_E188, 4);
@@ -3096,8 +3096,8 @@ begin
                   end;
                 $2B:
                   begin
-                    I_3656 := 0;
-                    I_362A := 0;
+                    LookCounter := 0;
+                    LookOffset := 0;
                     I_E1FC := ShortInt(A_C54C[Idx][8]);
                     Dec(I_E188, 4);
                     B_E1F0 := 0;
@@ -3123,7 +3123,7 @@ begin
                       SpawnSpark(W26, W28, B1D, 0);
                     PlaySfxPan(B15, W26 - W_C546);
                     if B3 <> 0 then NewFx2(W26, W28, B3);
-                    I_363C := W28;
+                    WaterTarget := W28;
                   end;
               else
                 if BA <> 8 then
@@ -3136,14 +3136,14 @@ begin
                   else if (B8 >= 0) and (B1D <> 0) then
                     SpawnSpark(W26, W28, B1D, 0);
                   if B3 <> 0 then NewFx2(W26, W28, B3);
-                  P5_31B8(A_D55C[I]);
+                  CollectPickup(A_D55C[I]);
                 end;
               end;
           end;
         end;
 end;
 
-procedure P5_3DA6;
+procedure UpdateHero;
 var
   U1, U2: Integer;  { keep frame size }
   PY: Integer;
@@ -3152,7 +3152,7 @@ var
   Attr: Integer;
   Over: Integer;
 begin
-  if W_E18A mod A_0660[Abs(I_E46C)] = 0 then Inc(W_C536);
+  if W_E18A mod FrameDivTab[Abs(I_E46C)] = 0 then Inc(W_C536);
   if W_E418 = $FA00 then
     Attr := $35
   else
@@ -3161,7 +3161,7 @@ begin
   Over := 0;
   if (W_E20A = $457) and (I_E188 < W_E180) then
   begin
-    PY := I_E188 - A_03D8[W_E18A and $FF];
+    PY := I_E188 - BobTab[W_E18A and $FF];
     if PY < 0 then PY := 0;
     if B_E1F1 <> 0 then
       Over := B_E471
@@ -3171,9 +3171,9 @@ begin
   end
   else
     PY := I_E188;
-  Inc(W_369A);
-  W_369A := W_369A and 7;
-  with A_367A[W_369A] do
+  Inc(HeroTrailIdx);
+  HeroTrailIdx := HeroTrailIdx and 7;
+  with HeroTrail[HeroTrailIdx] do
   begin
     TX := I_E184;
     TY := PY;
@@ -3215,16 +3215,16 @@ begin
     begin
       QueueAnim(B_E253, I_E186, PY, W_C536, I_E184 and 3, Attr);
       B_E202 := $78;
-      I_3630 := 0;
+      DeathFrame := 0;
     end
     else
     begin
-      QueueAnim(B_E254[30], I_E186, PY, I_3630, I_E184 and 3, Attr);
-      if W_E18A and 7 = 0 then Inc(I_3630);
-      if P_78DC^[B_E254[30]].Count <= I_3630 then
+      QueueAnim(B_E254[30], I_E186, PY, DeathFrame, I_E184 and 3, Attr);
+      if W_E18A and 7 = 0 then Inc(DeathFrame);
+      if P_78DC^[B_E254[30]].Count <= DeathFrame then
       begin
         if B_E202 = 0 then
-          I_3630 := P_78DC^[B_E254[30]].Count
+          DeathFrame := P_78DC^[B_E254[30]].Count
         else
           B_E202 := 1;
       end
@@ -3243,7 +3243,7 @@ begin
   begin
     if C_148A = 2 then
     begin
-      with A_367A[(W_369A - 2) and 7] do
+      with HeroTrail[(HeroTrailIdx - 2) and 7] do
       begin
         QueueAnim(B_E253, (I_E184 + TX) shr 3, (PY + TY) shr 1, W_C536, (I_E184 + TX) and 3, Attr);
         if Over <> 0 then
@@ -3254,14 +3254,14 @@ begin
     end
     else
     begin
-      with A_367A[(W_369A - 4) and 7] do
+      with HeroTrail[(HeroTrailIdx - 4) and 7] do
       begin
         QueueAnim(B_E253, (I_E184 + TX) shr 3, (PY + TY) shr 1, W_C536, (I_E184 + TX) and 3, Attr);
         if Over <> 0 then
           QueueAnim(Over, (I_E184 + TX) shr 3, (PY + TY) shr 1 + $1D, W_E18A and $FF, (I_E184 + TX) and 3,
             Attr);
       end;
-      with A_367A[(W_369A - 2) and 7] do
+      with HeroTrail[(HeroTrailIdx - 2) and 7] do
       begin
         QueueAnim(B_E253, (I_E184 + TX) shr 3, (PY + TY) shr 1, W_C536, (I_E184 + TX) and 3, Attr);
         if Over <> 0 then
@@ -3271,7 +3271,7 @@ begin
       QueueAnim(B_E253, I_E186, PY, W_C536, I_E184 and 3, Attr);
     end;
   end
-  else if (B_E478 <> 0) and not B_3645 and (I_E46C = 0) and (I_E46E = 0) then
+  else if (B_E478 <> 0) and not IdleAnimActive and (I_E46C = 0) and (I_E46E = 0) then
   begin
     I_78D6 := I_E184 + W_E18A shr 1 and 1;
     QueueAnim(B_E253, I_78D6 shr 2, PY, W_C536, I_78D6 and 3, Attr);
@@ -3286,7 +3286,7 @@ begin
   if (W_E418 > 0) and (W_E418 < $FA00) then
   begin
     Dec(W_E418);
-    if (W_E418 = 0) and B_0A56 then DrvFn06(Rgb_E47A[0]);
+    if (W_E418 = 0) and SongLoaded then DrvFn06(Rgb_E47A[0]);
   end;
   B_E426 := 0;
   if I_E1C8 < 0 then
@@ -3301,24 +3301,24 @@ begin
       if B_E202 = 0 then
       begin
         B_E202 := $78;
-        I_3630 := 0;
+        DeathFrame := 0;
       end;
-      W_362C := $53;
-      W_362E := $1E;
-      S_3662 := 'TIME UP';
+      MsgX := $53;
+      MsgY := $1E;
+      MsgText := 'TIME UP';
     end
     else if I_3E4A > 0 then
     begin
-      Str(I_3E4A, S_3662);
-      if Length(S_3662) = 1 then S_3662 := '0' + S_3662;
-      W_362C := 10;
-      W_362E := $FF;
+      Str(I_3E4A, MsgText);
+      if Length(MsgText) = 1 then MsgText := '0' + MsgText;
+      MsgX := 10;
+      MsgY := $FF;
     end;
   end;
   if B_E202 > 0 then
   begin
     Dec(B_E202);
-    if B_3619 then Inc(I_E188);
+    if FeetFree then Inc(I_E188);
     if I_E188 > $7FF then
     begin
       B_E202 := 0;
@@ -3337,18 +3337,18 @@ begin
       end
       else
       begin
-        if B_0A54 and not B_0A52 then B_E1FE := 1;
-        if (W_E418 > 0) and B_0A56 then DrvFn06(Rgb_E47A[0]);
+        if SoundReady and not SpeakerOnly then B_E1FE := 1;
+        if (W_E418 > 0) and SongLoaded then DrvFn06(Rgb_E47A[0]);
         ClearActors;
-        P5_2BAC(I_E1D4, W_E1D6);
+        LoadLevelMap(I_E1D4, W_E1D6);
         MoveBytes(B_E2AC, B_E254, $58);
         I_E192 := 0;
         W_E204 := 0;
-        FillBytes(B_3006, $600, 0);
+        FillBytes(SparkTab, $600, 0);
         B_E414 := 0;
         I_E416 := $0F;
         W_E182 := I_E17E;
-        I_363C := W_E182;
+        WaterTarget := W_E182;
         I_E1C8 := B_E1C2;
         W_E418 := 0;
         I_E208 := 0;
@@ -3356,18 +3356,18 @@ begin
         I_E456 := 0;
         W_E178 := 0;
         I_E1CA := 0;
-        I_362A := 0;
+        LookOffset := 0;
         B_E1F1 := 1;
-        W_E22E := W_365A;
-        W_362C := $FFE2;
-        S_3662 := '';
+        W_E22E := SavedJumpPower;
+        MsgX := $FFE2;
+        MsgText := '';
         B_E448 := 0;
         W_E1EC := 0;
         FillChar(A_E234, $10, 0);
         B_E42C := 0;
         LoadPortrait(0);
         if B_E42E = 1 then
-          P5_2CC4($1F, $3F, 0, 0)
+          FadeToColor($1F, $3F, 0, 0)
         else
         begin
           FillBytes(FadePal, $300, 0);
@@ -3380,7 +3380,7 @@ begin
   end;
 end;
 
-procedure P5_4682(X, Y: Integer);
+procedure ActivateTileEvent(X, Y: Integer);
 label
   Spawn;
 var
@@ -3464,20 +3464,20 @@ begin
     end;
 end;
 
-procedure P5_4A82;
+procedure InitTileWindow;
 var
   X, Y: Integer;
 begin
-  W_3636 := W_C546 shr 3;
-  W_3638 := I_C548 shr 5;
-  for X := W_3636 - 4 to W_3636 + $C do
-    for Y := W_3638 - 2 to W_3638 + 8 do
-      P5_4682(X, Y);
-  W_3632 := W_3636;
-  W_3634 := W_3638;
+  WinCol := W_C546 shr 3;
+  WinRow := I_C548 shr 5;
+  for X := WinCol - 4 to WinCol + $C do
+    for Y := WinRow - 2 to WinRow + 8 do
+      ActivateTileEvent(X, Y);
+  WinPrevCol := WinCol;
+  WinPrevRow := WinRow;
 end;
 
-procedure P5_4AF6;
+procedure UpdateTileWindow;
 var
   V, Col, Row, U: Integer;
 begin
@@ -3487,61 +3487,61 @@ begin
        (Hi(P_78D8^[(I_E184 + $14) shr 5][(I_E188 + $1B) shr 5]) and $7F = $7E) or
        (Hi(P_78D8^[(I_E184 + $A) shr 5][(I_E188 + $1B) shr 5]) and $7F = $7E) then
       Proc9_0056;
-  if W_3632 <> W_3636 then
+  if WinPrevCol <> WinCol then
   begin
     if I_E1BA < 0 then
     begin
-      V := W_3636 - 4;
-      for Row := W_3638 - 2 to W_3638 + 8 do
-        P5_4682(V, Row);
+      V := WinCol - 4;
+      for Row := WinRow - 2 to WinRow + 8 do
+        ActivateTileEvent(V, Row);
     end
     else if I_E1BA > 0 then
     begin
-      V := W_3636 + $C;
-      for Row := W_3638 - 2 to W_3638 + 8 do
-        P5_4682(V, Row);
+      V := WinCol + $C;
+      for Row := WinRow - 2 to WinRow + 8 do
+        ActivateTileEvent(V, Row);
     end;
-    W_3632 := W_3636;
+    WinPrevCol := WinCol;
   end;
-  if W_3634 <> W_3638 then
+  if WinPrevRow <> WinRow then
   begin
     if I_E1BC < 0 then
     begin
-      V := W_3638 - 2;
-      for Col := W_3636 - 4 to W_3636 + $C do
-        P5_4682(Col, V);
+      V := WinRow - 2;
+      for Col := WinCol - 4 to WinCol + $C do
+        ActivateTileEvent(Col, V);
     end
     else if I_E1BC > 0 then
     begin
-      V := W_3638 + 8;
-      for Col := W_3636 - 4 to W_3636 + $C do
-        P5_4682(Col, V);
+      V := WinRow + 8;
+      for Col := WinCol - 4 to WinCol + $C do
+        ActivateTileEvent(Col, V);
     end;
-    W_3634 := W_3638;
+    WinPrevRow := WinRow;
   end;
 end;
 
-procedure P5_4CD7;
+procedure UpdateSparkles;
 var
   X, Y, U, I, N, Anim: Integer;
 begin
   if W_E204 > 0 then
   begin
-    B_3606 := (B_3606 + 1) and $FF;
+    SparkHead := (SparkHead + 1) and $FF;
     Dec(W_E204);
-    if B_0A54 and ((W_E204 = $78) or (W_E204 = $3C)) and (W_E206 > 0) and (I_E1F4 = 0) then
+    if SoundReady and ((W_E204 = $78) or (W_E204 = $3C)) and (W_E206 > 0) and (I_E1F4 = 0) then
       PlaySfx(W_E206);
     if I_E1F4 = 0 then
-      with B_3006[B_3606] do
+      with SparkTab[SparkHead] do
       begin
         B1 := $F;
         W2 := I_E186;
         W4 := I_E188;
-        B0 := B_3606 * $43;
+        B0 := SparkHead * $43;
       end;
     N := $FF;
     for I := 0 to N do
-      with B_3006[I] do
+      with SparkTab[I] do
         if B1 > 0 then
         begin
           Dec(B1);
@@ -3550,9 +3550,9 @@ begin
             with A_E66A[W_E21C] do
             begin
               SprNo := B_E662 + B1 shr 2;
-              PosX := B_A2EA[SprNo] + (W2 + A_03D8[B0]);
-              PosY := B_A410[SprNo] + (W4 + A_02D8[B0]);
-              Tag1 := (C_04D8[B0] + I_E184) and 3;
+              PosX := B_A2EA[SprNo] + (W2 + BobTab[B0]);
+              PosY := B_A410[SprNo] + (W4 + WaveTab[B0]);
+              Tag1 := (PhaseTab[B0] + I_E184) and 3;
               Inc(W_E21C);
             end
           else
@@ -3561,7 +3561,7 @@ begin
   end
   else
   begin
-    FillBytes(B_3006, $600, 0);
+    FillBytes(SparkTab, $600, 0);
     if not ((W_E20C > 0) or (I_E456 > 0)) then Exit;
     if I_E456 > 0 then
     begin
@@ -3572,58 +3572,58 @@ begin
       Anim := B_E20E;
     if I_E46C = 0 then
       if B_E1F1 <> 0 then
-        Inc(W_364A, 2)
+        Inc(OrbitPhase, 2)
       else
-        Dec(W_364A, 2)
+        Dec(OrbitPhase, 2)
     else
-      Inc(W_364A, I_E46C);
+      Inc(OrbitPhase, I_E46C);
     if I_E456 >= 4 then
     begin
       I_E456 := 4;
-      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
-      Y := A_05D8[W_364A and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20) and $7F] + I_E184;
+      Y := CircleTab[OrbitPhase and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $60) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $40) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $60) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $40) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $20 + $20) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $20) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20 + $20) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $20) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $20 + $60) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $20 + $40) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20 + $60) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $20 + $40) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
     end
     else if I_E456 = 3 then
     begin
-      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
-      Y := A_05D8[W_364A and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20) and $7F] + I_E184;
+      Y := CircleTab[OrbitPhase and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $20 + $2A) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $2A) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20 + $2A) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $2A) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $20 + $55) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $55) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20 + $55) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $55) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
     end
     else if (I_E456 = 2) or (W_E20C > 0) then
     begin
-      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
-      Y := A_05D8[W_364A and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20) and $7F] + I_E184;
+      Y := CircleTab[OrbitPhase and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
-      X := A_05D8[(W_364A + $60) and $7F] + I_E184;
-      Y := A_05D8[(W_364A + $40) and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $60) and $7F] + I_E184;
+      Y := CircleTab[(OrbitPhase + $40) and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
     end
     else
     begin
-      X := A_05D8[(W_364A + $20) and $7F] + I_E184;
-      Y := A_05D8[W_364A and $7F] + I_E188;
+      X := CircleTab[(OrbitPhase + $20) and $7F] + I_E184;
+      Y := CircleTab[OrbitPhase and $7F] + I_E188;
       QueueAnim(Anim, X shr 2, Y, W_E18A shr 2, X and 3, 0);
     end;
   end;
 end;
 
-procedure P5_524C;
+procedure QueueTrailAnim;
 var
   Spr, Xm, X1, Y1, X2, Y2, U1, Y3, U2: Integer;
   Ofs: Word;
@@ -3645,8 +3645,8 @@ begin
   Y3 := MemW[segscr[1]: Ofs + 2] - $1E;
   I_E1FA := (Y1 + Y2 + Y3) div 3;
   X1 := (X1 + X2) div 2;
-  Dec(I_E1FA, A_03D8[W_E18A and $FF]);
-  Xm := A_03D8[(W_E18A + $40) and $FF] + X1;
+  Dec(I_E1FA, BobTab[W_E18A and $FF]);
+  Xm := BobTab[(W_E18A + $40) and $FF] + X1;
   I_E1F8 := Xm shr 2;
   if W_E418 = $FA00 then
     Spr := $35
@@ -3671,14 +3671,14 @@ begin
     MemW[segscr[1]: Ofs] := I_E188;
 end;
 
-procedure P5_547A;
+procedure UpdateResultTally;
 var
   U1: Longint;
   U2: Byte;
   S: string[10];
   Changed: Boolean;
 begin
-  B_365C := 1;
+  OverlayDrawn := 1;
   Changed := False;
   W_E24A := W_E21C - 1;
   Inc(I_E1A8);
@@ -3752,56 +3752,56 @@ begin
   end;
   if Changed then PlaySfx(B_E441);
   Str(I_E1AC:0, S);
-  P5_2705($11E, $2C, S);
+  QueueValueRight($11E, $2C, S);
   Str(I_E1A2:0, S);
-  P5_2705($136, $40, S + '%');
+  QueueValueRight($136, $40, S + '%');
   Str(I_E1A4:0, S);
-  P5_2705($136, $54, S + '%');
+  QueueValueRight($136, $54, S + '%');
   Str(I_E1A6:0, S);
-  P5_2705($11E, $68, S);
+  QueueValueRight($11E, $68, S);
   if L_E18C = 0 then
-    P5_2705($11E, $90, '0')
+    QueueValueRight($11E, $90, '0')
   else
   begin
     Str(L_E18C:6, S);
-    P5_2705($11E, $90, S + '0');
+    QueueValueRight($11E, $90, S + '0');
   end;
   SelectAllPlanes;
 end;
 
-procedure P5_56E6;
+procedure QueueOverlayMessages;
 begin
-  B_365C := 0;
+  OverlayDrawn := 0;
   W_E24A := W_E21C - 1;
   if MacroNo > 0 then
   begin
-    P5_2534(10, 'DEMO');
-    B_365C := 1;
+    QueueCenteredText(10, 'DEMO');
+    OverlayDrawn := 1;
   end
-  else if Integer(W_362C) > -$14 then
-    if W_362E = $FF then
+  else if Integer(MsgX) > -$14 then
+    if MsgY = $FF then
     begin
-      P5_2534(W_362C, S_3662);
-      B_365C := 1;
+      QueueCenteredText(MsgX, MsgText);
+      OverlayDrawn := 1;
     end
     else
     begin
-      B_365C := 1;
-      Dec(W_362E, B_E200);
-      if Integer(W_362E) < 0 then Inc(W_362C, W_362E);
-      P5_2534(W_362C, S_3662);
-      if Integer(W_362C) < -$13 then W_362C := $FFEC;
+      OverlayDrawn := 1;
+      Dec(MsgY, B_E200);
+      if Integer(MsgY) < 0 then Inc(MsgX, MsgY);
+      QueueCenteredText(MsgX, MsgText);
+      if Integer(MsgX) < -$13 then MsgX := $FFEC;
     end
-  else if W_3654 = 1 then
+  else if PauseRequest = 1 then
   begin
-    P5_2534($1E, 'PAUSE');
-    B_365C := 1;
+    QueueCenteredText($1E, 'PAUSE');
+    OverlayDrawn := 1;
   end;
-  if B_365C = 0 then W_E24A := W_E21C - 1;
+  if OverlayDrawn = 0 then W_E24A := W_E21C - 1;
   SelectAllPlanes;
 end;
 
-procedure P5_5791;
+procedure FinishResultTally;
 begin
   if I_E1AC > 0 then
   begin
@@ -3829,30 +3829,30 @@ begin
   PlaySfx(B_E442);
 end;
 
-procedure P5_585E;
+procedure DrawResultsScreen;
 var
   U: Integer;
   S: string[10];
 begin
-  P5_2903(10, $28, 'Time ');
-  P5_2903(10, $3C, 'enemies');
-  P5_2903(10, $50, 'items');
-  P5_2903(10, $64, 'perfect');
-  P5_2903(10, $8C, 'score');
+  DrawResultLabel(10, $28, 'Time ');
+  DrawResultLabel(10, $3C, 'enemies');
+  DrawResultLabel(10, $50, 'items');
+  DrawResultLabel(10, $64, 'perfect');
+  DrawResultLabel(10, $8C, 'score');
   if I_E212 = 3 then
   begin
-    P5_2A2A($11E, $2C, '0');
+    DrawResultValue($11E, $2C, '0');
     Str(I_E1A2:0, S);
-    P5_2A2A($136, $40, S + '%');
+    DrawResultValue($136, $40, S + '%');
     Str(I_E1A4:0, S);
-    P5_2A2A($136, $54, S + '%');
-    P5_2A2A($11E, $68, '0');
+    DrawResultValue($136, $54, S + '%');
+    DrawResultValue($11E, $68, '0');
     if L_E18C = 0 then
-      P5_2A2A($11E, $90, '0')
+      DrawResultValue($11E, $90, '0')
     else
     begin
       Str(L_E18C:6, S);
-      P5_2A2A($11E, $90, S + '0');
+      DrawResultValue($11E, $90, S + '0');
     end;
   end;
   SelectAllPlanes;
@@ -3874,8 +3874,8 @@ begin
       Tag1 := $FF;
       Inc(W_E21C);
     end;
-  P5_4CD7;
-  if I_E208 <> 0 then P5_524C;
+  UpdateSparkles;
+  if I_E208 <> 0 then QueueTrailAnim;
   if I_E192 > 0 then
   begin
     if (B_E196 = 0) and (B_DD3C[W_E194] > 1) then B_E196 := 1;
@@ -3888,13 +3888,13 @@ begin
     else
       QueueAnim(B_E410, W_C546 + $46, I_C548 + $8C - I_E192, 0, W_C544 and 3, $80);
   end;
-  B_365C := 0;
+  OverlayDrawn := 0;
   if I_E212 = 2 then
-    P5_547A
+    UpdateResultTally
   else
   begin
     W_E24A := W_E21C - 1;
-    P5_56E6;
+    QueueOverlayMessages;
   end;
   I_E1BE := $50 - Byte(W_C544 and 3 = 0);
   I_E1C0 := $51 - Byte(W_C544 and 3 = 0);
@@ -3903,57 +3903,57 @@ begin
   SelectAllPlanes;
   if B_E200 = 0 then
   begin
-    if B_3658 <> 0 then
+    if ScrollWrap <> 0 then
     begin
       if I_EA6C <> -1 then
-        for I := 0 to I_EA6C do P5_0384(1, I);
+        for I := 0 to I_EA6C do RestoreSpan(1, I);
       I_EA6C := -1;
     end;
     if I_EA6A <> -1 then
-      for I := 0 to I_EA6A do P5_0384(0, I);
+      for I := 0 to I_EA6A do RestoreSpan(0, I);
     I_EA6A := W_E21C;
   end
   else
   begin
-    if B_3658 <> 0 then
+    if ScrollWrap <> 0 then
     begin
       if I_EA6A <> -1 then
-        for I := 0 to I_EA6A do P5_0384(0, I);
+        for I := 0 to I_EA6A do RestoreSpan(0, I);
       I_EA6A := -1;
     end;
     if I_EA6C <> -1 then
-      for I := 0 to I_EA6C do P5_0384(1, I);
+      for I := 0 to I_EA6C do RestoreSpan(1, I);
     I_EA6C := W_E21C;
   end;
   if W_E21C <> $FFFF then
   begin
-    for I := 0 to W_E21C do P5_04BC(I);
-    if I_E192 > 0 then P5_0693(W_E21C + 1);
+    for I := 0 to W_E21C do BuildSpan(I);
+    if I_E192 > 0 then BuildFixedElementSpan(W_E21C + 1);
     N := 0;
     for I := 0 to W_E24A do
       if A_E66A[I].Tag2 and $80 = 0 then
-        P5_18C3(I)
+        DrawEntry(I)
       else
       begin
         List[N] := I;
         Inc(N);
       end;
     if N > 0 then
-      for I := 0 to N - 1 do P5_18C3(List[I]);
+      for I := 0 to N - 1 do DrawEntry(List[I]);
     SetWriteMode1;
     if (Test8086 <> 2) or (C_148A <> 0) then
       for I := 0 to W_E24A do
-        if A_E66A[I].Tag2 and $80 = 0 then P5_1499(I);
-    if B_365C <> 0 then
+        if A_E66A[I].Tag2 and $80 = 0 then DrawSpanTiles(I);
+    if OverlayDrawn <> 0 then
     begin
       SetWriteMode0;
-      for I := W_E24A + 1 to W_E21C do P5_18C3(I);
+      for I := W_E24A + 1 to W_E21C do DrawEntry(I);
       SetWriteMode1;
     end;
     if I_E192 > 0 then
     begin
       Inc(W_E21C);
-      P5_075F;
+      FillFixedElement;
       if B_E200 = 0 then Inc(I_EA6A) else Inc(I_EA6C);
     end;
   end
@@ -3965,26 +3965,26 @@ procedure CheckPlayerTiles;
 var
   Spare: array[1..22] of Integer; { unreferenced, keeps frame size }
 begin
-  B_3620 := CellFree(I_E186 + 3, I_E188 + $1F) and CellFree(I_E186 + 3, I_E188 + $28);
-  B_3621 := CellFree(I_E186 + 5, I_E188 + $1F) and CellFree(I_E186 + 5, I_E188 + $28);
-  B_3619 := CellFree(I_E186 + 3, I_E188 + $1F) and (not B_E1DE) and (B_E430 = 0) and
+  LeftSideFree := CellFree(I_E186 + 3, I_E188 + $1F) and CellFree(I_E186 + 3, I_E188 + $28);
+  RightSideFree := CellFree(I_E186 + 5, I_E188 + $1F) and CellFree(I_E186 + 5, I_E188 + $28);
+  FeetFree := CellFree(I_E186 + 3, I_E188 + $1F) and (not B_E1DE) and (B_E430 = 0) and
     CellFree(I_E186 + 5, I_E188 + $1F);
-  B_361E := B_3619 and CellFree(I_E186 + 3, I_E188 + $22) and CellFree(I_E186 + 5, I_E188 + $22);
-  B_361A := B_3619 and CellFree(I_E186 + 3, I_E188 + $28) and CellFree(I_E186 + 5, I_E188 + $28);
-  B_3618 := CellFree(I_E186 + 5, I_E188) and CellFree(I_E186 + 3, I_E188);
-  B_3642 := False;
+  NoFloorNear := FeetFree and CellFree(I_E186 + 3, I_E188 + $22) and CellFree(I_E186 + 5, I_E188 + $22);
+  NoFloorFar := FeetFree and CellFree(I_E186 + 3, I_E188 + $28) and CellFree(I_E186 + 5, I_E188 + $28);
+  HeadFree := CellFree(I_E186 + 5, I_E188) and CellFree(I_E186 + 3, I_E188);
+  InTile7A := False;
   if I_E188 > 0 then
     if ((Hi(P_78D8^[I_E186 shr 3, I_E188 shr 5]) and $7F) = $7A) or
        ((Hi(P_78D8^[(I_E186 + 7) shr 3, I_E188 shr 5]) and $7F) = $7A) or
        ((Hi(P_78D8^[I_E186 shr 3, (I_E188 + $1E) shr 5]) and $7F) = $7A) or
        ((Hi(P_78D8^[(I_E186 + 7) shr 3, (I_E188 + $1E) shr 5]) and $7F) = $7A) then
     begin
-      B_3618 := True;
-      B_3642 := True;
+      HeadFree := True;
+      InTile7A := True;
     end;
   W_E432 := Hi(P_78D8^[(I_E186 + 3) shr 3, (I_E188 + $13) shr 5]) and $7F;
   with EventRec(A_C54C[W_E432]) do
-    if (not B_3619 and (Code = $1C)) or (Code = $20) or (Kind = $25) or (Kind = $26) then
+    if (not FeetFree and (Code = $1C)) or (Code = $20) or (Kind = $25) or (Kind = $26) then
     begin
       W_E1EC := 0;
       if B_E431 = 0 then
@@ -4019,7 +4019,7 @@ begin
     begin
       if (B_E431 <> 0) and (I_E436 < 0) then
       begin
-        B_3618 := True;
+        HeadFree := True;
         B_E1F0 := 0;
         I_E46E := I_E436 shl 2;
       end;
@@ -4029,84 +4029,84 @@ end;
 
 procedure ScrollBy;
 begin
-  I_E1BA := I_3612;
-  I_E1BC := I_3614;
-  B_3658 := 0;
+  I_E1BA := ScrollReqX;
+  I_E1BC := ScrollReqY;
+  ScrollWrap := 0;
   B_C538 := 0;
   B_3644 := 0;
-  if I_3614 > 0 then
+  if ScrollReqY > 0 then
   begin
-    while (I_3614 > 0) and (I_C548 <= $758) do
+    while (ScrollReqY > 0) and (I_C548 <= $758) do
     begin
       Inc(I_C548);
       Inc(W_8E50, $54);
       if W_8E50 > $4590 then
       begin
-        B_3658 := 1;
+        ScrollWrap := 1;
         Dec(W_8E50, $3ABC);
       end;
       P_E4AA;
-      Dec(I_3614);
+      Dec(ScrollReqY);
     end;
     B_C538 := 1;
   end
-  else if I_3614 < 0 then
+  else if ScrollReqY < 0 then
   begin
-    while (I_3614 < 0) and (I_C548 > 0) do
+    while (ScrollReqY < 0) and (I_C548 > 0) do
     begin
       Dec(I_C548);
       Dec(W_8E50, $54);
       if W_8E50 < $AD4 then
       begin
-        B_3658 := 2;
+        ScrollWrap := 2;
         Inc(W_8E50, $3ABC);
       end;
       P_E4A6;
-      Inc(I_3614);
+      Inc(ScrollReqY);
     end;
     B_C538 := 1;
   end;
-  if I_3612 < 0 then
+  if ScrollReqX < 0 then
   begin
-    while (I_3612 < 0) and (W_C544 > 0) do
+    while (ScrollReqX < 0) and (W_C544 > 0) do
     begin
       if W_C544 and 3 = 0 then
       begin
         Dec(W_8E50);
         if W_8E50 < $AD4 then
         begin
-          if B_3658 = 0 then B_3658 := 2 else B_3658 := 0;
+          if ScrollWrap = 0 then ScrollWrap := 2 else ScrollWrap := 0;
           Inc(W_8E50, $3ABC);
         end;
         Dec(W_C546);
         P_E49E;
       end;
       Dec(W_C544);
-      Inc(I_3612);
+      Inc(ScrollReqX);
     end;
   end
-  else if I_3612 > 0 then
+  else if ScrollReqX > 0 then
   begin
-    while (I_3612 > 0) and (W_C546 < $7AB) do
+    while (ScrollReqX > 0) and (W_C546 < $7AB) do
     begin
       if W_C544 and 3 = 3 then
       begin
         Inc(W_8E50);
         if W_8E50 > $4590 then
         begin
-          if B_3658 = 0 then B_3658 := 1 else B_3658 := 0;
+          if ScrollWrap = 0 then ScrollWrap := 1 else ScrollWrap := 0;
           Dec(W_8E50, $3ABC);
         end;
         P_E4A2;
         Inc(W_C546);
       end;
       Inc(W_C544);
-      Dec(I_3612);
+      Dec(ScrollReqX);
     end;
   end;
-  Dec(I_E1BA, I_3612);
-  Dec(I_E1BC, I_3614);
-  if B_3658 <> 0 then B_E200 := Byte(B_E200 = 0);
+  Dec(I_E1BA, ScrollReqX);
+  Dec(I_E1BC, ScrollReqY);
+  if ScrollWrap <> 0 then B_E200 := Byte(B_E200 = 0);
 end;
 
 procedure CheatInput;
@@ -4169,11 +4169,11 @@ begin
         A_E234[3] := $64;
         A_E234[5] := 5;
         B_E42C := 1;
-        W_362C := $53;
-        W_362E := $1E;
-        S_3662 := 'BIG GUN';
-        P5_2CC4($F, 0, $3F, 0);
-        I_363A := $F;
+        MsgX := $53;
+        MsgY := $1E;
+        MsgText := 'BIG GUN';
+        FadeToColor($F, 0, $3F, 0);
+        CheatFadeTimer := $F;
       end;
     4: { DARCY }
       case W_E20C of
@@ -4192,8 +4192,8 @@ begin
       end;
     5: { DOOM }
       begin
-        P5_2CC4($1F, $3F, 0, 0);
-        I_363A := $1F;
+        FadeToColor($1F, $3F, 0, 0);
+        CheatFadeTimer := $1F;
         asm
           mov si, offset A_C54C
           add si, 20h
@@ -4217,14 +4217,14 @@ begin
       begin
         PlaySfx(B_E445);
         B_E448 := 1;
-        P5_2CC4($F, $3F, $3F, 0);
-        I_363A := $A;
+        FadeToColor($F, $3F, $3F, 0);
+        CheatFadeTimer := $A;
       end;
     8: { MARK }
       begin
         Inc(I_E1C6);
         B_E202 := $78;
-        I_3630 := 0;
+        DeathFrame := 0;
       end;
     9: { BAD }
       if I_E208 = 0 then
@@ -4251,20 +4251,20 @@ begin
       begin
         I := 0;
         repeat
-          I_3626 := Random($FF);
-          I_3628 := Random($3C);
+          WarpTargetX := Random($FF);
+          WarpTargetY := Random($3C);
           Inc(I);
-        until (I > $3E8) or ((Hi(P_78D8^[I_3626, I_3628]) and $7F) = 1);
+        until (I > $3E8) or ((Hi(P_78D8^[WarpTargetX, WarpTargetY]) and $7F) = 1);
         if I < $3E8 then
         begin
-          W_362C := $53;
-          W_362E := $1E;
-          S_3662 := 'ABRACADABRA';
-          I_363A := $F;
-          P5_2CC4($F, 0, $3F, $3F);
-          B_3622 := True;
-          I_3626 := I_3626 shl 5;
-          I_3628 := I_3628 shl 5;
+          MsgX := $53;
+          MsgY := $1E;
+          MsgText := 'ABRACADABRA';
+          CheatFadeTimer := $F;
+          FadeToColor($F, 0, $3F, $3F);
+          WarpTargetFound := True;
+          WarpTargetX := WarpTargetX shl 5;
+          WarpTargetY := WarpTargetY shl 5;
         end;
       end;
     3: { CSTRIKE }
@@ -4278,8 +4278,8 @@ begin
       end
       else
       begin
-        P5_2CC4($F, 0, $3F, 0);
-        I_363A := $F;
+        FadeToColor($F, 0, $3F, 0);
+        CheatFadeTimer := $F;
         if W_E20A = 0 then W_E20A := $457;
       end;
     1: { BOUF }
@@ -4289,8 +4289,8 @@ begin
         if W_E204 = 0 then
         begin
           W_E204 := $1770;
-          P5_2CC4($F, 0, $3F, 0);
-          I_363A := $F;
+          FadeToColor($F, 0, $3F, 0);
+          CheatFadeTimer := $F;
         end
         else
           W_E204 := 0;
@@ -4298,15 +4298,15 @@ begin
     2: { SABLE }
       if W_E418 = 0 then
       begin
-        P5_2CC4($F, 0, $3F, $3F);
-        I_363A := $F;
+        FadeToColor($F, 0, $3F, $3F);
+        CheatFadeTimer := $F;
         W_E418 := $FA00;
-        if B_0A56 then DrvFn06(Rgb_E47A[2]);
+        if SongLoaded then DrvFn06(Rgb_E47A[2]);
       end
       else
       begin
         W_E418 := 0;
-        if B_0A56 then DrvFn06(Rgb_E47A[0]);
+        if SongLoaded then DrvFn06(Rgb_E47A[0]);
       end;
     $C: { CHECK }
       begin
@@ -4324,18 +4324,18 @@ begin
       end;
     $D: { ARJAN }
       begin
-        W_362C := $53;
-        W_362E := $1E;
-        S_3662 := 'HAHAHA';
+        MsgX := $53;
+        MsgY := $1E;
+        MsgText := 'HAHAHA';
         I_E466 := $3E8;
         Inc(L_E18C, $2710);
       end;
     $E: ShowGreetings; { GREETZ }
     $F: { TIM }
       begin
-        W_362C := $53;
-        W_362E := $1E;
-        S_3662 := 'AWESOME';
+        MsgX := $53;
+        MsgY := $1E;
+        MsgText := 'AWESOME';
         Dec(W_E22E);
       end;
   end;
@@ -4345,7 +4345,7 @@ begin
   I_3E4A := I_3E4C;
 end;
 
-procedure P5_6828;
+procedure PlayLevel;
 { The in-level main loop: level setup, then one frame per pass (input, macro record/playback, menus, player
   movement and animation, camera, actors, display flip) until B_E666 passes $40. }
 var
@@ -4354,30 +4354,30 @@ var
   JoyB, Code: Byte;
 begin
   StartSong;
-  if B_0A54 and not B_0A52 then B_E1FE := 1;
+  if SoundReady and not SpeakerOnly then B_E1FE := 1;
   SetBorderColor($1F);
   InitStatus;
   FillBytes(B_78E6, $7FF, $7F);
-  P_E49E := P6_11B0;
-  P_E4A2 := P6_1168;
-  P_E4A6 := P6_135D;
-  P_E4AA := P6_1395;
+  P_E49E := LeftStripA;
+  P_E4A2 := RightStripA;
+  P_E4A6 := TopStripA;
+  P_E4AA := BottomStripA;
   if B_E428 = 1 then
   begin
     FillBytes(B_78E6, $7FF, $7F);
-    P_E49E := P6_0CA1;
-    P_E4A2 := P6_0C59;
-    P_E4A6 := P6_0F68;
-    P_E4AA := P6_0FA0;
+    P_E49E := LeftStripB;
+    P_E4A2 := RightStripB;
+    P_E4A6 := TopStripB;
+    P_E4AA := BottomStripB;
   end
   else if B_E428 = 2 then
   begin
     for I := 0 to $7FF do
       B_78E6[I] := (I shr 1) mod 100 + $9C;
-    P_E49E := P6_1761;
-    P_E4A2 := P6_1719;
-    P_E4A6 := P6_1A51;
-    P_E4AA := P6_1A91;
+    P_E49E := LeftStripC;
+    P_E4A2 := RightStripC;
+    P_E4A6 := TopStripC;
+    P_E4AA := BottomStripC;
   end
   else if B_E428 in [3..7, 11] then
   begin
@@ -4385,23 +4385,23 @@ begin
       B_78E6[I] := (I shr 1) mod 100 + $9C;
     for I := W_E17C to $7FF do
       B_78E6[I] := $7F;
-    P_E49E := P6_1E82;
-    P_E4A2 := P6_1E30;
-    P_E4A6 := P6_2184;
-    P_E4AA := P6_21C9;
+    P_E49E := LeftStripD;
+    P_E4A2 := RightStripD;
+    P_E4A6 := TopStripD;
+    P_E4AA := BottomStripD;
   end;
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
   begin
-    B_E21B := B_0A4C;
-    B_E21A := B_0A4E;
-    if B_0A56 then DrvFn06(Rgb_E47A[0]);
+    B_E21B := MusicVolume;
+    B_E21A := SfxVolume;
+    if SongLoaded then DrvFn06(Rgb_E47A[0]);
   end
   else
-    B_0A56 := False;
+    SongLoaded := False;
   B_E448 := 0;
   I_E1CA := 0;
   W_E418 := 0;
-  W_365A := W_E22E;
+  SavedJumpPower := W_E22E;
   W_E1EC := 0;
   B_E666 := 0;
   B_E426 := 0;
@@ -4414,20 +4414,20 @@ begin
   Button3 := False;
   Button4 := False;
   LoadPortrait(B_E42C);
-  P5_4A82;
+  InitTileWindow;
   FillChar(Keys, $60, 0);
-  I_3656 := 0;
-  I_363C := W_E182;
+  LookCounter := 0;
+  WaterTarget := W_E182;
   I_E452 := $21;
-  FillBytes(A_3608, 4, 0);
-  FillBytes(A_360C, 4, 0);
+  FillBytes(CamStepXHist, 4, 0);
+  FillBytes(CamStepYHist, 4, 0);
   RandSeed := 0;
-  I_3610 := 0;
-  W_3654 := 0;
+  CamHistSlot := 0;
+  PauseRequest := 0;
   I_E1AC := 0;
   W_E18A := 0;
   I_E1DC := 0;
-  I_363A := 0;
+  CheatFadeTimer := 0;
   W_E178 := 0;
   I_E468 := 0;
   I_E46A := 0;
@@ -4436,7 +4436,7 @@ begin
   W_E19A := 0;
   B_E1F1 := 1;
   B_E210 := 0;
-  B_3622 := False;
+  WarpTargetFound := False;
   W_E424 := 0;
   B_E422 := 0;
   case Byte(W_E41C) of
@@ -4470,9 +4470,9 @@ begin
   B_E232 := False;
   if MacroNo <= 0 then
   begin
-    W_362C := $53;
-    W_362E := $1E;
-    S_3662 := 'GET READY';
+    MsgX := $53;
+    MsgY := $1E;
+    MsgText := 'GET READY';
   end;
   B_E44E := B_E42C;
   B_E1F2 := 0;
@@ -4491,11 +4491,11 @@ begin
         I_C548 := I_E228;
         I_E468 := 0;
         I_E46A := 0;
-        P6_0974(False);
-        P5_4A82;
+        RedrawBackground(False);
+        InitTileWindow;
         FadeOn := True;
         B_C538 := 1;
-        P6_0002;
+        AnimateLevelPalette;
         FillBytes(FadePal, $300, 0);
         StartFade(@PalA, @FadePal, $1F);
         I_3E4A := W_E17A;
@@ -4504,46 +4504,46 @@ begin
         B_E1FE := 0;
       end;
     end
-    else if I_363A > 0 then
+    else if CheatFadeTimer > 0 then
     begin
-      Dec(I_363A);
-      if I_363A = 0 then
+      Dec(CheatFadeTimer);
+      if CheatFadeTimer = 0 then
       begin
-        if B_3622 then
+        if WarpTargetFound then
         begin
-          I_E184 := I_3626;
+          I_E184 := WarpTargetX;
           I_E186 := I_E184 shr 2;
-          I_E188 := I_3628;
+          I_E188 := WarpTargetY;
           W_C544 := I_E184 - $92;
           W_C546 := W_C544 shr 2;
           I_C548 := I_E188 - $4E;
           FadeOn := True;
-          P6_0974(False);
-          P5_4A82;
-          B_3622 := False;
+          RedrawBackground(False);
+          InitTileWindow;
+          WarpTargetFound := False;
           W_E204 := $78;
           I_E1F4 := $79;
         end;
         B_C538 := 1;
-        P6_0002;
+        AnimateLevelPalette;
         StartFade(@PalA, @FadePal, $1F);
         B_E1FE := 0;
       end;
     end;
-    if I_363C > W_E182 then
+    if WaterTarget > W_E182 then
     begin
       Inc(W_E182);
-      if I_363C > W_E182 then Inc(W_E182);
+      if WaterTarget > W_E182 then Inc(W_E182);
     end
-    else if I_363C < W_E182 then
+    else if WaterTarget < W_E182 then
     begin
       Dec(W_E182);
-      if I_363C < W_E182 then Dec(W_E182);
+      if WaterTarget < W_E182 then Dec(W_E182);
     end;
     CheckPlayerTiles;
-    B_3645 := False;
+    IdleAnimActive := False;
     B_E41E := 0;
-    B_364C := False;
+    ShotThisFrame := False;
     if (B_E1F2 <> 0) and (W_E20A > 0) and (I_E1F4 < $3C) then B_E1F2 := 0;
     if (B_E1F2 = 0) and (B_E202 <= 0) then
     begin
@@ -4598,8 +4598,8 @@ begin
           end;
           if ((B_C53A = 0) and B_E230 and (JoyDirY = -1)) or ButtonDown($40) then
           begin
-            I_3656 := 0;
-            I_362A := 0;
+            LookCounter := 0;
+            LookOffset := 0;
             if not Button3 then
             begin
               B_E230 := False;
@@ -4654,20 +4654,20 @@ begin
         if W_E20A = $457 then
         begin
           if W_E418 > 0 then I_E46E := 4 else I_E46E := 2;
-          I_3656 := 0;
+          LookCounter := 0;
         end
-        else if not B_3619 then
+        else if not FeetFree then
         begin
           I_E46E := 0;
           B_E41E := 1;
-          Inc(I_3656);
+          Inc(LookCounter);
         end
         else
           Inc(I_E46E);
       end
       else if (W_E20A = $457) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
         I_E46E := 0;
-      if (Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] = 0) and (JoyDirX = 0) then W_365E := 0;
+      if (Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] = 0) and (JoyDirX = 0) then WallPushTicks := 0;
       if ((Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] <> 0)) or (JoyDirX = -1) then
       begin
         W_E1EC := 0;
@@ -4764,11 +4764,11 @@ begin
       else if Keys[$19] <> 0 then
       begin
         Keys[$19] := 0;
-        W_3654 := 1;
+        PauseRequest := 1;
       end
       else if Keys[1] <> 0 then
       begin
-        if B_0A54 and not B_0A52 then B_E1FE := 1;
+        if SoundReady and not SpeakerOnly then B_E1FE := 1;
         Keys[1] := 0;
         RetraceBlip;
         if (B_E666 = 0) and not FadeOn then
@@ -4791,12 +4791,12 @@ begin
       end;
       if not FadeOn and ((Keys[$3F] <> 0) or (Keys[$26] <> 0)) then
       begin
-        if B_0A54 and not B_0A52 then B_E1FE := 1;
+        if SoundReady and not SpeakerOnly then B_E1FE := 1;
         Keys[$3F] := 0;
         Keys[$26] := 0;
         if B_E666 = 0 then
         begin
-          if B_0A54 and not B_0A52 then B_E1FE := 1;
+          if SoundReady and not SpeakerOnly then B_E1FE := 1;
           I := SlotMenu(0);
           if I >= 0 then
           begin
@@ -4807,7 +4807,7 @@ begin
               B_E666 := $46;
               FillBytes(FadePal, $300, 0);
               StartFade(@FadePal, @PalA, 7);
-              P5_2B54;
+              PixelDissolve;
               Break;
             end;
           end;
@@ -4820,7 +4820,7 @@ begin
         Keys[$1F] := 0;
         if B_E666 = 0 then
         begin
-          if B_0A54 and not B_0A52 then B_E1FE := 1;
+          if SoundReady and not SpeakerOnly then B_E1FE := 1;
           I := SlotMenu(1);
           B_E1FE := 0;
         end;
@@ -4861,35 +4861,35 @@ begin
         W_E1EC := 0;
         if W_E20A = $457 then
         begin
-          if B_3618 then
+          if HeadFree then
             if W_E418 > 0 then I_E46E := -4 else I_E46E := -2;
-          I_3656 := 0;
+          LookCounter := 0;
         end
         else if I_E46C = 0 then
-          Dec(I_3656);
+          Dec(LookCounter);
       end
       else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (W_E20A = $457) then
         I_E46E := 0;
-      if I_3656 <> 0 then
+      if LookCounter <> 0 then
       begin
         if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
         begin
-          I_362A := 0;
-          I_3656 := 0;
+          LookOffset := 0;
+          LookCounter := 0;
         end;
-        if I_3656 < -$3C then Dec(I_362A, 2)
-        else if I_3656 > $3C then Inc(I_362A, 2);
-        if I_362A <> 0 then
-          if I_362A < -$4A then I_362A := -$4A
-          else if I_362A > $3C then I_362A := $3C;
+        if LookCounter < -$3C then Dec(LookOffset, 2)
+        else if LookCounter > $3C then Inc(LookOffset, 2);
+        if LookOffset <> 0 then
+          if LookOffset < -$4A then LookOffset := -$4A
+          else if LookOffset > $3C then LookOffset := $3C;
       end;
-      B_364D := False;
+      Swimming := False;
       if (((Keys[KeyCfg[6]] <> 0) and (W_E20A = 0)) or B_E231) and (I_E46E >= 0) and (I_E188 < W_E180) and
-        B_3618 and (not B_361E) then
+        HeadFree and (not NoFloorNear) then
       begin
-        if B_E231 then B_3643 := True else B_3643 := False;
-        I_3656 := 0;
-        I_362A := 0;
+        if B_E231 then JumpFromPad := True else JumpFromPad := False;
+        LookCounter := 0;
+        LookOffset := 0;
         I_E1FC := W_E22E;
         B_E1F0 := 1;
         if W_E418 > 0 then Dec(I_E1FC, 2);
@@ -4899,36 +4899,36 @@ begin
         if W_E418 > 0 then W_E1EE := 1
         else if Abs(I_E46C) < 4 then W_E1EE := 8
         else W_E1EE := Random(10);
-        if Abs(W_E18A - W_3646) > 7 then PlaySfx(B_E43C);
-        W_3646 := W_E18A;
+        if Abs(W_E18A - LastJumpFrame) > 7 then PlaySfx(B_E43C);
+        LastJumpFrame := W_E18A;
       end
       else if (I_E188 - $A > W_E180) and ((Keys[KeyCfg[6]] <> 0) or B_E231) then
       begin
-        I_3656 := 0;
-        I_362A := 0;
-        if B_E231 then B_3643 := True else B_3643 := False;
+        LookCounter := 0;
+        LookOffset := 0;
+        if B_E231 then JumpFromPad := True else JumpFromPad := False;
         I_E1FC := W_E22E;
         B_E1F0 := 1;
         if W_E418 > 0 then Dec(I_E1FC, 2);
         I_E1FC := I_E1FC div 3;
         W_E1EC := 0;
         W_E1EE := 8;
-        B_364D := True;
-        W_3646 := W_E18A;
+        Swimming := True;
+        LastJumpFrame := W_E18A;
       end
-      else if (I_E188 > W_E180) and B_3618 and ((Keys[KeyCfg[6]] <> 0) or B_E231) then
+      else if (I_E188 > W_E180) and HeadFree and ((Keys[KeyCfg[6]] <> 0) or B_E231) then
       begin
-        I_3656 := 0;
-        I_362A := 0;
-        if B_E231 then B_3643 := True else B_3643 := False;
+        LookCounter := 0;
+        LookOffset := 0;
+        if B_E231 then JumpFromPad := True else JumpFromPad := False;
         I_E1FC := W_E22E;
         B_E1F0 := 1;
         if W_E418 > 0 then Dec(I_E1FC, 2);
         W_E1EC := 0;
         W_E1EE := 8;
-        W_3646 := W_E18A;
+        LastJumpFrame := W_E18A;
       end;
-      if B_3643 then
+      if JumpFromPad then
       begin
         if (B_E1F0 <> 0) and (I_E1FC < 0) and not B_E231 then
           if I_E188 > W_E180 then Inc(I_E1FC, B_E1EA) else Inc(I_E1FC);
@@ -4973,16 +4973,16 @@ begin
       end;
       if ((Keys[KeyCfg[4]] <> 0) or B_E230) and (B_E202 = 0) then
       begin
-        W_365E := 0;
+        WallPushTicks := 0;
         if B_E414 <> 0 then
-          if (W_E18A > W_E19A + I_E416) or (W_E18A < W_E19A - I_E416) then B_3652 := False;
-        if not B_3652 then
+          if (W_E18A > W_E19A + I_E416) or (W_E18A < W_E19A - I_E416) then FireHeld := False;
+        if not FireHeld then
         begin
-          B_3652 := True;
-          if (I_E212 = 2) and (I_E1A8 > $8C) then P5_5791;
+          FireHeld := True;
+          if (I_E212 = 2) and (I_E1A8 > $8C) then FinishResultTally;
           W_E1EC := 0;
           W_E19A := W_E18A;
-          B_364C := True;
+          ShotThisFrame := True;
           W_C536 := 0;
           if B_E42C > 0 then Dec(A_E234[B_E42C]);
           Shot := B_E42C;
@@ -4992,7 +4992,7 @@ begin
             if B_E42C = 6 then
               { nothing }
             else
-              P5_2CF9;
+              DetonateAllActors;
             for I := 4 downto 0 do
               if I = 0 then
               begin
@@ -5019,15 +5019,15 @@ begin
         end;
       end
       else
-        B_3652 := False;
+        FireHeld := False;
     end;
-    if (W_E20A = 0) and not B_364D and (W_E1EC >= W_E40C) then
+    if (W_E20A = 0) and not Swimming and (W_E1EC >= W_E40C) then
     begin
       if W_E1EC < $7FFF then
       begin
         W_E1EC := $7FFF;
         W_C536 := 0;
-        W_363E := $14;
+        IdleAnimNo := $14;
         PlaySfx(B_E43E);
       end
       else
@@ -5039,7 +5039,7 @@ begin
           W_E1EC := 0;
         end;
       end;
-      B_3645 := True;
+      IdleAnimActive := True;
     end
     else
       Inc(W_E1EC);
@@ -5110,7 +5110,7 @@ begin
         begin
           if W_E20A = $457 then
           begin
-            if CellFree(I_E184 shr 2, I_E188 + I_E46C - 1) or B_3642 then
+            if CellFree(I_E184 shr 2, I_E188 + I_E46C - 1) or InTile7A then
               I_E188 := I_E188 + I_E46C;
           end
           else
@@ -5152,7 +5152,7 @@ begin
         begin
           if W_E20A = $457 then
           begin
-            if CellFree((I_E184 shr 2) + 7, I_E188 - I_E46C - 1) or B_3642 then
+            if CellFree((I_E184 shr 2) + 7, I_E188 - I_E46C - 1) or InTile7A then
               I_E188 := I_E188 - I_E46C;
           end
           else
@@ -5181,13 +5181,13 @@ begin
     begin
       if I_E188 > W_E180 then
       begin
-        if (W_E18A and 3) = (W_3646 and 3) then Inc(I_E1FC);
+        if (W_E18A and 3) = (LastJumpFrame and 3) then Inc(I_E1FC);
         I_E46E := I_E1FC;
         if I_E46E < -3 then I_E46E := -3;
       end
       else
       begin
-        if (W_E18A and 1) = (W_3646 and 1) then Inc(I_E1FC);
+        if (W_E18A and 1) = (LastJumpFrame and 1) then Inc(I_E1FC);
         I_E46E := I_E1FC;
       end;
     end
@@ -5199,17 +5199,17 @@ begin
       else Inc(I_E46E, B_E200);
     end
     else if W_E20A = 0 then
-      if (W_E18A and 1) = (W_3646 and 1) then Inc(I_E46E);
+      if (W_E18A and 1) = (LastJumpFrame and 1) then Inc(I_E46E);
     if I_E46E < 0 then
     begin
-      if B_3618 then
+      if HeadFree then
       begin
         if B_E1F0 <> 0 then
         begin
           if I_E46E < -5 then I_E46E := -5;
         end
         else if I_E46E < -$C then I_E46E := -$C;
-        if B_3642 then
+        if InTile7A then
           Inc(I_E188, I_E46E)
         else
           for I := 0 to -I_E46E do
@@ -5237,7 +5237,7 @@ begin
     end
     else if I_E46E > 0 then
     begin
-      if B_3619 then
+      if FeetFree then
       begin
         if (W_E418 > 0) or (B_E431 <> 0) then
         begin
@@ -5256,7 +5256,7 @@ begin
         if (I_E188 >= $7E0) and (B_E202 = 0) then
         begin
           B_E202 := $3C;
-          I_3630 := 0;
+          DeathFrame := 0;
         end;
       end
       else
@@ -5267,7 +5267,7 @@ begin
     end;
     I_E186 := I_E184 shr 2;
     UpdateActors;
-    if (B_E200 <> 0) or B_364C then
+    if (B_E200 <> 0) or ShotThisFrame then
     begin
       if (B_E1F2 <> 0) and (W_E20A = 0) then
       begin
@@ -5285,16 +5285,16 @@ begin
         end
         else if B_E1F1 <> 0 then B_E253 := $11 else B_E253 := $10;
       end
-      else if (((Keys[KeyCfg[3]] <> 0) and (Keys[KeyCfg[2]] = 0)) or (JoyDirX = 1)) and (not B_361A) then
+      else if (((Keys[KeyCfg[3]] <> 0) and (Keys[KeyCfg[2]] = 0)) or (JoyDirX = 1)) and (not NoFloorFar) then
       begin
         if I_E46C = 0 then
         begin
           B_E253 := 1;
           if not CellFree(I_E186 + 8, I_E188 + 8) and not CellFree(I_E186 + 8, I_E188 + $12) then
           begin
-            if W_365E > $34 then B_E253 := $F;
-            Inc(W_365E);
-            if (W_365E and $3F) = $34 then
+            if WallPushTicks > $34 then B_E253 := $F;
+            Inc(WallPushTicks);
+            if (WallPushTicks and $3F) = $34 then
               if B_E1F1 <> 0 then PlaySfxPan(B_E440, $14) else PlaySfxPan(B_E440, $3C);
           end;
         end
@@ -5305,16 +5305,16 @@ begin
         else if I_E46C >= 4 then B_E253 := $1D
         else B_E253 := 1;
       end
-      else if (((Keys[KeyCfg[2]] <> 0) and (Keys[KeyCfg[3]] = 0)) or (JoyDirX = -1)) and (not B_361A) then
+      else if (((Keys[KeyCfg[2]] <> 0) and (Keys[KeyCfg[3]] = 0)) or (JoyDirX = -1)) and (not NoFloorFar) then
       begin
         if I_E46C = 0 then
         begin
           B_E253 := 0;
           if not CellFree(I_E186, I_E188 + 8) and not CellFree(I_E186, I_E188 + $12) then
           begin
-            if W_365E > $34 then B_E253 := $E;
-            Inc(W_365E);
-            if (W_365E and $3F) = $34 then
+            if WallPushTicks > $34 then B_E253 := $E;
+            Inc(WallPushTicks);
+            if (WallPushTicks and $3F) = $34 then
               if B_E1F1 <> 0 then PlaySfxPan(B_E440, $14) else PlaySfxPan(B_E440, $3C);
           end;
         end
@@ -5325,20 +5325,20 @@ begin
         else if I_E46C <= -4 then B_E253 := $1C
         else B_E253 := 0;
       end
-      else if B_364D then
+      else if Swimming then
       begin
         if B_E1F1 <> 0 then B_E253 := $1B else B_E253 := $1A;
       end
-      else if (I_E46C = 0) and (I_362A <> 0) then
+      else if (I_E46C = 0) and (LookOffset <> 0) then
       begin
-        if I_362A < 0 then B_E253 := $18
+        if LookOffset < 0 then B_E253 := $18
         else if W_E19A + 8 > W_E18A then
         begin
           if B_E1F1 <> 0 then B_E253 := 9 else B_E253 := 8;
         end
         else B_E253 := $19;
       end
-      else if (I_E46E < 0) and B_3619 then
+      else if (I_E46E < 0) and FeetFree then
       begin
         if B_E1F0 = 0 then
         begin
@@ -5359,7 +5359,7 @@ begin
       begin
         if B_E1F1 <> 0 then B_E253 := 9 else B_E253 := 8;
       end
-      else if B_3619 and B_361A then
+      else if FeetFree and NoFloorFar then
       begin
         if Abs(I_E46C) > 5 then
         begin
@@ -5368,8 +5368,8 @@ begin
         else if B_E1F1 <> 0 then B_E253 := $B
         else B_E253 := $A;
       end
-      else if B_3645 then
-        B_E253 := W_363E
+      else if IdleAnimActive then
+        B_E253 := IdleAnimNo
       else
       begin
         if I_E46C < 0 then
@@ -5393,8 +5393,8 @@ begin
           else if I_E1E0 < 0 then B_E253 := $16
           else B_E253 := $12;
         end
-        else if (B_E1F1 <> 0) and B_3621 then B_E253 := $17
-        else if (B_E1F1 = 0) and B_3620 then B_E253 := $16
+        else if (B_E1F1 <> 0) and RightSideFree then B_E253 := $17
+        else if (B_E1F1 = 0) and LeftSideFree then B_E253 := $16
         else if B_E1F1 <> 0 then B_E253 := $13
         else B_E253 := $12;
         if (W_E19A + 8 > W_E18A) and (W_E18A > W_E19A) then
@@ -5451,78 +5451,78 @@ begin
     begin
       if I_E184 < W_C544 + $92 then
       begin
-        I_3612 := I_E184 - (W_C544 + $92) + I_E468;
-        if -C_14C8 > I_3612 then I_3612 := -C_14C8;
+        ScrollReqX := I_E184 - (W_C544 + $92) + I_E468;
+        if -C_14C8 > ScrollReqX then ScrollReqX := -C_14C8;
       end
       else if I_E184 > W_C544 + $92 then
       begin
-        I_3612 := I_E184 - (W_C544 + $92) + I_E468;
-        if I_3612 > C_14C8 then I_3612 := C_14C8;
+        ScrollReqX := I_E184 - (W_C544 + $92) + I_E468;
+        if ScrollReqX > C_14C8 then ScrollReqX := C_14C8;
       end
       else
-        I_3612 := I_E46C + I_E468;
+        ScrollReqX := I_E46C + I_E468;
       if B_E429 >= 3 then
       begin
-        if B_E429 = 3 then I := I_C548 + $1E - I_362A
-        else I := I_C548 + $32 - I_362A;
+        if B_E429 = 3 then I := I_C548 + $1E - LookOffset
+        else I := I_C548 + $32 - LookOffset;
         if I + $4E > I_E188 then
         begin
-          if I_E188 >= 0 then I_3614 := I_E188 - (I + $4E) + I_E46A;
-          if -C_14CA > I_3614 then I_3614 := -C_14CA;
+          if I_E188 >= 0 then ScrollReqY := I_E188 - (I + $4E) + I_E46A;
+          if -C_14CA > ScrollReqY then ScrollReqY := -C_14CA;
         end
         else if I + $50 < I_E188 then
         begin
-          I_3614 := I_E188 - (I + $50) + I_E46A;
-          if I_3614 > C_14CA then I_3614 := C_14CA;
+          ScrollReqY := I_E188 - (I + $50) + I_E46A;
+          if ScrollReqY > C_14CA then ScrollReqY := C_14CA;
         end
         else
-          I_3614 := I_E46E + I_E46A;
+          ScrollReqY := I_E46E + I_E46A;
       end
-      else if I_C548 + $4E - I_362A > I_E188 then
+      else if I_C548 + $4E - LookOffset > I_E188 then
       begin
-        if I_E188 >= 0 then I_3614 := I_E188 - (I_C548 + $4E - I_362A) + I_E46A;
-        if -C_14CA > I_3614 then I_3614 := -C_14CA;
+        if I_E188 >= 0 then ScrollReqY := I_E188 - (I_C548 + $4E - LookOffset) + I_E46A;
+        if -C_14CA > ScrollReqY then ScrollReqY := -C_14CA;
       end
-      else if I_C548 + $50 - I_362A < I_E188 then
+      else if I_C548 + $50 - LookOffset < I_E188 then
       begin
-        I_3614 := I_E188 - (I_C548 + $50 - I_362A) + I_E46A;
-        if I_3614 > C_14CA then I_3614 := C_14CA;
+        ScrollReqY := I_E188 - (I_C548 + $50 - LookOffset) + I_E46A;
+        if ScrollReqY > C_14CA then ScrollReqY := C_14CA;
       end
       else
-        I_3614 := I_E46E + I_E46A;
+        ScrollReqY := I_E46E + I_E46A;
       if I_E46A > 0 then Dec(I_E46A)
       else if I_E46A < 0 then Inc(I_E46A);
       if I_E468 > 0 then Dec(I_E468)
       else if I_E468 < 0 then Inc(I_E468);
-      A_3608[I_3610] := I_3612;
-      A_360C[I_3610] := I_3614;
-      I_3614 := I_3614 div 2;
+      CamStepXHist[CamHistSlot] := ScrollReqX;
+      CamStepYHist[CamHistSlot] := ScrollReqY;
+      ScrollReqY := ScrollReqY div 2;
       for I := 0 to 1 do
-        Inc(I_3614, A_360C[I]);
-      I_3614 := I_3614 div 2;
-      A_360C[I_3610] := I_3614;
-      Inc(I_3610);
-      if I_3610 > 1 then I_3610 := 0;
+        Inc(ScrollReqY, CamStepYHist[I]);
+      ScrollReqY := ScrollReqY div 2;
+      CamStepYHist[CamHistSlot] := ScrollReqY;
+      Inc(CamHistSlot);
+      if CamHistSlot > 1 then CamHistSlot := 0;
     end
     else
     begin
-      I_362A := 0;
-      I_3656 := 0;
-      I_3612 := 0;
-      I_3614 := 0;
+      LookOffset := 0;
+      LookCounter := 0;
+      ScrollReqX := 0;
+      ScrollReqY := 0;
       if I_E212 = 1 then
       begin
         if Abs(I_E464 - I_C548) > 1 then
         begin
-          I_3614 := I_E464 - I_C548;
-          if I_3614 > 2 then I_3614 := 2
-          else if I_3614 < -2 then I_3614 := -2;
+          ScrollReqY := I_E464 - I_C548;
+          if ScrollReqY > 2 then ScrollReqY := 2
+          else if ScrollReqY < -2 then ScrollReqY := -2;
         end;
         if Abs(I_E462 - W_C544) > 1 then
         begin
-          I_3612 := I_E462 - W_C544;
-          if I_3612 > 2 then I_3612 := 2
-          else if I_3612 < -2 then I_3612 := -2;
+          ScrollReqX := I_E462 - W_C544;
+          if ScrollReqX > 2 then ScrollReqX := 2
+          else if ScrollReqX < -2 then ScrollReqX := -2;
         end;
         if (Abs(I_E464 - I_C548) <= 1) and (Abs(I_E462 - W_C544) <= 1) then I_E212 := 2;
       end;
@@ -5530,27 +5530,27 @@ begin
     B_E200 := Byte(B_E200 = 0);
     ScrollBy;
     I_E186 := I_E184 shr 2;
-    W_3636 := W_C546 shr 3;
-    W_3638 := I_C548 shr 5;
+    WinCol := W_C546 shr 3;
+    WinRow := I_C548 shr 5;
     W_8E52 := W_8E50;
     if B_E200 <> 0 then Inc(W_8E52, $3ABC);
     Inc(W_E18A);
     B_E1EA := Byte((W_E18A and 3) = 0);
     if B_E666 > 0 then Inc(B_E666);
-    P5_4AF6;
-    P5_3DA6;
-    if (I_E212 < 2) and (B_E202 = 0) then P5_369D;
+    UpdateTileWindow;
+    UpdateHero;
+    if (I_E212 < 2) and (B_E202 = 0) then HeroVsActors;
     UpdateShots;
     UpdateSparks;
     UpdateFx;
     UpdateStatus;
-    if B_0A52 and (W_789A > 0) and (W_78A4 > 0) then Sound(W_78A6) else NoSound;
+    if SpeakerOnly and (SpeakerSfxOn > 0) and (SpkTicks > 0) then Sound(SpkFreq) else NoSound;
     RenderFrame;
-    if ((B_E428 >= 3) and (B_E428 < 8)) or (B_E428 = $B) then P5_0292;
-    if I_E212 >= 2 then P5_585E;
+    if ((B_E428 >= 3) and (B_E428 < 8)) or (B_E428 = $B) then UpdateWaterLine;
+    if I_E212 >= 2 then DrawResultsScreen;
     W_E21C := 0;
     FillBytes(A_E66A, $400, 0);
-    if B_0A54 then DrvFn04;
+    if SoundReady then DrvFn04;
     asm
       mov dx,3DAh
 @1:   in al,dx
@@ -5577,42 +5577,42 @@ begin
       out dx,al
       sti
     end;
-    P6_0002;
+    AnimateLevelPalette;
     StepFade;
-    if (B_E666 > 0) and B_0A54 then
+    if (B_E666 > 0) and SoundReady then
     begin
       if B_E21B > 2 then Dec(B_E21B, 2) else B_E21B := 1;
       if B_E21A > 4 then Dec(B_E21A, 4) else B_E21A := 1;
       DrvFn26(B_E21B);
       DrvFn27(B_E21A);
     end;
-    if W_3654 = 1 then
+    if PauseRequest = 1 then
     begin
-      if B_0A54 then
+      if SoundReady then
       begin
         StopSound;
         for I := 0 to 9 do
           WaitRetrace;
       end;
       CheatInput;
-      if B_0A54 and B_0A56 then StartSong;
-      W_3654 := 0;
+      if SoundReady and SongLoaded then StartSong;
+      PauseRequest := 0;
     end;
     if B_E210 <> 0 then
     begin
       WaitRetrace;
-      if B_0A54 then DrvFn04;
+      if SoundReady then DrvFn04;
     end;
     StepSpeakerSfx;
   until B_E666 > $40;
   NoSound;
-  if B_0A54 and not B_0A52 then B_E1FE := 1;
+  if SoundReady and not SpeakerOnly then B_E1FE := 1;
   SetBorderColor($1F);
   while FadeOn do
   begin
     WaitRetrace;
     StepFadeSync;
-    if B_0A54 then
+    if SoundReady then
     begin
       if B_E21B > 4 then Dec(B_E21B, 4) else B_E21B := 1;
       if B_E21A > 4 then Dec(B_E21A, 4) else B_E21A := 1;
@@ -5621,7 +5621,7 @@ begin
       DrvFn04;
     end;
   end;
-  if B_0A54 and (B_E21B > 1) then
+  if SoundReady and (B_E21B > 1) then
     repeat
       WaitRetrace;
       if B_E21B > 4 then Dec(B_E21B, 4) else B_E21B := 1;
@@ -5630,7 +5630,7 @@ begin
       DrvFn27(B_E21A);
       DrvFn04;
     until B_E21B = 1;
-  if B_0A54 then DrvFn28;
+  if SoundReady then DrvFn28;
 end;
 
 begin
@@ -5640,10 +5640,10 @@ begin
   B_E200 := 1;
   B_E1F1 := 1;
   W_C536 := 0;
-  B_3658 := 0;
+  ScrollWrap := 0;
   B_E42C := 0;
-  W_3632 := 0;
-  W_3634 := 0;
+  WinPrevCol := 0;
+  WinPrevRow := 0;
   W_E18A := 0;
   B_E1DE := False;
   I_E1E6 := 0;

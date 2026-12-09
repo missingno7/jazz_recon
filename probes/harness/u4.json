@@ -183,7 +183,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A4E",
+   "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa4e",
@@ -191,7 +191,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A52",
+   "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa52",
@@ -199,7 +199,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa54",
@@ -207,7 +207,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_7796",
+   "name": "NextVoice",
    "storage": "var",
    "type": "Word",
    "offset": "0x7796",
@@ -215,7 +215,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789A",
+   "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
    "offset": "0x789a",

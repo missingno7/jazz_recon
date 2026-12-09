@@ -54,7 +54,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_6438",
+      "name": "U2.ResetMenuPages",
       "oracle": "2:6438",
       "length": 62,
       "class": "STRICT EXACT",
@@ -62,7 +62,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_64AA",
+      "name": "U2.SoundSetupFailed",
       "oracle": "2:6476",
       "length": 92,
       "class": "RELOCATION EQUIVALENT",
@@ -70,7 +70,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_64E4",
+      "name": "U2.InitSoundCard",
       "oracle": "2:64D2",
       "length": 227,
       "class": "PARTIAL",
@@ -78,7 +78,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_65B5",
+      "name": "U2.StartupSetup",
       "oracle": "2:65B5",
       "length": 38,
       "class": "STRICT EXACT",
@@ -86,7 +86,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_2F58",
+      "name": "U2.InfoBox",
       "oracle": "2:2F58",
       "length": 363,
       "class": "PARTIAL",
@@ -94,7 +94,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_31D3",
+      "name": "U2.KeyName",
       "oracle": "2:30C3",
       "length": 1825,
       "class": "RELOCATION EQUIVALENT",
@@ -110,7 +110,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_383A",
+      "name": "U2.LoadHiScores",
       "oracle": "2:3830",
       "length": 112,
       "class": "RELOCATION EQUIVALENT",
@@ -118,7 +118,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_38D9",
+      "name": "U2.SaveHiScores",
       "oracle": "2:38A0",
       "length": 191,
       "class": "RELOCATION EQUIVALENT",
@@ -126,7 +126,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_398C",
+      "name": "U2.DrawHiScores",
       "oracle": "2:395F",
       "length": 735,
       "class": "PARTIAL",
@@ -134,7 +134,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_3C3E",
+      "name": "U2.ShowHiScores",
       "oracle": "2:3C3E",
       "length": 21,
       "class": "STRICT EXACT",
@@ -166,7 +166,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_3D6F",
+      "name": "U2.EnterHiScore",
       "oracle": "2:3D6F",
       "length": 590,
       "class": "PARTIAL",
@@ -198,7 +198,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_428D",
+      "name": "U2.CalibrateJoystick",
       "oracle": "2:4209",
       "length": 538,
       "class": "PARTIAL",
@@ -214,7 +214,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_4473",
+      "name": "U2.LoadConfig",
       "oracle": "2:4460",
       "length": 867,
       "class": "PARTIAL",
@@ -222,7 +222,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_481D",
+      "name": "U2.SaveConfig",
       "oracle": "2:47C3",
       "length": 732,
       "class": "RELOCATION EQUIVALENT",
@@ -710,7 +710,7 @@
       "source": "src/U2.PAS"
     },
     {
-      "name": "U2.P2_76C4",
+      "name": "U2.MainMenuLoop",
       "oracle": "2:7688",
       "length": 1067,
       "class": "PARTIAL",

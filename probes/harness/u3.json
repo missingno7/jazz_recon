@@ -130,7 +130,7 @@
   },
   {
    "unit": "U3",
-   "name": "W_2F66",
+   "name": "ProjDepth",
    "storage": "var",
    "type": "Integer",
    "offset": "0x2f66",
@@ -266,7 +266,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A52",
+   "name": "SpeakerOnly",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa52",

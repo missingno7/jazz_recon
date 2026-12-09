@@ -137,7 +137,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xA54",

@@ -64,40 +64,40 @@ loc,routine,form,label,evidence
 1:3BEE,U1B.GetPix,assembler,STRONG,failed Pascal trial (d_u1b trials.jsonl line 8): GetPix in Pascal: PortW[3CE] := Plane shl 8 or 4; Mem[SegA000:Ofs]
 1:3C1B,U1B.SaveScreenshot,asm statement,PROVEN,hard: int
 6:2D5F,U6B.FindEntry,asm statement,PROVEN,"hard: jcxz, loop"
-6:3297,U6B.SpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"
-6:331A,U6B.StepSpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: W_78A6 := (SinTab[W_78A0 and $3FF] shr W_78A2) + W_789C instead of asm sar block; predicted: shr/LongShr, never sar"
+6:3297,U6B.SpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: SpkFreq := (SinTab[SpkPhase and $3FF] shr SpkShift) + SpkBase instead of asm sar block; predicted: shr/LongShr, never sar"
+6:331A,U6B.StepSpeakerSfx,asm statement,STRONG,"failed Pascal trial (w4_u6b trials.jsonl line 7): SpeakerSfx pure Pascal: SpkFreq := (SinTab[SpkPhase and $3FF] shr SpkShift) + SpkBase instead of asm sar block; predicted: shr/LongShr, never sar"
 4:1AA8,U4B.DrawText,asm statement,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 20): DrawText: port setup as PortW[]/Mem[] Pascal instead of asm (expect mov ax first, dx reload per access) [1AA8]"
 4:1C0E,U4B.FillRect,assembler,PROVEN,hard: rep stosb
 4:1C5C,U4B.Bevel,assembler,STRONG,"failed Pascal trial (w4_u4b trials.jsonl line 21): Bevel: Pascal attempt with Port[]/Mem[] loops instead of assembler (expect frame locals, no hand register use) [1C5C]"
 4:1F90,U4B.VolumeBar,assembler,PROVEN,hard: rep stosw
-6:0002,U6_0994.P6_0002,asm statement,PROVEN,"hard: jcxz, loop"
-6:05DD,U6_0994.P6_05DD,asm statement,PROVEN,hard: lodsw
-6:07B4,U6_0994.P6_07B4,asm statement,PROVEN,hard: lodsw
+6:0002,U6_0994.AnimateLevelPalette,asm statement,PROVEN,"hard: jcxz, loop"
+6:05DD,U6_0994.DrawBackgroundFlat,asm statement,PROVEN,hard: lodsw
+6:07B4,U6_0994.DrawBackgroundGradient,asm statement,PROVEN,hard: lodsw
 6:0994,U6_0994.UnitInit,asm statement,STRONG,failed Pascal trial (w4_u6_0994 trials.jsonl line 11): init without the asm block (Pascal-only attempt: 'fucking rejects' bytes cannot be produced)
-6:09B4,U6_0994.P6_09B4,assembler,PROVEN,frameless; hard
-6:0C59,U6_0994.P6_0C59,assembler,PROVEN,frameless; hard
-6:0CA1,U6_0994.P6_0CA1,assembler,PROVEN,frameless; hard
-6:0CD9,U6_0994.P6_0CD9,assembler,PROVEN,frameless; hard
-6:0F68,U6_0994.P6_0F68,assembler,PROVEN,frameless; hard
-6:0FA0,U6_0994.P6_0FA0,assembler,PROVEN,frameless; hard
-6:0FE9,U6_0994.P6_0FE9,assembler,PROVEN,frameless; hard
-6:1168,U6_0994.P6_1168,assembler,PROVEN,frameless; hard
-6:11B0,U6_0994.P6_11B0,assembler,PROVEN,frameless; hard
-6:11E8,U6_0994.P6_11E8,assembler,PROVEN,frameless; hard
-6:135D,U6_0994.P6_135D,assembler,PROVEN,frameless; hard
-6:1395,U6_0994.P6_1395,assembler,PROVEN,frameless; hard
-6:13DE,U6_0994.P6_13DE,assembler,PROVEN,frameless; hard
-6:1719,U6_0994.P6_1719,assembler,PROVEN,frameless; hard
-6:1761,U6_0994.P6_1761,assembler,PROVEN,frameless; hard
-6:1799,U6_0994.P6_1799,assembler,PROVEN,frameless; hard
-6:1A51,U6_0994.P6_1A51,assembler,PROVEN,frameless; hard
-6:1A91,U6_0994.P6_1A91,assembler,PROVEN,frameless; hard
-6:1AE6,U6_0994.P6_1AE6,assembler,PROVEN,frameless; hard
-6:1E30,U6_0994.P6_1E30,assembler,PROVEN,frameless; hard
-6:1E82,U6_0994.P6_1E82,assembler,PROVEN,frameless; hard
-6:1EC4,U6_0994.P6_1EC4,assembler,PROVEN,frameless; hard
-6:2184,U6_0994.P6_2184,assembler,PROVEN,frameless; hard
-6:21C9,U6_0994.P6_21C9,assembler,PROVEN,frameless; hard
+6:09B4,U6_0994.ColumnCoreB,assembler,PROVEN,frameless; hard
+6:0C59,U6_0994.RightStripB,assembler,PROVEN,frameless; hard
+6:0CA1,U6_0994.LeftStripB,assembler,PROVEN,frameless; hard
+6:0CD9,U6_0994.RowCoreB,assembler,PROVEN,frameless; hard
+6:0F68,U6_0994.TopStripB,assembler,PROVEN,frameless; hard
+6:0FA0,U6_0994.BottomStripB,assembler,PROVEN,frameless; hard
+6:0FE9,U6_0994.ColumnCoreA,assembler,PROVEN,frameless; hard
+6:1168,U6_0994.RightStripA,assembler,PROVEN,frameless; hard
+6:11B0,U6_0994.LeftStripA,assembler,PROVEN,frameless; hard
+6:11E8,U6_0994.RowCoreA,assembler,PROVEN,frameless; hard
+6:135D,U6_0994.TopStripA,assembler,PROVEN,frameless; hard
+6:1395,U6_0994.BottomStripA,assembler,PROVEN,frameless; hard
+6:13DE,U6_0994.ColumnCoreC,assembler,PROVEN,frameless; hard
+6:1719,U6_0994.RightStripC,assembler,PROVEN,frameless; hard
+6:1761,U6_0994.LeftStripC,assembler,PROVEN,frameless; hard
+6:1799,U6_0994.RowCoreC,assembler,PROVEN,frameless; hard
+6:1A51,U6_0994.TopStripC,assembler,PROVEN,frameless; hard
+6:1A91,U6_0994.BottomStripC,assembler,PROVEN,frameless; hard
+6:1AE6,U6_0994.ColumnCoreD,assembler,PROVEN,frameless; hard
+6:1E30,U6_0994.RightStripD,assembler,PROVEN,frameless; hard
+6:1E82,U6_0994.LeftStripD,assembler,PROVEN,frameless; hard
+6:1EC4,U6_0994.RowCoreD,assembler,PROVEN,frameless; hard
+6:2184,U6_0994.TopStripD,assembler,PROVEN,frameless; hard
+6:21C9,U6_0994.BottomStripD,assembler,PROVEN,frameless; hard
 9:0002,U9.CellFree,assembler,STRONG,failed Pascal trial (w4_u9 trials.jsonl line 1): CellFree v1 natural
 9:1442,U9.UpdateShots,asm statement (countdown loop over DD3C table),STRONG,failed Pascal trial (w4_u9 trials.jsonl line 35): UpdateShots countdown as Pascal for loop (vs asm)
 2:1B6C,U2.CopyPage,assembler,PROVEN,hard: 386 operand/address size (66h/67h)
@@ -139,27 +139,27 @@ loc,routine,form,label,evidence
 3:3E52,U3.SetSplitLine,assembler,PROVEN,"frameless; hard: cli, sti"
 3:3ECF,U3.WarpRows,assembler,PROVEN,"hard: js, std"
 3:3F43,U3.MovePlayer,asm statement,STRONG,failed Pascal trial (w5_u3 trials.jsonl line 28): MovePlayer alone: CamAngle := CamAngle and $1FF in Pascal instead of asm statement (trial 27 was shifted by the DrawFrame trial)
-5:0002,U5.P5_0002,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 1): Pascal form of 0002: PortW, Mem[SegA000:I] reads/writes in for loop; predicted: ES reloaded per access"
-5:004D,U5.P5_004D,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 19): Pascal form of 004D (as 0002): PortW/Mem in for loop; predicted ES reloaded per access, longer code"
-5:0098,U5.P5_0098,assembler,PROVEN,hard: movsw
-5:0384,U5.P5_0384,asm statement,PROVEN,hard: movsb
-5:075F,U5.P5_075F,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 20): Pascal form of 075F: Port[]/Mem[] loops instead of the DS-switched asm; predicted: different code
-5:0811,U5.P5_0811,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 22): Pascal form of 0811: PortW and pointer loops instead of the register-held asm loop; predicted: different loop code
-5:09D5,U5.P5_09D5,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0B1B,U5.P5_0B1B,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0CE7,U5.P5_0CE7,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:0E91,U5.P5_0E91,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:1038,U5.P5_1038,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:12B7,U5.P5_12B7,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:134E,U5.P5_134E,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:1403,U5.P5_1403,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
-5:1252,U5.P5_1252,asm statement,PROVEN,hard: loop
+5:0002,U5.ClearWaterRow,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 1): Pascal form of 0002: PortW, Mem[SegA000:I] reads/writes in for loop; predicted: ES reloaded per access"
+5:004D,U5.SetWaterRow,assembler,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 19): Pascal form of 004D (as 0002): PortW/Mem in for loop; predicted ES reloaded per access, longer code"
+5:0098,U5.OrLatchRect,assembler,PROVEN,hard: movsw
+5:0384,U5.RestoreSpan,asm statement,PROVEN,hard: movsb
+5:075F,U5.FillFixedElement,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 20): Pascal form of 075F: Port[]/Mem[] loops instead of the DS-switched asm; predicted: different code
+5:0811,U5.DrawDitherStrip,asm statement,STRONG,failed Pascal trial (w6_u5a trials.jsonl line 22): Pascal form of 0811: PortW and pointer loops instead of the register-held asm loop; predicted: different loop code
+5:09D5,U5.DrawEntryFF,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0B1B,U5.DrawEntryFB,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0CE7,U5.DrawEntryFD,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:0E91,U5.DrawEntryFE,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1038,U5.DrawEntryFC,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:12B7,U5.BlitTileFF,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:134E,U5.BlitTile7FMerge,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1403,U5.BlitTile7F,asm statement,STRONG,"failed Pascal trial (w6_u5a trials.jsonl line 21): Pascal form of 12B7: pointer walk with Port[3C5] := 1 shl P, no DS switch; predicted: different loop structure and register use"
+5:1252,U5.FillTileAnd,asm statement,PROVEN,hard: loop
 5:0807,U5.MaskTabA,assembler,PROVEN,frameless; hard
 5:080C,U5.MaskTabB,assembler,PROVEN,frameless; hard
 3:44F7,U3.BonusLevel,asm statement,PROVEN,hard: rep stosw
 5:6271,U5.CheatInput,asm statement,STRONG,failed Pascal trial (w8_u5e trials.jsonl line 8): case 5 record loop as Pascal for I := 1 to 126 over A_C54C[I][15]/[9] (instead of si/cx asm): unit grows 19 bytes
-5:6828,U5.P5_6828,asm statement,PROVEN,hard: sti
-5:18C3,U5.P5_18C3,asm statement,PROVEN,"hard: js, BP as data"
+5:6828,U5.PlayLevel,asm statement,PROVEN,hard: sti
+5:18C3,U5.DrawEntry,asm statement,PROVEN,"hard: js, BP as data"
 2:051B,U2.ISqrt,assembler,PROVEN,"hard: js, 386 operand/address size (66h/67h)"
 2:0634,U2.DrawTitleFx,asm statement,PROVEN,hard: BP as data
 2:09EB,U2.ScrollTextIn,assembler,PROVEN,"frameless; hard: int, js, loop"
@@ -181,9 +181,9 @@ loc,routine,form,label,evidence
 7:211F,U7A.RevealPage,asm statement,PROVEN,hard: 386 operand/address size (66h/67h)
 7:223D,U7A.RunPage,asm statement,PROVEN,"hard: rep stosw, 386 operand/address size (66h/67h)"
 8:3D2B,U8.UpdateActors,asm statement,STRONG,failed Pascal trial (w8_u8 trials.jsonl line 4): case selector K: Word (jump table hypothesis)
-5:1499,U5.P5_1499,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < W_C546 then A := W_C546; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
-5:284B,U5.P5_284B,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
-5:2B54,U5.P5_2B54,assembler,PROVEN,frameless; hard: loop
-5:2CC4,U5.P5_2CC4,assembler,PROVEN,hard: stosw
-5:2CF9,U5.P5_2CF9,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 20): Pascal-only attempt of the palette brighten tail (R := (R+15)*2 clipped to 63; G,B shr 1 over 256 entries) in probe pr/H1.PAS: BPC gives index arithmetic with a for-variable in memory and read-modify-write through registers; the oracle has les di,Ptr6304; cx=256 loop with al/stosb and shr byte es:[di],1 (memory-operand shift) and dead mov ax,3F3F/"
-5:31B8,U5.P5_31B8,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 21): case Cmd of 1..41 (34 labels, dense, also with else, Byte/Word/Integer/subrange/enum/Longint selectors, R+/G-, compound bodies) in probes pr/C*,D*,E*,F*: BPC 7.0 always emits a cmp/jne chain and never jmp word ptr cs:[bx+table]; a Pascal case therefore cannot give the oracle's dispatch (mov bx,Cmd; add bx,bx; jmp cs:[bx+tab] with the table inline)"
+5:1499,U5.DrawSpanTiles,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 19): Pascal-only attempt of the four clip expressions (A := Tx shl 3; if A < W_C546 then A := W_C546; ...) in probe pr/T1.PAS: BPC reloads A and the globals from memory, the oracle keeps the running value in ax (mov ax,Tx; shl ax,3; cmp ax,mem; jge; mov ax,mem; cmp ax,mem; jge; mov ax,mem; mov PX1,ax) and uses bx as second operand register"
+5:284B,U5.DrawFontGlyph,asm statement,STRONG,failed Pascal trial (w8_u5b trials.jsonl line 4): first Pascal version with asm block
+5:2B54,U5.PixelDissolve,assembler,PROVEN,frameless; hard: loop
+5:2CC4,U5.FadeToColor,assembler,PROVEN,hard: stosw
+5:2CF9,U5.DetonateAllActors,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 20): Pascal-only attempt of the palette brighten tail (R := (R+15)*2 clipped to 63; G,B shr 1 over 256 entries) in probe pr/H1.PAS: BPC gives index arithmetic with a for-variable in memory and read-modify-write through registers; the oracle has les di,Ptr6304; cx=256 loop with al/stosb and shr byte es:[di],1 (memory-operand shift) and dead mov ax,3F3F/"
+5:31B8,U5.CollectPickup,asm statement,STRONG,"failed Pascal trial (w8_u5b trials.jsonl line 21): case Cmd of 1..41 (34 labels, dense, also with else, Byte/Word/Integer/subrange/enum/Longint selectors, R+/G-, compound bodies) in probes pr/C*,D*,E*,F*: BPC 7.0 always emits a cmp/jne chain and never jmp word ptr cs:[bx+table]; a Pascal case therefore cannot give the oracle's dispatch (mov bx,Cmd; add bx,bx; jmp cs:[bx+tab] with the table inline)"

@@ -28,7 +28,7 @@
    "routines": [],
    "types": [
     "const",
-    "B_0A52: Boolean = False;",
+    "SpeakerOnly: Boolean = False;",
     "HAlign0A52: Byte = 0;"
    ]
   },
@@ -56,7 +56,7 @@
  "data": [
   {
    "unit": "U6_0994",
-   "name": "B_369C",
+   "name": "CycleStep",
    "storage": "var",
    "type": "Byte",
    "offset": "0x369c",
@@ -64,7 +64,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_369E",
+   "name": "StripColOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x369e",
@@ -72,7 +72,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36A0",
+   "name": "StripCellRow",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a0",
@@ -80,7 +80,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36A2",
+   "name": "StripLineOfs",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a2",
@@ -88,7 +88,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36A4",
+   "name": "StripCellCol",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a4",
@@ -96,7 +96,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36A6",
+   "name": "StripPlane",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a6",
@@ -104,7 +104,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36A8",
+   "name": "StripDest",
    "storage": "var",
    "type": "Word",
    "offset": "0x36a8",
@@ -112,7 +112,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36AA",
+   "name": "StripRun",
    "storage": "var",
    "type": "Word",
    "offset": "0x36aa",
@@ -120,7 +120,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36AC",
+   "name": "StripCount",
    "storage": "var",
    "type": "Word",
    "offset": "0x36ac",
@@ -128,7 +128,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "W_36AE",
+   "name": "StripCountInit",
    "storage": "var",
    "type": "Word",
    "offset": "0x36ae",
@@ -136,7 +136,7 @@
   },
   {
    "unit": "U6_0994",
-   "name": "B_36B0",
+   "name": "StripRowsLeft",
    "storage": "var",
    "type": "Byte",
    "offset": "0x36b0",
@@ -272,7 +272,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Boolean",
    "offset": "0xa54",
@@ -280,7 +280,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789A",
+   "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
    "offset": "0x789a",
@@ -696,24 +696,24 @@
   }
  ],
  "retain": [
-  "U6_0994.P6_0002",
-  "U6_0994.P6_0974",
-  "U6_0994.P6_0C59",
-  "U6_0994.P6_0CA1",
-  "U6_0994.P6_0F68",
-  "U6_0994.P6_0FA0",
-  "U6_0994.P6_1168",
-  "U6_0994.P6_11B0",
-  "U6_0994.P6_135D",
-  "U6_0994.P6_1395",
-  "U6_0994.P6_1719",
-  "U6_0994.P6_1761",
-  "U6_0994.P6_1A51",
-  "U6_0994.P6_1A91",
-  "U6_0994.P6_1E30",
-  "U6_0994.P6_1E82",
-  "U6_0994.P6_2184",
-  "U6_0994.P6_21C9",
+  "U6_0994.AnimateLevelPalette",
+  "U6_0994.RedrawBackground",
+  "U6_0994.RightStripB",
+  "U6_0994.LeftStripB",
+  "U6_0994.TopStripB",
+  "U6_0994.BottomStripB",
+  "U6_0994.RightStripA",
+  "U6_0994.LeftStripA",
+  "U6_0994.TopStripA",
+  "U6_0994.BottomStripA",
+  "U6_0994.RightStripC",
+  "U6_0994.LeftStripC",
+  "U6_0994.TopStripC",
+  "U6_0994.BottomStripC",
+  "U6_0994.RightStripD",
+  "U6_0994.LeftStripD",
+  "U6_0994.TopStripD",
+  "U6_0994.BottomStripD",
   "U6A.SkipRleChunk",
   "U6A.ReadRleChunk",
   "U6A.BlitToPlanes",

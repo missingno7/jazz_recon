@@ -1020,7 +1020,7 @@ begin
   NoSound;
   StopTimer;
   RemoveKeys;
-  if B_0A54 then ShutdownSound;
+  if SoundReady then ShutdownSound;
   SetTextMode;
   for ExitIdx := 1 to 17 do
   begin
@@ -1452,7 +1452,7 @@ begin
       for J := 0 to 2 do
         Pal547C[I * 16 + $80 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $FC];
   end;
-  if B_0A54 then
+  if SoundReady then
   begin
     if B_E1FE <> 0 then
     begin
@@ -1536,9 +1536,9 @@ begin
   I_E222 := I_E184;
   I_E224 := I_E188;
   I_3E4A := W_E17A;
-  P6_0974(True);
+  RedrawBackground(True);
   B_C538 := 1;
-  P6_0002;
+  AnimateLevelPalette;
   StartFade(@PalA, @FadePal, $1F);
 end;
 

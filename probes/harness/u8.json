@@ -857,7 +857,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A4C",
+   "name": "MusicVolume",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa4c",
@@ -865,7 +865,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A4E",
+   "name": "SfxVolume",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa4e",
@@ -873,7 +873,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A50",
+   "name": "DriverLoaded",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa50",
@@ -881,7 +881,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A52",
+   "name": "SpeakerOnly",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa52",
@@ -889,7 +889,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A54",
+   "name": "SoundReady",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa54",
@@ -897,7 +897,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A56",
+   "name": "SongLoaded",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa56",
@@ -905,7 +905,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A58",
+   "name": "SfxLoaded",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa58",
@@ -913,7 +913,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_0A5A",
+   "name": "VoicesLoaded",
    "storage": "const",
    "type": "Byte",
    "offset": "0xa5a",
@@ -977,7 +977,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_7692",
+   "name": "LoadResult",
    "storage": "var",
    "type": "Integer",
    "offset": "0x7692",
@@ -993,7 +993,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_7794",
+   "name": "VoiceCount",
    "storage": "var",
    "type": "Integer",
    "offset": "0x7794",
@@ -1001,7 +1001,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_7796",
+   "name": "NextVoice",
    "storage": "var",
    "type": "Word",
    "offset": "0x7796",
@@ -1009,7 +1009,7 @@
   },
   {
    "unit": "U6B",
-   "name": "B_7798",
+   "name": "MenuSongOn",
    "storage": "var",
    "type": "Boolean",
    "offset": "0x7798",
@@ -1025,7 +1025,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789A",
+   "name": "SpeakerSfxOn",
    "storage": "var",
    "type": "Word",
    "offset": "0x789a",
@@ -1033,7 +1033,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789C",
+   "name": "SpkBase",
    "storage": "var",
    "type": "Word",
    "offset": "0x789c",
@@ -1041,7 +1041,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_789E",
+   "name": "SpkStep",
    "storage": "var",
    "type": "Word",
    "offset": "0x789e",
@@ -1049,7 +1049,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_78A0",
+   "name": "SpkPhase",
    "storage": "var",
    "type": "Word",
    "offset": "0x78a0",
@@ -1057,7 +1057,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_78A2",
+   "name": "SpkShift",
    "storage": "var",
    "type": "Word",
    "offset": "0x78a2",
@@ -1065,7 +1065,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_78A4",
+   "name": "SpkTicks",
    "storage": "var",
    "type": "Integer",
    "offset": "0x78a4",
@@ -1073,7 +1073,7 @@
   },
   {
    "unit": "U6B",
-   "name": "W_78A6",
+   "name": "SpkFreq",
    "storage": "var",
    "type": "Word",
    "offset": "0x78a6",

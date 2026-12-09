@@ -7,7 +7,7 @@ BP 7.01 units); the built code is compared strictly against the oracle.  It hold
 Program block:
 The program block is the chain of unit initialisation calls (System, then the units in uses order) followed by
 the program body.  It is compiled with harness-only stub units (probes/main/*.PAS: one initialised variable per
-unit that has an init block in the oracle, InitJazz and P2_76C4 as empty procedures); the stubs are not source.
+unit that has an init block in the oracle, InitJazz and MainMenuLoop as empty procedures); the stubs are not source.
 The raw bytes and relocation shapes equal the oracle; every call target lives in another oracle segment and has
 no established identity here, so the best class is PARTIAL (docs/LEDGER.md).
 

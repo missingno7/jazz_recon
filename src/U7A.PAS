@@ -324,23 +324,23 @@ end;
 
 procedure StartDriver(Name: string);
 begin
-  if not B_7798 then
+  if not MenuSongOn then
   begin
     B_E1FE := 0;
     LoadSong(Name);
     StartSong;
-    B_7798 := True;
+    MenuSongOn := True;
     B_E1FE := 1;
   end;
 end;
 
 procedure StopDriver;
 begin
-  if B_7798 then
+  if MenuSongOn then
   begin
     B_E1FE := 0;
     StopSound;
-    B_7798 := False;
+    MenuSongOn := False;
     FreeSong;
   end;
 end;
@@ -372,15 +372,15 @@ begin
     Tag[0] := #2;
     if Tag = Tag_AN then
       ReadBlock(F_3A6E, V1, Size)
-    else if (Tag = Tag_MX) and B_0A54 and not B_0A52 then
+    else if (Tag = Tag_MX) and SoundReady and not SpeakerOnly then
     begin
       NameBuf[0] := Chr(Size);
       ReadBlock(F_3A6E, NameBuf[1], Size);
       StartDriver(NameBuf);
     end
-    else if (Tag = Tag_SL) and B_0A54 and not B_0A52 then
+    else if (Tag = Tag_SL) and SoundReady and not SpeakerOnly then
     begin
-      if B_0A58 then
+      if SfxLoaded then
         FreeSfx;
       for I := 1 to 32 do
       begin
@@ -394,18 +394,18 @@ begin
       begin
         ReadBlock(F_3A6E, NameBuf[0], 1);
         ReadBlock(F_3A6E, NameBuf[1], Ord(NameBuf[0]));
-        W_7692 := LoadSfxFile(NameBuf, Sfx[I], 16, 7, $40, $55F0);
+        LoadResult := LoadSfxFile(NameBuf, Sfx[I], 16, 7, $40, $55F0);
       end;
-      B_0A58 := True;
-      W_7796 := 0;
+      SfxLoaded := True;
+      NextVoice := 0;
       StartSong;
     end
-    else if (Tag = Tag_ST) and B_0A54 then
+    else if (Tag = Tag_ST) and SoundReady then
     begin
       ReadBlock(F_3A6E, B1, 1);
       ReadBlock(F_3A6E, W, 2);
       Longint(Sfx[B1].Unknown45) := W;
-      if not B_0A52 then
+      if not SpeakerOnly then
         PlaySfx(B1);
     end
     else if Tag = Tag_11 then
@@ -461,12 +461,12 @@ begin
     ReadBlock(F_3A6E, Tag[1], 4);
     Size := Hi shl 8 + Lo;
     Tag[0] := #2;
-    if (Tag = Tag_ST) and B_0A54 then
+    if (Tag = Tag_ST) and SoundReady then
     begin
       ReadBlock(F_3A6E, B1, 1);
       ReadBlock(F_3A6E, W, 2);
       Longint(Sfx[B1].Unknown45) := W;
-      if not B_0A52 then
+      if not SpeakerOnly then
         PlaySfx(B1);
     end
     else if Tag = Tag_UE then
@@ -1626,7 +1626,7 @@ var
       begin
         ReadBlock(F_3A6E, Text[0], 1);
         ReadBlock(F_3A6E, Text[1], Ord(Text[0]));
-        if B_0A54 then
+        if SoundReady then
         begin
           if StopMusic then
             StopDriver;
@@ -1637,7 +1637,7 @@ var
       begin
         ReadBlock(F_3A6E, MusicName[0], 1);
         ReadBlock(F_3A6E, MusicName[1], Ord(MusicName[0]));
-        if B_0A54 then
+        if SoundReady then
         begin
           if StopMusic then
             StopDriver;
@@ -1646,7 +1646,7 @@ var
       end
       else if Cmd = CmdStopMusic then
       begin
-        if B_0A54 then
+        if SoundReady then
           StopMusic := True;
       end
       else if Cmd = CmdTextScreen then
@@ -1780,7 +1780,7 @@ var
         end;
       end;
     until Done;
-    if B_0A58 then
+    if SfxLoaded then
       FreeSfx;
     LeavePage;
     if StopMusic then
@@ -1793,7 +1793,7 @@ var
   end;
 
 begin
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
     B_E1FE := 1;
   KeyPressed := False;
   B_39EC := False;

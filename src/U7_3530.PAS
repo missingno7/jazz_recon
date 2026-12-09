@@ -129,43 +129,43 @@ end;
 
 procedure VolumeKeys;
 begin
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
   begin
     if Keys[$0C] <> 0 then
     begin
-      if B_0A4C > 3 then
+      if MusicVolume > 3 then
       begin
-        Dec(B_0A4C, 4);
-        B_E21B := B_0A4C;
-        if B_0A4C <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
+        Dec(MusicVolume, 4);
+        B_E21B := MusicVolume;
+        if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
       end
       else
       begin
-        B_0A4C := 0;
+        MusicVolume := 0;
         if Info^.Unknown00[0] = 0 then StopSound;
       end;
     end
-    else if (Keys[$0D] <> 0) and (B_0A4C < $F0) then
+    else if (Keys[$0D] <> 0) and (MusicVolume < $F0) then
     begin
       if Info^.Unknown00[0] <> 0 then StartSong;
-      Inc(B_0A4C, 4);
-      B_E21B := B_0A4C;
-      if B_0A4C <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
+      Inc(MusicVolume, 4);
+      B_E21B := MusicVolume;
+      if MusicVolume <= 1 then DrvFn26(1) else DrvFn26(B_E21B);
     end
-    else if (Keys[$1A] <> 0) and (B_0A4E > 3) then
+    else if (Keys[$1A] <> 0) and (SfxVolume > 3) then
     begin
-      Dec(B_0A4E, 4);
-      B_E21A := B_0A4E;
-      if B_0A4E <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
+      Dec(SfxVolume, 4);
+      B_E21A := SfxVolume;
+      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
     end
-    else if (Keys[$1B] <> 0) and (B_0A4E < $F0) then
+    else if (Keys[$1B] <> 0) and (SfxVolume < $F0) then
     begin
-      Inc(B_0A4E, 4);
-      B_E21A := B_0A4E;
-      if B_0A4E <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
+      Inc(SfxVolume, 4);
+      B_E21A := SfxVolume;
+      if SfxVolume <= 0 then DrvFn27(1) else DrvFn27(B_E21A);
     end;
   end;
-  if B_0A54 and B_0A56 and (Keys[$32] <> 0) then
+  if SoundReady and SongLoaded and (Keys[$32] <> 0) then
   begin
     if Info^.Unknown00[0] = 0 then StopSound else StartSong;
     Keys[$32] := 0;

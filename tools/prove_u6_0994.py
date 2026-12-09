@@ -20,18 +20,18 @@ from proofkit import check, emit  # noqa: E402
 
 SPEC = sys.argv[sys.argv.index('--spec') + 1] if '--spec' in sys.argv else 'probes/harness/u6_0994.json'
 ROUTINES = [  # name, oracle offset in seg 6 (literal pool included), length
-    ('P6_0002', 0x0002, 1499), ('P6_05DD', 0x05DD, 471), ('P6_07B4', 0x07B4, 448), ('P6_0974', 0x0974, 32),
+    ('AnimateLevelPalette', 0x0002, 1499), ('DrawBackgroundFlat', 0x05DD, 471), ('DrawBackgroundGradient', 0x07B4, 448), ('RedrawBackground', 0x0974, 32),
     ('UnitInit', 0x0994, 32),
 ]
 OBJ_ROUTINES = [
-    ('P6_09B4', 0x09B4, 677), ('P6_0C59', 0x0C59, 72), ('P6_0CA1', 0x0CA1, 56),
-    ('P6_0CD9', 0x0CD9, 655), ('P6_0F68', 0x0F68, 56), ('P6_0FA0', 0x0FA0, 73),
-    ('P6_0FE9', 0x0FE9, 383), ('P6_1168', 0x1168, 72), ('P6_11B0', 0x11B0, 56),
-    ('P6_11E8', 0x11E8, 373), ('P6_135D', 0x135D, 56), ('P6_1395', 0x1395, 73),
-    ('P6_13DE', 0x13DE, 827), ('P6_1719', 0x1719, 72), ('P6_1761', 0x1761, 56),
-    ('P6_1799', 0x1799, 696), ('P6_1A51', 0x1A51, 64), ('P6_1A91', 0x1A91, 85),
-    ('P6_1AE6', 0x1AE6, 842), ('P6_1E30', 0x1E30, 82), ('P6_1E82', 0x1E82, 66),
-    ('P6_1EC4', 0x1EC4, 704), ('P6_2184', 0x2184, 69), ('P6_21C9', 0x21C9, 89),
+    ('ColumnCoreB', 0x09B4, 677), ('RightStripB', 0x0C59, 72), ('LeftStripB', 0x0CA1, 56),
+    ('RowCoreB', 0x0CD9, 655), ('TopStripB', 0x0F68, 56), ('BottomStripB', 0x0FA0, 73),
+    ('ColumnCoreA', 0x0FE9, 383), ('RightStripA', 0x1168, 72), ('LeftStripA', 0x11B0, 56),
+    ('RowCoreA', 0x11E8, 373), ('TopStripA', 0x135D, 56), ('BottomStripA', 0x1395, 73),
+    ('ColumnCoreC', 0x13DE, 827), ('RightStripC', 0x1719, 72), ('LeftStripC', 0x1761, 56),
+    ('RowCoreC', 0x1799, 696), ('TopStripC', 0x1A51, 64), ('BottomStripC', 0x1A91, 85),
+    ('ColumnCoreD', 0x1AE6, 842), ('RightStripD', 0x1E30, 82), ('LeftStripD', 0x1E82, 66),
+    ('RowCoreD', 0x1EC4, 704), ('TopStripD', 0x2184, 69), ('BottomStripD', 0x21C9, 89),
 ]
 
 

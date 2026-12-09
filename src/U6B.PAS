@@ -56,23 +56,23 @@ const
     (Base: 274; Step: 256; Shift: 8; Phase: 0; Dur: 10),
     (Base: 600; Step: 100; Shift: 8; Phase: 0; Dur: 6),
     (Base: 100; Step: 10; Shift: 8; Phase: 0; Dur: 60));
-{ B_0A4C and B_0A4E are the arguments of DrvFn26 and DrvFn27 (0 is replaced by 1) }
+{ MusicVolume and SfxVolume are the arguments of DrvFn26 and DrvFn27 (0 is replaced by 1) }
 const
-  B_0A4C: Byte = $A0;
+  MusicVolume: Byte = $A0;
 const
-  B_0A4E: Byte = $F0;
+  SfxVolume: Byte = $F0;
 const
-  B_0A50: Boolean = False;
+  DriverLoaded: Boolean = False;
 const
-  B_0A52: Boolean = False;
+  SpeakerOnly: Boolean = False;
 const
-  B_0A54: Boolean = False;
+  SoundReady: Boolean = False;
 const
-  B_0A56: Boolean = False;
+  SongLoaded: Boolean = False;
 const
-  B_0A58: Boolean = False;
+  SfxLoaded: Boolean = False;
 const
-  B_0A5A: Boolean = False;
+  VoicesLoaded: Boolean = False;
 
 var
   Song: TMasiSong;
@@ -82,19 +82,19 @@ var
   VoiceA: TMasiSample;
   Sfx: array[0..32] of TMasiSample;
   Handles: array[0..32] of Word;
-  W_7692: Integer;
+  LoadResult: Integer;
   NameBuf: string;
-  W_7794: Integer;
-  W_7796: Word;
-  B_7798: Boolean;
+  VoiceCount: Integer;
+  NextVoice: Word;
+  MenuSongOn: Boolean;
   SongName: string;
-  W_789A: Word;
-  W_789C: Word;
-  W_789E: Word;
-  W_78A0: Word;
-  W_78A2: Word;
-  W_78A4: Integer;
-  W_78A6: Word;
+  SpeakerSfxOn: Word;
+  SpkBase: Word;
+  SpkStep: Word;
+  SpkPhase: Word;
+  SpkShift: Word;
+  SpkTicks: Integer;
+  SpkFreq: Word;
 
 procedure UnloadDriver;
 procedure SetVoicesGame;
@@ -120,12 +120,12 @@ uses Crt, U4E, U6_3CD7;
 
 procedure UnloadDriver;
 begin
-  if B_0A50 then
+  if DriverLoaded then
   begin
     DrvFn28;
     DoneDriver;
     FreeSoundImages;
-    B_0A50 := False;
+    DriverLoaded := False;
   end;
 end;
 
@@ -133,12 +133,12 @@ procedure SetVoicesGame;
 begin
   if P9_3380 = 2 then
   begin
-    W_7794 := 8;
+    VoiceCount := 8;
     DrvFn05($10, $C0);
   end
   else
   begin
-    W_7794 := 4;
+    VoiceCount := 4;
     DrvFn05(8, $C0);
   end;
 end;
@@ -147,12 +147,12 @@ procedure SetVoicesMenu;
 begin
   if P9_3380 = 2 then
   begin
-    W_7794 := 8;
+    VoiceCount := 8;
     DrvFn05($10, $C0);
   end
   else
   begin
-    W_7794 := 4;
+    VoiceCount := 4;
     DrvFn05($C, $C0);
   end;
 end;
@@ -394,54 +394,54 @@ procedure SpeakerSfx(N: Word);
 var
   Spare: Word; { unused local, keeps frame layout }
 begin
-  if (N > $24) or (W_789A = 0) then Exit;
+  if (N > $24) or (SpeakerSfxOn = 0) then Exit;
   with SpkSfx[N] do
     if Dur <> 0 then
     begin
-      W_78A4 := Dur;
-      W_78A0 := Phase;
-      W_78A2 := Shift;
-      W_789C := Base;
-      W_789E := Step;
+      SpkTicks := Dur;
+      SpkPhase := Phase;
+      SpkShift := Shift;
+      SpkBase := Base;
+      SpkStep := Step;
     end;
-  if W_78A4 > 0 then
+  if SpkTicks > 0 then
   begin
     asm
-      mov bx, W_78A0
+      mov bx, SpkPhase
       and bx, 3FFh
       add bx, bx
       mov bx, word ptr SinTab[bx]
-      mov cx, W_78A2
+      mov cx, SpkShift
       sar bx, cl
-      add bx, W_789C
-      mov W_78A6, bx
+      add bx, SpkBase
+      mov SpkFreq, bx
     end;
-    Sound(W_78A6);
-    Inc(W_78A0, W_789E);
+    Sound(SpkFreq);
+    Inc(SpkPhase, SpkStep);
   end;
 end;
 
 procedure StepSpeakerSfx;
 begin
-  if W_78A4 > 0 then
+  if SpkTicks > 0 then
   begin
-    Dec(W_78A4);
-    if W_78A4 <= 0 then
+    Dec(SpkTicks);
+    if SpkTicks <= 0 then
       NoSound
     else
     begin
       asm
-        mov bx, W_78A0
+        mov bx, SpkPhase
         and bx, 3FFh
         add bx, bx
         mov bx, word ptr SinTab[bx]
-        mov cx, W_78A2
+        mov cx, SpkShift
         sar bx, cl
-        add bx, W_789C
-        mov W_78A6, bx
+        add bx, SpkBase
+        mov SpkFreq, bx
       end;
-      Sound(W_78A6);
-      Inc(W_78A0, W_789E);
+      Sound(SpkFreq);
+      Inc(SpkPhase, SpkStep);
     end;
   end;
 end;
@@ -451,14 +451,14 @@ var
   Spare: Word; { unused local, keeps frame layout }
 begin
   if N = 0 then Exit;
-  if B_0A52 then
+  if SpeakerOnly then
     SpeakerSfx(N)
-  else if B_0A54 and B_0A58 and (N <= $20) then
+  else if SoundReady and SfxLoaded and (N <= $20) then
   begin
-    Inc(W_7796);
-    if W_7796 > 3 then W_7796 := 0;
-    DrvFn15(Handles[W_7796]);
-    Handles[W_7796] := DrvFn12(Sfx[N]);
+    Inc(NextVoice);
+    if NextVoice > 3 then NextVoice := 0;
+    DrvFn15(Handles[NextVoice]);
+    Handles[NextVoice] := DrvFn12(Sfx[N]);
   end;
 end;
 
@@ -467,20 +467,20 @@ var
   Spare: Word; { unused local, keeps frame layout }
 begin
   if (N = 0) or (N > $20) then Exit;
-  if B_0A52 then
+  if SpeakerOnly then
     SpeakerSfx(N)
-  else if B_0A54 and B_0A58 then
+  else if SoundReady and SfxLoaded then
   begin
-    Inc(W_7796);
-    if W_7796 > 3 then W_7796 := 0;
-    DrvFn15(Handles[W_7796]);
-    Handles[W_7796] := DrvFn12(Sfx[N]);
+    Inc(NextVoice);
+    if NextVoice > 3 then NextVoice := 0;
+    DrvFn15(Handles[NextVoice]);
+    Handles[NextVoice] := DrvFn12(Sfx[N]);
     if Pan < 0 then
-      DrvFn17(Handles[W_7796], -$7F)
+      DrvFn17(Handles[NextVoice], -$7F)
     else if Pan > $52 then
-      DrvFn17(Handles[W_7796], $7F)
+      DrvFn17(Handles[NextVoice], $7F)
     else
-      DrvFn17(Handles[W_7796], (Pan - $29) * 3);
+      DrvFn17(Handles[NextVoice], (Pan - $29) * 3);
   end;
 end;
 
@@ -489,9 +489,9 @@ procedure FreeSfx;
 var
   I: Integer;
 begin
-  if B_0A54 and B_0A58 then
+  if SoundReady and SfxLoaded then
   begin
-    for I := 0 to W_7794 - 1 do
+    for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
     for I := 1 to $20 do
     begin
@@ -500,16 +500,16 @@ begin
     end;
     FillChar(Handles, SizeOf(Handles), $FF);
   end;
-  B_0A58 := False;
+  SfxLoaded := False;
 end;
 
 procedure FreeSong;
 begin
-  if B_0A54 and B_0A56 then
+  if SoundReady and SongLoaded then
   begin
     DrvFn08;
     FreePsm(Song);
-    B_0A56 := False;
+    SongLoaded := False;
   end;
 end;
 
@@ -518,70 +518,70 @@ var
   S: string[6];
   I: Integer;
 begin
-  if not B_0A54 or B_0A52 then Exit;
-  if B_0A56 then FreeSong;
-  B_0A56 := False;
+  if not SoundReady or SpeakerOnly then Exit;
+  if SongLoaded then FreeSong;
+  SongLoaded := False;
   if Pos('.', Name) = 0 then Name := Name + '.PSM';
-  W_7692 := LoadPsm(Name, Song, 0);
+  LoadResult := LoadPsm(Name, Song, 0);
   SongName := Name;
   for I := 1 to Length(SongName) do
     SongName[I] := UpCase(SongName[I]);
-  if W_7692 > 0 then
+  if LoadResult > 0 then
   begin
-    Str(W_7692, S);
+    Str(LoadResult, S);
     Fatal(11, S + ' in ' + Name);
   end
   else
-    B_0A56 := True;
+    SongLoaded := True;
 end;
 
 procedure LoadSfx;
 var
   I: Integer;
 begin
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
   begin
-    if B_0A58 then FreeSfx;
+    if SfxLoaded then FreeSfx;
     for I := 1 to $20 do
     begin
       Sfx[I].Mode := 7;
       Sfx[I].Instrument := $FFFF;
       Sfx[I].Data := -1;
       if not SameSample(I, SfxRate[I], SfxName[I]) then
-        W_7692 := LoadSfxFile(SfxName[I], Sfx[I], $10, 7, $40, SfxRate[I]);
+        LoadResult := LoadSfxFile(SfxName[I], Sfx[I], $10, 7, $40, SfxRate[I]);
     end;
-    B_0A58 := True;
-    W_7796 := 0;
+    SfxLoaded := True;
+    NextVoice := 0;
     FillChar(Handles, SizeOf(Handles), $FF);
   end
   else
-    B_0A58 := False;
+    SfxLoaded := False;
 end;
 
 procedure StartSong;
 begin
-  if B_0A54 and not B_0A52 then
+  if SoundReady and not SpeakerOnly then
   begin
     if SongName = 'MENUSNG.PSM' then
       SetVoicesMenu
     else
       SetVoicesGame;
     CurSong := 'MAINSONG';
-    if B_0A56 then
+    if SongLoaded then
     begin
       P9_33FC(Song, CurSong[1]);
       Rgb_E47A[0] := $7D;
       Rgb_E47A[2] := $A0;
-      if B_0A4C <= 0 then
+      if MusicVolume <= 0 then
         DrvFn26(1)
       else
-        DrvFn26(B_0A4C);
+        DrvFn26(MusicVolume);
     end;
-    if B_0A4E <= 0 then
+    if SfxVolume <= 0 then
       DrvFn27(1)
     else
-      DrvFn27(B_0A4E);
-    W_7796 := 0;
+      DrvFn27(SfxVolume);
+    NextVoice := 0;
   end;
 end;
 
@@ -589,13 +589,13 @@ procedure StopSound;
 var
   I: Integer;
 begin
-  if B_0A52 then
+  if SpeakerOnly then
     NoSound
-  else if B_0A54 then
+  else if SoundReady then
   begin
-    if B_0A56 then DrvFn08;
-    if B_0A58 then
-      for I := 0 to W_7794 - 1 do
+    if SongLoaded then DrvFn08;
+    if SfxLoaded then
+      for I := 0 to VoiceCount - 1 do
         if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
     DrvFn28;
   end;
@@ -603,24 +603,24 @@ end;
 
 procedure ShutdownSound;
 begin
-  if B_0A54 then
+  if SoundReady then
   begin
     FreeVoices;
     FreeSong;
     FreeSfx;
     UnloadDriver;
-    B_0A54 := False;
+    SoundReady := False;
   end;
 end;
 
 procedure LoadVoices;
 begin
-  if B_0A54 and not B_0A5A then
+  if SoundReady and not VoicesLoaded then
   begin
     LoadSfxFile('JUMPA11', VoiceA, $10, 7, $40, 13000);
     LoadSfxFile('ORB10S', Sfx[0], $10, 7, $40, 10000);
-    B_0A5A := True;
-    W_7796 := 0;
+    VoicesLoaded := True;
+    NextVoice := 0;
     FillChar(Handles, SizeOf(Handles), $FF);
   end;
 end;
@@ -629,29 +629,29 @@ procedure FreeVoices;
 var
   I: Integer;
 begin
-  if B_0A54 and B_0A5A then
+  if SoundReady and VoicesLoaded then
   begin
-    for I := 0 to W_7794 - 1 do
+    for I := 0 to VoiceCount - 1 do
       if Handles[I] <> $FFFF then DrvFn15(Handles[I]);
     DrvFn28;
     FreeSample(Sfx[0]);
     FreeSample(VoiceA);
-    B_0A5A := False;
+    VoicesLoaded := False;
   end;
 end;
 
 procedure PlayVoice(N: Word);
 begin
   if (N <> 1) and (N <> 2) then Exit;
-  if B_0A54 and B_0A5A then
+  if SoundReady and VoicesLoaded then
   begin
-    Inc(W_7796);
-    if W_7796 > 3 then W_7796 := 0;
-    if Handles[W_7796] <> $FFFF then DrvFn15(Handles[W_7796]);
+    Inc(NextVoice);
+    if NextVoice > 3 then NextVoice := 0;
+    if Handles[NextVoice] <> $FFFF then DrvFn15(Handles[NextVoice]);
     if N = 1 then
-      Handles[W_7796] := DrvFn12(VoiceA)
+      Handles[NextVoice] := DrvFn12(VoiceA)
     else
-      Handles[W_7796] := DrvFn12(Sfx[0]);
+      Handles[NextVoice] := DrvFn12(Sfx[0]);
   end;
 end;
 

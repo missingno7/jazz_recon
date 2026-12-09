@@ -872,8 +872,8 @@ begin
       else
         Inc(L_E45C);
       DrawLong($1FD, 7, L_E45C);
-      if B_0A52 then
-        if W_789A > 0 then
+      if SpeakerOnly then
+        if SpeakerSfxOn > 0 then
           Sound(100);
     end;
   if B_E42C = 0 then

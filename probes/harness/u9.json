@@ -27,11 +27,11 @@
    "unit": "U6B",
    "types": [
     "const",
-    "B_0A52: Boolean = False;",
+    "SpeakerOnly: Boolean = False;",
     "HAlign0A52: Byte = 0;",
-    "B_0A54: Boolean = False;",
+    "SoundReady: Boolean = False;",
     "var",
-    "W_789A: Word;"
+    "SpeakerSfxOn: Word;"
    ],
    "routines": [
     {

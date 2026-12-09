@@ -36,7 +36,7 @@ uses U1C, U4D, U6B, U6_2CB1, U6_3CD7, U9;
 
 procedure CalcLevelStats(A, B: Integer);
 begin
-  if B_0A54 and not B_0A52 then B_E1FE := 1;
+  if SoundReady and not SpeakerOnly then B_E1FE := 1;
   I_E464 := A;
   I_E462 := B;
   if I_E464 < 0 then I_E464 := 0;

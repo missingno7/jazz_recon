@@ -46,7 +46,7 @@ FOREIGN = [  # map public, oracle range start, oracle entry, length (ranges prov
     ('SETMODEX', '7:3978', 0x3978, 0x5F),
     ('WAITRETRACE', '6:23DB', 0x23DB, 0xE), ('PALETTE', '6:2766', 0x2766, 0x2E), ('STARTFADE', '6:29E8', 0x29E8, 0x4B),
     ('SETPAGE', '6:2794', 0x2794, 0x1D), ('SELECTALLPLANES', '6:266B', 0x266B, 0x8),
-    ('BLITTOPLANES', '6:2382', 0x2382, 0x59), ('P6_0974', '6:0974', 0x0974, 0x20), ('P6_0002', '6:0002', 0x0002, 0x5DB),
+    ('BLITTOPLANES', '6:2382', 0x2382, 0x59), ('RedrawBackground', '6:0974', 0x0974, 0x20), ('AnimateLevelPalette', '6:0002', 0x0002, 0x5DB),
 ]
 
 

@@ -96,6 +96,28 @@ def main():
             print(f'{k:5} {f.relative_to(ROOT)}')
             if write:
                 f.write_bytes(t2.encode(enc))
+    # skeleton specs name unlisted routines P<seg>_<entry> by default: a renamed default needs an explicit override
+    import json
+    for f in sorted(ROOT.glob('probes/skeleton/*.json')):
+        spec = json.loads(f.read_text(encoding='utf-8'))
+        added = 0
+        for r in reqs:
+            mm = re.match(r'^[PF](\d+)_([0-9A-F]{4})$', r['old'].strip(), re.I)
+            if mm and int(mm.group(1)) == spec.get('seg'):
+                addr = f"{spec['seg']}:{mm.group(2).upper()}"
+                ov = spec.setdefault('routines', {}).setdefault(addr, {})
+                if not ov.get('name'):
+                    ov['name'] = r['new'].strip()
+                    added += 1
+        if added:
+            print(f'{added:5} default-name overrides in {f.relative_to(ROOT)}')
+            if write:
+                f.write_text(json.dumps(spec, indent=1) + '\n', encoding='utf-8')
+    # BP rejects source lines over 127 characters
+    for f in sorted(ROOT.glob('src/*.PAS')):
+        for i, line in enumerate(f.read_text(encoding='latin-1').splitlines(), 1):
+            if len(line) > 126:
+                print(f'LONG  {f.relative_to(ROOT)}:{i}: {len(line)} characters (BP limit 127); wrap it')
     # KB: symbols rows named `old` (or at `loc`) take the new name; old name goes to alt
     kp = ROOT / 'kb' / 'symbols.csv'
     krows, nl = read_csv(kp)
@@ -124,7 +146,12 @@ def main():
             if r.get('tier'):
                 x[ci['tier']] = r['tier']
             if r.get('evidence'):
-                x[ci['evidence']] = ' ; '.join(a for a in (x[ci['evidence']], r['evidence']) if a)
+                ev = r['evidence'].replace(';', ' /')     # ';' separates sources in the KB
+                if not re.match(r'S\d', ev):
+                    ev = 'S20:' + ev
+                have = [a.strip() for a in x[ci['evidence']].split(';') if a.strip()]
+                if ev.strip() not in have:
+                    x[ci['evidence']] = ' ; '.join(have + [ev.strip()])
             if r.get('note'):
                 x[ci['note']] = r['note']
             kb_done += 1

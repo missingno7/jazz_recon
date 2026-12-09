@@ -7,29 +7,29 @@ unit U6_0994;
 
 interface
 
-procedure P6_0002;
-procedure P6_0974(Flag: Boolean);
-procedure P6_0C59;
-procedure P6_0CA1;
-procedure P6_0F68;
-procedure P6_0FA0;
-procedure P6_1168;
-procedure P6_11B0;
-procedure P6_135D;
-procedure P6_1395;
-procedure P6_1719;
-procedure P6_1761;
-procedure P6_1A51;
-procedure P6_1A91;
-procedure P6_1E30;
-procedure P6_1E82;
-procedure P6_2184;
-procedure P6_21C9;
+procedure AnimateLevelPalette;
+procedure RedrawBackground(Flag: Boolean);
+procedure RightStripB;
+procedure LeftStripB;
+procedure TopStripB;
+procedure BottomStripB;
+procedure RightStripA;
+procedure LeftStripA;
+procedure TopStripA;
+procedure BottomStripA;
+procedure RightStripC;
+procedure LeftStripC;
+procedure TopStripC;
+procedure BottomStripC;
+procedure RightStripD;
+procedure LeftStripD;
+procedure TopStripD;
+procedure BottomStripD;
 
 var
-  B_369C: Byte;
-  W_369E, W_36A0, W_36A2, W_36A4, W_36A6, W_36A8, W_36AA, W_36AC, W_36AE: Word;
-  B_36B0: Byte;
+  CycleStep: Byte;
+  StripColOfs, StripCellRow, StripLineOfs, StripCellCol, StripPlane, StripDest, StripRun, StripCount, StripCountInit: Word;
+  StripRowsLeft: Byte;
 
 implementation
 
@@ -38,7 +38,7 @@ uses U6_2CB1, U6_3CD7;
 { Level palette animation, selected by the theme byte B_E428: scales or rebuilds the colour ranges of the shadow
   palette PalA from the tables LevelPal/BlockPal/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)
   unless a fade is running; B_E200 enables the extra colour-cycling range (colours 70h.. and F0h..). }
-procedure P6_0002;
+procedure AnimateLevelPalette;
 type
   PalBytes = array[0..767] of Byte;
 var
@@ -313,9 +313,9 @@ begin
   end;
   if B_E200 <> 0 then
   begin
-    Inc(B_369C, $10);
-    if B_369C > $70 then B_369C := 0;
-    B := Ofs(Pal547C[B_369C]);
+    Inc(CycleStep, $10);
+    if CycleStep > $70 then CycleStep := 0;
+    B := Ofs(Pal547C[CycleStep]);
     if not FadeOn then
       asm
         mov dx, 3C8h
@@ -340,7 +340,7 @@ begin
     if ((B_E428 >= 3) and (B_E428 < 8)) or (B_E428 = 11) then
       if I_C548 + $A7 >= W_E180 then
       begin
-        B := Ofs(Pal547C[B_369C + $80]);
+        B := Ofs(Pal547C[CycleStep + $80]);
         if not FadeOn then
           asm
             mov dx, 3C8h
@@ -368,7 +368,7 @@ end;
 
 { Draws the 167 rows of the background tile strip, one video plane at a time, into the three page copies of the
   Mode X screen (offsets +0, +3ABCh, +7578h). PalBefore is not used by this variant. }
-procedure P6_05DD(PalBefore: Boolean);
+procedure DrawBackgroundFlat(PalBefore: Boolean);
 var
   I, Col, Lin, Cell, Sub, SaveA: Word;
   Shade: Byte;
@@ -487,9 +487,10 @@ begin
   W_8E50 := SaveOfs;
 end;
 
-{ As P6_05DD, with a uniform shade (ClipTab entry B_78E6) instead of the row flag; runs the palette routine P6_0002
+{ As DrawBackgroundFlat, with a uniform shade (ClipTab entry B_78E6) instead of the row flag; runs the
+ palette routine AnimateLevelPalette
   before (PalBefore) or after the strip is drawn. }
-procedure P6_07B4(PalBefore: Boolean);
+procedure DrawBackgroundGradient(PalBefore: Boolean);
 var
   I, Col, Lin, Cell, Sub, SaveA: Word;
   Shade: Byte;
@@ -502,7 +503,7 @@ begin
   SaveOfs := W_8E50;
   SetStartAddrSync(W_8E50);
   B_C538 := 1;
-  if PalBefore then P6_0002;
+  if PalBefore then AnimateLevelPalette;
   for I := 0 to 166 do
   begin
     Lin := ((I_C548 + I) and 31) shl 5;
@@ -606,35 +607,35 @@ begin
     Inc(W_8E50, $54);
   end;
   W_8E50 := SaveOfs;
-  if not PalBefore then P6_0002;
+  if not PalBefore then AnimateLevelPalette;
 end;
 
 { Chooses the strip variant by the scroll row. }
-procedure P6_0974(Flag: Boolean);
+procedure RedrawBackground(Flag: Boolean);
 begin
-  if I_C548 >= W_E17C then P6_05DD(Flag) else P6_07B4(Flag);
+  if I_C548 >= W_E17C then DrawBackgroundFlat(Flag) else DrawBackgroundGradient(Flag);
 end;
 
 {$L U6_0994.OBJ}
-procedure P6_0C59; external;
-procedure P6_0CA1; external;
-procedure P6_0F68; external;
-procedure P6_0FA0; external;
-procedure P6_1168; external;
-procedure P6_11B0; external;
-procedure P6_135D; external;
-procedure P6_1395; external;
-procedure P6_1719; external;
-procedure P6_1761; external;
-procedure P6_1A51; external;
-procedure P6_1A91; external;
-procedure P6_1E30; external;
-procedure P6_1E82; external;
-procedure P6_2184; external;
-procedure P6_21C9; external;
+procedure RightStripB; external;
+procedure LeftStripB; external;
+procedure TopStripB; external;
+procedure BottomStripB; external;
+procedure RightStripA; external;
+procedure LeftStripA; external;
+procedure TopStripA; external;
+procedure BottomStripA; external;
+procedure RightStripC; external;
+procedure LeftStripC; external;
+procedure TopStripC; external;
+procedure BottomStripC; external;
+procedure RightStripD; external;
+procedure LeftStripD; external;
+procedure TopStripD; external;
+procedure BottomStripD; external;
 
 begin
-  B_369C := 0;
+  CycleStep := 0;
   asm
     jmp @1
     db 'fucking rejects'
