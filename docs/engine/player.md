@@ -133,7 +133,9 @@ HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur 
   The orbiting spheres are the shields (`ShieldHits` 1..4, `ShieldOneHit`).
 
 ## Input (PROVEN)
-Keyboard `Keys[scan]` every pass; defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Demo/record
+Keyboard `Keys[scan]` every pass (1 from every make code of INT 9, typematic repeats included, 0 from the break code; the
+reader clears the one-shot keys weapon, number keys, P, T, Esc, F5, F6, so a held one repeats; fire has `FireHeld`, jump none); defaults up/down/left/right arrows, Space fire, Ctrl weapon, Alt jump (`KeyCfg`). Joystick buttons (port $201 bits 4..6): fire, jump, next weapon; up + fire also selects the weapon unless `GravisPad`.
+Demo/record
 macro: one byte per 4th pass (14.9 per s, at most 1024 = 69 s): bits 0-1 x+1, 2-3 y+1, 4 fire, 5 weapon, 6 jump, 7 end. During
 playback the keyboard is not read: any key ends the demo (`MacroKeyInt`). Keys: Esc menu, P pause + cheat entry (Backspace, then a word), T slow motion, F5/L load,
 F6/S save, Backspace+F2 screenshot (Snapshot writes an LBM), F12 clear keys.
@@ -174,6 +176,9 @@ energy bar, weapon picture. Spaces print as glyph 0 (leading zeros).
   `TallyTicks` > 180 the screen fades out (`CamMode` 3, `LevelEndTimer` $28, `LevelResult` 2, or 9 after a bonus warp). Fire after
   `TallyTicks` > 140 completes the count at once. The labels and, in `CamMode` 3, the final numbers are drawn straight onto the page
   after the frame (`DrawResultsScreen`); the counting numbers are queued text. PROVEN.
+- Time bonus: `TimeLeft` is not limited below by the clock; on Easy and Normal after 60 s of overtime `TimeBonus` is negative
+  (tally shows it, nothing is paid). Secret exit ($29 pickup): no tally, level result 5. Bonus gem: only `BonusWarp`, the
+  tally then ends with result 9.
 - After loading a saved game with F5/L the screen is blacked out by `PixelDissolve` (65536 pseudo-random pixels) behind a fade.
 
 ## Open (would matter to a reimplementation)

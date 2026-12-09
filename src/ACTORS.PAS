@@ -52,8 +52,10 @@ const
   WalkMax   = $FA6; { right limit of walkers (beyond the 2048 columns: no effect) }
 
 { Level completed: lets the camera glide to (CamX, CamY) in pixels (CamMode 1) and computes the results. The enemy
-  percentage is measured against the level file's total for this difficulty; 1000 each for 100 % enemies and
-  100 % items; time bonus 100 per full minute left, 1000 above nine minutes. The bonuses are in PlayerScore units
+  percentage is measured against the level file's total for this difficulty (Hard and Turbo share one); 1000 each for
+  100 % enemies and 100 % items; time bonus 100 per full minute left, 1000 above nine minutes. The clock does not stop
+  at 0 on Easy and Normal, so after 60 s of overtime the bonus is negative: shown in the tally, never paid. The bonuses
+  are in PlayerScore units
   (tens of points: the score is displayed with a 0 appended), so 1000 adds 10000 to the displayed score although the
   bonus line itself shows 1000. }
 procedure StartLevelEnd(CamY, CamX: Integer);
@@ -1933,7 +1935,7 @@ begin
             BossEnergy := Hitpoints;
             goto DoDevanBoss;
           end;
-          if LevelTiles^[19][6] = $9C then
+          if LevelTiles^[19][6] = $9C then  { first pass of the scene: rebuilds tiles, puts the hero at column $88, row $100 }
           begin
             SetTile($14, 5, $6E);
             SetTile($15, 5, $36);
@@ -1989,7 +1991,7 @@ begin
               EventSpawned^[StartX][StartY] := 2;
             end;
           end;
-          Break;
+          Break;  { not Continue: the slots above this one are neither updated nor drawn while the scene runs }
         end;
         if Modifier = mdBoss then
         begin

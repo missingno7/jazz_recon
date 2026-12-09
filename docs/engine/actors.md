@@ -135,7 +135,9 @@ destructible tile (IntelType $15) was probably meant, so scenery counts only whe
 `PlatformDX/DY` in pixels and is added to the hero.
 
 **Bosses** (Modifier 8). Hit: `BossDeathTimer` := $7E. Dead: explosions while the timer falls every second frame, the body
-sinks to the floor; at 0 all actors are cleared, the level ends (`StartLevelEnd`). Kind $3C has its own ending. While
+sinks to the floor; at 0 all actors are cleared, the level ends (`StartLevelEnd`). Kind $3C (Devan) has its own ending: its slot ends the pass's actor loop (`Break`: higher slots are neither updated nor
+drawn), the first pass rebuilds the machine's tiles and puts the hero at column $88, row $100, and `BossDeathTimer` falls
+every 4th pass (not every 2nd) from $7E. While
 `BossHitGuard` is set (owl with eggs left) a hit costs energy without arming the timer.
 HYPOTHESIS: an owl whose hits were all guarded (one per frame, eggs left) dies with the timer at 0 or the previous boss's
 -10 and has to count through the whole 16-bit range, some 131000 frames: the level seems to hang. TNT does not arm
@@ -147,7 +149,8 @@ the timer either.
 15 sin(8 `GameTick`) (period 128 passes, world.md); elsewhere it stays the file value (9999 = none is stored as $8A6).
 `UpdateWaterLine` computes it **after** the frame is drawn, so the physics, itFloater, itBubble, itWaterWalker, itSwimmer,
 itWaterTurret and the whirl boss of a pass test the value of the previous pass. `WaterBase` itself eases by 2 px per pass to
-`WaterTarget`, which Modifier $1F (water valve) sets to the actor's Y.
+`WaterTarget`, which Modifier $1F (water valve) sets to the actor's Y (only in a level that has water; and only the water
+themes copy `WaterBase` into `WaterLevel`, so elsewhere the valve changes nothing that is seen or tested).
 
 ## Kinds (IntelType)
 
@@ -216,13 +219,20 @@ the HH94 maps start only kinds 0, 2, 6, 0B and 1A (and use 26).
 ## Modifiers
 
 0 enemy, 6 platform, 7 nothing, 8 boss, $0D warp to tile (Par16, Par17), $1D/$2B spring with/without animation,
-$1F moves the water line to the actor, $1C/$20 wind in a tile (on the floor / everywhere; Par16 up, Par18 = fixed speed),
+$1F moves the water line to the actor, $1C/$20 wind in a tile ($1C belt: only for a standing hero; $20 also in the air;
+Facing = x push, Par16 = y push downwards, upwards when Par17 = 1, Par18 <> 0 = set the speed outright; the tile at the
+hero's centre is read, these never become actors),
 $1B level end. Pickups: 1 invincible Par16 s, 2 energy, 3 full energy, 4 life, 5 jump power, 9 +60 s, $0A checkpoint,
 $0B item, $0C rapid fire, $0E/$27/$0F/$10/$11 ammo 6/4/1/2/3 large, $15/$28/$12/$13/$14 the same small, $16..$19 hero
 animation set, $1A speed Par16 s, $1E TNT, $21/$24 shield of 1/4 hits, $22 bird, $23/$26 airboard on/off, $25 bonus
 warp, $29 secret level (Par16, world Par17). No code: $2A.
 
 ## Quirks a reimplementation must keep (all PROVEN)
+
+- A warp ($0D) is not used up: no sound, not freed, tile event kept. Every pass of contact adds `Score` again and re-arms
+  `CheatFadeTimer` (15), so the jump comes 15 passes after the hero last touched it (a hero standing in it never goes: RUN).
+  The new scroll position `ScrollX` = target x - $92, `ScrollY` = target y - $4E is not limited to the level.
+  `CollectPickup`'s warp arm is unreachable. Secret exit ($29): no tally. Bonus gem ($25): only flags `BonusWarp`.
 
 - `SpawnActor` (shots of mode 4) gives Facing 0 or -128 only (shots.md); `SpawnActor`, `SpawnMinion` and `ActivateTileEvent`
   overwrite `PlatformActor` (`HeroVsActors` sets it again): a hero riding a platform loses the carry (`PlatformDX/DY`) in a
@@ -236,6 +246,20 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
   attribute of its queue entry unset.
 - itGunnerBoss keeps its animation step and alternation flags in its event template, so they survive its restart.
 - itWhirlBoss stores bubbles in the bridge table.
+
+## Difficulty (all places; 0 Easy, 1 Normal, 2 Hard, 3 Turbo)
+
+| Where | Rule |
+|---|---|
+| `PlayLevel` | `MaxSpeedX` 8/10/12/12, `MaxSpeedY` 7/8/8/8 (camera), `MaxEnergy` $20/$18/$10/$10, `TimeLimit` $258/$1E0/$168/$F0 s |
+| `UpdateHero` | Hard and Turbo only: countdown text under 60 s, death at `TimeLeft` = 0; Easy and Normal let the clock run below 0 |
+| `ActivateTileEvent` | event field Difficulty: 0 all, 1 Normal up, 2 Hard up, 3 Easy and Turbo, 4 Normal only, 5 Easy and Normal |
+| `LoadLevel` | bosses +20/30/40 hit points on Normal/Hard/Turbo; Turbo enemies (Modifier 0, hit points > 0) +1 |
+| `StartLevelEnd` | enemy percentage against `EnemiesTotal0/1/2` (Hard and Turbo share the third) |
+| gunner boss | Hard and Turbo turn round and shoot a standing hero behind them |
+| `MoveHomer` | Easy and Normal 1 px per pass; Hard and Turbo up to 2 where no wall is in the way |
+| whirl boss, orbiters | 3 + difficulty orbiters; orbit speed (difficulty + 2) times the base |
+| `UseUnchain` | Turbo: the 70 Hz mode (exactness.md section 1) |
 
 ## Open
 

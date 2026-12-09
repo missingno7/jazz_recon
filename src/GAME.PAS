@@ -3230,7 +3230,7 @@ begin
           FastFire := True;
         end;
         goto Done;
-      GetWarp:
+      GetWarp:  { not reached: HeroVsActors handles Modifier $0D itself before CollectPickup is called }
         begin
           CheatFadeTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
@@ -3354,7 +3354,7 @@ begin
       GetShield4:
         ShieldHits := 4;
         goto Done;
-      GetBonusGem:
+      GetBonusGem:  { only arms BonusWarp: the level goes on and ends as usual, but its tally ends with LevelResult 9 }
         begin
           PlaySfx(SfxBonusWarp);
           BonusWarp := True;
@@ -3378,7 +3378,7 @@ begin
       GetSpecial2:
         Inc(WeaponAmmo[WeaponLevelSpecific], 2);
         goto Done;
-      GetSecretExit:
+      GetSecretExit:  { leaves at once, without the tally: next level Par16 of world Par17, LevelResult 5 }
         begin
           NextLevel := Par16;
           NextPlanet := Par17;
@@ -3499,7 +3499,9 @@ begin
               HurtHero
             else if Hitpoints <= 0 then
               case Modifier of
-                mdWarp:
+                mdWarp:  { the actor is not freed, plays no sound and keeps its tile event, so it acts again on every pass
+                  of contact (Score is added each time) and each pass re-arms CheatFadeTimer: the jump to tile (Par16, Par17)
+                  comes 15 passes after the last pass of contact. CollectPickup's GetWarp is not reached from here. }
                   begin
                     Inc(PlayerScore, Score);
                     CheatFadeTimer := $0F;
@@ -3543,7 +3545,8 @@ begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                     ActorUsed[I] := False;
                   end;
-                mdWaterValve:
+                mdWaterValve:  { WaterBase is $8A6 in a level without water: then nothing happens. Otherwise it eases
+                  to the actor's ActY (the surface WaterLevel = WaterBase + 16 + wave); only the water themes follow it }
                   if WaterBase < $7FF then
                   begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
@@ -3630,6 +3633,8 @@ begin
     QueueAnim(HeroAnimTab[HeroDie], PlayerCol, PY, AnimDefs^[HeroAnimTab[HeroDie]].Count - 1, PlayerX and 3, 0);
     Exit;
   end;
+  { World $21 only (hard-coded): under water, every 64th pass one bubble (actor from event $12) leaves the hero's mouth
+    side; once IdleTimer is above IdleLimit it is reset and one time in ten a burst of 16 bubbles comes instead. }
   if (WorldNo = $21) and (PlayerY > WaterLevel) and (GameTick and $3F = 0) then
   begin
     K := -1;
@@ -4451,7 +4456,11 @@ end;
   9 pixels below), FeetFree (nothing under the feet, not on a platform or bridge), NoFloorNear/NoFloorFar (also
   nothing 3 / 9 pixels lower), HeadFree. Event $7A marks a one-way tile (the hero may jump up through it).
   Then the event under the hero: belts (Modifier $1C while standing), float zones (Modifier $20) and the push tubes
-  (IntelType $25/$26) set InWind with WindX/WindY from the event's Facing and Par16/Par17 and WindSnap from Par18. }
+  (IntelType $25/$26) set InWind with WindX/WindY from the event's Facing and Par16/Par17 and WindSnap from Par18.
+  The event is the one in the map cell at the hero's centre, ((PlayerCol + 3) shr 3, (PlayerY + $13) shr 5); such tiles
+  never become actors. A belt (mdWindFloor) acts only while the hero stands (not FeetFree), mdWind and tubes also in the
+  air. LoadLevel keeps a Facing of 0 only for mdWind and the tubes (else it becomes -1), so a belt always pushes
+  sideways. A tube with WindX = 0 snaps the hero to the nearest 32-pixel tile column. }
 procedure CheckPlayerTiles;
 var
   Unused: array[1..22] of Integer; { unreferenced, keeps frame size }
@@ -5021,6 +5030,7 @@ begin
       begin
         if WarpTargetFound then
         begin
+          { the new scroll position is not limited to the level here }
           PlayerX := WarpTargetX;
           PlayerCol := PlayerX shr 2;
           PlayerY := WarpTargetY;
@@ -5063,7 +5073,10 @@ begin
       { A demo macro entry or the joystick is sampled every 4th frame; the keyboard (Keys) is read every frame, except in
         attract demos (INT 9 is replaced by MacroKeyInt).
         Macro byte: bits 0..1 = x direction + 1, bits 2..3 = y direction + 1, bit 4 fire, bit 5 next weapon,
-        bit 6 jump, bit 7 end of demo. MacroNo < 0 records the joystick input in the same format. }
+        bit 6 jump, bit 7 end of demo. MacroNo < 0 records the joystick input in the same format.
+        Keys[scan] is set to 1 by every make code of INT 9, the keyboard's typematic repeats included, and to 0 by the
+        break code. One-shot keys (weapon, number keys, P, T, Esc, F5, F6) are cleared by the code that reads them, so a
+        held one acts again at the typematic rate; fire (FireHeld) and jump are held-key tests instead. }
       if (GameTick and 3) = 1 then
       begin
         if MacroNo > 0 then
@@ -5087,6 +5100,8 @@ begin
         else if JoyOn = True then
         begin
           PollJoystick;
+          { Buttons are bits of port $201: $10 fire, $20 jump, $40 next weapon; up + fire also means next weapon (not on a
+            Gravis pad). A press sets the Pressed flag, which stays until a later sample finds the button released. }
           if ButtonDown($10) then
           begin
             if not Button1 then
@@ -5356,6 +5371,8 @@ begin
         SaveScreenshot;
         Keys[ScanF2] := 0;
       end;
+      { Number keys 1..5 (scan codes 2..6): blaster (reset to 999 rounds), toaster, rocket, launcher, TNT. The level-
+        specific slot 4 has no key. A slot without ammo is replaced again further down in the same pass. }
       if Keys[2] <> 0 then
       begin
         Weapon := WeaponBlaster;
@@ -5412,7 +5429,9 @@ begin
       { Jump: PlayerVy := JumpPower (a negative level constant) minus half the horizontal speed, minus 2 with speed
         boost; PlayerVy rises by 1 every second frame (gravity) and HeroSpeedY follows it. Releasing the jump key
         while rising adds 1 per frame, so a short press gives a short hop. Three variants: ground (needs headroom
-        and a floor), swimming stroke below the surface (PlayerVy div 3) and under water with headroom. }
+        and a floor), swimming stroke below the surface (PlayerVy div 3) and under water with headroom. They test the
+        hero's top PlayerY against WaterLevel: above, deeper than 10 pixels, deeper than 0; at exactly WaterLevel none
+        applies. The water test inside the first variant (Inc(PlayerVy)) can never be true. }
       Swimming := False;
       if (((Keys[KeyCfg[KeyJump]] <> 0) and (FlyMode = 0)) or JumpPressed) and (HeroSpeedY >= 0) and
         (PlayerY < WaterLevel) and HeadFree and (not NoFloorNear) then

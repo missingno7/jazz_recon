@@ -36,11 +36,9 @@ Findings are in the sources, docs/engine/ and docs/DEBT.md.
 Independent review and corrections; KB and symbol-map checkers in the gate; runtime observation (tools/observe.py); exactness and
 visual pages; comprehension test (a model of the hero against 23 000 recorded passes); unit names.
 
-### Running (wave 15: cold readers, base = the commit of this text)
-| Worker | Scope | Model |
-|---|---|---|
-| `w15_play` | read gameplay units as a newcomer: water, wind, airboard, platforms, warps, bosses, level end; local names, comments | Sonnet |
+### Done (wave 15)
+Two cold readers went through the source as newcomers; their gaps are fixed. No worker is running.
 
 ### Next
-1. Land wave 15, then the final account.
-2. Optional, owner's choice: retire matching-phase scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).
+Nothing required. Open points: docs/engine/exactness.md section 6 and docs/DEBT.md. Optional, owner's choice: retire matching-phase
+scaffolding that the full build makes redundant (per-unit harness stubs, skeletons).

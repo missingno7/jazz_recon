@@ -419,8 +419,8 @@ const
   ScreenName: string[12] = 'SCREEN-0.LBM';      { next screenshot file; the digit is counted up }
   Company: string[19] = 'Digital Dimensions'#26;  { signature at the start of the scene files (*.0SC) }
   Package: string[20] = 'gamepackage v 3.00';   { signature of the level files }
-  MaxSpeedX: Integer = 12;          { limits of HeroSpeedX and of the camera speed, pixels per frame; PlayLevel sets }
-  MaxSpeedY: Integer = 8;           { them from the difficulty: X 8 / 10 / 12, Y 7 / 8 / 8 (camera only) }
+  MaxSpeedX: Integer = 12;          { limit of the camera speed and, only with speed boost or wind, of HeroSpeedX (pixels }
+  MaxSpeedY: Integer = 8;           { per frame); PlayLevel sets them: X 8 / 10 / 12, Y 7 / 8 / 8 (camera only) }
   { Messages of Fatal, by code. }
   ErrorMsgs: array[0..12] of string[25] = (
     'Too much sprite mem alloc',
@@ -527,7 +527,8 @@ var
   TimeLimit: Word;              { seconds for the level, from the difficulty }
   WaterShadeRow: Integer;       { smallest ScrollY at which the view shows water }
   WaterBaseInit: Integer;       { water line of the level file }
-  WaterLevel: Integer;          { water line now, with the waves; pixel row, below the level = no water }
+  WaterLevel: Integer;          { water line now, with the waves; pixel row, below the level = no water. The hero swims
+                                  when his top PlayerY is below it }
   WaterBase: Integer;           { water line without the waves; a valve can move it }
 
   { Hero }
