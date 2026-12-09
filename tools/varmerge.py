@@ -82,11 +82,52 @@ def block(text: str):
     return lines, first, last, decls, pos
 
 
+def launch_base(current, copy):
+    """CURRENT as committed when the worker owning COPY was briefed (last commit before its PROMPT.md)."""
+    import subprocess
+    brief = next((q / 'PROMPT.md' for q in Path(copy).resolve().parents if (q / 'PROMPT.md').is_file()), None)
+    if brief is None:
+        return None
+    rel = Path(current).resolve().relative_to(Path(__file__).resolve().parent.parent).as_posix()
+    rev = subprocess.run(['git', 'rev-list', '-1', f'--before={int(brief.stat().st_mtime)}', 'HEAD'],
+                         capture_output=True, text=True).stdout.strip()
+    if not rev:
+        return None
+    t = subprocess.run(['git', 'show', f'{rev}:{rel}'], capture_output=True).stdout.decode('latin-1')
+    t = t.replace(chr(13) + chr(10), chr(10))
+    learn_types(t)
+    print(f'base {rev[:8]} (last commit before {brief.parent.name} was briefed)', file=sys.stderr)
+    return block(t)[3]
+
+
+def closest_base(current, decls):
+    """The committed version of CURRENT whose var block differs least from the copy's (the copy's starting point)."""
+    import subprocess
+    rel = Path(current).resolve().relative_to(Path(__file__).resolve().parent.parent).as_posix()
+    revs = subprocess.run(['git', 'log', '--format=%H', '--', rel], capture_output=True, text=True).stdout.split()
+    best = None
+    for r in revs[:60]:
+        t = subprocess.run(['git', 'show', f'{r}:{rel}'], capture_output=True).stdout.decode('latin-1')
+        try:
+            learn_types(t.replace(chr(13) + chr(10), chr(10)))
+            dd = block(t.replace(chr(13) + chr(10), chr(10)))[3]
+        except (SystemExit, StopIteration, AttributeError):
+            continue
+        score = (len(set(dd.items()) - set(decls.items())), len(set(decls.items()) - set(dd.items())))
+        if best is None or score < best[0]:
+            best = (score, r, dd)
+    if best:
+        print(f'base {best[1][:8]} ({best[0][0]} base declarations not in the copy, {best[0][1]} new)', file=sys.stderr)
+    return best[2] if best else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('current')
     ap.add_argument('copies', nargs='+')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--no-base', action='store_true',
+                    help='two-way merge; default: three-way against the git version of CURRENT closest to each copy')
     ap.add_argument('--override', action='store_true',
                     help='a copy may rename/retype a variable at the same offset with the same size; renames are listed')
     a = ap.parse_args(argv)
@@ -105,6 +146,15 @@ def main(argv=None):
             print(f'varmerge: {c}: text before the var block differs from CURRENT; merge that by hand', file=sys.stderr)
         if l2[la2 + 1:] != lines[last + 1:]:
             print(f'varmerge: {c}: text after the var block differs from CURRENT; merge that by hand', file=sys.stderr)
+        base = None if a.no_base else (launch_base(a.current, c) or closest_base(a.current, d))
+        if base is not None:
+            # three-way: only what the copy changed against its base counts; an unchanged stale declaration
+            # never overrides a newer landed one, and a declaration the copy dropped is dropped if still as based
+            bt = {o: v for o, v in base.items() if not v[0].startswith('U_')}
+            for o in [o for o in bt if o not in d or d[o][0].startswith('U_')]:
+                if typed.get(o) == bt[o]:
+                    del typed[o]
+            d = {o: v for o, v in d.items() if bt.get(o) != v}
         for o, v in d.items():
             if v[0].startswith('U_'):
                 continue
