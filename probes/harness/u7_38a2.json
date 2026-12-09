@@ -1,0 +1,242 @@
+{
+ "comment": "Jazz unit U7_38A2 placed at 7:353F. Stub U7Ext (probes/stub/U7EXT.PAS) stands for the unreconstructed units owning DS:E1D4/E1D6/E41C/E44A and the far routine 6:3B3B. Crt/System are stock.",
+ "unit": "U7_38A2",
+ "sources": [
+  "src/U7_38A2.PAS",
+  "probes/stub/U7EXT.PAS",
+  "probes/lib/LIBUSE.PAS"
+ ],
+ "placement": {
+  "seg": 7,
+  "start": "0x353F",
+  "attributes": "discardable"
+ },
+ "stock": [
+  {
+   "unit": "Crt",
+   "oracle_segments": [
+    9
+   ]
+  }
+ ],
+ "ds_order": [
+  "U7_38A2",
+  "U7Ext",
+  "Crt",
+  "LibUse",
+  "System"
+ ],
+ "data": [
+  {
+   "unit": "U7_38A2",
+   "name": "JoyOn",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E5C",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E5E",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E60",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E62",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyDirY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E64",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyCount",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E66",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMinX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E68",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMaxX",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6A",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMinY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6C",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "JoyMaxY",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x3E6E",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button1",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E70",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button2",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E71",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button3",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E72",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "Button4",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0x3E73",
+   "size": 1
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroBuf",
+   "storage": "var",
+   "type": "array[0..1023] of Byte",
+   "offset": "0x3E74",
+   "size": 1024
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroNo",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4274",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroMark",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4276",
+   "size": 2
+  },
+  {
+   "unit": "U7_38A2",
+   "name": "MacroState",
+   "storage": "var",
+   "type": "Integer",
+   "offset": "0x4278",
+   "size": 2
+  },
+  {
+   "unit": "U7Ext",
+   "name": "HdrC",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE1D4",
+   "size": 2
+  },
+  {
+   "unit": "U7Ext",
+   "name": "HdrB",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE1D6",
+   "size": 2
+  },
+  {
+   "unit": "U7Ext",
+   "name": "HdrD",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE41C",
+   "size": 2
+  },
+  {
+   "unit": "U7Ext",
+   "name": "HdrA",
+   "storage": "var",
+   "type": "Word",
+   "offset": "0xE44A",
+   "size": 2
+  },
+  {
+   "unit": "Crt",
+   "name": "CheckBreak",
+   "storage": "var",
+   "type": "Boolean",
+   "offset": "0xF470",
+   "size": 1
+  },
+  {
+   "unit": "System",
+   "name": "HInstance",
+   "storage": "const",
+   "type": "Word",
+   "offset": "0x1626",
+   "size": 2
+  },
+  {
+   "unit": "System",
+   "name": "Input",
+   "storage": "var",
+   "type": "Text",
+   "offset": "0xF484",
+   "size": 256
+  }
+ ],
+ "retain": [
+  "U7_38A2.LoadMacro",
+  "U7_38A2.SaveMacro",
+  "U7_38A2.ButtonsChanged",
+  "U7_38A2.InitJoystick"
+ ],
+ "main_attributes": "discardable",
+ "pad_attributes": "discardable",
+ "statements": [
+  "LibUse.Exercise;"
+ ]
+}

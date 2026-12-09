@@ -564,3 +564,28 @@ DS:78D2,var,CodeAlias,MASI,Word,IMPL,S20:tools/prove_masi.py,,AllocSelector + Pr
 7:38C6-3A77,unit,U7B,,,PROV,S20:docs/notes/unitmap.md,,"STRONG; link #25; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const 161E-1625 var -; video mode switch (VGA/text 3), uses Crt vars; parameterless assembler procedures"
 1:3F30-3F65,unit,WinAPI,,,ORIG,S09:RTL/WINAPI.PAS ; S20:unitmap,,"PROVEN; link #26; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var -; GlobalAllocPtr, GlobalFreePtr (WINAPI.PAS 269/295)"
 7:3A78-3CBA,unit,Dos,,,ORIG,S09:RTL/DOS.PAS ; S20:unitmap rtlobj placement,,PROVEN; link #27; {$C MOVEABLE DEMANDLOAD DISCARDABLE}; DS const - var F46E-F46F; stock Dos unit: objects TIME FIND VECT SPLT ENVS INTR.OBP
+7:353F,proc,LoadMacro,U7_38A2,(var N: Integer); far,IMPL,S20:tools/prove_u7_38a2.py,,"reads MACRO.<first digit of N> : 4 words (DS:E44A,E1D6,E1D4,E41C) + 1024-byte buffer DS:3E74; N := -1 on I/O error"
+7:3636,proc,SaveMacro,U7_38A2,(N: Integer); far,IMPL,S20:tools/prove_u7_38a2.py,,"Sound(1000), writes MACRO.<digit> via 6:3B3B; PARTIAL (callee unreconstructed)"
+7:3702,proc,PollJoystick,U7_38A2,; far,IMPL,S20:tools/prove_u7_38a2.py,,analog joystick (port 201h) axis timing loop; sets JoyX/JoyY/JoyCount/JoyDirX/JoyDirY
+7:379B,func,ButtonDown,U7_38A2,(Mask: Byte): Boolean; far,IMPL,S20:tools/prove_u7_38a2.py,,unit-private far; joystick port 201h button bit test
+7:37B6,func,ButtonsChanged,U7_38A2,(): Boolean; far,IMPL,S20:tools/prove_u7_38a2.py,,true when any of 4 joystick buttons newly pressed
+7:386F,func,InitJoystick,U7_38A2,(): Boolean; far,IMPL,S20:tools/prove_u7_38a2.py,,"enables polling, returns whether both axes read > 0"
+7:38A2,proc,U7_38A2UnitInit,U7_38A2,unit initialization part,IMPL,S20:tools/prove_u7_38a2.py,,"clears buttons, MacroNo := 0, MacroMark := -1"
+DS:3E5C,var,JoyOn,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E5E,var,JoyX,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E60,var,JoyY,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E62,var,JoyDirX,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E64,var,JoyDirY,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E66,var,JoyCount,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E68,var,JoyMinX,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E6A,var,JoyMaxX,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E6C,var,JoyMinY,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E6E,var,JoyMaxY,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E70,var,Button1,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E71,var,Button2,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E72,var,Button3,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E73,var,Button4,U7_38A2,Boolean,PROV,S20:tools/prove_u7_38a2.py,,
+DS:3E74,var,MacroBuf,U7_38A2,array[0..1023] of Byte,PROV,S20:tools/prove_u7_38a2.py,,
+DS:4274,var,MacroNo,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:4276,var,MacroMark,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,
+DS:4278,var,MacroState,U7_38A2,Integer,PROV,S20:tools/prove_u7_38a2.py,,

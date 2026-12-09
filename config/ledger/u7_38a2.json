@@ -1,0 +1,65 @@
+{
+  "area": "u7_38a2",
+  "proof": [
+    "python",
+    "tools/prove_u7_38a2.py"
+  ],
+  "entries": [
+    {
+      "name": "U7_38A2.LoadMacro",
+      "oracle": "7:353F",
+      "length": 247,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.SaveMacro",
+      "oracle": "7:3636",
+      "length": 204,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.PollJoystick",
+      "oracle": "7:3702",
+      "length": 153,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.ButtonDown",
+      "oracle": "7:379B",
+      "length": 27,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.ButtonsChanged",
+      "oracle": "7:37B6",
+      "length": 185,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.InitJoystick",
+      "oracle": "7:386F",
+      "length": 51,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    },
+    {
+      "name": "U7_38A2.Init",
+      "oracle": "7:38A2",
+      "length": 36,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U7_38A2.PAS"
+    }
+  ]
+}
