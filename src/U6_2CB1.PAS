@@ -42,11 +42,9 @@ procedure RemapRect(DataSeg, X1, Y1, X2, Y2: Word; var Table);
 
 var
   B_427A, B_427B: Byte;
-  Pal427C: array[0..127] of array[0..2] of Byte;
-  Pal43FC: array[0..111] of array[0..2] of Byte;
-  Gap1b: array[1..48] of Byte;
+  LevelPal: PaletteType;
   Pal457C: PaletteType;
-  Pal487C: array[0..767] of array[0..2] of Byte;
+  BlockPal: array[0..2] of PaletteType;
   Pal517C: PaletteType;
   Pal547C: PaletteType;
   Gap1c: array[1..764] of Byte;
@@ -62,7 +60,7 @@ var
   PalPtr: Pointer;
   FadeFrom, FadeTo: Pointer;
   Ptr6304: Pointer;
-  Buf6308: array[0..1535] of Byte;
+  FadePal: array[0..1] of PaletteType;  { only FadePal[0] is referenced }
   FadeOn: Boolean;
   W_690A: Word;
   W_690C: Word;
@@ -1001,5 +999,5 @@ begin
   FadeOn := False;
   B_427B := 0;
   B_427A := 0;
-  Ptr6304 := @Buf6308;
+  Ptr6304 := @FadePal;
 end.

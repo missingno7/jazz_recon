@@ -707,7 +707,6 @@ DS:62F8,var,PalPtr,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,pointer to t
 DS:62FC,var,FadeFrom,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,fade source palette (scratch interpolation written at +300h of it); becomes the shadow palette at fade end
 DS:6300,var,FadeTo,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,fade target palette
 DS:6304,var,Ptr6304,U6_2CB1,Pointer,IMPL,S20:tools/prove_u6_2cb1.py,,initialised to the address of Buf6308; no user in this unit
-DS:6308,var,Buf6308,U6_2CB1,array[0..1535] of Byte,IMPL,S20:tools/prove_u6_2cb1.py,,"1536-byte buffer, address kept in Ptr6304"
 DS:6908,var,FadeOn,U6_2CB1,Boolean,IMPL,S20:tools/prove_u6_2cb1.py,,a non-blocking fade is running (StartFade/StepFade)
 DS:690A,var,W_690A,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,cleared by StartFade when Steps<0; no other user in this unit
 DS:690E,var,FadeStep,U6_2CB1,Integer,IMPL,S20:tools/prove_u6_2cb1.py,,current fade step
@@ -951,8 +950,7 @@ DS:C54A,var,W_C54A,U6_3CD7,Word,PROV,S20:tools/prove_u6_0994.py,,plane loop coun
 DS:E17C,var,W_E17C,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,row limit selecting the strip variant (P6_0974)
 DS:E180,var,W_E180,U6_3CD7,Integer,PROV,S20:tools/prove_u6_0994.py,,"row limit of the lower scene part (strip row flag, palette fade-in)"
 DS:E428,var,B_E428,U6_3CD7,Byte,PROV,S20:tools/prove_u6_0994.py,,"level theme number selecting the palette animation in P6_0002 (2, 8, 9, 10, 11 special)"
-DS:43FC,var,Pal43FC,U6_2CB1,array[0..111] of array[0..2] of Byte,PROV,S20:tools/prove_u6_0994.py,,RGB source colours (336 bytes) scaled into PalA[128..] by P6_0002 theme 11
-DS:487C,var,Pal487C,U6_2CB1,array[0..767] of array[0..2] of Byte,PROV,S20:tools/prove_u6_0994.py,,RGB table (2304 bytes) indexed by (W_C548-10) div 3 for theme 2
+DS:487C,var,BlockPal,U6_2CB1,array[0..2] of PaletteType,IMPL,S20:build/workers/w9_pal (docs/DEBT.md palette layout),Pal487C(PROV S20:src/U6_2CB1.PAS); Pal487C(PROV S20),three block-colour palettes at 4B7C/4E7C spacing 300h (LoadBlocks reads $300 into 487C and 4B7C; BlockPal[2] is the menu backup copy); U6_0994 indexes BlockPal[0][(W_C548-10) div 3]
 DS:517C,var,Pal517C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,base palette (768 bytes) copied into PalA ranges by P6_0002
 DS:547C,var,Pal547C,U6_2CB1,PaletteType,PROV,S20:tools/prove_u6_0994.py,,cycling colour table; 2Dh bytes at B_369C*3 (and +80h) copied to PalA[112] / PalA[240]
 9:0002,proc,CellFree,U9,"(A, B: Integer): Boolean; far",PROV,S20:tools/prove_u9.py,,"tile mask test: A is a row in 1/4-tile units (bit = A and 7), B a pixel column; True when the mask bit is clear; mask table DS:W_8DFC + tile*8, tile map P_8DF0; asm (hard form)"
@@ -1518,3 +1516,5 @@ DS:05D8,const,A_05D8,U5,array[0..127] of ShortInt,PROV,S20:tools/prove_u5.py (bu
 DS:3606,var,B_3606,U5,Byte,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,"ring index into B_3006 (P5_4CD7), wraps at 256"
 DS:364A,var,W_364A,U5,Integer,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,rotation phase of the orbiting animations of P5_4CD7 (steps by 2 or I_E46C)
 DS:E1AA,var,W_E1AA,U6_3CD7,Word,PROV,S20:tools/prove_u5.py (build/workers/w8_u5d),,tick counter of the result tally P5_547A (reset every third call)
+DS:427C,var,LevelPal,U6_2CB1,PaletteType,IMPL,S20:build/workers/w9_pal (docs/DEBT.md palette layout),Pal427C(PROV S20:src/U6_2CB1.PAS); BasePal(PROV S20:src/U2.PAS); PalMenu(PROV S20:src/U2.PAS); ScenePal(PROV S20:src/U7A.PAS),"level/menu/scene working palette (768 bytes; 256 RGB triples); entries 128.. were the former Pal43FC and entries 240.. the former Gap1b; Move(LevelPal, FadePal, SizeOf(PaletteType)) in U3 and StartLevel's index $FF - I confirm 256 entries"
+DS:6308,var,FadePal,U6_2CB1,array[0..1] of PaletteType,IMPL,S20:build/workers/w9_pal (docs/DEBT.md palette layout),Buf6308(IMPL S20:tools/prove_u6_2cb1.py); Buf6308(IMPL S20:tools/prove_u6_2cb1.py),"fade source/target palette (768 bytes used: Palette(FadePal[0]), StartFade(@FadePal,...)); Ptr6304 holds its address; the second 768 bytes have no reference"

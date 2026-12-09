@@ -162,11 +162,11 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Pal427C",
+   "name": "LevelPal",
    "storage": "var",
-   "type": "array[0..127] of array[0..2] of Byte",
+   "type": "PaletteType",
    "offset": "0x427c",
-   "size": 384
+   "size": 768
   },
   {
    "unit": "U6_2CB1",

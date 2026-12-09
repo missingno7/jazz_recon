@@ -36,7 +36,7 @@ implementation
 uses U6_2CB1, U6_3CD7;
 
 { Level palette animation, selected by the theme byte B_E428: scales or rebuilds the colour ranges of the shadow
-  palette PalA from the tables Pal43FC/Pal487C/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)
+  palette PalA from the tables LevelPal/BlockPal/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)
   unless a fade is running; B_E200 enables the extra colour-cycling range (colours 70h.. and F0h..). }
 procedure P6_0002;
 type
@@ -56,7 +56,7 @@ begin
     if G >= 0 then
     begin
       if G > 510 then G := 0 else G := 255 - G shr 1;
-      I := Ofs(Pal43FC);
+      I := Ofs(LevelPal[128]);
       J := Ofs(PalA[128]);
       if not FadeOn then
         asm
@@ -122,7 +122,7 @@ begin
   begin
     F := I_C548 - 10;
     if F < 0 then F := 0;
-    A := Ofs(Pal487C[F div 3]);
+    A := Ofs(BlockPal[0][F div 3]);
     C := B_78E6[F];
     D := $300 - C * 2 - C;
     E := $12C - D;

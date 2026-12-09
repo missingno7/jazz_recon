@@ -1294,9 +1294,6 @@ const
   CmdUpCase: Char = 'H';
   CmdYesNo: Char = '#';
 
-var
-  ScenePal: PaletteType absolute Pal427C; { Pal427C is declared as 128 entries in U6_2CB1 }
-
 {$I+}
 procedure PlayScene(Name: string; FontSeg, BufSeg, DataSeg: Word);
 var
@@ -1361,8 +1358,8 @@ var
               db 66h; xor ax, ax
               db 66h; rep stosw
             end;
-            Palette(ScenePal);
-            Move(ScenePal, PalA, $300);
+            Palette(LevelPal);
+            Move(LevelPal, PalA, $300);
             Dissolve(W_39D0, 8);
             W_39D0 := SegA000;
           end;
@@ -1377,15 +1374,15 @@ var
               db 66h; xor ax, ax
               db 66h; rep stosw
             end;
-            Palette(ScenePal);
-            Move(ScenePal, PalA, $300);
+            Palette(LevelPal);
+            Move(LevelPal, PalA, $300);
             CircleWipe(W_39D0);
             W_39D0 := SegA000;
           end;
         4:
           begin
-            Palette(ScenePal);
-            Move(ScenePal, PalA, $300);
+            Palette(LevelPal);
+            Move(LevelPal, PalA, $300);
             asm
               mov dx, ds
               mov es, SegA000
@@ -1414,7 +1411,7 @@ var
           mov ds, dx
         end;
         W_39D0 := SegA000;
-        FadeIn(ScenePal, 15);
+        FadeIn(LevelPal, 15);
       end;
     end;
 
@@ -1466,7 +1463,7 @@ var
         SeekPos(F_3A6E, TablePos + 2 + W_3AF4 * 4);
         ReadBlock(F_3A6E, DataPos, 4);
         SeekPos(F_3A6E, DataPos);
-        ReadRleChunk(F_3A6E, ScenePal, 0);
+        ReadRleChunk(F_3A6E, LevelPal, 0);
         SeekPos(F_3A6E, SavePos);
       end
       else if Cmd = CmdShow then
@@ -1542,7 +1539,7 @@ var
       else if Cmd = CmdRemap then
       begin
         ReadBlock(F_3A6E, I, 2);
-        MapPalette(ScenePal, XlatTab, I);
+        MapPalette(LevelPal, XlatTab, I);
         RemapRect(W_39D0, W_39DA, W_39DC, W_39DE, W_39E0, XlatTab);
       end
       else if Cmd = CmdFill then

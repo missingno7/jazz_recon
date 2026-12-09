@@ -28,11 +28,6 @@ uses Crt, Dos, WinAPI, U6A, U6_2CB1, U6_3CD7, U4A, U4E, U7A, U6_0994, U1C, U7_35
 const
   LevelCheat = False;
 
-var
-  LevelPal: PaletteType absolute Pal427C; { DS:427C-457B, split by U6_2CB1 }
-  BlockPal: array[0..2] of PaletteType absolute Pal487C;
-  FadePal: PaletteType absolute Buf6308;
-
 procedure SavePlanes;
 var
   Dest: Word;
@@ -949,9 +944,9 @@ begin
     Name := 'BLOCKS.' + S;
   end;
   OpenFile(Name, F);
-  ReadRleChunk(F, Pal427C, $300);
-  ReadRleChunk(F, Pal487C, $300);
-  ReadRleChunk(F, Pal487C[256], $300);
+  ReadRleChunk(F, LevelPal, $300);
+  ReadRleChunk(F, BlockPal[0], $300);
+  ReadRleChunk(F, BlockPal[1], $300);
   K := 0;
   for I := 0 to 3 do
   begin
@@ -1500,18 +1495,18 @@ begin
     SavePlanes;
     ShowApproach(I_E1D4);
     SetModeX;
-    FillBytes(Buf6308, $300, $3F);
+    FillBytes(FadePal, $300, $3F);
     RestorePlanes;
   end
   else
   begin
     if C_148E <> I_E1D4 then Inc(W_E1DA);
     WaitRetrace;
-    FillBytes(Buf6308, $300, 0);
-    Palette(FadePal);
+    FillBytes(FadePal, $300, 0);
+    Palette(FadePal[0]);
   end;
   MoveBytes(LevelPal, PalA, $300);
-  StartFade(@PalA, @Buf6308, $3F);
+  StartFade(@PalA, @FadePal, $3F);
   SetSplitScreen;
   W_8E50 := $AD4;
   SetPage(2);
@@ -1544,7 +1539,7 @@ begin
   P6_0974(True);
   B_C538 := 1;
   P6_0002;
-  StartFade(@PalA, @Buf6308, $1F);
+  StartFade(@PalA, @FadePal, $1F);
 end;
 
 end.

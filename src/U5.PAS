@@ -2568,7 +2568,7 @@ asm
   inc di
   dec cx
   jne @1
-  mov di,offset Buf6308
+  mov di,offset FadePal
   push ds
   push di
   mov di,offset PalA
@@ -2669,7 +2669,7 @@ begin
       end;
     Inc(I);
   until I > $2F;
-  MoveBytes(PalA, Buf6308, $300);
+  MoveBytes(PalA, FadePal, $300);
   asm
     les di,Ptr6304
     mov cx,100h
@@ -2692,7 +2692,7 @@ begin
     mov ax,3F3Fh
     mov cx,0C0h
   end;
-  StartFade(@Buf6308, @PalA, $F);
+  StartFade(@FadePal, @PalA, $F);
   I_363A := $E;
 end;
 
@@ -2968,8 +2968,8 @@ begin
           B_E245 := B17;
           B_E41A := 5;
           B_E666 := $3C;
-          FillBytes(Buf6308, $300, 0);
-          StartFade(@Buf6308, @PalA, 7);
+          FillBytes(FadePal, $300, 0);
+          StartFade(@FadePal, @PalA, 7);
           I_363A := 6;
         end;
         goto Done;
@@ -3332,8 +3332,8 @@ begin
         B_E41A := 0;
         B_E666 := $2D;
         W_E20A := 0;
-        FillBytes(Buf6308, $300, 0);
-        StartFade(@Buf6308, @PalA, $1F);
+        FillBytes(FadePal, $300, 0);
+        StartFade(@FadePal, @PalA, $1F);
       end
       else
       begin
@@ -3370,8 +3370,8 @@ begin
           P5_2CC4($1F, $3F, 0, 0)
         else
         begin
-          FillBytes(Buf6308, $300, 0);
-          StartFade(@Buf6308, @PalA, $1F);
+          FillBytes(FadePal, $300, 0);
+          StartFade(@FadePal, @PalA, $1F);
         end;
         I_E1DC := $1F;
         I_3E4A := W_E17A;
@@ -3738,15 +3738,15 @@ begin
       begin
         B_E41A := 9;
         PlaySfx(B_E445);
-        FillBytes(Buf6308, $300, 0);
+        FillBytes(FadePal, $300, 0);
       end
       else
       begin
         PlaySfx(B_E442);
-        FillBytes(Buf6308, $300, 0);
+        FillBytes(FadePal, $300, 0);
         B_E41A := 2;
       end;
-      StartFade(@Buf6308, @PalA, $1F);
+      StartFade(@FadePal, @PalA, $1F);
       Exit;
     end;
   end;
@@ -3824,8 +3824,8 @@ begin
   end
   else
     B_E41A := 2;
-  FillBytes(Buf6308, $300, 0);
-  StartFade(@Buf6308, @PalA, $1F);
+  FillBytes(FadePal, $300, 0);
+  StartFade(@FadePal, @PalA, $1F);
   PlaySfx(B_E442);
 end;
 
@@ -4244,8 +4244,8 @@ begin
       begin
         B_E41A := 6;
         B_E666 := $32;
-        FillBytes(Buf6308, $300, 0);
-        StartFade(@Buf6308, @PalA, $F);
+        FillBytes(FadePal, $300, 0);
+        StartFade(@FadePal, @PalA, $F);
       end;
     $B: { HOCUS }
       begin
@@ -4496,8 +4496,8 @@ begin
         FadeOn := True;
         B_C538 := 1;
         P6_0002;
-        FillBytes(Buf6308, $300, 0);
-        StartFade(@PalA, @Buf6308, $1F);
+        FillBytes(FadePal, $300, 0);
+        StartFade(@PalA, @FadePal, $1F);
         I_3E4A := W_E17A;
         W_E204 := $78;
         I_E1F4 := $79;
@@ -4526,7 +4526,7 @@ begin
         end;
         B_C538 := 1;
         P6_0002;
-        StartFade(@PalA, @Buf6308, $1F);
+        StartFade(@PalA, @FadePal, $1F);
         B_E1FE := 0;
       end;
     end;
@@ -4562,8 +4562,8 @@ begin
           begin
             B_E666 := $32;
             MacroNo := 0;
-            FillBytes(Buf6308, $300, 0);
-            StartFade(@Buf6308, @PalA, $F);
+            FillBytes(FadePal, $300, 0);
+            StartFade(@FadePal, @PalA, $F);
             I_E1C6 := 0;
           end;
         end
@@ -4779,8 +4779,8 @@ begin
               begin
                 B_E41A := 1;
                 B_E666 := $40;
-                FillBytes(Buf6308, $300, 0);
-                StartFade(@Buf6308, @PalA, $F);
+                FillBytes(FadePal, $300, 0);
+                StartFade(@FadePal, @PalA, $F);
                 Break;
               end;
             1: Keys[$40] := 1;
@@ -4805,8 +4805,8 @@ begin
             begin
               B_E41A := 0;
               B_E666 := $46;
-              FillBytes(Buf6308, $300, 0);
-              StartFade(@Buf6308, @PalA, 7);
+              FillBytes(FadePal, $300, 0);
+              StartFade(@FadePal, @PalA, 7);
               P5_2B54;
               Break;
             end;

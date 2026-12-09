@@ -239,7 +239,7 @@ begin
   CopyPlanes(TileSeg, 0, $8880, $1040);
   CopyPlanes(TileSeg, 2, $98C0, $1040);
   SelectAllPlanes;
-  ReadRleChunk(F, Pal427C, $300);
+  ReadRleChunk(F, LevelPal, $300);
   ReadRleChunk(F, Mem[TileSeg:0], $FA00);
   Close(F);
 end;
@@ -1106,8 +1106,8 @@ begin
                   begin
                     B_E666 := 1;
                     B_E41A := 2;
-                    FillBytes(Buf6308, $300, 0);
-                    StartFade(@Buf6308, @PalA, $3F);
+                    FillBytes(FadePal, $300, 0);
+                    StartFade(@FadePal, @PalA, $3F);
                   end;
                 8:
                   if W_2858 >= 0 then
@@ -1256,7 +1256,7 @@ begin
       mov ax, 3F3Fh
       rep stosw
     end;
-    StartFade(@Buf6308, @PalA, $3F);
+    StartFade(@FadePal, @PalA, $3F);
   end;
 end;
 
@@ -5392,8 +5392,8 @@ begin
     xor ax, ax
     rep stosw
   end;
-  Move(Pal427C, Buf6308, SizeOf(PaletteType));
-  StartFade(@Buf6308, @PalA, $1F);
+  Move(LevelPal, FadePal, SizeOf(PaletteType));
+  StartFade(@FadePal, @PalA, $1F);
   W_2860[0] := $2B;
   W_2860[1] := $2B;
   W_E18A := 1;
@@ -5453,8 +5453,8 @@ begin
             B_E41A := 1;
             B_E666 := 1;
             MacroNo := 0;
-            FillBytes(Buf6308, SizeOf(PaletteType), 0);
-            StartFade(@Buf6308, @PalA, $3F);
+            FillBytes(FadePal, SizeOf(PaletteType), 0);
+            StartFade(@FadePal, @PalA, $3F);
             I_E1C6 := 0;
           end;
         end
@@ -5717,8 +5717,8 @@ begin
           begin
             B_E41A := 8;
             B_E666 := 1;
-            FillBytes(Buf6308, SizeOf(PaletteType), 0);
-            StartFade(@Buf6308, @PalA, $3F);
+            FillBytes(FadePal, SizeOf(PaletteType), 0);
+            StartFade(@FadePal, @PalA, $3F);
           end;
           if B_E200 <> 0 then
             W_8E52 := Page2
@@ -5780,8 +5780,8 @@ begin
     begin
       if B_E666 = 30 then
       begin
-        FillBytes(Buf6308, SizeOf(PaletteType), 0);
-        StartFade(@Buf6308, @PalA, $1F);
+        FillBytes(FadePal, SizeOf(PaletteType), 0);
+        StartFade(@FadePal, @PalA, $1F);
         if B_0A52 then
           PlaySfx($24)
         else

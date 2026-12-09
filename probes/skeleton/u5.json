@@ -932,9 +932,9 @@
    },
    {
     "unit": "U6_2CB1",
-    "name": "Buf6308",
+    "name": "FadePal",
     "storage": "var",
-    "type": "array[0..1535] of Byte",
+    "type": "array[0..1] of PaletteType",
     "offset": "0x6308",
     "size": 1536
    },

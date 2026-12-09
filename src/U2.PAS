@@ -12,10 +12,6 @@ implementation
 
 uses Dos, U7B, U1C, U6_2CB1, U7A, MASI, U4E, U6B, Crt, U6_3CD7, U7_3530, U7_38A2, U1A, U3, U5, U6A, U4B;
 
-var
-  BasePal: PaletteType absolute Pal427C;
-
-  PalMenu: PaletteType absolute Pal427C;
 procedure BonusStats; forward;
 
 procedure SeedDrop(I: Integer);
@@ -1169,20 +1165,20 @@ begin
     SkipRleChunk(F, $300);
     SkipRleChunk(F, $FA00);
     SkipRleChunk(F, $FA00);
-    ReadRleChunk(F, Pal427C, $300);
+    ReadRleChunk(F, LevelPal, $300);
     ReadRleChunk(F, Mem[segscr[7]:0], $FA00);
     ReadRleChunk(F, Mem[segscr[8]:0], $FA00);
   end
   else
   begin
-    ReadRleChunk(F, Pal427C, $300);
+    ReadRleChunk(F, LevelPal, $300);
     ReadRleChunk(F, Mem[segscr[7]:0], $FA00);
     ReadRleChunk(F, Mem[segscr[8]:0], $FA00);
     SkipRleChunk(F, $300);
     SkipRleChunk(F, $FA00);
     SkipRleChunk(F, $FA00);
   end;
-  ReadRleChunk(F, Pal487C, $300);
+  ReadRleChunk(F, BlockPal[0], $300);
   ReadRleChunk(F, Mem[segscr[9]:0], $FA00);
   Close(F);
 end;
@@ -1195,12 +1191,12 @@ begin
     begin
       SetMode13;
       LoadMenuPicture;
-      SetPaletteBios(PalMenu);
-      Move(Pal427C, PalA, $300);
-      FillChar(Pal427C, $30, $3F);
-      MapPalette(PalMenu, XlatTab, $80);
+      SetPaletteBios(LevelPal);
+      Move(LevelPal, PalA, $300);
+      FillChar(LevelPal, $30, $3F);
+      MapPalette(LevelPal, XlatTab, $80);
       FillChar(XlatTab, $10, $22);
-      Move(PalA, Pal427C, $300);
+      Move(PalA, LevelPal, $300);
       P_39CC := Ptr(segscr[10], 0);
       ClearFont(0);
       LoadFont('FONTMN2', 0);
@@ -3332,8 +3328,8 @@ begin
   BufSeg[6] := segscr[13];
   FadeOut($F);
   ClearPage(SegA000);
-  Move(BasePal, Pal487C, $30);
-  Move(BasePal[240], Pal487C[240], $30);
+  Move(LevelPal, BlockPal[0], $30);
+  Move(LevelPal[240], BlockPal[0][240], $30);
   W_39D0 := segscr[6];
   ClearPage(W_39D0);
   Done := False;
@@ -3359,7 +3355,7 @@ begin
     (Byte(W_E41C) and 1) * $A0 + $14 + ((Byte(W_E41C) and 3) shr 1) * $64 * 320);
   RestoreDrops;
   Prev := Byte(W_E41C);
-  FadeIn(Pal487C, $1F);
+  FadeIn(BlockPal[0], $1F);
   repeat
     Act := 0;
     repeat
@@ -3452,7 +3448,7 @@ begin
     TransitionEffect(1, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
       (Prev and 1) * $A0 + $14 + ((Prev and 3) shr 1) * $64 * 320, 0);
     ClearPage(SegA000);
-    SetPaletteBios(BasePal);
+    SetPaletteBios(LevelPal);
   end
   else
     TransitionEffect(2, Dlg.Right - $72 + (Dlg.Top + $A) * 320,
@@ -3860,8 +3856,8 @@ var
     J: Integer;
     V: Byte;
   begin
-    Move(Pal487C[512], PalA, $300);
-    Move(Pal487C[512], Pal457C, $300);
+    Move(BlockPal[2], PalA, $300);
+    Move(BlockPal[2], Pal457C, $300);
     for J := $50 to $EF do
       with Pal457C[J] do
       begin
@@ -3875,7 +3871,7 @@ var
 
   procedure RestorePalette;
   begin
-    MoveBytes(Pal487C[512], Pal457C, $300);
+    MoveBytes(BlockPal[2], Pal457C, $300);
     FadeToPalette(Pal457C, $10);
   end;
 
@@ -3947,9 +3943,9 @@ begin
   ClearPage(W_39D0);
   DrawTitleFx(W_39D0);
   DrawTitleFx(W_39D0);
-  Move(Pal427C, Pal457C, $30);
-  Move(Gap1b, Pal457C[240], $30);
-  Move(Pal457C, Pal487C[512], $300);
+  Move(LevelPal, Pal457C, $30);
+  Move(LevelPal[240], Pal457C[240], $30);
+  Move(Pal457C, BlockPal[2], $300);
   DrawMenuBox(8, $10, $138, $C4);
   W_39D8 := 0;
   B_0702 := False;
@@ -4203,7 +4199,7 @@ begin
         RestorePalette
       else
       begin
-        MoveBytes(Pal487C[512], Pal457C, $300);
+        MoveBytes(BlockPal[2], Pal457C, $300);
         FadeToPalette(Pal457C, 4);
       end;
       RestoreDrops;

@@ -232,9 +232,9 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Buf6308",
+   "name": "FadePal",
    "storage": "var",
-   "type": "array[0..1535] of Byte",
+   "type": "array[0..1] of PaletteType",
    "offset": "0x6308",
    "size": 1536
   },
@@ -664,17 +664,17 @@
   },
   {
    "unit": "U6_2CB1",
-   "name": "Pal43FC",
+   "name": "LevelPal",
    "storage": "var",
-   "type": "array[0..111] of array[0..2] of Byte",
-   "offset": "0x43fc",
-   "size": 336
+   "type": "PaletteType",
+   "offset": "0x427c",
+   "size": 768
   },
   {
    "unit": "U6_2CB1",
-   "name": "Pal487C",
+   "name": "BlockPal",
    "storage": "var",
-   "type": "array[0..767] of array[0..2] of Byte",
+   "type": "array[0..2] of PaletteType",
    "offset": "0x487c",
    "size": 2304
   },
