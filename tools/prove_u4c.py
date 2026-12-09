@@ -20,7 +20,7 @@ from proofkit import check, emit  # noqa: E402
 SPEC = 'probes/harness/u4c.json'
 ASM = 'src/MASIASM.ASM'
 ROUTINES = [  # name, oracle offset in seg 4, length
-    ('DrawGlyph', 0x2BFF, 66), ('DrawWord', 0x2C41, 106), ('DrawLong', 0x2CAB, 105), ('BlankIcon', 0x2D14, 60),
+    ('DrawGlyph', 0x2BFF, 66), ('DrawWord', 0x2C41, 106), ('DrawLong', 0x2CAB, 105), ('BlankDigit', 0x2D14, 60),
     ('BarEasy', 0x2D50, 283), ('BarNormal', 0x2E6B, 270), ('BarHard', 0x2F79, 257), ('SparkleFill', 0x307A, 185),
     ('LoadPortrait', 0x3133, 156), ('LoadPortraitRows', 0x31CF, 206), ('UpdateStatus', 0x329D, 861),
     ('InitStatus', 0x35FA, 348),

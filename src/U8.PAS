@@ -46,10 +46,6 @@ implementation
 uses U1C, U4D, U6B, U6_2CB1, U6_3CD7, U9;
 
 const
-  { DrawRec.Mode values of special draw entries }
-  dmTile    = $FC;  { the level tile SprNo }
-  dmMirrorA = $FA;  { mirrored copy of the screen above, recoloured to palette $20.. }
-  dmMirrorB = $F9;  { the same, palette $30.. }
   AnimNoMask = $7F; { stored animation byte: number (bit 7 is a flag in other fields) }
   MaxBridgePt = $1F; { last plank of a bridge, last point of the whirlpool boss's Bridges entries }
   LevelMax  = $7FF; { last column and last pixel row of a level }

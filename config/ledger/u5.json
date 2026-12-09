@@ -78,7 +78,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawDitherStrip",
+      "name": "U5.DrawMirrorStrip",
       "oracle": "5:0811",
       "length": 452,
       "class": "STRICT EXACT",
@@ -86,7 +86,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawEntryFF",
+      "name": "U5.DrawSkyOrb",
       "oracle": "5:09D5",
       "length": 326,
       "class": "STRICT EXACT",
@@ -94,7 +94,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawEntryFB",
+      "name": "U5.DrawSkyBlock",
       "oracle": "5:0B1B",
       "length": 460,
       "class": "STRICT EXACT",
@@ -102,7 +102,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawEntryFD",
+      "name": "U5.DrawBlockKeyed",
       "oracle": "5:0CE7",
       "length": 426,
       "class": "STRICT EXACT",
@@ -110,7 +110,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawEntryFE",
+      "name": "U5.DrawBlockPacked",
       "oracle": "5:0E91",
       "length": 423,
       "class": "STRICT EXACT",
@@ -118,7 +118,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawEntryFC",
+      "name": "U5.DrawTileToPages",
       "oracle": "5:1038",
       "length": 538,
       "class": "STRICT EXACT",
@@ -126,7 +126,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.FillTileAnd",
+      "name": "U5.FillTileXray",
       "oracle": "5:1252",
       "length": 101,
       "class": "STRICT EXACT",
@@ -134,7 +134,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.BlitTileFF",
+      "name": "U5.BlitTileOpaque",
       "oracle": "5:12B7",
       "length": 151,
       "class": "STRICT EXACT",
@@ -142,7 +142,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.BlitTile7FMerge",
+      "name": "U5.BlitTileTinted",
       "oracle": "5:134E",
       "length": 181,
       "class": "STRICT EXACT",
@@ -150,7 +150,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.BlitTile7F",
+      "name": "U5.BlitTileKeyed",
       "oracle": "5:1403",
       "length": 150,
       "class": "STRICT EXACT",
@@ -230,7 +230,7 @@
       "source": "src/U5.PAS"
     },
     {
-      "name": "U5.DrawSpanTiles",
+      "name": "U5.DrawForegroundTiles",
       "oracle": "5:1499",
       "length": 1066,
       "class": "STRICT EXACT",

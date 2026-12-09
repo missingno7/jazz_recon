@@ -22,16 +22,19 @@ Dividing a pixel offset into column + rest for negative offsets uses rest `3 - (
 `PlayLevel` per frame: hero physics -> **UpdateActors** -> camera/scroll, `GameTick`+1 -> **UpdateTileWindow** (starts
 actors) -> hero sprite -> **HeroVsActors** (contact; not while `CamMode` >= 2 or the hero is dying) -> **UpdateShots**
 (hits, kills) -> sparks, effects -> draw. So an actor moves before contact is tested and is first drawn one frame after
-it starts. `FrameParity` (0/1, also the display page) toggles between, hence `Inc(V, FrameParity)` = every second frame.
+it starts. `FrameParity` (0/1, also the display page) toggles between, hence `Inc(V, FrameParity)` = every second frame, except
+that a wrap of the scroll ring keeps the same value for two frames (exactness.md). Slots are updated 0..47; a new actor
+takes the lowest free slot and, started in `UpdateActors` at a higher slot than its maker, is updated in the same frame.
 
-`RandSeed` := 0 at level start: all randomness is a function of the frame history, which the demo macros rely on.
+`RandSeed` := 0 at level start: all randomness is a function of the frame history (and of the starting `FrameParity`), which the
+demo macros rely on. Wall clock enters in one place: itRoller slows down on `Ticks and $7F = 0`.
 Consumers here: `Random(31)` per started actor (animation step), itStoneRain, itDevonShip debris, boss shakes and
 explosions, itDevanBoss, itHomer start, itWhirlBoss bubbles, itOrbiter bubbles; in U9 spark bursts and spread shots.
 
 ## Level event and live actor
 
 A level has 127 events of 32 bytes (`EventRec`, `EventDefs[0..126]`; 0 = no event); a tile word holds block (bits 0..7)
-and event number (8..14); bit 15 is masked off (its use is not established here). An actor is `ActRec` (42 bytes), 48
+and event number (8..14); bit 15 is masked off here ("no sky", a drawing flag: world.md). An actor is `ActRec` (42 bytes), 48
 slots (`ActorTab`, `ActorUsed`): a copy of the 32 bytes + start tile, origin, position. Byte offsets (COMM documents
 number them from 1):
 
@@ -146,7 +149,7 @@ Hero-facing = Facing follows the hero each frame. Par column: file parameters, t
 | 32 | itBouncer | bouncing ball, each rebound lower, dies at a wall | ;16, 18..1B |
 | 35 36 | itWaterWalker itSwimmer | itLedgeWalker / itPathFlyer under water; idle animations above | 16/17 dry anims, 18 path; 1B |
 | 37 | itTurner | hero-facing every Par16 frames | 16 |
-| 38 | itLauncher | pulls in a hero above it, holds him, throws him up (-15), rests 200 frames | 16 hold, 18 catch depth; 17, 1B |
+| 38 | itLauncher | holds a hero above it, throws him up (-15), rests 200 frames; its sideways pull sets only `PlayerCol`, which is recomputed from `PlayerX`: no lasting effect | 16 hold, 18 catch depth; 17, 1B |
 | 39 | itWaterTurret | fires bursts under water, invisible above | 16 burst, FireSpeed pause; 1B |
 | 3A | itBubble | wobbles up to the water line | ;16 |
 
@@ -166,11 +169,12 @@ Bosses (positions, tiles and animation numbers are fixed, so each works only in 
 | 34 | itSlamBoss | 0 walk to the wall -> 1 turn -> 3 leap at the hero, shake -> 2 walk home |
 | 3B | itGunnerBoss | 0/4 burst at right/left place; next by running (3/7) or vanishing (1-2/5-6), alternately |
 | 3C | itDevanBoss | three places at > 2/3, > 1/3, rest of energy; three itHomer (event $74) whenever none is left |
-| 3D | itHomer | one hit; Lissajous around the hero shrinking to 160; dies with the boss |
-| 3E | itWhirlBoss | floats, ring of 3 + difficulty itOrbiter (event $74); 256 frames calm, 1024 whirlpool dragging a submerged hero |
+| 3D | itHomer | one hit; Lissajous around the hero shrinking to OrgY 160 = +-40 px horizontally, +-53 px vertically; dies with the boss |
+| 3E | itWhirlBoss | floats, ring of 3 + difficulty itOrbiter (event $74); 256 frames calm, then 1024 of whirlpool dragging a submerged hero |
 | 3F | itOrbiter | circles the boss; falls when it dies |
 
-Kinds 36..3F occur in no level file we have (they belong to the CD levels), so their parameters are read from code only.
+Kinds 36..3F occur in no level file we have (they belong to the CD levels), so their parameters are read from code only;
+the HH94 maps start only kinds 0, 2, 6, 0B and 1A (and use 26).
 
 ## Modifiers
 
@@ -183,6 +187,10 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
 
 ## Quirks a reimplementation must keep (all PROVEN)
 
+- `SpawnActor` (shots of mode 4) gives Facing 0 or -128 only (shots.md); `SpawnActor`, `SpawnMinion` and `ActivateTileEvent`
+  overwrite `PlatformActor` (`HeroVsActors` sets it again): a hero riding a platform loses the carry (`PlatformDX/DY`) in a
+  frame in which an actor of a lower slot than the platform starts one. `SpawnActor`'s Y is the top of the tile: feet at Y + $20.
+- `AnimFrame` starts at `Random(31)` and the platform contact test indexes the animation with it unreduced.
 - Actors started by `SpawnActor`/`SpawnMinion` carry their **slot** in `EventNo`; everything that looks the template up
   again (rotation speed, spring speed, jump pause, shot limit, snake segments, tank weapons) then reads event [slot].
 - `ClearActors` clears 47 of 48 slots. When no saved block is free for kind $15, slot 16 is freed instead of its own.
@@ -196,4 +204,4 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
 
 - Owl death while eggs are left (above): needs a run. Level $22 (planet 022): keep hitting the owl from the first
   egg; watch whether the level ends after the energy bar is empty.
-- Meaning of tile-word bit 15; kinds 36..3F against real CD level data; names other than the cited labels are ours.
+- Kinds 36..3F against real CD level data; names other than the cited labels are ours.

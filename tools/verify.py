@@ -234,6 +234,10 @@ def main(argv=None):
                             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if st.returncode:
             failures.append("kb against src: " + st.stdout.decode("utf-8", "replace")[:1500])
+        st = subprocess.run([sys.executable, "tools/symmap.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT)  # original address of every symbol, regenerated after src changes
+        if st.returncode:
+            failures.append("symbol map: " + st.stdout.decode("utf-8", "replace").strip()[-800:])
     st = subprocess.run([sys.executable, "tools/status.py", "--check"], cwd=ROOT, stdout=subprocess.PIPE,
                         stderr=subprocess.STDOUT)
     if st.returncode:

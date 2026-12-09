@@ -22,10 +22,12 @@ HYPOTHESIS = reading not decided by the code. Names in `code font` are identifie
 - `SubSecond` counts 69..0 per tick; every time it reaches 0 `TimeLeft` drops by 1: one "second" is **69 ticks**
   (0.986 s). `TimeLimit` by difficulty: $258 / $1E0 / $168 / $F0 s (10, 8, 6, 4 min); the value in the level file is
   read but overwritten by PlayLevel (PROVEN: files hold 1297, -10192, ...). The panel clamps `TimeLeft` to $257 and shows
-  `SubSecond div 7` as the tenth digit. Only Hard and Turbo end the game at 0 ("TIME UP", countdown text under 60 s).
+  `SubSecond div 7` as the tenth digit. At exactly 0 Hard and Turbo kill the hero ("TIME UP", countdown text under 60 s):
+  one life; the clock is full again after the respawn. Easy and Normal: nothing happens at 0.
 - The level loop is locked to the display: after drawing, it waits for the end of vertical retrace, loads the CRTC
   start address (`VisPageOfs`), waits for the next retrace and sets the pixel panning `(ScrollX and 3) * 2`. One pass =
-  one refresh. The refresh is **59.7 Hz**, not the timer's 70: `SetModeX` programs 527 lines (exactness.md).
+  one refresh. The refresh is **59.7 Hz**, not the timer's 70: `SetModeX` programs 527 lines (exactness.md). Difficulty
+  Turbo sets `UseUnchain`, hence 70.1 Hz (17% faster) whenever `SetUpVideoMode` sets the mode; a loaded save does not.
   During the level the music driver is stepped once per pass (`PollMusic`); `SongPlaying` is only True in menus,
   pause and loads, when the interrupt steps it instead.
 - `GameTick` counts passes from 0 (Word, wraps); `GravityTick` is 1 when `GameTick and 3 = 0`; `FrameParity` toggles every
@@ -50,35 +52,45 @@ Level ends when `LevelEndTimer` (set to $2D..$46 by the cause; counts once > 0) 
 - Probe flags (`CheckPlayerTiles`, columns +3/+5 are the feet): `FeetFree` nothing at y+$1F and not on platform/bridge;
   `NoFloorNear` also free at +3 px below, `NoFloorFar` at +9; `HeadFree` at y; `LedgeLeft/Right` (no ground under that foot
   within 9 px: balance animation).
-- x acceleration: first step +-1 at once, then +-1 each 8th pass; reversing brakes 1 per 2 passes; no input: speed decays 1 per
-  4 passes (`SlideMode` 1: per 8, accel per 8/4); water (y > `WaterLevel`): accel per 16, decay per 2. Speed boost: +-1 each 2nd
-  pass. Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); on slopes 5.
+- x acceleration: first step +-1 at once, then +-1 each 8th pass; no input: speed decays 1 per 4 passes (`SlideMode` 1: per 8,
+  accel per 8/4); water (y > `WaterLevel`): accel per 16, decay per 2. Pressing against the motion brakes 1 per 2 passes **and**
+  the no-input decay of the other direction runs too: together 3 per 4 passes (`SlideMode` 1: 3 per 8). Speed boost: +-1
+  when `FrameParity` = 1. Limits: 6 (2 in water); boost or wind `MaxSpeedX` 8/10/12 (4 in water); on slopes 5.
 - x move: probes at column +0/+8, y+6 and y+$12; blocked only when both are solid. After the move a solid foot probe
   (y+$1E) lifts the hero by |speed| (45-degree slopes); when walking down it drops up to |speed| px to keep the floor.
 - Jump (key/pad when `HeroSpeedY >= 0`, above water, `HeadFree`, not `NoFloorNear`: the floor may be up to 3 px away):
   `PlayerVy := JumpPower` (-11 in all four level files) `- |HeroSpeedX| div 2` (`- 2` boosted); `PlayerVy` +1 every 2nd pass
-  (every 4th in water); rising speed is capped at -5 in a jump; the loops move |speed|+1 px per pass and stop at the
-  first blocked pixel. Releasing the key early adds +1 per pass. Hand simulation (not measured): about 100 px rise
+  (every 4th in water); rising speed is capped at -5 in a jump, -12 otherwise (springs); the loops move |speed|+1 px per pass
+  and stop when **both** probes (+3 and +6; at y-1 rising, y+$20 falling) are solid. `FeetFree`/`HeadFree`, which start the
+  move, use +3/+5 and need both free. Inside a one-way tile the rise is exactly |speed| px without any test. Releasing the key early adds +1 per pass. Hand simulation (not measured): about 100 px rise
   standing, about 136 px at speed 6. Fall: speed +1 every 2nd pass, cap 5 (8 boosted/wind), |speed|+1 px per pass. Water: no
-  gravity, sinks 1 px per 2 passes (+1 holding down); a stroke below 10 px depth gives `JumpPower div 3`.
+  gravity; `HeroSpeedY := FrameParity` (+1 holding down; boosted 2 * `FrameParity`), so the hero sinks 2 px every second
+  pass, holding down 2 and 3 px alternately; a stroke below 10 px depth gives `JumpPower div 3`.
 - Airboard (`FlyMode = $457`): up/down set speed -+2 (4 boosted), no gravity; costume pickup 23 sets `FlyMode := $8AE`
   (no gravity either, board never drawn; HYPOTHESIS: a costume that flies).
 - Wind (`InWind`): belts (Modifier $1C, standing), float zones (Modifier $20), tubes (IntelType $25/$26) from the cell
-  at the hero's centre: `WindX := Facing`, `WindY := +-Par16`, `WindSnap := Par18` (non-zero: speed set outright, else the
-  speed approaches the wind by 1; opposing input slows it). Vertical tubes centre the hero on the 32 px column.
+  at the hero's centre: `WindX := Facing`, `WindY := -Par16` if Par17 = 1, else `+Par16`, `WindSnap := Par18` (non-zero:
+  speed set outright; else the speed approaches the wind by 1 per pass; with opposing input it instead grows by 1 in the wind's
+  direction every 8th pass, uncapped). Leaving an upward wind sets `HeroSpeedY := WindY * 4`. Vertical tubes centre the hero
+  on the 32 px column.
 - Hurt (`HurtHero`, U9): ignored while dying, respawning, `InvincibleTime`, `HeroHurt` or ending. Knockback sets
   `HeroSpeedX` +-4 and `PlayerVy` -5 with controls off until `HurtTimer` ($79 passes) < $3C or landing; `InvincibleTime` = 120.
-  A bird (below), one-hit shield or `ShieldHits` absorb it before energy.
-- Death: `DeathTimer` 120 passes (the hero falls; below y $7E0 it starts at 60); then `LivesLeft - 1`; below 0 the game
-  ends, else `LoadLevelMap` reloads the level (items, kills, ammo, weapon, costume, bird, shield, fast fire, boost are
-  lost; `JumpPower := SavedJumpPower`), 31 black passes, then respawn at the checkpoint with 120 passes invincible.
+  A hit is absorbed by the bird (it leaves), else by the one-hit shield, else by `ShieldHits`, else costs energy; only
+  `ShieldHits` >= 1 prevents the knockback (even when another absorber takes the hit).
+- Death: `UpdateHero` re-arms `DeathTimer` to 120 on every dying pass until the HeroDie animation, one frame per 8 passes
+  (`GameTick and 7 = 0`), has shown all its frames; so dying lasts about 8 x its `Count` passes, counted from the end of a
+  knockback. Neither 120 nor the 60 set below y $7E0 is a duration. The hero sinks; y > $7FF ends it at once. Then
+  `LivesLeft - 1`; below 0 the game ends, else `LoadLevelMap` reloads the level (items, kills, ammo, weapon, costume, bird, shield, fast fire, boost are
+  lost; `JumpPower := SavedJumpPower`), a 31-pass fade (black; red when `DeathFadeKind` = 1), then respawn at the checkpoint
+  with 120 passes invincible. STRONG (code, not run): movement also runs during the 31 passes, so after a fall out of the map
+  (y left at $7FF) in a column whose tile row 0 is free, `DeathTimer` is armed again and a **second life** is lost.
 - Platforms (Modifier 6): first one under the feet wins; the hero is set to its top and carried by `PlatformDX/DY` one
   px at a time with wall tests; a rising platform against a ceiling pushes the hero down 13 px and sideways.
-- Idle: `IdleTimer` counts passes; at `IdleLimit` (375, level header) the bored animation starts for 512 passes, then repeats.
+- Idle: `IdleTimer` counts passes; at `IdleLimit` (375, level header) the bored animation starts for 513 passes, then repeats.
   `IdleTimer` is also used as a temporary in weapon switching (quirk).
 
 ## Weapons and pickups (PROVEN)
-- Fire key or pad: one shot per press; with `FastFire` repeats every `FireInterval` passes (15, each fast-fire pickup -1
+- Fire key or pad: one shot per press; with `FastFire` repeats every `FireInterval` + 1 passes (15, each fast-fire pickup -1
   to 6). Shot type `Weapon` (4 -> `Weapon4Shot`), ammo -1 except the blaster; slot 5 (TNT) detonates all actors then drops to
   the best other weapon; slot 6 does nothing. Shots leave from the hot spot of the shoot/crouch animation. Number keys 1..5
   select slots 0,1,2,3,5 (kept only if ammo exists), weapon key cycles to the next slot with ammo.
@@ -94,18 +106,41 @@ F6/S save, Backspace+F2 screenshot (U1B writes an LBM), F12 clear keys.
 
 ## Camera (PROVEN)
 Horizontal: target `ScrollX + $92`; request = distance +- shake, capped at `MaxSpeedX` per pass, hero's own speed when
-centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8), then averaged with the
-last two requests. `LookOffset`: after 60 passes of crouching (+) or standing up-pressed (-) it moves 2 px per pass
+centred. Vertical: dead zone 2 px at `ScrollY + $4E..$50 - LookOffset`, capped at `MaxSpeedY` (7/8/8), then smoothed:
+request := (request div 2 + request + previous smoothed request) div 2, so a constant request settles at 1.5 times
+itself. `LookOffset`: after 60 passes of crouching (+) or standing up-pressed (-) it moves 2 px per pass
 to +60 / -74. `ShakeFrames` (TNT, boss): every 4th pass a random +-10 px, fading 1 px per pass. `CamMode` 1 glides to a target
 (end of level), 2 shows the results. `LevelKind` >= 3 (boss levels, see world.md)
 moves the zone down by $1E/$32; value 1 draws the sky orb (`SkyOrbBlock`). `ScrollBy` moves 1 px at a time, bounded to ScrollY <= $759, ScrollCol <= $7AB; the video ring is 179
 rows x 84 bytes (`PageBaseOfs` $AD4..$4590, wrap $3ABC); each new column/row calls `OnScroll*` of the level theme.
 
 ## Status panel (U4C), random numbers
-Clock, lives, score (+50 or -10 per pass), ammo (+-2 per pass), icon sparkle, energy bar in steps (Easy lengths
-63/50/37/20/10 px, Normal 63/47/31/15, Hard 63/42/21; blinks under 8). Spaces print as glyph 0 (leading zeros).
-`Random` users: bubbles of the water planet ($21), random start frame of each spawned event, jump spin choice
-(`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
+The panel is the first 33 rows of video memory, shown under the split line; counters are digit glyphs (2 bytes x 7 rows) copied by
+latch from a glyph strip, and only digits that changed are redrawn. Clock (tenths `SubSecond div 7`), lives, score (+50 every
+2nd pass up, -10 every pass down; 1 when close), ammo (+-2 per pass; the blaster shows the infinity sign), world and level,
+energy bar, weapon picture. Spaces print as glyph 0 (leading zeros).
+- Energy bar: 64 x 7 pixels, one step per 8 energy units, not proportional: band -> (colour, length). Easy (full $20): $18/63,
+  $11/50, $50/37, $20/20, then blinking $20..$2F/10; Normal (full $18): 63, 47, 31, blinking 15; Hard (full $10): 63, 42, blinking 21.
+  `EnergyShown` follows the length by 1 pixel per call, every 2nd pass; below 0 the bar is empty. PROVEN. Quirk: the first
+  byte of the bar always shows 4 pixels (plane mask starts as $1F).
+- Weapon picture (64 x 26, from `PortraitBank`, 2 KB per weapon slot): a changed weapon slides the new picture in from the top,
+  one row per pass (`WeaponIconRows` 0..26, `LoadPortraitRows`). When the weapon key finds no other weapon with ammo
+  (`WeaponIconRows` = -1) the picture dissolves into XOR noise for 14 passes (`SparkleFill`) and is redrawn. PROVEN.
+- `Random` users: bubbles of the water planet ($21), random start frame of each spawned event, jump spin choice
+  (`Random(10) < 3` spin, else tuck at speed >= 4), shake, portrait sparkle, cheat HOCUS.
+
+## Messages and results (U5)
+- Messages (`QueueOverlayMessages`): 'DEMO' while a demo plays; else `MsgText` at `MsgRow` = y position in pixels: GET READY at the
+  start (y 83, timer 30), TIME UP, or the countdown seconds on Hard under 60 s (y 10, timer $FF = stays). A timer counts down by
+  `FrameParity` (30 = about 60 passes), then goes negative and the text rises faster and faster out of the window. 'PAUSE' (y 30)
+  only when no message is shown. PROVEN.
+- Results (`CamMode` 2, `UpdateResultTally`): every 3rd pass time bonus and perfect bonus count down into the score (10 per step above
+  50, then 1) and the enemy and item percentages rise by 5; each step plays the tally sound. When nothing changes any more and
+  `TallyTicks` > 180 the screen fades out (`CamMode` 3, `LevelEndTimer` $28, `LevelResult` 2, or 9 after a bonus warp). Fire after
+  `TallyTicks` > 140 completes the count at once. The labels and, in `CamMode` 3, the final numbers are drawn straight onto the page
+  after the frame (`DrawResultsScreen`); the counting numbers are queued text. PROVEN.
+- After loading a saved game with F5/L the screen is blacked out by `PixelDissolve` (65536 pseudo-random pixels) behind a fade.
 
 ## Open (would matter to a reimplementation)
-`SlideMode` values other than 1, `FlyMode $8AE`, weapon slot 6. Ranked list of open points: exactness.md, section 6.
+Weapon slot 6; the double death after a fall (above). Settled from the data files: `SlideMode` is only ever 0 or 1 (1 in HH94
+and world 10); no shipped level places Modifier $17, so `FlyMode $8AE` is unreachable. Ranked list of open points: exactness.md, section 6.

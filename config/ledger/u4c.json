@@ -30,7 +30,7 @@
       "source": "src/U4C.PAS"
     },
     {
-      "name": "U4C.BlankIcon",
+      "name": "U4C.BlankDigit",
       "oracle": "4:2D14",
       "length": 60,
       "class": "STRICT EXACT",

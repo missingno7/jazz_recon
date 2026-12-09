@@ -38,7 +38,7 @@ Tempo bytes: `SongSpeed[0] = 7Dh` (125) normal, `[2] = A0h` (160) speed boost (U
 
 ## 5. U7B video modes
 
-`SetTextMode` (mode 3, palette blanked, VRAM cleared, Crt direct video on), `SetMode13` (BIOS 13h), `SetModeX` / `ProgramModeXAlt` / `UnchainMode13` (planar 320-wide layouts by direct register writes: chain-4 off, byte mode, display end 12h := 8Dh), `SetUpVideoMode` chooses by `UseAltRegs` (command line `VGA`), `UseUnchain` (options menu) and clears VRAM. `UnchainMode13` leaves `ModeKind` at 1, so the next `SetUpVideoMode` repeats the full setup.
+`SetTextMode` (mode 3, palette blanked, VRAM cleared, Crt direct video on), `SetMode13` (BIOS 13h), `SetModeX` / `ProgramModeXAlt` / `UnchainMode13` (planar 320-wide layouts by direct register writes: chain-4 off, byte mode, display end 12h := 8Dh), `SetUpVideoMode` chooses by `UseAltRegs` (command line `VGA`), `UseUnchain` (set for difficulty Turbo only) and clears VRAM. The choice sets the speed of the game: `SetModeX` 59.7 Hz, the other two 70.1 Hz (exactness.md). `UnchainMode13` leaves `ModeKind` at 1, so the next `SetUpVideoMode` repeats the full setup.
 
 ## Open points / proposed experiments
 

@@ -1,5 +1,12 @@
 unit U5;
-{ Main game loop, HUD and cheats (provisional unit name). }
+{ The level: main loop PlayLevel, hero update, pickups and tile events, frame drawing, results screen and cheats
+  (provisional unit name).  Frame drawing (RenderFrame): everything drawn is a DrawQueue entry. The screen is a ring of
+  three pages in video memory (see U6_2CB1): while one display page is shown the other is drawn. A page is first cleaned
+  by restoring the rectangle of every sprite drawn on it two frames ago from the clean background copy (RestoreSpan,
+  rectangles in SpanPages), then the rectangles of the new entries are recorded (BuildSpan), the entries are drawn
+  (DrawEntry; sprites with Attr bit 7 last), foreground tiles are blitted back over the sprites (DrawForegroundTiles), and
+  text entries are drawn on top. Water levels tint the sprites below the surface afterwards (UpdateWaterLine). The
+  routines in front of DrawEntry are these drawing helpers. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 {$C MOVEABLE PRELOAD PERMANENT}
@@ -24,6 +31,9 @@ const
   FlyCostume = $8AE;
   { Tile map words: high byte = event number in bits 0..6 (bit 7 kept when an event is consumed), low byte = tile. }
   EventOneWayTile = $7A;
+  EventFrontFlip = $7B;
+  EventFrontOpaque = $7C;
+  EventFrontKeyed = $7D;
   EventSpikes = $7E;
   { DifficultyLevel }
   DifficultyEasy = 0;
@@ -75,6 +85,32 @@ const
   WeaponLevelSpecific = 4;
   WeaponTnt = 5;
   WeaponUnused = 6;
+  { Video memory of the level window (layout and the names FirstPage, PageBytes, RingLast, SpriteVideo, RowBytes: U6_2CB1,
+    U6_0994.ASM). The window is WindowCols byte columns by WindowRows pixel rows in a ring of three pages of PageBytes
+    bytes (RingRows rows): the two display pages and the clean copy of the background RingBack bytes after the first.
+    An address past the third page wraps by RingWrap; RingBackLast is RingLast in the clean page. }
+  WindowCols = 81;
+  WindowRows = 167;
+  RingRows = 179;
+  RingBack = $7578;
+  RingWrap = $B034;
+  RingBackLast = $BB08;
+  { Bits of a demo macro byte (one per 4th pass; bits 0..1 = x direction + 1, bits 2..3 = y direction + 1). }
+  MacroFire = $10;
+  MacroNextWeapon = $20;
+  MacroJump = $40;
+  MacroEnd = $80;
+  { Level blocks (SprNo of the block draw modes): 32 x 32 pixels = BlockCols byte columns of 4 pixels. }
+  BlockCols = 8;
+  BlockRows = 32;
+  { Indices of KeyCfg (the scan code assigned to each action; "SPECIAL" in the key dialog = next weapon). }
+  KeyLeft = 2;
+  KeyRight = 3;
+  KeyUp = 0;
+  KeyDown = 1;
+  KeyFire = 4;
+  KeySpecial = 5;
+  KeyJump = 6;
   { Keyboard scan codes used as indices of Keys. }
   ScanEsc = $01;
   ScanBackspace = $0E;
@@ -153,30 +189,38 @@ const
     #50#30#19#37, #48#30#32, #38#30#50#18#19, #35#24#46#22#31,
     #46#35#18#46#37, #30#19#36#30#49, #34#19#18#18#20#44, #20#23#50);
 var
+  { Invincibility sparkles: ring of 256 records, SparkHead = the newest (UpdateSparkles). }
   SparkTab: array[0..255] of SparkRec;
   SparkHead: Byte;
+  { Camera: the last two scroll requests of each axis (averaged, CamHistSlot = the one overwritten next) and the request
+    of this pass in pixels per frame (positive = right / down), cut to the level by ScrollBy. }
   CamStepXHist: array[0..1] of Integer;
   CamStepYHist: array[0..1] of Integer;
   CamHistSlot: Integer;
   ScrollReqX: Integer;
   ScrollReqY: Integer;
-  HG_3616: array[1..2] of Byte;
+  Unused3616: array[1..2] of Byte;
+  { Probes of CheckPlayerTiles. }
   HeadFree: Boolean;
   FeetFree: Boolean;
   NoFloorFar: Boolean;
-  HG_361C: array[1..2] of Byte;
+  Unused361C: array[1..2] of Byte;
   NoFloorNear: Boolean;
-  HG_361F: Byte;
+  Unused361F: Byte;
   LedgeLeft: Boolean;
   LedgeRight: Boolean;
+  { Warp pickup or cheat: tile target (pixels) used when the fade-out ends (CheatFadeTimer). }
   WarpTargetFound: Boolean;
-  HG_3624: array[1..2] of Byte;
+  Unused3624: array[1..2] of Byte;
   WarpTargetX: Integer;
   WarpTargetY: Integer;
+  { Vertical camera offset while looking up or down (pixels), the passes spent crouching or looking (LookCounter). }
   LookOffset: Integer;
-  MsgX: Integer;
-  MsgY: Integer;
+  { Message over the picture (QueueOverlayMessages): MsgRow = y position, MsgTimer = timer, MsgText = the text. }
+  MsgRow: Integer;
+  MsgTimer: Integer;
   DeathFrame: Integer;
+  { Window of tiles whose events are started (InitTileWindow, UpdateTileWindow): top left in tiles, now and last pass. }
   WinPrevCol: Word;
   WinPrevRow: Word;
   WinCol: Word;
@@ -185,20 +229,20 @@ var
   WaterTarget: Integer;
   IdleAnimNo: Word;
   HeroQueueIdx: Byte;
-  HG_3641: Byte;
+  Unused3641: Byte;
   InOneWayTile: Boolean;
   JumpFromPad: Boolean;
-  B_3644: Byte;
+  Unread3644: Byte;
   IdleAnimActive: Boolean;
   LastJumpFrame: Word;
-  HG_3648: array[1..2] of Byte;
+  Unused3648: array[1..2] of Byte;
   OrbitPhase: Integer;
   ShotThisFrame: Boolean;
   Swimming: Boolean;
-  B_364E: Byte;
-  HG_364F: Byte;
-  B_3650: Boolean;
-  HG_3651: Byte;
+  Unread364E: Byte;
+  Unused364F: Byte;
+  Unread3650: Boolean;
+  Unused3651: Byte;
   FireHeld: Boolean;
   PauseRequest: Word;
   LookCounter: Integer;
@@ -217,64 +261,75 @@ implementation
 
 uses U6_2CB1, U6B, U6_3CD7, U4B, U4D, U1B, U9, U7_3530, U1C, U7_38A2, MASI, U8, Crt, U4C, U6_0994, U7B, U6A;
 
+{ Water surface, row helpers. The level window of the water themes shows the upper half of the palette (colour + $80)
+  below the surface WaterLevel, so the surface is a switch of bit 7 of the pixels of whole window rows, in all three
+  pages of the ring (the two display pages and the clean copy; the third address wraps by RingWrap). Ofs = offset of the
+  row in the first page, WindowCols bytes wide, all planes at once through the latches (the function is set here: AND /
+  OR with the data byte). ClearWaterRow clears bit 7 (AND $7F): the row is above the water again. }
 procedure ClearWaterRow(Ofs: Word); assembler;
 asm
-  mov dx,3CEh
-  mov ax,0803h
+  mov dx,VgaGcIndex
+  mov ax,GcRotateAnd
   out dx,ax
   mov ax,SegA000
   mov es,ax
   mov di,Ofs
   mov al,7Fh
-  mov cx,51h
-@1:
+  mov cx,WindowCols
+@Column:
   mov dl,es:[di]
   mov es:[di],al
-  mov dl,es:[di+3ABCh]
-  mov es:[di+3ABCh],al
-  cmp di,4590h
-  jg @2
-  mov dl,es:[di+7578h]
-  mov es:[di+7578h],al
-  jmp @3
-@2:
-  mov dl,es:[di-3ABCh]
-  mov es:[di-3ABCh],al
-@3:
+  mov dl,es:[di+PageBytes]
+  mov es:[di+PageBytes],al
+  cmp di,RingLast
+  jg @Wrapped
+  mov dl,es:[di+RingBack]
+  mov es:[di+RingBack],al
+  jmp @Next
+@Wrapped:
+  mov dl,es:[di-PageBytes]
+  mov es:[di-PageBytes],al
+@Next:
   inc di
   dec cx
-  jnz @1
+  jnz @Column
 end;
 
+{ Sets bit 7 of every pixel of one window row in the three pages (OR $80): the row is under water. See ClearWaterRow. }
 procedure SetWaterRow(Ofs: Word); assembler;
 asm
-  mov dx,3CEh
-  mov ax,1003h
+  mov dx,VgaGcIndex
+  mov ax,GcRotateOr
   out dx,ax
   mov ax,SegA000
   mov es,ax
   mov di,Ofs
   mov al,80h
-  mov cx,51h
-@1:
+  mov cx,WindowCols
+@Column:
   mov dl,es:[di]
   mov es:[di],al
-  mov dl,es:[di+3ABCh]
-  mov es:[di+3ABCh],al
-  cmp di,4590h
-  jg @2
-  mov dl,es:[di+7578h]
-  mov es:[di+7578h],al
-  jmp @3
-@2:
-  mov dl,es:[di-3ABCh]
-  mov es:[di-3ABCh],al
-@3:
+  mov dl,es:[di+PageBytes]
+  mov es:[di+PageBytes],al
+  cmp di,RingLast
+  jg @Wrapped
+  mov dl,es:[di+RingBack]
+  mov es:[di+RingBack],al
+  jmp @Next
+@Wrapped:
+  mov dl,es:[di-PageBytes]
+  mov es:[di-PageBytes],al
+@Next:
   inc di
   dec cx
-  jnz @1
+  jnz @Column
 end;
 
+{ ORs the byte Value (in practice $80, passed as -$80) into every pixel of a rectangle of the display page, all
+  planes: each byte is read (latch load) and written back with the graphics controller function set to OR (the caller
+  selects it with SetGcRotate($10)). Ofs = video offset of the top-left byte, Count = width in bytes (0..40: an unrolled
+  chain of 40 read and write pairs is entered at the right place by a jump table; wider rectangles are not handled),
+  Rows = height; rows are RowBytes apart. }
 procedure OrLatchRect(Ofs, Count, Rows: Word; Value: Integer); assembler;
 asm
   mov es,SegA000
@@ -282,7 +337,7 @@ asm
   mov al,byte ptr Value
   mov cx,Rows
   mov bx,Count
-  mov si,54h
+  mov si,RowBytes
   sub si,bx
   shl bx,1
 @Row:
@@ -456,11 +511,14 @@ asm
 @Done:
 end;
 
+{ Tints one drawn sprite for the water: ORs $80 into the part of its rectangle (SpanPages of the current page, entry
+  N, widened by one column and three rows) that lies below the water line, which gives it the under-water colours.
+  Skipped when the rectangle is unused, below the window or entirely above the surface. }
 procedure MarkSpanUnderwater(N: Integer);
 var
   K: Integer;
   Ofs: Word;
-  U: Integer;
+  Unused: Integer;
   X, A, B: Integer;
 begin
   K := FrameParity * 128 + N;
@@ -471,7 +529,7 @@ begin
       A := SpanW;
       B := SpanH;
       Ofs := VisOfs - Mul84[X - ScrollY];
-      if (ScrollY + $A7 < X) or (X + B < WaterLevel) then Exit;
+      if (ScrollY + WindowRows < X) or (X + B < WaterLevel) then Exit;
       if (X < WaterLevel) and (X + B >= WaterLevel) then
       begin
         B := X + B - WaterLevel - 1;
@@ -483,29 +541,35 @@ begin
     end;
 end;
 
+{ Moves the water surface of the water themes (LevelTheme 3..7, 11), once per frame after the frame is drawn.
+  WaterLevel = WaterBase + $10 + 15 sin(8 GameTick) pixels (SinTab has 1024 steps per turn: period 128 passes). The rows
+  the surface has crossed since the last call (PrevWaterLine to WaterLevel) are switched in the ring: SetWaterRow when
+  the surface rose, ClearWaterRow when it sank; rows outside the window are left alone. Then, if the window reaches
+  below the surface, every sprite queued this frame is tinted (MarkSpanUnderwater) with the graphics controller function
+  OR. }
 procedure UpdateWaterLine;
 var
   Delta: Integer;
   I: Integer;
-  Spare1, Spare2, Spare3: Integer; { unreferenced, keeps frame size }
+  Unused1, Unused2, Unused3: Integer; { unreferenced, keeps frame size }
 begin
   SelectAllPlanes;
   Delta := SinMul(15, GameTick shl 3) + $10;
   WaterLevel := WaterBase + Delta;
   if WaterLevel < PrevWaterLine then
     repeat
-      if (ScrollY <= PrevWaterLine) and (ScrollY + $A7 >= PrevWaterLine) then
+      if (ScrollY <= PrevWaterLine) and (ScrollY + WindowRows >= PrevWaterLine) then
         SetWaterRow(Mul84[PrevWaterLine - ScrollY] + PageBaseOfs);
       Dec(PrevWaterLine);
     until WaterLevel >= PrevWaterLine
   else if WaterLevel > PrevWaterLine then
     repeat
       Inc(PrevWaterLine);
-      if (ScrollY < PrevWaterLine) and (ScrollY + $A7 >= PrevWaterLine) then
+      if (ScrollY < PrevWaterLine) and (ScrollY + WindowRows >= PrevWaterLine) then
         ClearWaterRow(Mul84[PrevWaterLine - 1 - ScrollY] + PageBaseOfs);
     until WaterLevel <= PrevWaterLine;
   PrevWaterLine := WaterLevel;
-  if ScrollY + $A7 > WaterLevel then
+  if ScrollY + WindowRows > WaterLevel then
   begin
     SetGcRotate($10);
     for I := 0 to DrawQueueLen do
@@ -514,6 +578,12 @@ begin
   SetGcRotate(0);
 end;
 
+{ Erases one sprite drawn two frames ago from the display page Page (0 or 1): the rectangle SpanPages[Page * 128 + N] is
+  copied back from the clean background to the page (VisOfs) by latch copies (write mode 1: one MOVSB moves a pixel of
+  all four planes). BackOfs is the rectangle's address in the first page; the clean copy lies RingBack bytes after it.
+  The rectangle was recorded before later scroll steps, so its rows are cut to the window as it is now; a rectangle
+  with nothing left is marked unused (BackOfs 0). Source addresses above RingBackLast have wrapped round the end of the
+  ring and are brought back by RingWrap, which is tested per byte only when the rectangle crosses that address. }
 procedure RestoreSpan(Page, N: Integer);
 var
   Y, Skip, Span: Integer;
@@ -543,13 +613,13 @@ begin
       end;
       Y := ScrollY;
     end
-    else if ScrollY + $A7 < Y then
+    else if ScrollY + WindowRows < Y then
     begin
       BackOfs := 0;
       Exit;
     end
-    else if Y + Ht > ScrollY + $A7 then
-      Ht := ScrollY + $A7 - Y;
+    else if Y + Ht > ScrollY + WindowRows then
+      Ht := ScrollY + WindowRows - Y;
     if (Ht <= 0) or (Wd <= 0) then
     begin
       BackOfs := 0;
@@ -559,56 +629,63 @@ begin
     asm
       push ds
       mov si,Src
-      add si,7578h
+      add si,RingBack
       mov di,Dst
       mov bl,byte ptr Ht
       xor ch,ch
       mov bh,byte ptr Wd
-      mov dx,54h
+      mov dx,RowBytes
       sub dl,bh
       mov ax,SegA000
       mov es,ax
       mov ds,ax
       mov cl,bh
-      cmp si,0BB08h
-      ja @A
+      cmp si,RingBackLast
+      ja @Wrapped
       mov ax,si
       add ax,Span
-      cmp ax,0BB08h
-      jbe @B
-    @C:
+      cmp ax,RingBackLast
+      jbe @Plain
+    @CheckedRow:
       mov cl,bh
-    @D:
-      cmp si,0BB08h
-      ja @A
+    @CheckedByte:
+      cmp si,RingBackLast
+      ja @Wrapped
       movsb
       dec cx
-      jne @D
+      jne @CheckedByte
       add di,dx
       add si,dx
       dec bl
-      jne @C
-      jmp @E
-    @A:
-      sub si,0B034h
-      jmp @F
-    @B:
+      jne @CheckedRow
+      jmp @Done
+    @Wrapped:
+      sub si,RingWrap
+      jmp @CopyRow
+    @Plain:
       mov cl,bh
-    @F:
+    @CopyRow:
       rep movsb
       add di,dx
       add si,dx
       dec bl
-      jne @B
-    @E:
+      jne @Plain
+    @Done:
       pop ds
     end;
   end;
 end;
 
+{ Records where queue entry N is drawn: SpanPages[FrameParity * 128 + N] gets its rectangle in the display page
+  (VisOfs) and in the first page (BackOfs), width in byte columns, height in rows, and world position, clipped to the
+  window (ClipRight, ClipRightLast, WindowRows); RestoreSpan erases it two frames later. Size = FrameWidth/FrameHeight
+  of the sprite, plus one column when the sprite starts at a pixel shift (Mode > 0) and is drawn by plane (FrameInfo 1
+  or 3: its last pixels spill into the next byte); dmSkyOrb is a block of 8 x 32. dmBlockKeyed and dmBlockPacked leave
+  no span (BackOfs 0). The other special modes read SprNo as a frame number and get an arbitrary rectangle, which is
+  harmless (restoring from the clean copy changes nothing visible). }
 procedure BuildSpan(N: Integer);
 var
-  U1, U2: Integer;
+  Unused1, Unused2: Integer;
   W, H, K, X, Y: Integer;
 begin
   K := FrameParity * 128 + N;
@@ -616,12 +693,12 @@ begin
   begin
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
-    if Mode >= $FD then
+    if Mode >= dmBlockKeyed then
     begin
-      if Mode = $FF then
+      if Mode = dmSkyOrb then
       begin
-        W := 8;
-        H := $20;
+        W := BlockCols;
+        H := BlockRows;
       end
       else
       begin
@@ -639,7 +716,7 @@ begin
         end;
     end;
   end;
-  if (Y >= $A7) or (X > ClipRight) or (X + W < 0) or (Y + H <= 0) then
+  if (Y >= WindowRows) or (X > ClipRight) or (X + W < 0) or (Y + H <= 0) then
   begin
     SpanPages[K].BackOfs := 0;
     Exit;
@@ -655,7 +732,7 @@ begin
     Y := 0;
   end;
   if X + W > ClipRight then W := ClipRightLast + 1 - X;
-  if Y + H >= $A7 then H := $A7 - Y;
+  if Y + H >= WindowRows then H := WindowRows - Y;
   with SpanPages[K] do
   begin
     if (W <= 0) or (H <= 0) then
@@ -672,9 +749,11 @@ begin
   end;
 end;
 
+{ The span of the boss energy bar, entry N of this page: a fixed rectangle at window column $46, ending at row $8C,
+  BossEnergy rows high; 3 byte columns wide, 4 when the screen is panned by 1..3 pixels. }
 procedure BuildFixedElementSpan(N: Integer);
 var
-  U1, U2, U3, U4: Integer;
+  Unused1, Unused2, Unused3, Unused4: Integer;
   K, X, Y: Integer;
 begin
   K := FrameParity * 128 + N;
@@ -694,6 +773,11 @@ begin
   end;
 end;
 
+{ Draws the boss energy bar (the rectangle of BuildFixedElementSpan, on the display page, by CPU writes): a bar of 12
+  pixels and BossEnergy rows, filled with colour $20, or with colour 0 for a few frames after the boss was hit
+  (ActorHitTimer > 1). The first and last byte column are written only on the planes of the pixels that belong to the
+  bar for the current pan (ScrollX and 3: EdgeMaskL/EdgeMaskR), so the bar stays 12 pixels wide at any pan. Its outline
+  is a sprite (BossBarAnim). }
 procedure FillFixedElement;
 var
   Fill: Word;
@@ -717,61 +801,70 @@ begin
     cld
     mov bx,es:[ScrollX]
     and bx,3
-    mov dx,3C4h
+    mov dx,VgaSeqIndex
     mov al,2
     mov ah,byte ptr es:[bx+EdgeMaskL]
     out dx,ax
     inc dx
     mov ax,Fill
-  @1:
+  @LeftColumn:
     mov [di],al
-    add di,54h
+    add di,RowBytes
     dec cx
-    jne @1
+    jne @LeftColumn
     mov al,0Fh
     out dx,al
     inc si
     mov di,si
     mov cx,es:[BossEnergy]
     mov ax,Fill
-  @2:
+  @MiddleColumn:
     mov [di],ax
-    add di,54h
+    add di,RowBytes
     dec cx
-    jne @2
+    jne @MiddleColumn
     mov al,byte ptr es:[bx+EdgeMaskR]
     and al,al
-    je @4
+    je @Done
     out dx,al
     add si,2
     mov di,si
     mov cx,es:[BossEnergy]
     xor ax,ax
     mov ax,Fill
-  @3:
+  @RightColumn:
     mov [di],al
-    add di,54h
+    add di,RowBytes
     dec cx
-    jne @3
-    mov dx,3C4h
-    mov ax,0F02h
+    jne @RightColumn
+    mov dx,VgaSeqIndex
+    mov ax,SeqAllPlanes
     out dx,ax
-  @4:
+  @Done:
     pop ds
   end;
 end;
 
+  { Plane masks of the four passes of a packed block (see DrawTileToPages): all four planes for pixel 0 of each group of
+    four, then one plane per pixel. }
   procedure MaskTabA; assembler;
   asm
     db 0Fh,2,4,8
   end;
 
+  { Plane masks of the four passes of a block drawn one plane at a time (BlitTileTinted). }
   procedure MaskTabB; assembler;
   asm
     db 1,2,4,8
   end;
 
-procedure DrawDitherStrip(N: Integer);
+{ Draws a strip entry dmMirrorA ($FA, colours $20..) or dmMirrorB ($F9, colours $30..): 8 byte columns by 16 rows at
+  the entry's position on the display page, made from the picture already on that page: strip row k takes the pixels of
+  the row 4k rows above it (row 0 reads itself), keeps colour bits 0..3 and adds $20 or $30. The rows above are thus
+  shown upside down at a third of their scale below the strip's top edge, recoloured: the reflection of the floor of the
+  mirror events (itMirrorA, itMirrorB). Plane by plane (read map select and map mask), two bytes at a time. No span is
+  recorded: the strip is never restored. }
+procedure DrawMirrorStrip(N: Integer);
 var
   Spr: Integer;
   Ofs: Word;
@@ -780,21 +873,21 @@ var
   Ht: Byte;
   X, Y: Integer;
   Fill: Word;
-  P, Q, R: Integer;
+  P, Unused, R: Integer;
 begin
   with DrawQueue[N] do
   begin
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
     Spr := SprNo;
-    if Mode = $FA then
+    if Mode = dmMirrorA then
       Fill := $2020
     else
       Fill := $3030;
   end;
   SpanPages[FrameParity * 128 + N].BackOfs := 0;
-  Ofs := VisPageOfs + X + Y * 84;
-  if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $10 <= 0) then Exit;
+  Ofs := VisPageOfs + X + Y * RowBytes;
+  if (Y >= WindowRows) or (X > ClipRight) or (X + 8 <= 0) or (Y + $10 <= 0) then Exit;
   U := 0;
   Wd := 8;
   Ht := $10;
@@ -803,17 +896,17 @@ begin
     Inc(Ht, Y);
     Ofs := VisPageOfs + X;
   end;
-  if Ht + Y >= $A7 then Ht := $A7 - Y;
+  if Ht + Y >= WindowRows then Ht := WindowRows - Y;
   if X < 0 then
   begin
     Inc(Wd, X);
     Inc(Ofs, -X);
   end;
   if X + Wd > ClipRight then Wd := ClipRightLast - X;
-  Skip := $54 - Wd;
+  Skip := RowBytes - Wd;
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   for P := 0 to 3 do
@@ -821,12 +914,12 @@ begin
     R := 0;
     asm
       mov si,Skip
-      mov dx,3C4h
+      mov dx,VgaSeqIndex
       mov bx,P
       mov ah,cs:[bx+offset MaskTabA]
       mov al,2
       out dx,ax
-      mov dx,3CEh
+      mov dx,VgaGcIndex
       mov ah,bl
       mov al,4
       out dx,ax
@@ -835,28 +928,28 @@ begin
       mov dx,Fill
       mov ah,cl
       mov ch,Ht
-    @2:
+    @Row:
       mov cl,byte ptr Wd
       mov bx,R
       add bx,bx
       mov bx,word ptr Mul84[bx]
       neg bx
       add R,4
-    @3:
+    @Pair:
       cmp cl,1
-      je @5
+      je @Single
       mov ax,es:[bx+di]
       and ax,0F0Fh
       add ax,dx
       mov es:[di],ax
       add di,2
       sub cl,2
-      jne @3
+      jne @Pair
       add di,si
       dec ch
-      jne @2
-      jmp @4
-    @5:
+      jne @Row
+      jmp @Done
+    @Single:
       mov al,es:[bx+di]
       and al,0Fh
       add al,dl
@@ -864,24 +957,45 @@ begin
       inc di
       add di,si
       dec ch
-      jne @2
-    @4:
+      jne @Row
+    @Done:
     end;
   end;
   asm
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure DrawEntryFF(N: Integer);
+{ Block entries of DrawEntry. DrawRec.SprNo is a level block number; the picture is BlockPtrs[SprNo], 32 x 32 pixels, row
+  after row (pixel x of a row at byte x of the 32 bytes). The CPU draws it in four passes, one per VGA plane P: pass P
+  handles the pixels x = P, P+4, ... of every row, the bytes of one plane. The routines are named after the Mode byte they
+  serve (dmXxx in U6_3CD7) and differ in the pixel rule and the target:
+
+    DrawSkyOrb  dmSkyOrb       the sky orb, not clipped, 28 rows: a pixel is stored only where the screen shows sky
+                                (colour >= $7F) and the block pixel is not $7F. Queued by RenderFrame
+                                (LevelKind 1; four blocks hold the orb for the pans 0..3)
+    DrawSkyBlock  dmSkyBlock     as DrawSkyOrb, clipped to the window, 32 rows
+    DrawBlockKeyed  dmBlockKeyed   clipped; stores every pixel except $7F (raw block, sky transparent)
+    DrawBlockPacked  dmBlockPacked  clipped; packed block (BlockFlags 0: $FF = same colour as pixel 0 of its group): pass 0
+                                stores pixel 0 of each group in all four planes, passes 1..3 the other pixels; $FF skipped
+    DrawTileToPages  dmTile         clipped; packed block like DrawBlockPacked, but into all three pages of the ring at
+                                PageBaseOfs, so the tile becomes background: sky $7F becomes black $1F and $80 is added
+                                to the colour below the water line. Queued when a tile is replaced (SetTile,
+                                destroyed scenery)
+
+  DrawSkyBlock, DrawBlockKeyed and DrawBlockPacked are unused in the shipped game (PROVEN: nothing assigns their modes);
+  DrawEntry still dispatches them.
+  Clipping: X, Y = position relative to the window; Src (byte offset into the block), Wd (columns), Ht (rows) and Ofs are
+  cut to WindowRows and ClipRight/ClipRightLast, SStride skips the block bytes of cut columns. }
+procedure DrawSkyOrb(N: Integer);
 var
   Spr: Integer;
   Ofs, Src: Word;
-  U1: Integer;
+  Unused1: Integer;
   X, Y, P: Integer;
-  U2: Integer;
+  Unused2: Integer;
 begin
   with DrawQueue[N] do
   begin
@@ -891,8 +1005,8 @@ begin
   end;
   Ofs := VisPageOfs + X + Mul84[Y];
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   P := 0;
@@ -909,12 +1023,12 @@ begin
   @Plane:
     mov di,Ofs
     mov bx,Src
-    mov dx,3C5h
+    mov dx,VgaSeqData
     mov al,1
     mov cx,P
     shl al,cl
     out dx,al
-    mov dx,3CEh
+    mov dx,VgaGcIndex
     mov ah,byte ptr P
     mov al,4
     out dx,ax
@@ -998,13 +1112,14 @@ begin
     jmp @Plane
   @Done:
     pop ds
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure DrawEntryFB(N: Integer);
+{ dmSkyBlock: the clipped sky-only block entry (never queued); see DrawSkyOrb. }
+procedure DrawSkyBlock(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd, Ht: Word;
@@ -1017,18 +1132,18 @@ begin
     Y := PosY - ScrollY;
     Spr := SprNo;
   end;
-  if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $20 <= 0) then Exit;
-  Ofs := VisPageOfs + X + Y * 84;
+  if (Y >= WindowRows) or (X > ClipRight) or (X + BlockCols <= 0) or (Y + BlockRows <= 0) then Exit;
+  Ofs := VisPageOfs + X + Y * RowBytes;
   Src := 0;
-  Wd := 8;
-  Ht := $20;
+  Wd := BlockCols;
+  Ht := BlockRows;
   if Y < 0 then
   begin
     Inc(Src, Abs((-Y) shl 5));
     Inc(Ht, Y);
     Ofs := VisPageOfs + X;
   end;
-  if Y + Ht >= $A7 then Ht := $A7 - Y;
+  if Y + Ht >= WindowRows then Ht := WindowRows - Y;
   if X < 0 then
   begin
     Inc(Src, (-X) shl 2);
@@ -1036,22 +1151,22 @@ begin
     Inc(Ofs, -X);
   end;
   if X + Wd > ClipRight then Wd := ClipRightLast - X;
-  Skip := $54 - Wd;
-  SStride := (8 - Wd) shl 2;
+  Skip := RowBytes - Wd;
+  SStride := (BlockCols - Wd) shl 2;
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   for P := 0 to 3 do
   begin
     asm
-      mov dx,3C5h
+      mov dx,VgaSeqData
       mov al,1
       mov cx,P
       shl al,cl
       out dx,al
-      mov dx,3CEh
+      mov dx,VgaGcIndex
       mov ax,P
       mov ah,al
       mov al,4
@@ -1071,36 +1186,37 @@ begin
       mov bx,[bx]
       mov ds,dx
       add bx,Src
-    @1:
+    @Row:
       mov cl,ch
-    @2:
+    @Pixel:
       cmp byte ptr es:[di],7Fh
-      jb @3
+      jb @Skip
       mov al,[bx]
       cmp al,7Fh
-      je @3
+      je @Skip
       mov es:[di],al
-    @3:
+    @Skip:
       inc di
       add bx,4
       dec cl
-      jne @2
+      jne @Pixel
       add bx,si
       add di,Skip
       dec Rows
-      jne @1
+      jne @Row
       pop ds
     end;
     Inc(Src);
   end;
   asm
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure DrawEntryFD(N: Integer);
+{ dmBlockKeyed: a raw block with $7F transparent, clipped (never queued); see DrawSkyOrb. }
+procedure DrawBlockKeyed(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd: Word;
@@ -1114,19 +1230,19 @@ begin
     Y := PosY - ScrollY;
     Spr := SprNo;
   end;
-  Ofs := VisPageOfs + X + Y * 84;
-  if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $20 <= 0) then Exit;
+  Ofs := VisPageOfs + X + Y * RowBytes;
+  if (Y >= WindowRows) or (X > ClipRight) or (X + BlockCols <= 0) or (Y + BlockRows <= 0) then Exit;
   Src := 0;
-  Wd := 8;
-  Ht := $20;
+  Wd := BlockCols;
+  Ht := BlockRows;
   if Y < 0 then
   begin
     Inc(Src, Abs(-Y) shl 5);
     Inc(Ht, Y);
     Ofs := VisPageOfs + X;
   end
-  else if Ht + Y >= $A7 then
-    Ht := $A7 - Y;
+  else if Ht + Y >= WindowRows then
+    Ht := WindowRows - Y;
   if X < 0 then
   begin
     Inc(Src, (-X) shl 2);
@@ -1135,17 +1251,17 @@ begin
   end
   else if X + Wd > ClipRight then
     Wd := ClipRightLast - X;
-  Skip := $54 - Wd;
-  SStride := (8 - Wd) shl 2;
+  Skip := RowBytes - Wd;
+  SStride := (BlockCols - Wd) shl 2;
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   for P := 0 to 3 do
   begin
     asm
-      mov dx,3C5h
+      mov dx,VgaSeqData
       mov al,1
       mov cx,P
       shl al,cl
@@ -1164,34 +1280,35 @@ begin
       mov bx,[bx]
       mov ds,dx
       add bx,Src
-    @1:
+    @Row:
       mov cl,ah
-    @2:
+    @Pixel:
       mov al,[bx]
       cmp al,7Fh
-      je @3
+      je @Skip
       mov es:[di],al
-    @3:
+    @Skip:
       inc di
       add bx,4
       dec cl
-      jne @2
+      jne @Pixel
       add bx,si
       add di,Skip
       dec ch
-      jne @1
+      jne @Row
       pop ds
     end;
     Inc(Src);
   end;
   asm
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure DrawEntryFE(N: Integer);
+{ dmBlockPacked: a packed block, opaque, clipped (never queued); see DrawSkyOrb. }
+procedure DrawBlockPacked(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip, Wd: Word;
@@ -1205,19 +1322,19 @@ begin
     Y := PosY - ScrollY;
     Spr := SprNo;
   end;
-  Ofs := VisPageOfs + X + Y * 84;
-  if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $20 <= 0) then Exit;
+  Ofs := VisPageOfs + X + Y * RowBytes;
+  if (Y >= WindowRows) or (X > ClipRight) or (X + BlockCols <= 0) or (Y + BlockRows <= 0) then Exit;
   Src := 0;
-  Wd := 8;
-  Ht := $20;
+  Wd := BlockCols;
+  Ht := BlockRows;
   if Y < 0 then
   begin
     Inc(Src, Abs(-Y) shl 5);
     Inc(Ht, Y);
     Ofs := VisPageOfs + X;
   end;
-  if Ht + Y >= $A7 then
-    Ht := $A7 - Y;
+  if Ht + Y >= WindowRows then
+    Ht := WindowRows - Y;
   if X < 0 then
   begin
     Inc(Src, (-X) shl 2);
@@ -1226,17 +1343,17 @@ begin
   end;
   if X + Wd > ClipRight then
     Wd := ClipRightLast - X;
-  Skip := $54 - Wd;
-  SStride := (8 - Wd) shl 2;
+  Skip := RowBytes - Wd;
+  SStride := (BlockCols - Wd) shl 2;
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   for P := 0 to 3 do
   begin
     asm
-      mov dx,3C5h
+      mov dx,VgaSeqData
       mov bx,P
       mov al,cs:[bx+offset MaskTabA]
       out dx,al
@@ -1254,42 +1371,43 @@ begin
       mov bx,[bx]
       mov ds,dx
       add bx,Src
-    @1:
+    @Row:
       mov cl,ah
-    @2:
+    @Pixel:
       mov al,[bx]
       cmp al,0FFh
-      je @3
+      je @Skip
       mov es:[di],al
-    @3:
+    @Skip:
       inc di
       add bx,4
       dec cl
-      jne @2
+      jne @Pixel
       add bx,si
       add di,Skip
       dec ch
-      jne @1
+      jne @Row
       pop ds
     end;
     Inc(Src);
   end;
   asm
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure DrawEntryFC(N: Integer);
+{ dmTile: paints a packed block into all three pages of the ring, with the water colours; see DrawSkyOrb. }
+procedure DrawTileToPages(N: Integer);
 var
   Spr: Integer;
   Ofs, Src, Skip: Word;
   Wd, Ht: Byte;
   X, Y, P: Integer;
   SStride: Word;
-  Hi, Lo: Byte;
-  U: Integer;
+  WaterAdd, DryRows: Byte; { colour added below the water line ($80 or 0); rows of the tile still above it }
+  Unused: Integer;
 begin
   with DrawQueue[N] do
   begin
@@ -1297,11 +1415,11 @@ begin
     Y := PosY - ScrollY;
     Spr := SprNo;
   end;
-  Ofs := PageBaseOfs + X + Y * 84;
-  if (Y >= $A7) or (X > ClipRight) or (X + 8 <= 0) or (Y + $20 <= 0) then Exit;
+  Ofs := PageBaseOfs + X + Y * RowBytes;
+  if (Y >= WindowRows) or (X > ClipRight) or (X + BlockCols <= 0) or (Y + BlockRows <= 0) then Exit;
   Src := 0;
-  Wd := 8;
-  Ht := $20;
+  Wd := BlockCols;
+  Ht := BlockRows;
   if Y < 0 then
   begin
     Inc(Src, Abs((-Y) shl 5));
@@ -1309,17 +1427,17 @@ begin
     Y := 0;
     Ofs := PageBaseOfs + X;
   end;
-  if Ht + Y >= $A7 then Ht := $A7 - Y;
+  if Ht + Y >= WindowRows then Ht := WindowRows - Y;
   if Y + ScrollY > WaterLevel then
-    Lo := 0
+    DryRows := 0
   else if Y + ScrollY + Ht <= WaterLevel then
-    Lo := $7F
+    DryRows := $7F
   else
-    Lo := WaterLevel - (Y + ScrollY) + 1;
-  if Lo = 0 then
-    Hi := $80
+    DryRows := WaterLevel - (Y + ScrollY) + 1;
+  if DryRows = 0 then
+    WaterAdd := $80
   else
-    Hi := 0;
+    WaterAdd := 0;
   if X < 0 then
   begin
     Inc(Src, (-X) shl 2);
@@ -1327,17 +1445,17 @@ begin
     Inc(Ofs, -X);
   end;
   if Wd + X > ClipRightLast + 1 then Wd := ClipRightLast + 1 - X;
-  Skip := $54 - Wd;
-  SStride := (8 - Wd) shl 2;
+  Skip := RowBytes - Wd;
+  SStride := (BlockCols - Wd) shl 2;
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
   end;
   for P := 0 to 3 do
   begin
     asm
-      mov dx,3C5h
+      mov dx,VgaSeqData
       mov bx,P
       mov al,cs:[bx+offset MaskTabA]
       out dx,al
@@ -1345,8 +1463,8 @@ begin
       mov es,SegA000
       mov di,Ofs
       mov ch,Ht
-      mov dh,Hi
-      mov dl,Lo
+      mov dh,WaterAdd
+      mov dl,DryRows
       mov bx,Spr
       shl bx,2
       add bx,offset BlockPtrs
@@ -1354,91 +1472,104 @@ begin
       mov bx,[bx]
       mov ds,ax
       add bx,Src
-    @1:
+    @Row:
       dec dl
-      jns @2
+      jns @Column
       mov dh,80h
-    @2:
+    @Column:
       mov cl,Wd
-    @3:
+    @Pixel:
       mov al,[bx]
       cmp al,0FFh
-      je @6
+      je @Skip
       cmp al,7Fh
-      jne @4
+      jne @NotSky
       mov al,1Fh
-    @4:
-      cmp di,4590h
-      jle @5
-      sub di,3ABCh
-    @5:
+    @NotSky:
+      cmp di,RingLast
+      jle @NoWrap
+      sub di,PageBytes
+    @NoWrap:
       add al,dh
       mov es:[di],al
-      mov es:[di+3ABCh],al
-      mov es:[di+7578h],al
-    @6:
+      mov es:[di+PageBytes],al
+      mov es:[di+RingBack],al
+    @Skip:
       inc di
       add bx,4
       dec cl
-      jne @3
+      jne @Pixel
       add bx,SStride
       add di,Skip
       dec ch
-      jne @1
+      jne @Row
       pop ds
     end;
     Inc(Src);
   end;
   asm
-    mov dx,3CEh
-    mov ax,4105h
+    mov dx,VgaGcIndex
+    mov ax,GcModeLatchCopy
     out dx,ax
   end;
 end;
 
-procedure FillTileAnd(Spr, Ofs, Src, Wd, Ht: Word);
+{ Tile blitters of DrawForegroundTiles: redraw the part of one level tile that a sprite covers, on the display page.
+  Spr = block number, Ofs = video offset of the rectangle's top-left byte, Src = byte offset of its top-left pixel in the
+  block picture ((column and 7) * 4 + (row and $1F) * 32), Wd <= 8 byte columns, Ht <= 32 rows; anything larger is
+  ignored. Passes per plane as for the DrawEntry block routines. The four differ in the pixel rule (the tile kind, see
+  DrawForegroundTiles):
+
+    BlitTileOpaque       packed block, opaque: pixel 0 of each group in all planes, then planes 1..3, $FF skipped
+    BlitTileKeyed       raw block, $7F transparent, any other pixel replaces the screen
+    BlitTileTinted  raw block; $7F skipped, colours < $80 replace the screen, colours >= $80 do not: they turn the pixel
+                     under the tile into $80 + (its colour and $0F), a translucent tint of what is behind (itMergeTile)
+    FillTileXray      no picture (Spr and Src are not used): ANDs every pixel of the rectangle with $8F through the latches,
+                     clearing colour bits 4..6 of the sprite (itXray) }
+procedure FillTileXray(Spr, Ofs, Src, Wd, Ht: Word);
 var
-  P, Skip: Integer;
+  Unused, Skip: Integer;
 begin
-  if (Wd = 0) or (Ht = 0) or (Wd > 8) or (Ht > $20) then Exit;
-  Skip := $54 - Wd;
+  if (Wd = 0) or (Ht = 0) or (Wd > BlockCols) or (Ht > BlockRows) then Exit;
+  Skip := RowBytes - Wd;
   asm
-    mov dx,3CEh
-    mov ax,803h
+    mov dx,VgaGcIndex
+    mov ax,GcRotateAnd
     out dx,ax
-    mov dx,3C4h
-    mov ax,0F02h
+    mov dx,VgaSeqIndex
+    mov ax,SeqAllPlanes
     out dx,ax
     mov es,SegA000
     mov di,Ofs
     mov ah,8Fh
-  @1:
+  @Start:
     mov dx,Ht
-  @2:
+  @Row:
     mov cx,Wd
-  @3:
+  @Pixel:
     mov al,es:[di]
     mov es:[di],ah
     inc di
-    loop @3
+    loop @Pixel
     add di,Skip
     dec dx
-    jne @2
-    mov dx,3CEh
+    jne @Row
+    mov dx,VgaGcIndex
     mov ax,3
     out dx,ax
-    mov dx,3C4h
-    mov ax,0F02h
+    mov dx,VgaSeqIndex
+    mov ax,SeqAllPlanes
     out dx,ax
   end;
 end;
 
-procedure BlitTileFF(Spr, Ofs, Src, Wd, Ht: Word);
+{ Opaque packed-block tile for DrawForegroundTiles; see FillTileXray. }
+procedure BlitTileOpaque(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
-  if (Wd = 0) or (Ht = 0) or (Wd > 8) or (Ht > $20) then Exit;
-  Skip := $54 - Wd;
+  if (Wd = 0) or (Ht = 0) or (Wd > BlockCols) or (Ht > BlockRows) then Exit;
+  Skip := RowBytes - Wd;
   asm
     push ds
     mov es,SegA000
@@ -1450,49 +1581,50 @@ begin
     mov ds,dx
     add bx,Src
     mov Src,bx
-    mov dx,3C5h
+    mov dx,VgaSeqData
     mov P,0
-  @1:
+  @Plane:
     mov bx,P
     mov al,cs:[bx+offset MaskTabA]
     out dx,al
     mov bx,Src
-    mov si,8
+    mov si,BlockCols
     sub si,Wd
     shl si,2
     mov di,Ofs
     mov ax,Wd
     mov cx,Ht
-  @2:
+  @Row:
     mov ch,al
-  @3:
+  @Pixel:
     mov ah,[bx]
     cmp ah,0FFh
-    je @4
+    je @Skip
     mov es:[di],ah
-  @4:
+  @Skip:
     inc di
     add bx,4
     dec ch
-    jne @3
+    jne @Pixel
     add bx,si
     add di,Skip
     dec cl
-    jne @2
+    jne @Row
     inc Src
     inc P
     cmp P,3
-    jle @1
+    jle @Plane
     pop ds
   end;
 end;
 
-procedure BlitTile7FMerge(Spr, Ofs, Src, Wd, Ht: Word);
+{ Translucent raw-block tile (itMergeTile) for DrawForegroundTiles; see FillTileXray. }
+procedure BlitTileTinted(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
-  if (Wd = 0) or (Ht = 0) or (Wd > 8) or (Ht > $20) then Exit;
-  Skip := $54 - Wd;
+  if (Wd = 0) or (Ht = 0) or (Wd > BlockCols) or (Ht > BlockRows) then Exit;
+  Skip := RowBytes - Wd;
   asm
     push ds
     mov es,SegA000
@@ -1504,63 +1636,64 @@ begin
     mov ds,dx
     add bx,Src
     mov Src,bx
-    mov dx,3C5h
+    mov dx,VgaSeqData
     mov P,0
-  @1:
+  @Plane:
     mov bx,Src
     push bx
-    mov dx,3C4h
+    mov dx,VgaSeqIndex
     mov bx,P
     mov ah,cs:[bx+offset MaskTabB]
     mov al,2
     out dx,ax
-    mov dx,3CEh
+    mov dx,VgaGcIndex
     mov ah,bl
     mov al,4
     out dx,ax
     pop bx
-    mov si,8
+    mov si,BlockCols
     sub si,Wd
     shl si,2
     mov di,Ofs
     mov ax,Wd
     mov cx,Ht
-  @2:
+  @Row:
     mov ch,al
-  @3:
+  @Pixel:
     mov ah,[bx]
     cmp ah,7Fh
-    je @5
+    je @Skip
     cmp ah,80h
-    jb @4
+    jb @Store
     mov ah,es:[di]
     and ah,0Fh
     add ah,80h
-  @4:
+  @Store:
     mov es:[di],ah
-  @5:
+  @Skip:
     inc di
     add bx,4
     dec ch
-    jne @3
+    jne @Pixel
     add bx,si
     add di,Skip
     dec cl
-    jne @2
+    jne @Row
     inc Src
     inc P
     cmp P,3
-    jle @1
+    jle @Plane
     pop ds
   end;
 end;
 
-procedure BlitTile7F(Spr, Ofs, Src, Wd, Ht: Word);
+{ Raw-block tile with $7F transparent for DrawForegroundTiles; see FillTileXray. }
+procedure BlitTileKeyed(Spr, Ofs, Src, Wd, Ht: Word);
 var
   P, Skip: Integer;
 begin
-  if (Wd = 0) or (Ht = 0) or (Wd > 8) or (Ht > $20) then Exit;
-  Skip := $54 - Wd;
+  if (Wd = 0) or (Ht = 0) or (Wd > BlockCols) or (Ht > BlockRows) then Exit;
+  Skip := RowBytes - Wd;
   asm
     push ds
     mov es,SegA000
@@ -1572,48 +1705,58 @@ begin
     mov ds,dx
     add bx,Src
     mov Src,bx
-    mov dx,3C5h
+    mov dx,VgaSeqData
     mov P,0
-  @1:
+  @Plane:
     mov bx,Src
     mov al,1
     mov cx,P
     shl al,cl
     out dx,al
-    mov si,8
+    mov si,BlockCols
     sub si,Wd
     shl si,2
     mov di,Ofs
     mov ax,Wd
     mov cx,Ht
-  @2:
+  @Row:
     mov ch,al
-  @3:
+  @Pixel:
     mov ah,[bx]
     cmp ah,7Fh
-    je @4
+    je @Skip
     mov es:[di],ah
-  @4:
+  @Skip:
     inc di
     add bx,4
     dec ch
-    jne @3
+    jne @Pixel
     add bx,si
     add di,Skip
     dec cl
-    jne @2
+    jne @Row
     inc Src
     inc P
     cmp P,3
-    jle @1
+    jle @Plane
     pop ds
   end;
 end;
 
-procedure DrawSpanTiles(N: Integer);
+{ Puts the foreground back over sprite N: after the sprites are drawn, every level tile that overlaps the sprite's rectangle
+  (SpanPages of this page) and is a foreground kind is blitted again over it, clipped to the rectangle and the window.
+  Sprites with Attr bit 7 (in front), the special entries ($FD..) and font glyphs (FrameInfo 3) are skipped. A tile is 8
+  columns by 32 rows (LevelTiles[column div 8, row div 32]); it counts when its event number is
+    $7B   two blocks that alternate with FrameParity (EventDefs[$7B].Par16 and Par17), detail level >= 1
+    $7C   block drawn opaque (BlitTileOpaque)                   $7D   block with $7F transparent (BlitTileKeyed)
+  or its event's IntelType is
+    itTubeOpen    like $7D          itTubeClosed  like $7C
+    itXray        FillTileXray, detail >= 1                itMergeTile  BlitTileTinted, detail >= 1.
+  Nothing else redraws foreground: sprites are otherwise drawn over everything. }
+procedure DrawForegroundTiles(N: Integer);
 var
   Tile: Word;
-  Idx, Spare: Integer;
+  Idx, Unused: Integer;
   TileIdx, Attr: Word;
   X0, Y0: Integer;
   Xr, Yr: Word;
@@ -1621,7 +1764,7 @@ var
   Tx, Ty, PX1, PX2, PY1, PY2: Word;
 begin
   with DrawQueue[N] do
-    if (Mode >= $FD) or (FrameInfo[SprNo] = 3) then Exit;
+    if (Mode >= dmBlockKeyed) or (FrameInfo[SprNo] = 3) then Exit;
   Idx := FrameParity shl 7 + N;
   with SpanPages[Idx] do
   begin
@@ -1641,19 +1784,20 @@ begin
       Tile := LevelTiles^[Tx][Ty];
       TileIdx := Hi(Tile) and $7F;
       Attr := EventDefs[TileIdx].IntelType;
-      if (Byte(TileIdx) in [$7B..$7D]) or (Byte(Attr) in [$25..$26, $28, $2D]) then
+      if (Byte(TileIdx) in [EventFrontFlip..EventFrontKeyed]) or
+        (Byte(Attr) in [itTubeOpen..itTubeClosed, itXray, itMergeTile]) then
       begin
       asm
         mov ax,Tx
         shl ax,3
         cmp ax,ScrollCol
-        jge @1
+        jge @WinL
         mov ax,ScrollCol
-      @1:
+      @WinL:
         cmp ax,X0
-        jge @2
+        jge @SprL
         mov ax,X0
-      @2:
+      @SprL:
         mov PX1,ax
         mov ax,Tx
         shl ax,3
@@ -1661,74 +1805,96 @@ begin
         mov bx,ScrollCol
         add bx,ClipRightLast
         cmp ax,bx
-        jle @3
+        jle @WinR
         mov ax,ScrollCol
         add ax,ClipRight
-      @3:
+      @WinR:
         mov bx,X0
         add bx,Wm1
         cmp ax,bx
-        jle @4
+        jle @SprR
         mov ax,bx
-      @4:
+      @SprR:
         mov PX2,ax
         mov ax,Ty
         shl ax,5
         cmp ax,ScrollY
-        jge @5
+        jge @WinT
         mov ax,ScrollY
-      @5:
+      @WinT:
         cmp ax,Y0
-        jge @6
+        jge @SprT
         mov ax,Y0
-      @6:
+      @SprT:
         mov PY1,ax
         mov ax,Ty
         shl ax,5
         add ax,1Fh
         mov bx,ScrollY
-        add bx,0A7h
+        add bx,WindowRows
         cmp ax,bx
-        jle @7
+        jle @WinB
         mov ax,bx
         dec ax
-      @7:
+      @WinB:
         mov bx,Y0
         add bx,Hm1
         cmp ax,bx
-        jle @8
+        jle @SprB
         mov ax,bx
-      @8:
+      @SprB:
         mov PY2,ax
       end;
-      if (TileIdx = $7D) or (Attr = $25) then
-        BlitTile7F(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+      if (TileIdx = EventFrontKeyed) or (Attr = itTubeOpen) then
+        BlitTileKeyed(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
           (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
-      else if (TileIdx = $7C) or (Attr = $26) then
-        BlitTileFF(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+      else if (TileIdx = EventFrontOpaque) or (Attr = itTubeClosed) then
+        BlitTileOpaque(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
           (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
       else if DetailLevel >= 1 then
       begin
-        if TileIdx = $7B then
+        if TileIdx = EventFrontFlip then
         begin
           if FrameParity <> 0 then
-            BlitTile7F(EventDefs[$7B].Par16, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+            BlitTileKeyed(EventDefs[EventFrontFlip].Par16, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
           else
-            BlitTile7F(EventDefs[$7B].Par17, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+            BlitTileKeyed(EventDefs[EventFrontFlip].Par17, VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
               (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
         end
-        else if Attr = $28 then
-          FillTileAnd(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+        else if Attr = itXray then
+          FillTileXray(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
             (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1)
-        else if Attr = $2D then
-          BlitTile7FMerge(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
+        else if Attr = itMergeTile then
+          BlitTileTinted(Lo(Tile), VisPageOfs + PX1 - ScrollCol + Mul84[PY1 - ScrollY],
             (PX1 and 7) shl 2 + (PY1 and $1F) shl 5, PX2 + 1 - PX1, PY2 + 1 - PY1);
       end;
       end;
     end;
 end;
 
+{ Draws queue entry N on the display page, clipped to the window (RenderFrame has selected write mode 1 and all planes).
+  PosX is in byte columns and PosY in pixel rows (made relative to the window here), SprNo the frame, Mode the pixel
+  shift 0..3 of the sprite's first pixel or a special entry type (dmXxx: the DrawSkyOrb family, DrawMirrorStrip);
+  Attr and $7F <> 0 draws the sprite as a silhouette in that colour; the colour $35 is the XOR effect described below.
+  The way a sprite is drawn depends on its FrameInfo (docs/engine/shots.md):
+    FrameInfo >= SpriteVideo  latch sprite: the picture is in video memory at that address. With colour 0 and wholly inside
+      the window (rows below RingRows, X >= -2, right edge below ClipRight + 2) the compiled code of the frame (FrameCode,
+      MOVSB latch copies by plane mask) is called with DS = ES = the video segment, DI = destination, CX = $53, AX = 1.
+      Otherwise the group list is walked here: FrameData holds one plane mask byte per group of four pixels (0 = empty),
+      FrameRowTab the index of the first non-empty group of each row in the picture; per group the mask is set and one
+      latched byte copied. With a colour, every group is written in that colour instead (silhouette).
+    FrameInfo 1 or 3  CPU sprite: four planes of Wd * Ht pixels plus one spare byte, $FE transparent (3, the font glyphs,
+      are drawn as 1). With colour 0 or $35 inside the window the compiled code runs (AX = $11 rotated by Mode: the map
+      mask of the first plane);
+      otherwise four passes start at plane Mode (the plane of the first pixel) and carry into the next byte column after
+      plane 3, storing pixels with the plane mask, or the silhouette colour.
+  Clipping on the left or right uses the counter pair CH:CL = Swap(columns to cut) + Wd: a pixel is written once CH has
+  counted below zero (left cut) or while it has not (right cut). The rows are cut at the top by skipping Y * Wd source bytes
+  and at the bottom by Ht. Colour $35 (the hero's hurt blink and speed boost, QueueBird) selects the graphics controller
+  function XOR with set/reset $3F and bit mask $0F and loads the latches from video byte $52 for the entry, and afterwards
+  restores function 0 and bit mask $FF; what this looks like is not known (HYPOTHESIS: a recolouring). Frames from
+  BonusFontBase up are glyphs that only DrawFontGlyph draws. }
 procedure DrawEntry(N: Integer);
 label
   Done;
@@ -1747,45 +1913,45 @@ var
   Plane0: Word;
   Color, Tag: Byte;
   Stride: Word;
-  U: Integer;  { keeps frame size }
+  Unused: Integer;  { keeps frame size }
   Code: Pointer;
 begin
   with DrawQueue[N] do
   begin
-    if Mode >= $80 then
+    if Mode >= dmSkip then
       case Mode of
-        $FF:
+        dmSkyOrb:
           begin
-            DrawEntryFF(N);
+            DrawSkyOrb(N);
             Exit;
           end;
-        $FE:
+        dmBlockPacked:
           begin
-            DrawEntryFE(N);
+            DrawBlockPacked(N);
             Exit;
           end;
-        $FD:
+        dmBlockKeyed:
           begin
-            DrawEntryFD(N);
+            DrawBlockKeyed(N);
             Exit;
           end;
-        $FC:
+        dmTile:
           begin
-            DrawEntryFC(N);
+            DrawTileToPages(N);
             Exit;
           end;
-        $FB:
+        dmSkyBlock:
           begin
-            DrawEntryFB(N);
+            DrawSkyBlock(N);
             Exit;
           end;
-        $FA, $F9:
+        dmMirrorA, dmMirrorB:
           begin
-            DrawDitherStrip(N);
+            DrawMirrorStrip(N);
             Exit;
           end;
-        $F0: SpanPages[FrameParity * 128 + N].BackOfs := 0;
-        $80: Exit;
+        dmNoSpan: SpanPages[FrameParity * 128 + N].BackOfs := 0;
+        dmSkip: Exit;
       end;
     X := PosX - ScrollCol;
     Y := PosY - ScrollY;
@@ -1796,11 +1962,11 @@ begin
   if Spr > $124 then Exit;
   Wd := FrameWidth[Spr];
   Ht := FrameHeight[Spr];
-  if (Wd + X <= 0) or ((FrameData[Spr] = nil) and (FrameRowTab[Spr] = nil)) or (Y >= $A7) or (X > ClipRight) or
+  if (Wd + X <= 0) or ((FrameData[Spr] = nil) and (FrameRowTab[Spr] = nil)) or (Y >= WindowRows) or (X > ClipRight) or
     (Ht + Y <= 0) or (Wd = 0) or (Ht = 0) then Exit;
   Dst := VisPageOfs + X + Mul84[Y];
   Info := FrameInfo[Spr];
-  if (Info >= $BB08) and (Color = 0) and (Y >= 0) and (Ht + Y < $B3) and (X >= -2) and
+  if (Info >= SpriteVideo) and (Color = 0) and (Y >= 0) and (Ht + Y < RingRows) and (X >= -2) and
     (Wd + X < ClipRight + 2) then
   begin
     Code := FrameCode[Spr];
@@ -1813,7 +1979,7 @@ begin
         mov ds,ax
         mov cx,53h
         mov di,Dst
-        mov dx,3C4h
+        mov dx,VgaSeqIndex
         mov al,2
         out dx,al
         inc dx
@@ -1829,24 +1995,24 @@ begin
   begin
     if Color = $35 then
       asm
-        mov dx,3CEh
-        mov ax,1803h
+        mov dx,VgaGcIndex
+        mov ax,GcRotateXor
         out dx,ax
-        mov ax,3F00h
+        mov ax,GcSetReset3F
         out dx,ax
-        mov ax,0F08h
+        mov ax,GcBitMaskLow
         out dx,ax
         mov es,SegA000
         mov al,es:[52h]
       end;
-    if (Y >= 0) and (Ht + Y < $B3) and (X >= -2) and (Wd + X < ClipRight + 2) then
+    if (Y >= 0) and (Ht + Y < RingRows) and (X >= -2) and (Wd + X < ClipRight + 2) then
     begin
       Code := FrameCode[Spr];
       if Code <> nil then
       begin
         asm
-          mov dx,3CEh
-          mov ax,4005h
+          mov dx,VgaGcIndex
+          mov ax,GcModeCpuWrite
           out dx,ax
           push ds
           mov ax,SegA000
@@ -1854,7 +2020,7 @@ begin
           mov di,Dst
           add di,80h
           mov si,di
-          mov dx,3C4h
+          mov dx,VgaSeqIndex
           mov al,2
           out dx,al
           inc dx
@@ -1865,8 +2031,8 @@ begin
           cld
           call Code
           pop ds
-          mov dx,3CEh
-          mov ax,4105h
+          mov dx,VgaGcIndex
+          mov ax,GcModeLatchCopy
           out dx,ax
         end;
         goto Done;
@@ -1876,12 +2042,12 @@ begin
   if Spr >= BonusFontBase then Exit;
   SrcSeg := Seg(FrameData[Spr]^);
   Src := Ofs(FrameData[Spr]^);
-  Skip := $54 - Wd;
+  Skip := RowBytes - Wd;
   if (Color > 0) and (Info > 3) then
   begin
     asm
-      mov dx,3CEh
-      mov ax,4005h
+      mov dx,VgaGcIndex
+      mov ax,GcModeCpuWrite
       out dx,ax
     end;
     if Y < 0 then
@@ -1890,7 +2056,7 @@ begin
       Inc(Ht, Y);
       Dst := VisPageOfs + X;
     end;
-    if Ht + Y >= $A7 then Ht := $A7 - Y;
+    if Ht + Y >= WindowRows then Ht := WindowRows - Y;
     if X < 0 then
     begin
       Count := Swap(Lo(-X - 1)) + Wd;
@@ -1898,29 +2064,29 @@ begin
         push ds
         mov es,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bl,Color
         mov si,Src
         mov ds,SrcSeg
         mov ah,Ht
-      @1:
+      @Row:
         mov cx,Count
-      @2:
+      @Pixel:
         lodsb
         and al,al
-        je @3
+        je @Skip
         out dx,al
         and ch,ch
-        jns @3
+        jns @Skip
         mov es:[di],bl
-      @3:
+      @Skip:
         dec ch
         inc di
         dec cl
-        jne @2
+        jne @Pixel
         add di,Skip
         dec ah
-        jne @1
+        jne @Row
         pop ds
       end;
     end
@@ -1931,29 +2097,29 @@ begin
         push ds
         mov es,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bl,Color
         mov si,Src
         mov ds,SrcSeg
         mov ah,Ht
-      @1:
+      @Row:
         mov cx,Count
-      @2:
+      @Pixel:
         lodsb
         and al,al
-        je @3
+        je @Skip
         out dx,al
         and ch,ch
-        js @3
+        js @Skip
         mov es:[di],bl
-      @3:
+      @Skip:
         dec ch
         inc di
         dec cl
-        jne @2
+        jne @Pixel
         add di,Skip
         dec ah
-        jne @1
+        jne @Row
         pop ds
       end;
     end
@@ -1962,39 +2128,39 @@ begin
         push ds
         mov es,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bl,Color
         mov si,Src
         mov ds,SrcSeg
         mov ah,Ht
-      @1:
+      @Row:
         mov cl,Wd
-      @2:
+      @Pixel:
         lodsb
         and al,al
-        je @3
+        je @Skip
         out dx,al
         mov es:[di],bl
-      @3:
+      @Skip:
         inc di
         dec cl
-        jne @2
+        jne @Pixel
         add di,Skip
         dec ah
-        jne @1
+        jne @Row
         pop ds
       end;
     asm
-      mov dx,3CEh
-      mov ax,4105h
+      mov dx,VgaGcIndex
+      mov ax,GcModeLatchCopy
       out dx,ax
     end;
   end
   else if (Color > 0) and (Color <> $35) and (Info = 1) and (Tag < 4) then
   begin
     asm
-      mov dx,3CEh
-      mov ax,4005h
+      mov dx,VgaGcIndex
+      mov ax,GcModeCpuWrite
       out dx,ax
     end;
     Stride := Wd * Ht + 1;
@@ -2004,7 +2170,7 @@ begin
       Inc(Ht, Y);
       Dst := VisPageOfs + X;
     end;
-    if Ht + Y >= $A7 then Ht := $A7 - Y;
+    if Ht + Y >= WindowRows then Ht := WindowRows - Y;
     Rows := Ht;
     Plane0 := Tag and 3;
     if X < 0 then
@@ -2017,7 +2183,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2030,23 +2196,23 @@ begin
           mov ah,Color
           push bp
           mov bp,Rows
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          jns @3
+          jns @Skip
           mov es:[di],ah
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec bp
-          jne @1
+          jne @Row
           pop bp
           pop ds
         end;
@@ -2063,7 +2229,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2076,23 +2242,23 @@ begin
           mov ah,Color
           push bp
           mov bp,Rows
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          js @3
+          js @Skip
           mov es:[di],ah
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec bp
-          jne @1
+          jne @Row
           pop bp
           pop ds
         end;
@@ -2107,7 +2273,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2120,36 +2286,36 @@ begin
           mov ah,Color
           push bp
           mov bp,Rows
-        @1:
+        @Row:
           mov cl,dl
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           mov es:[di],ah
-        @3:
+        @Skip:
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec bp
-          jne @1
+          jne @Row
           pop bp
           pop ds
         end;
         Inc(Src, Stride);
       end;
     asm
-      mov dx,3CEh
-      mov ax,4105h
+      mov dx,VgaGcIndex
+      mov ax,GcModeLatchCopy
       out dx,ax
     end;
   end
   else if (Info = 1) and (Tag < 4) then
   begin
     asm
-      mov dx,3CEh
-      mov ax,4005h
+      mov dx,VgaGcIndex
+      mov ax,GcModeCpuWrite
       out dx,ax
     end;
     Stride := Wd * Ht + 1;
@@ -2159,7 +2325,7 @@ begin
       Inc(Ht, Y);
       Dst := VisPageOfs + X;
     end;
-    if Ht + Y >= $A7 then Ht := $A7 - Y;
+    if Ht + Y >= WindowRows then Ht := WindowRows - Y;
     Plane0 := Tag and 3;
     if X < 0 then
     begin
@@ -2171,7 +2337,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2182,23 +2348,23 @@ begin
           mov ds,SrcSeg
           mov ah,Ht
           mov bx,Skip
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          jns @3
+          jns @Skip
           mov es:[di],al
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec ah
-          jne @1
+          jne @Row
           pop ds
         end;
         Inc(Src, Stride);
@@ -2214,7 +2380,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2225,23 +2391,23 @@ begin
           mov ds,SrcSeg
           mov ah,Ht
           mov bx,Skip
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          js @3
+          js @Skip
           mov es:[di],al
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec ah
-          jne @1
+          jne @Row
           pop ds
         end;
         Inc(Src, Stride);
@@ -2255,7 +2421,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2266,35 +2432,35 @@ begin
           mov ds,SrcSeg
           mov ah,Ht
           mov bx,Skip
-        @1:
+        @Row:
           mov cl,dl
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           mov es:[di],al
-        @3:
+        @Skip:
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,bx
           dec ah
-          jne @1
+          jne @Row
           pop ds
         end;
         Inc(Src, Stride);
       end;
     asm
-      mov dx,3CEh
-      mov ax,4105h
+      mov dx,VgaGcIndex
+      mov ax,GcModeLatchCopy
       out dx,ax
     end;
   end
   else if Info = 1 then
   begin
     asm
-      mov dx,3CEh
-      mov ax,4005h
+      mov dx,VgaGcIndex
+      mov ax,GcModeCpuWrite
       out dx,ax
     end;
     Stride := Wd * Ht + 1;
@@ -2304,7 +2470,7 @@ begin
       Inc(Ht, Y);
       Dst := VisPageOfs + X;
     end;
-    if Ht + Y >= $A7 then Ht := $A7 - Y;
+    if Ht + Y >= WindowRows then Ht := WindowRows - Y;
     Plane0 := Tag and 3;
     if X < 0 then
     begin
@@ -2316,7 +2482,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2326,23 +2492,23 @@ begin
           mov si,Src
           mov ds,SrcSeg
           mov ah,Ht
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          jns @3
+          jns @Skip
           mov es:[di],al
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,Skip
           dec ah
-          jne @1
+          jne @Row
           pop ds
         end;
         Inc(Src, Stride);
@@ -2358,7 +2524,7 @@ begin
           push ds
           mov es,SegA000
           mov di,Dst
-          mov dx,3C5h
+          mov dx,VgaSeqData
           mov cl,P
           and cl,3
           mov al,1
@@ -2368,31 +2534,31 @@ begin
           mov si,Src
           mov ds,SrcSeg
           mov ah,Ht
-        @1:
+        @Row:
           mov cx,dx
-        @2:
+        @Pixel:
           lodsb
           cmp al,0FEh
-          je @3
+          je @Skip
           and ch,ch
-          js @3
+          js @Skip
           mov es:[di],al
-        @3:
+        @Skip:
           dec ch
           inc di
           dec cl
-          jne @2
+          jne @Pixel
           add di,Skip
           dec ah
-          jne @1
+          jne @Row
           pop ds
         end;
         Inc(Src, Stride);
       end;
     end;
     asm
-      mov dx,3CEh
-      mov ax,4105h
+      mov dx,VgaGcIndex
+      mov ax,GcModeLatchCopy
       out dx,ax
     end;
   end
@@ -2408,7 +2574,7 @@ begin
       Inc(Ht, Y);
       Dst := VisPageOfs + X;
     end;
-    if Ht + Y >= $A7 then Ht := $A7 - Y;
+    if Ht + Y >= WindowRows then Ht := WindowRows - Y;
     if X < 0 then
     begin
       Count := Swap(Lo(-X - 1)) + Wd;
@@ -2416,45 +2582,45 @@ begin
         push ds
         mov ds,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bx,Src
         mov si,Info
         mov es,SrcSeg
         mov ah,Ht
-      @1:
+      @Row:
         mov cx,Count
-      @2:
+      @Clipped:
         and ch,ch
-        js @4
+        js @Visible
         cmp byte ptr es:[bx],0
-        je @3
+        je @SkipClipped
         inc si
-      @3:
+      @SkipClipped:
         dec ch
         inc di
         inc bx
         dec cl
-        jne @2
+        jne @Clipped
         add di,Skip
         dec ah
-        jne @1
-        jmp @6
-      @4:
+        jne @Row
+        jmp @Out
+      @Visible:
         mov al,es:[bx]
         and al,al
-        je @5
+        je @SkipVisible
         out dx,al
         lodsb
         mov [di],al
-      @5:
+      @SkipVisible:
         inc di
         inc bx
         dec cl
-        jne @4
+        jne @Visible
         add di,Skip
         dec ah
-        jne @1
-      @6:
+        jne @Row
+      @Out:
         pop ds
       end;
     end
@@ -2465,32 +2631,32 @@ begin
         push ds
         mov ds,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bx,Src
         mov si,Info
         mov ax,SrcSeg
         mov es,ax
-      @1:
+      @Row:
         mov cx,Count
-      @2:
+      @Pixel:
         mov al,es:[bx]
         and al,al
-        je @3
+        je @Skip
         mov ah,[si]
         inc si
         and ch,ch
-        js @3
+        js @Skip
         out dx,al
         mov [di],ah
-      @3:
+      @Skip:
         dec ch
         inc di
         inc bx
         dec cl
-        jne @2
+        jne @Pixel
         add di,Skip
         dec Ht
-        jne @1
+        jne @Row
         pop ds
       end;
     end
@@ -2499,45 +2665,49 @@ begin
         push ds
         mov ds,SegA000
         mov di,Dst
-        mov dx,3C5h
+        mov dx,VgaSeqData
         mov bx,Src
         mov si,Info
         mov es,SrcSeg
         mov ah,Ht
-      @1:
+      @Row:
         mov cl,Wd
-      @2:
+      @Pixel:
         mov al,es:[bx]
         and al,al
-        je @3
+        je @Skip
         out dx,al
         lodsb
         mov [di],al
-      @3:
+      @Skip:
         inc di
         inc bx
         dec cl
-        jne @2
+        jne @Pixel
         add di,Skip
         dec ah
-        jne @1
+        jne @Row
         pop ds
       end;
   end;
 Done:
   if Color = $35 then
     asm
-      mov dx,3CEh
-      mov ax,3
+      mov dx,VgaGcIndex
+      mov ax,GcRotateNone
       out dx,ax
-      mov ax,0FF08h
+      mov ax,GcBitMaskAll
       out dx,ax
     end;
 end;
 
+{ Queues the text S of the bonus font (BonusFontBase + glyph: letters 0..25, digits $1A.., '%' $24) centred on the
+  screen, y = Y pixels below the top of the window, as overlay entries (drawn after the foreground tiles). Characters
+  without a glyph leave a gap of 4 byte columns. The glyph widths are summed first, then the entries are queued left to
+  right, pan-corrected with Mode := ScrollX and 3. }
 procedure QueueCenteredText(Y: Integer; S: string);
 var
-  Idx, I, Spare: Integer;
+  Idx, I, Unused: Integer;
   X: Word;
   Row: Integer;
 begin
@@ -2581,6 +2751,9 @@ begin
   end;
 end;
 
+{ Queues S in the bonus font right-aligned: X = screen pixel column of the right edge, Y = pixel row, both from the
+  window's top left corner; glyphs are placed right to left. As QueueCenteredText for the glyph set; used by the results
+  tally. }
 procedure QueueValueRight(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
@@ -2615,6 +2788,9 @@ begin
   end;
 end;
 
+{ Draws one bonus-font glyph immediately (not queued) with its compiled code: X in byte columns and Y in pixel rows of
+  the level, Plane = first plane (pixel pan 0..3), on the display page. Frames outside BonusFontBase..$124 or without
+  code are ignored. }
 procedure DrawFontGlyph(X, Y: Integer; Idx: Integer; Plane: Word);
 var
   Ofs: Word;
@@ -2627,8 +2803,8 @@ begin
   Y := Y - ScrollY;
   Ofs := VisPageOfs + X + Mul84[Y];
   asm
-    mov dx,3CEh
-    mov ax,4005h
+    mov dx,VgaGcIndex
+    mov ax,GcModeCpuWrite
     out dx,ax
     push ds
     mov es,SegA000
@@ -2636,7 +2812,7 @@ begin
     mov di,Ofs
     add di,80h
     mov si,di
-    mov dx,3C5h
+    mov dx,VgaSeqData
     mov cl,byte ptr Plane
     and cl,3
     mov ax,11h
@@ -2647,6 +2823,8 @@ begin
   end;
 end;
 
+{ Draws the left-aligned text S of the results screen with DrawFontGlyph at X, Y (pixels from the window's top left);
+  digits appear as glyph $23, characters without a glyph as a 4-column gap. Called every frame by DrawResultsScreen. }
 procedure DrawResultLabel(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
@@ -2674,6 +2852,8 @@ begin
   end;
 end;
 
+{ Draws S right-aligned (right edge X, row Y, pixels) with DrawFontGlyph, glyphs right to left: the numbers of the results
+  screen. See QueueValueRight for the queued variant used while the numbers count up. }
 procedure DrawResultValue(X, Y: Integer; S: string);
 var
   Idx, I, Col, Row: Integer;
@@ -2701,16 +2881,19 @@ begin
   end;
 end;
 
+{ Blacks out the screen after a saved game was loaded: 65536 steps of a multiplicative sequence (ax := (ax + $2B0F) *
+  $35C5) choose pseudo-random pixels (offset = ax shr 2, plane = ax and 3, at most $3ABC) and set them to colour $1F
+  (black) in the panel and in the three pages of the ring. Not every pixel is hit (the sequence repeats). }
 procedure PixelDissolve; assembler;
 asm
   mov al,2
-  mov dx,3C4h
+  mov dx,VgaSeqIndex
   out dx,al
   mov es,SegA000
   xor cx,cx
   mov bl,1Fh
   cld
-@1:
+@Pixel:
   add ax,2B0Fh
   mov dx,35C5h
   mul dx
@@ -2718,30 +2901,30 @@ asm
   push cx
   mov si,ax
   shr si,2
-  cmp si,3ABCh
-  jl @2
-  mov si,3ABCh
-@2:
+  cmp si,PageBytes
+  jl @InRange
+  mov si,PageBytes
+@InRange:
   mov cx,ax
   and cl,3
   mov al,1
   shl al,cl
-  mov dx,3C5h
+  mov dx,VgaSeqData
   out dx,al
   mov es:[si],bl
-  mov es:[si+0AD4h],bl
-  mov es:[si+4590h],bl
+  mov es:[si+FirstPage],bl
+  mov es:[si+RingLast],bl
   mov es:[si-7FB4h],bl
   pop cx
   pop ax
-  loop @1
+  loop @Pixel
 end;
 
 {$I-}
 
 procedure LoadLevelMap(Ext, Num: Integer);
 var
-  Spare: Longint;
+  Unused: Longint;
   Name, S1, S2: string;
   F: File;
 begin
@@ -2759,6 +2942,9 @@ begin
   Close(F);
 end;
 
+{ Starts a fade of the palette CurPal to the flat colour R, G, B (6-bit DAC values) in Steps + 1 steps (StartFade,
+  advanced by StepFade each frame); the target FadePal is filled with 256 copies of the colour. Used for the flashes of
+  pickups and warps (cyan, yellow) and the red fade of a death. }
 procedure FadeToColor(Steps, R, G, B: Byte); assembler;
 asm
   les di,FadePalPtr
@@ -2767,12 +2953,12 @@ asm
   mov al,R
   mov ah,G
   mov bl,B
-@1:
+@Fill:
   stosw
   mov es:[di],bl
   inc di
   dec cx
-  jne @1
+  jne @Fill
   mov di,offset FadePal
   push ds
   push di
@@ -2785,9 +2971,10 @@ asm
   call StartFade
 end;
 
-{ TNT: six debris sparks around the hero, a screen shake (ShakeFrames = 10) and a bright palette flash. Every used actor with
-  positive Hitpoints takes 2 hits (1 when it has only 1 left) and flashes (ActorHitTimer = 4). Actors that reach 0 die
-  like shot ones (score, kill count, death spark, tile event cleared); IntelType 7 with Par17 > 0 restarts instead. }
+{ TNT: six debris sparks around the hero, a screen shake (ShakeFrames = 10) and a bright palette flash. Every used
+  actor with positive Hitpoints takes 2 hits (1 when it has only 1 left) and flashes (ActorHitTimer = 4). Actors that
+  reach 0 die like shot ones (score, kill count, death spark, tile event cleared); IntelType 7 with Par17 > 0 restarts
+  instead. }
 procedure DetonateAllActors;
 var
   I: Integer;
@@ -2809,7 +2996,7 @@ begin
         if Hitpoints > 0 then Dec(Hitpoints);
         if Hitpoints = 0 then
         begin
-          if (IntelType = 7) and (Par17 > 0) then
+          if (IntelType = itSnake) and (Par17 > 0) then
           begin
             SpawnFxOnce(ActX, ActY, 1, 0, Par19);
             Dec(Par17);
@@ -2818,7 +3005,7 @@ begin
           end
           else
           begin
-            if (Modifier = 0) or (IntelType = $15) or (Modifier = 6) then
+            if (Modifier = mdEnemy) or (IntelType = itScenery) or (Modifier = mdPlatform) then
             begin
               if (Facing < 0) and (DeathSparkL <> 0) then
                 SpawnSpark(ActX, ActY, DeathSparkL, 0)
@@ -2826,7 +3013,7 @@ begin
                 SpawnSpark(ActX, ActY, DeathSparkR, 0)
               else
                 SpawnSpark(ActX, ActY, DeathSparkAnim, 0);
-              if IntelType <> $15 then Inc(EnemiesKilled);
+              if IntelType <> itScenery then Inc(EnemiesKilled);
               Inc(PlayerScore, Score);
               ActorUsed[I] := 0;
             end
@@ -2837,7 +3024,7 @@ begin
             AnimFrame := 0;
             AnimTimer := 0;
             LevelTiles^[StartX][StartY] := LevelTiles^[StartX][StartY] and $80FF;
-            if IntelType = $15 then
+            if IntelType = itScenery then
             begin
               SavedBlockUsed[Par1B] := 0;
               LevelTiles^[StartX][StartY] := Par16 + (LevelTiles^[StartX][StartY] and $FF00);
@@ -2847,11 +3034,11 @@ begin
                 SprNo := Par16;
                 PosX := OrgX;
                 PosY := OrgY;
-                Mode := $FC;
+                Mode := dmTile;
               end;
               Inc(DrawQueueLen);
             end
-            else if (IntelType = $18) and (Par1B = 1) then
+            else if (IntelType = itRoller) and (Par1B = 1) then
             begin
               Par1B := 0;
               ActorUsed[I] := 1;
@@ -2859,7 +3046,7 @@ begin
             end;
           end;
         end
-        else if (IntelType = $15) and (Par17 <> 0) then
+        else if (IntelType = itScenery) and (Par17 <> 0) then
         begin
           BlockPtrs[Par1B + $F0] := BlockPtrs[Par17];
           Move(BlockMask[Par17], BlockMask[Par1B + $F0], 8);
@@ -2868,7 +3055,7 @@ begin
             SprNo := Par17;
             PosX := OrgX;
             PosY := OrgY;
-            Mode := $FC;
+            Mode := dmTile;
           end;
           Inc(DrawQueueLen);
         end
@@ -2916,7 +3103,7 @@ label
   GetTnt, GetShield1, GetBird, GetAirboard, GetShield4, GetBonusGem, DropAirboard, GetSpecial15, GetSpecial2,
   GetSecretExit, Dflt, Done;
 var
-  AccX, AccY, StepX, StepY, Spare: Integer;
+  AccX, AccY, StepX, StepY, Unused: Integer;
   I, Cmd: Integer;
   Flag: Boolean;
 begin
@@ -3006,7 +3193,7 @@ begin
             Inc(TimeLeft, $3C)
           else
             TimeLeft := $257;
-          MsgX := -$14;
+          MsgRow := -$14;
         end;
         goto Done;
       GetCheckpoint:
@@ -3207,12 +3394,12 @@ end;
   the actor is removed). }
 procedure HeroVsActors;
 var
-  U1, U2: Integer;  { keep frame size }
+  Unused1, Unused2: Integer;  { keep frame size }
   I: Integer;
   V: Integer;
   X, Y, W: Integer;
-  U3: Integer;  { keeps frame size }
-  U4: Byte;  { keeps frame size }
+  Unused3: Integer;  { keeps frame size }
+  Unused4: Byte;  { keeps frame size }
   Hit: Boolean;
 begin
   OnPlatform := False;
@@ -3220,7 +3407,7 @@ begin
   for I := 0 to 47 do
     if ActorUsed[I] <> 0 then
       with ActorTab[I] do
-        if Modifier = 6 then
+        if Modifier = mdPlatform then
         begin
           if OnPlatform then Continue;
           PlatformActor := I;
@@ -3256,10 +3443,10 @@ begin
           if Hit then
           begin
             if (InvincibleTime = 0) and ((ShieldHits > 0) or (ShieldOneHit = FlagOn)) and
-              (IntelType <> $15) and (Modifier = 0) then
+              (IntelType <> itScenery) and (Modifier = mdEnemy) then
             begin
               Dec(Hitpoints);
-              if (Hitpoints = 0) and (Modifier <> 8) then
+              if (Hitpoints = 0) and (Modifier <> mdBoss) then
               begin
                 ActorHitTimer[I] := 4;
                 Inc(PlayerScore, Score);
@@ -3289,11 +3476,11 @@ begin
                 PlaySfxPan(Sample, ActX - ScrollCol);
               end;
             end
-            else if (Hitpoints > 0) and ((Modifier = 0) or (Modifier = 8)) then
+            else if (Hitpoints > 0) and ((Modifier = mdEnemy) or (Modifier = mdBoss)) then
               HurtHero
             else if Hitpoints <= 0 then
               case Modifier of
-                $0D:
+                mdWarp:
                   begin
                     Inc(PlayerScore, Score);
                     CheatFadeTimer := $0F;
@@ -3302,7 +3489,7 @@ begin
                     WarpTargetX := Par16 shl 5;
                     WarpTargetY := Par17 shl 5;
                   end;
-                $1D:
+                mdSpring:
                   begin
                     LookCounter := 0;
                     LookOffset := 0;
@@ -3320,7 +3507,7 @@ begin
                       ActorUsed[I] := 0;
                     end;
                   end;
-                $2B:
+                mdBounce:
                   begin
                     LookCounter := 0;
                     LookOffset := 0;
@@ -3331,13 +3518,13 @@ begin
                     IdleTimer := 0;
                     PlaySfx(Sample);
                   end;
-                7:
+                mdNothing:
                   if Hitpoints < 0 then
                   begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                     ActorUsed[I] := 0;
                   end;
-                $1F:
+                mdWaterValve:
                   if WaterBase < $7FF then
                   begin
                     LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
@@ -3352,7 +3539,7 @@ begin
                     WaterTarget := ActY;
                   end;
               else
-                if Modifier <> 8 then
+                if Modifier <> mdBoss then
                 begin
                   LevelTiles^[StartX, StartY] := LevelTiles^[StartX, StartY] and $80FF;
                   Hitpoints := -99;
@@ -3379,7 +3566,7 @@ end;
   loss of ammo, costume, bird, shield, fast fire; RespawnTimer = 31 frames. }
 procedure UpdateHero;
 var
-  U1, U2: Integer;  { keep frame size }
+  Unused1, Unused2: Integer;  { keep frame size }
   PY: Integer;
   J: Integer;
   K: Integer;
@@ -3537,16 +3724,16 @@ begin
         DeathTimer := $78;
         DeathFrame := 0;
       end;
-      MsgX := $53;
-      MsgY := $1E;
+      MsgRow := $53;
+      MsgTimer := $1E;
       MsgText := 'TIME UP';
     end
     else if TimeLeft > 0 then
     begin
       Str(TimeLeft, MsgText);
       if Length(MsgText) = 1 then MsgText := '0' + MsgText;
-      MsgX := 10;
-      MsgY := $FF;
+      MsgRow := 10;
+      MsgTimer := $FF;
     end;
   end;
   if DeathTimer > 0 then
@@ -3593,7 +3780,7 @@ begin
         LookOffset := 0;
         FacingRight := True;
         JumpPower := SavedJumpPower;
-        MsgX := -$1E;
+        MsgRow := -$1E;
         MsgText := '';
         BonusWarp := False;
         IdleTimer := 0;
@@ -3626,22 +3813,22 @@ label
 var
   Ev: Byte;
   I: Integer;
-  U1, U2, U3, U4: Integer;
+  Unused1, Unused2, Unused3, Unused4: Integer;
 begin
   if (X < 0) or (X > $FF) or (Y < 0) or (Y > $3F) then Exit;
   Ev := Hi(LevelTiles^[X][Y]) and $7F;
   if (Ev = 0) or (Ev >= EventOneWayTile) then Exit;
   with EventDefs[Ev] do
   begin
-    if (EventDefs[Ev].Difficulty = 3) and (DifficultyLevel = 0) then
+    if (EventDefs[Ev].Difficulty = 3) and (DifficultyLevel = DifficultyEasy) then
       goto Spawn
-    else if (EventDefs[Ev].Difficulty = 4) and (DifficultyLevel = 1) then
+    else if (EventDefs[Ev].Difficulty = 4) and (DifficultyLevel = DifficultyNormal) then
       goto Spawn
-    else if (DifficultyLevel < 2) and (EventDefs[Ev].Difficulty = 5) then
+    else if (DifficultyLevel < DifficultyHard) and (EventDefs[Ev].Difficulty = 5) then
       goto Spawn
     else if EventDefs[Ev].Difficulty > DifficultyLevel then Exit;
   Spawn:
-    if EventDefs[Ev].IntelType in [$19, $25..$26, $28, $2D] then Exit;
+    if EventDefs[Ev].IntelType in [itWindZone, itTubeOpen..itTubeClosed, itXray, itMergeTile] then Exit;
   end;
   if EventSpawned^[X][Y] <> 0 then Exit;
   I := -1;
@@ -3654,7 +3841,7 @@ begin
   ActorUsed[I] := 1;
   MoveBytes(EventDefs[Ev], ActorTab[I], 32);
   with ActorTab[I] do
-    if IntelType = $15 then
+    if IntelType = itScenery then
     begin
       I := -1;
       repeat
@@ -3680,7 +3867,7 @@ begin
       StartY := Y;
       Par1B := I;
     end
-    else if IntelType = $1C then
+    else if IntelType = itBridge then
     begin
       ActX := X shl 3;
       ActY := Y shl 5 + $20 - AnimDefs^[WalkL].FootOfs;
@@ -3722,7 +3909,7 @@ end;
   new column or row at the edge of the activation window is run through ActivateTileEvent. }
 procedure UpdateTileWindow;
 var
-  V, Col, Row, U: Integer;
+  V, Col, Row, Unused: Integer;
 begin
   if (InvincibleTime = 0) and (PlayerY > 0) then
     if (Hi(LevelTiles^[(PlayerX + $A) shr 5][PlayerY shr 5]) and $7F = EventSpikes) or
@@ -3769,7 +3956,7 @@ end;
   circle (CircleTab, OrbitPhase advancing with the hero's speed), the one-hit shield places two. }
 procedure UpdateSparkles;
 var
-  X, Y, U, I, N, Anim: Integer;
+  X, Y, Unused, I, N, Anim: Integer;
 begin
   if InvincibleTime > 0 then
   begin
@@ -3874,7 +4061,7 @@ end;
   flashing). Leaves its position in BirdX/BirdY, where it fires from. }
 procedure QueueBird;
 var
-  Spr, Xm, X1, Y1, X2, Y2, U1, Y3, U2: Integer;
+  Spr, Xm, X1, Y1, X2, Y2, Unused1, Y3, Unused2: Integer;
   Ofs: Word;
 begin
   if BirdState < 0 then
@@ -3920,10 +4107,16 @@ begin
     MemW[segscr[1]: Ofs] := PlayerY;
 end;
 
+{ The results screen while CamMode = 2 (once per frame, called by RenderFrame instead of the messages): every third
+  frame the remaining time bonus and perfect bonus count down into PlayerScore (10 per step while above $32, then 1) and
+  the shown enemy and item percentages (EnemyPctShown, ItemPctShown) climb to EnemyPct and ItemPct in steps of 5; each
+  step plays SfxTally. The numbers are queued as overlay text with QueueValueRight. When nothing changes any more and
+  TallyTicks > $B4 the final state starts: CamMode 3, the screen fades out (LevelEndTimer := $28), LevelResult 2, or 9
+  after a bonus warp (BonusWarp). Fire after TallyTicks > $8C ends the count at once (FinishResultTally). }
 procedure UpdateResultTally;
 var
-  U1: Longint;
-  U2: Byte;
+  Unused1: Longint;
+  Unused2: Byte;
   S: string[10];
   Changed: Boolean;
 begin
@@ -4018,6 +4211,12 @@ begin
   SelectAllPlanes;
 end;
 
+{ Queues the text that lies over the picture, after the sprites (SpritePassLast ends the sprite entries; OverlayDrawn
+  says there are entries after it): 'DEMO' while a demo plays, else the message MsgText (GET READY, TIME UP, the
+  countdown of the last minute on Hard) and, when paused, 'PAUSE'. MsgRow is the text's y position in pixels and MsgTimer its
+  timer: $FF = stays; else it counts down by FrameParity per frame (30 = about 60 frames), then goes negative and the
+  text rises faster and faster (MsgRow grows by the negative MsgTimer) until it is out of the window (MsgRow <= -$14 = no
+  message). }
 procedure QueueOverlayMessages;
 begin
   OverlayDrawn := False;
@@ -4027,19 +4226,19 @@ begin
     QueueCenteredText(10, 'DEMO');
     OverlayDrawn := True;
   end
-  else if MsgX > -$14 then
-    if MsgY = $FF then
+  else if MsgRow > -$14 then
+    if MsgTimer = $FF then
     begin
-      QueueCenteredText(MsgX, MsgText);
+      QueueCenteredText(MsgRow, MsgText);
       OverlayDrawn := True;
     end
     else
     begin
       OverlayDrawn := True;
-      Dec(MsgY, FrameParity);
-      if MsgY < 0 then Inc(MsgX, MsgY);
-      QueueCenteredText(MsgX, MsgText);
-      if MsgX < -$13 then MsgX := -$14;
+      Dec(MsgTimer, FrameParity);
+      if MsgTimer < 0 then Inc(MsgRow, MsgTimer);
+      QueueCenteredText(MsgRow, MsgText);
+      if MsgRow < -$13 then MsgRow := -$14;
     end
   else if PauseRequest = 1 then
   begin
@@ -4050,6 +4249,8 @@ begin
   SelectAllPlanes;
 end;
 
+{ Ends the results count at once (fire pressed after TallyTicks > $8C): the whole time and perfect bonus is added to
+  the score, the percentages jump to their end values, and the same exit as the end of UpdateResultTally is taken. }
 procedure FinishResultTally;
 begin
   if TimeBonus > 0 then
@@ -4078,9 +4279,13 @@ begin
   PlaySfx(SfxLevelDone);
 end;
 
+{ The static part of the results screen, drawn straight onto the display page each frame after RenderFrame once
+  CamMode >= 2: the labels Time, enemies, items, perfect and score, and, when the count is over (CamMode 3), the final
+  values (time and perfect bonus read 0 by then, the percentages and the score are final). During the count the values
+  are queued by UpdateResultTally. }
 procedure DrawResultsScreen;
 var
-  U: Integer;
+  Unused: Integer;
   S: string[10];
 begin
   DrawResultLabel(10, $28, 'Time ');
@@ -4113,7 +4318,7 @@ end;
 procedure RenderFrame;
 var
   I: Word;
-  Spare1, Spare2, Spare3: Integer; { unreferenced, keeps frame size }
+  Unused1, Unused2, Unused3: Integer; { unreferenced, keeps frame size }
   N: Integer;
   List: array[0..63] of Integer;
 begin
@@ -4123,7 +4328,7 @@ begin
       SprNo := SkyOrbBlock + (ScrollX and 3);
       PosX := ScrollCol + $40;
       PosY := ScrollY + $14;
-      Mode := $FF;
+      Mode := dmSkyOrb;
       Inc(DrawQueueLen);
     end;
   UpdateSparkles;
@@ -4195,7 +4400,7 @@ begin
     SetCpuWriteMode;
     if (Test8086 <> 2) or (DetailLevel <> 0) then
       for I := 0 to SpritePassLast do
-        if DrawQueue[I].Attr and $80 = 0 then DrawSpanTiles(I);
+        if DrawQueue[I].Attr and $80 = 0 then DrawForegroundTiles(I);
     if OverlayDrawn then
     begin
       SetLatchCopyMode;
@@ -4221,7 +4426,7 @@ end;
   (IntelType $25/$26) set InWind with WindX/WindY from the event's Facing and Par16/Par17 and WindSnap from Par18. }
 procedure CheckPlayerTiles;
 var
-  Spare: array[1..22] of Integer; { unreferenced, keeps frame size }
+  Unused: array[1..22] of Integer; { unreferenced, keeps frame size }
 begin
   LedgeLeft := CellFree(PlayerCol + 3, PlayerY + $1F) and CellFree(PlayerCol + 3, PlayerY + $28);
   LedgeRight := CellFree(PlayerCol + 5, PlayerY + $1F) and CellFree(PlayerCol + 5, PlayerY + $28);
@@ -4242,7 +4447,8 @@ begin
     end;
   HeroEvent := Hi(LevelTiles^[(PlayerCol + 3) shr 3, (PlayerY + $13) shr 5]) and $7F;
   with EventDefs[HeroEvent] do
-    if (not FeetFree and (Modifier = $1C)) or (Modifier = $20) or (IntelType = $25) or (IntelType = $26) then
+    if (not FeetFree and (Modifier = mdWindFloor)) or (Modifier = mdWind) or (IntelType = itTubeOpen) or
+      (IntelType = itTubeClosed) then
     begin
       IdleTimer := 0;
       if not InWind then
@@ -4266,7 +4472,7 @@ begin
         WindY := -Par16
       else
         WindY := Par16;
-      if ((IntelType = $25) or (IntelType = $26)) and (WindX = 0) then
+      if ((IntelType = itTubeOpen) or (IntelType = itTubeClosed)) and (WindX = 0) then
       begin
         PlayerX := (PlayerX + $10) and $FFE0;
         PlayerCol := PlayerX shr 2;
@@ -4297,17 +4503,17 @@ begin
   ScrollDY := ScrollReqY;
   ScrollWrap := 0;
   ScrollDirty := False;
-  B_3644 := 0;
+  Unread3644 := 0;
   if ScrollReqY > 0 then
   begin
     while (ScrollReqY > 0) and (ScrollY <= $758) do
     begin
       Inc(ScrollY);
-      Inc(PageBaseOfs, $54);
-      if PageBaseOfs > $4590 then
+      Inc(PageBaseOfs, RowBytes);
+      if PageBaseOfs > RingLast then
       begin
         ScrollWrap := 1;
-        Dec(PageBaseOfs, $3ABC);
+        Dec(PageBaseOfs, PageBytes);
       end;
       OnScrollDown;
       Dec(ScrollReqY);
@@ -4319,11 +4525,11 @@ begin
     while (ScrollReqY < 0) and (ScrollY > 0) do
     begin
       Dec(ScrollY);
-      Dec(PageBaseOfs, $54);
-      if PageBaseOfs < $AD4 then
+      Dec(PageBaseOfs, RowBytes);
+      if PageBaseOfs < FirstPage then
       begin
         ScrollWrap := 2;
-        Inc(PageBaseOfs, $3ABC);
+        Inc(PageBaseOfs, PageBytes);
       end;
       OnScrollUp;
       Inc(ScrollReqY);
@@ -4337,10 +4543,10 @@ begin
       if ScrollX and 3 = 0 then
       begin
         Dec(PageBaseOfs);
-        if PageBaseOfs < $AD4 then
+        if PageBaseOfs < FirstPage then
         begin
           if ScrollWrap = 0 then ScrollWrap := 2 else ScrollWrap := 0;
-          Inc(PageBaseOfs, $3ABC);
+          Inc(PageBaseOfs, PageBytes);
         end;
         Dec(ScrollCol);
         OnScrollLeft;
@@ -4356,10 +4562,10 @@ begin
       if ScrollX and 3 = 3 then
       begin
         Inc(PageBaseOfs);
-        if PageBaseOfs > $4590 then
+        if PageBaseOfs > RingLast then
         begin
           if ScrollWrap = 0 then ScrollWrap := 1 else ScrollWrap := 0;
-          Dec(PageBaseOfs, $3ABC);
+          Dec(PageBaseOfs, PageBytes);
         end;
         OnScrollRight;
         Inc(ScrollCol);
@@ -4436,8 +4642,8 @@ begin
         WeaponAmmo[WeaponLauncher] := $64;
         WeaponAmmo[WeaponTnt] := 5;
         Weapon := WeaponToaster;
-        MsgX := $53;
-        MsgY := $1E;
+        MsgRow := $53;
+        MsgTimer := $1E;
         MsgText := 'BIG GUN';
         FadeToColor($F, 0, $3F, 0);
         CheatFadeTimer := $F;
@@ -4524,8 +4730,8 @@ begin
         until (I > $3E8) or ((Hi(LevelTiles^[WarpTargetX, WarpTargetY]) and $7F) = 1);
         if I < $3E8 then
         begin
-          MsgX := $53;
-          MsgY := $1E;
+          MsgRow := $53;
+          MsgTimer := $1E;
           MsgText := 'ABRACADABRA';
           CheatFadeTimer := $F;
           FadeToColor($F, 0, $3F, $3F);
@@ -4591,8 +4797,8 @@ begin
       end;
     $D: { ARJAN }
       begin
-        MsgX := $53;
-        MsgY := $1E;
+        MsgRow := $53;
+        MsgTimer := $1E;
         MsgText := 'HAHAHA';
         ShakeFrames := $3E8;
         Inc(PlayerScore, $2710);
@@ -4600,8 +4806,8 @@ begin
     $E: ShowGreetings; { GREETZ }
     $F: { TIM }
       begin
-        MsgX := $53;
-        MsgY := $1E;
+        MsgRow := $53;
+        MsgTimer := $1E;
         MsgText := 'AWESOME';
         Dec(JumpPower);
       end;
@@ -4742,14 +4948,15 @@ begin
   NextWeaponPressed := False;
   if MacroNo <= 0 then
   begin
-    MsgX := $53;
-    MsgY := $1E;
+    MsgRow := $53;
+    MsgTimer := $1E;
     MsgText := 'GET READY';
   end;
   LastWeapon := Weapon;
   KnockedBack := False;
   SongPlaying := False;
   repeat
+    { 1. Respawn after a death and the pending warp of a cheat or warp pickup, both after a fade-out. }
     if RespawnTimer > 0 then
     begin
       Dec(RespawnTimer);
@@ -4802,6 +5009,7 @@ begin
         SongPlaying := False;
       end;
     end;
+    { 2. The water level base eases towards WaterTarget by 2 pixels per pass. }
     if WaterTarget > WaterBase then
     begin
       Inc(WaterBase);
@@ -4812,11 +5020,13 @@ begin
       Dec(WaterBase);
       if WaterTarget < WaterBase then Dec(WaterBase);
     end;
+    { 3. Tile probes around the hero (ground, ceiling, one-way tiles, wind). }
     CheckPlayerTiles;
     IdleAnimActive := False;
     Crouching := False;
     ShotThisFrame := False;
     if KnockedBack and (FlyMode > 0) and (HurtTimer < $3C) then KnockedBack := False;
+    { 4. Input and speed changes (skipped while knocked back or dying). }
     if (not KnockedBack) and (DeathTimer <= 0) then
     begin
       { A demo macro entry or the joystick is sampled every 4th frame; the keyboard (Keys) is read every frame.
@@ -4830,10 +5040,10 @@ begin
           Inc(MacroState);
           JoyDirX := (Code and 3) - 1;
           JoyDirY := ((Code shr 2) and 3) - 1;
-          FirePressed := (Code and $10) = $10;
-          NextWeaponPressed := (Code and $20) = $20;
-          JumpPressed := (Code and $40) = $40;
-          if (Code and $80) = $80 then
+          FirePressed := (Code and MacroFire) = MacroFire;
+          NextWeaponPressed := (Code and MacroNextWeapon) = MacroNextWeapon;
+          JumpPressed := (Code and MacroJump) = MacroJump;
+          if (Code and MacroEnd) = MacroEnd then
           begin
             LevelEndTimer := $32;
             MacroNo := 0;
@@ -4893,12 +5103,12 @@ begin
             Code := JoyB;
             JoyB := JoyDirY + 1;
             Code := Code + JoyB shl 2;
-            if FirePressed then Code := Code + $10;
-            if NextWeaponPressed then Code := Code + $20;
-            if JumpPressed then Code := Code + $40;
+            if FirePressed then Code := Code + MacroFire;
+            if NextWeaponPressed then Code := Code + MacroNextWeapon;
+            if JumpPressed then Code := Code + MacroJump;
             if (LevelEndTimer > 0) or (MacroState >= $3FF) then
             begin
-              Code := Code + $80;
+              Code := Code + MacroEnd;
               MacroBuf[MacroState] := Code;
               Inc(MacroState);
               BonusMapNo := $FFFF;
@@ -4926,7 +5136,7 @@ begin
       { Down: airboard descends (2, or 4 with speed boost); on the ground crouches and, after LookCounter > 60 frames,
         scrolls the view down; in the air HeroSpeedY grows by 1 per frame. Pixel/frame units: HeroSpeedX/Y move the
         hero (PlayerX in pixels, PlayerY in pixels); PlayerCol = PlayerX shr 2 is the same position in 4-pixel columns. }
-      if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
+      if (Keys[KeyCfg[KeyDown]] <> 0) or (JoyDirY = 1) then
       begin
         IdleTimer := 0;
         if FlyMode = FlyAirboard then
@@ -4943,14 +5153,14 @@ begin
         else
           Inc(HeroSpeedY);
       end
-      else if (FlyMode = FlyAirboard) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
+      else if (FlyMode = FlyAirboard) and (Keys[KeyCfg[KeyUp]] = 0) and (JoyDirY <> -1) then
         HeroSpeedY := 0;
-      if (Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] = 0) and (JoyDirX = 0) then WallPushTicks := 0;
+      if (Keys[KeyCfg[KeyRight]] = 0) and (Keys[KeyCfg[KeyLeft]] = 0) and (JoyDirX = 0) then WallPushTicks := 0;
       { Horizontal acceleration. From standstill the first step is +-1 at once; then +-1 every 8th frame
         (every 16th under water, every frame with speed boost on alternate frames via FrameParity); reversing brakes
         1 every 2nd frame (4th on SlideMode 1); without input the speed decays by GravityTick (1 per 4 frames,
         1 per 8 on SlideMode 1, 1 per 2 under water). The speed limits are applied where the hero moves, below. }
-      if ((Keys[KeyCfg[3]] = 0) and (Keys[KeyCfg[2]] <> 0)) or (JoyDirX = -1) then
+      if ((Keys[KeyCfg[KeyRight]] = 0) and (Keys[KeyCfg[KeyLeft]] <> 0)) or (JoyDirX = -1) then
       begin
         IdleTimer := 0;
         if PlayerY > WaterLevel then
@@ -4993,7 +5203,7 @@ begin
         else
           Inc(HeroSpeedX, GravityTick);
       end;
-      if ((Keys[KeyCfg[3]] <> 0) and (Keys[KeyCfg[2]] = 0)) or (JoyDirX = 1) then
+      if ((Keys[KeyCfg[KeyRight]] <> 0) and (Keys[KeyCfg[KeyLeft]] = 0)) or (JoyDirX = 1) then
       begin
         IdleTimer := 0;
         if PlayerY > WaterLevel then
@@ -5138,7 +5348,7 @@ begin
         Weapon := WeaponTnt;
         Keys[6] := 0;
       end;
-      if (Keys[KeyCfg[0]] <> 0) or (JoyDirY = -1) then
+      if (Keys[KeyCfg[KeyUp]] <> 0) or (JoyDirY = -1) then
       begin
         IdleTimer := 0;
         if FlyMode = FlyAirboard then
@@ -5150,11 +5360,11 @@ begin
         else if HeroSpeedX = 0 then
           Dec(LookCounter);
       end
-      else if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (FlyMode = FlyAirboard) then
+      else if (Keys[KeyCfg[KeyDown]] = 0) and (JoyDirY <> 1) and (FlyMode = FlyAirboard) then
         HeroSpeedY := 0;
       if LookCounter <> 0 then
       begin
-        if (Keys[KeyCfg[1]] = 0) and (JoyDirY <> 1) and (Keys[KeyCfg[0]] = 0) and (JoyDirY <> -1) then
+        if (Keys[KeyCfg[KeyDown]] = 0) and (JoyDirY <> 1) and (Keys[KeyCfg[KeyUp]] = 0) and (JoyDirY <> -1) then
         begin
           LookOffset := 0;
           LookCounter := 0;
@@ -5170,8 +5380,8 @@ begin
         while rising adds 1 per frame, so a short press gives a short hop. Three variants: ground (needs headroom
         and a floor), swimming stroke below the surface (PlayerVy div 3) and under water with headroom. }
       Swimming := False;
-      if (((Keys[KeyCfg[6]] <> 0) and (FlyMode = 0)) or JumpPressed) and (HeroSpeedY >= 0) and (PlayerY < WaterLevel) and
-        HeadFree and (not NoFloorNear) then
+      if (((Keys[KeyCfg[KeyJump]] <> 0) and (FlyMode = 0)) or JumpPressed) and (HeroSpeedY >= 0) and
+        (PlayerY < WaterLevel) and HeadFree and (not NoFloorNear) then
       begin
         if JumpPressed then JumpFromPad := True else JumpFromPad := False;
         LookCounter := 0;
@@ -5188,7 +5398,7 @@ begin
         if Abs(GameTick - LastJumpFrame) > 7 then PlaySfx(SfxJump);
         LastJumpFrame := GameTick;
       end
-      else if (PlayerY - $A > WaterLevel) and ((Keys[KeyCfg[6]] <> 0) or JumpPressed) then
+      else if (PlayerY - $A > WaterLevel) and ((Keys[KeyCfg[KeyJump]] <> 0) or JumpPressed) then
       begin
         LookCounter := 0;
         LookOffset := 0;
@@ -5202,7 +5412,7 @@ begin
         Swimming := True;
         LastJumpFrame := GameTick;
       end
-      else if (PlayerY > WaterLevel) and HeadFree and ((Keys[KeyCfg[6]] <> 0) or JumpPressed) then
+      else if (PlayerY > WaterLevel) and HeadFree and ((Keys[KeyCfg[KeyJump]] <> 0) or JumpPressed) then
       begin
         LookCounter := 0;
         LookOffset := 0;
@@ -5219,9 +5429,9 @@ begin
         if JumpActive and (PlayerVy < 0) and not JumpPressed then
           if PlayerY > WaterLevel then Inc(PlayerVy, GravityTick) else Inc(PlayerVy);
       end
-      else if JumpActive and (PlayerVy < 0) and (Keys[KeyCfg[6]] = 0) then
+      else if JumpActive and (PlayerVy < 0) and (Keys[KeyCfg[KeyJump]] = 0) then
         if PlayerY > WaterLevel then Inc(PlayerVy, GravityTick) else Inc(PlayerVy);
-      if (Keys[KeyCfg[5]] <> 0) or NextWeaponPressed then
+      if (Keys[KeyCfg[KeySpecial]] <> 0) or NextWeaponPressed then
       begin
         NextWeaponPressed := False;
         IdleTimer := Weapon;
@@ -5230,14 +5440,14 @@ begin
           Inc(Weapon);
           asm and Weapon,7 end;
         until WeaponAmmo[Weapon] > 0;
-        Keys[KeyCfg[5]] := 0;
+        Keys[KeyCfg[KeySpecial]] := 0;
         if Weapon = IdleTimer then WeaponIconRows := -1;
         IdleTimer := 0;
       end
       else if WeaponAmmo[Weapon] = 0 then
       begin
-        for I := 4 downto 0 do
-          if I = 0 then
+        for I := WeaponLevelSpecific downto WeaponBlaster do
+          if I = WeaponBlaster then
           begin
             Weapon := WeaponBlaster;
             Break;
@@ -5257,7 +5467,7 @@ begin
         else
           with AnimDefs^[BirdAnimLeft] do FireShot(HotX + BirdX, HotY + BirdY, -1, BirdShotKind, 1);
       end;
-      if ((Keys[KeyCfg[4]] <> 0) or FirePressed) and (DeathTimer = 0) then
+      if ((Keys[KeyCfg[KeyFire]] <> 0) or FirePressed) and (DeathTimer = 0) then
       begin
         WallPushTicks := 0;
         if FastFire then
@@ -5270,17 +5480,17 @@ begin
           LastShotTick := GameTick;
           ShotThisFrame := True;
           PlayerFrame := 0;
-          if Weapon > 0 then Dec(WeaponAmmo[Weapon]);
+          if Weapon > WeaponBlaster then Dec(WeaponAmmo[Weapon]);
           Shot := Weapon;
-          if Shot = 4 then Shot := Weapon4Shot;
-          if Weapon > 4 then
+          if Shot = WeaponLevelSpecific then Shot := Weapon4Shot;
+          if Weapon > WeaponLevelSpecific then
           begin
-            if Weapon = 6 then
+            if Weapon = WeaponUnused then
               { nothing }
             else
               DetonateAllActors;
-            for I := 4 downto 0 do
-              if I = 0 then
+            for I := WeaponLevelSpecific downto WeaponBlaster do
+              if I = WeaponBlaster then
               begin
                 Weapon := WeaponBlaster;
                 Break;
@@ -5307,6 +5517,7 @@ begin
       else
         FireHeld := False;
     end;
+    { 5. Idle timer: after IdleLimit passes without input the bored animation runs for 512 passes. }
     if (FlyMode = 0) and not Swimming and (IdleTimer >= IdleLimit) then
     begin
       if IdleTimer < $7FFF then
@@ -5329,6 +5540,7 @@ begin
     end
     else
       Inc(IdleTimer);
+    { 6. Wind and tubes set or push the speed. }
     MoveDir := 0;
     if InWind then
       if WindSnap <> 0 then
@@ -5340,7 +5552,7 @@ begin
       begin
         if WindX > 0 then
         begin
-          if (Keys[KeyCfg[2]] <> 0) or (JoyDirX = -1) then
+          if (Keys[KeyCfg[KeyLeft]] <> 0) or (JoyDirX = -1) then
           begin
             if (GameTick and 7) = 0 then Inc(HeroSpeedX);
           end
@@ -5348,7 +5560,7 @@ begin
         end
         else if WindX < 0 then
         begin
-          if (Keys[KeyCfg[3]] <> 0) or (JoyDirX = 1) then
+          if (Keys[KeyCfg[KeyRight]] <> 0) or (JoyDirX = 1) then
           begin
             if (GameTick and 7) = 0 then Dec(HeroSpeedX);
           end
@@ -5356,7 +5568,7 @@ begin
         end;
         if WindY > 0 then
         begin
-          if (Keys[KeyCfg[0]] <> 0) or (JoyDirY = -1) then
+          if (Keys[KeyCfg[KeyUp]] <> 0) or (JoyDirY = -1) then
           begin
             if (GameTick and 7) = 0 then Inc(HeroSpeedY);
           end
@@ -5364,18 +5576,18 @@ begin
         end
         else if WindY < 0 then
         begin
-          if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then
+          if (Keys[KeyCfg[KeyDown]] <> 0) or (JoyDirY = 1) then
           begin
             if (GameTick and 7) = 0 then Dec(HeroSpeedY);
           end
           else if HeroSpeedY > WindY then Dec(HeroSpeedY);
         end;
       end;
-    { Horizontal move: the probe columns are +0 (left) and +8 (right) at y +6 and +$12; the move happens when either
+    { 7. Horizontal move: the probe columns are +0 (left) and +8 (right) at y +6 and +$12; the move happens when either
       probe is free, else the speed is zeroed. Speed limits per frame: 6 (2 under water); with speed boost or wind
       MaxSpeedX (8/10/12 by difficulty; 4 under water). After the move a blocked foot probe means a slope: the hero is
       lifted by the speed (45 degree slopes, speed capped at 5) and, when walking down, dropped back onto the floor. }
-    B_3650 := True;
+    Unread3650 := True;
     if HeroSpeedX < 0 then
     begin
       if PlayerX <= 0 then HeroSpeedX := 0;
@@ -5461,8 +5673,9 @@ begin
       else
         HeroSpeedX := 0;
     end;
-    { Vertical: the loops run 0..|HeroSpeedY|, so the hero moves |speed|+1 pixels per frame and stops at the first
-      blocked pixel. Falling speed is capped at 5 (8 with speed boost or wind); rising at 5 in a jump (12 otherwise). }
+    { 8. Vertical speed and move: the loops run 0..|HeroSpeedY|, so the hero moves |speed|+1 pixels per frame and stops at
+      the first blocked pixel. Falling speed is capped at 5 (8 with speed boost or wind); rising at 5 in a jump
+      (12 otherwise). }
     if DeathTimer > 0 then
     begin
       HeroSpeedX := 0;
@@ -5486,7 +5699,7 @@ begin
     else if PlayerY > WaterLevel then
     begin
       HeroSpeedY := 0;
-      if (Keys[KeyCfg[1]] <> 0) or (JoyDirY = 1) then HeroSpeedY := 1;
+      if (Keys[KeyCfg[KeyDown]] <> 0) or (JoyDirY = 1) then HeroSpeedY := 1;
       if SpeedBoostTime > 0 then Inc(HeroSpeedY, FrameParity shl 1)
       else Inc(HeroSpeedY, FrameParity);
     end
@@ -5558,8 +5771,9 @@ begin
       end;
     end;
     PlayerCol := PlayerX shr 2;
+    { 9. Actors move and fight (U8); platforms set PlatformDX/DY. }
     UpdateActors;
-    { Hero animation choice, every second frame or when a shot was fired: HeroAnim first holds a HeroAnimTab slot
+    { 10. Hero animation choice, every second frame or when a shot was fired: HeroAnim first holds a HeroAnimTab slot
       (HeroWalkL..), and is replaced by that slot's animation number at the end. }
     if (FrameParity <> 0) or ShotThisFrame then
     begin
@@ -5579,7 +5793,7 @@ begin
         end
         else if FacingRight then HeroAnim := HeroBoardR else HeroAnim := HeroBoardL;
       end
-      else if (((Keys[KeyCfg[3]] <> 0) and (Keys[KeyCfg[2]] = 0)) or (JoyDirX = 1)) and (not NoFloorFar) then
+      else if (((Keys[KeyCfg[KeyRight]] <> 0) and (Keys[KeyCfg[KeyLeft]] = 0)) or (JoyDirX = 1)) and (not NoFloorFar) then
       begin
         if HeroSpeedX = 0 then
         begin
@@ -5596,10 +5810,10 @@ begin
         begin
           if SlideMode = 1 then HeroAnim := HeroBoardL else HeroAnim := HeroSkidL;
         end
-        else if HeroSpeedX >= 4 then HeroAnim := $1D
+        else if HeroSpeedX >= 4 then HeroAnim := HeroRunR
         else HeroAnim := HeroWalkR;
       end
-      else if (((Keys[KeyCfg[2]] <> 0) and (Keys[KeyCfg[3]] = 0)) or (JoyDirX = -1)) and (not NoFloorFar) then
+      else if (((Keys[KeyCfg[KeyLeft]] <> 0) and (Keys[KeyCfg[KeyRight]] = 0)) or (JoyDirX = -1)) and (not NoFloorFar) then
       begin
         if HeroSpeedX = 0 then
         begin
@@ -5616,7 +5830,7 @@ begin
         begin
           if SlideMode = 1 then HeroAnim := HeroBoardR else HeroAnim := HeroSkidR;
         end
-        else if HeroSpeedX <= -4 then HeroAnim := $1C
+        else if HeroSpeedX <= -4 then HeroAnim := HeroRunL
         else HeroAnim := HeroWalkL;
       end
       else if Swimming then
@@ -5625,7 +5839,7 @@ begin
       end
       else if (HeroSpeedX = 0) and (LookOffset <> 0) then
       begin
-        if LookOffset < 0 then HeroAnim := $18
+        if LookOffset < 0 then HeroAnim := HeroLookUp
         else if LastShotTick + 8 > GameTick then
         begin
           if FacingRight then HeroAnim := HeroCrouchR else HeroAnim := HeroCrouchL;
@@ -5646,7 +5860,7 @@ begin
         begin
           if FacingRight then HeroAnim := HeroRunR else HeroAnim := HeroRunL;
         end
-        else if FacingRight then HeroAnim := 3
+        else if FacingRight then HeroAnim := HeroJumpR
         else HeroAnim := HeroJumpL;
       end
       else if Crouching then
@@ -5659,7 +5873,7 @@ begin
         begin
           if FacingRight then HeroAnim := HeroRunR else HeroAnim := HeroRunL;
         end
-        else if FacingRight then HeroAnim := $B
+        else if FacingRight then HeroAnim := HeroFallR
         else HeroAnim := HeroFallL;
       end
       else if IdleAnimActive then
@@ -5684,19 +5898,19 @@ begin
           begin
             if PlatformSide > 0 then HeroAnim := HeroEdgeR else HeroAnim := HeroStandR;
           end
-          else if PlatformSide < 0 then HeroAnim := $16
+          else if PlatformSide < 0 then HeroAnim := HeroEdgeL
           else HeroAnim := HeroStandL;
         end
-        else if FacingRight and LedgeRight then HeroAnim := $17
-        else if (not FacingRight) and LedgeLeft then HeroAnim := $16
-        else if FacingRight then HeroAnim := $13
+        else if FacingRight and LedgeRight then HeroAnim := HeroEdgeR
+        else if (not FacingRight) and LedgeLeft then HeroAnim := HeroEdgeL
+        else if FacingRight then HeroAnim := HeroStandR
         else HeroAnim := HeroStandL;
         if (LastShotTick + 8 > GameTick) and (GameTick > LastShotTick) then
           if FacingRight then HeroAnim := HeroShootR else HeroAnim := HeroShootL;
       end;
       HeroAnim := HeroAnimTab[HeroAnim];
     end;
-    { Carried by a platform (set by HeroVsActors, PlatformDX/DY by the platform's actor in UpdateActors): one pixel
+    { 11. Carried by a platform (set by HeroVsActors, PlatformDX/DY by the platform's actor in UpdateActors): one pixel
       at a time, blocked by walls; a ceiling above a rising platform pushes the hero down 13 pixels and sideways with
       the hurt sound (no energy lost). }
     if OnPlatform then
@@ -5738,6 +5952,7 @@ begin
         end;
       end;
     end;
+    { 12. Screen shake, camera and scrolling, then the frame counters. }
     if (ShakeFrames > 0) and ((GameTick and 3) = 0) then
     begin
       Dec(ShakeFrames);
@@ -5836,33 +6051,37 @@ begin
     WinCol := ScrollCol shr 3;
     WinRow := ScrollY shr 5;
     VisPageOfs := PageBaseOfs;
-    if FrameParity <> 0 then Inc(VisPageOfs, $3ABC);
+    if FrameParity <> 0 then Inc(VisPageOfs, PageBytes);
     Inc(GameTick);
     GravityTick := Byte((GameTick and 3) = 0);
     if LevelEndTimer > 0 then Inc(LevelEndTimer);
+    { 13. Tiles entering the window start actors, spikes act. 14. The hero is queued for drawing and dies or lives. }
     UpdateTileWindow;
     UpdateHero;
+    { 15. Hero against actors (not while the results are shown or the hero is dying). }
     if (CamMode < 2) and (DeathTimer = 0) then HeroVsActors;
+    { 16. Shots, sparks and effects move and are queued; the status panel is refreshed. }
     UpdateShots;
     UpdateSparks;
     UpdateFx;
     UpdateStatus;
     if SpeakerOnly and (SpeakerSfxOn > 0) and (SpkTicks > 0) then Sound(SpkFreq) else NoSound;
+    { 17. Draw the frame; water line and results screen are drawn on top. }
     RenderFrame;
     if ((LevelTheme >= 3) and (LevelTheme < 8)) or (LevelTheme = $B) then UpdateWaterLine;
     if CamMode >= 2 then DrawResultsScreen;
     DrawQueueLen := 0;
     FillBytes(DrawQueue, $400, 0);
     if SoundReady then PollMusic;
-    { Page flip: wait until the retrace has ended, load the CRTC start address, wait for the next retrace start, then set
+    { 18. Page flip: wait until the retrace has ended, load the CRTC start address, wait for the next retrace start, then set
       the pixel panning (ScrollX and 3, in units of 2) of the attribute controller. This locks the loop to the display
       refresh; the timer interrupt (70 Hz, U1C) runs independently. }
     asm
-      mov dx,3DAh
+      mov dx,VgaStatus
 @1:   in al,dx
       test al,8
       jnz @1
-      mov dx,3D4h
+      mov dx,VgaCrtcIndex
       mov bx,VisPageOfs
       mov ah,bh
       mov al,0Ch
@@ -5870,11 +6089,11 @@ begin
       mov ah,bl
       mov al,0Dh
       out dx,ax
-      mov dx,3DAh
+      mov dx,VgaStatus
 @2:   in al,dx
       test al,8
       jz @2
-      mov dx,3C0h
+      mov dx,VgaAttrIndex
       mov al,33h
       out dx,al
       mov ax,ScrollX
@@ -5940,7 +6159,7 @@ begin
 end;
 
 begin
-  PageBaseOfs := $AD4;
+  PageBaseOfs := FirstPage;
   VisPageOfs := PageBaseOfs;
   HeroAnim := HeroWalkR;
   FrameParity := 1;
@@ -5956,7 +6175,7 @@ begin
   PlatformDY := 0;
   Crouching := False;
   MoveDir := 0;
-  B_364E := 0;
+  Unread364E := 0;
   HurtTimer := 0;
   InvincibleWarnSfx := 0;
 end.

@@ -26,14 +26,16 @@ stosb` wrap, $FFFF chunk). The engine indexes it as `Mem[MapSeg: row shl 8 + col
 stored column by column is consistent with that and means file "x" is the engine row (HYPOTHESIS, not needed by the code).
 Trailer words (first = $FFFF marker, else the three values keep their earlier contents): time s, gem goal, start tile X,
 start tile Y. Shipped: 027 = 120 s / 35 gems / (19, 7); 028 = 120 / 45 / (1, 1); 029 = 15 / 35 / (1, 1) (PROVEN, data).
-The hero starts at map cell (StartTileX + 56, StartTileY + 64), heading $80 after the opening spin.
+The hero starts at map cell (StartTileX + 64, StartTileY + 64) = file cell (StartTileX, StartTileY): the camera starts at
+x StartTileX + 52.5 tiles, `ResetFloorTexture` moves it on by 8 ($80000), and the hero is 4 tiles ahead (64.5; likewise y,
++ 60.5 + 4). In the files that cell holds the start tile (3) in maps 027 and 028. Heading $80 after the opening spin.
 
 Event table (16 x 16 bytes, identical in all three maps; `BonusEvent`):
 
 | ev | anim | sprite | Kind | Sound | meaning |
 |----|------|--------|------|-------|---------|
 | 1 | 11 | 46 | 1 | 3 GODLIKE | +60 s (max 599) |
-| 2 | 12 | 47 | 2 | 3 GODLIKE | gem (5 frames, all sprite 47; the bob offsets in the anim are ignored) |
+| 2 | 12 | 47 | 2 | 3 GODLIKE | gem (5 frames, all sprite 47; the bob offsets in the anim are ignored; `Frame` advances once per cell of the event in the 8 x 8 window on odd frames, so faster with more gems near) |
 | 3 | 13 | 48 | 8 | 0 | bumper: reverses speed (-5 - v, limited to +-30), stays on the map |
 | 4 | 14 | 49 | 7 | 4 OW | exit: LevelResult 2, fade to black |
 | 5 | 15 | 50 | 5 | 0 | defined, no effect other than vanishing; placed in no shipped map |
@@ -65,7 +67,7 @@ InitTables' ramp and `RowOfs` table are dead code: built, never read.
 - `FloorDiv`: camera height divisor, 600 on the ground; sin/cos for the floor are divided by it, sprites use `$400 - FloorDiv`.
 
 ## Floor and sky
-Screen: 84-byte rows (336 px), 200 visible lines: sky gradient to line 95, 20-line horizon panorama 96..115, floor 116..199
+Screen: 84-byte rows (336 px), 200 lines (the mode shows 199): sky gradient to line 95, 20-line horizon panorama 96..115, floor 116..199
 (84 lines, drawn from line 199 upward). Floor line r (0 = bottom) has `d = RowDistance[r] = 66736 div (446 - 5r)` (149..2152).
 Per line: start = org + d * SinA * (r-30) in U and d * CosA * (30-r) in V; step per sample = d * (CosA, SinA); the line is
 centred 40 steps in; only the integer byte indexes the 256 x 256 texture, so the texture is a torus. Line 30 has zero forward
@@ -87,7 +89,9 @@ across the torus seam an object simply disappears); rotate with CA/CB = sin/cos 
 RelY*CB) div 64` must lie in (-41, 450]; row = 112 + 2024 div (Z+41), column = 160 + lateral * 50 div (Z div 4 + 20); accepted
 when 0 < row < 210, -8 < column < 320. Queue depth is Z + 100. Hero is queued at depth 90 so objects with Z < -10 draw in front
 of it. Draw: bubble sort far first; frame = first + 31 - clamp(((600 - FloorDiv) div 2 + depth) div 16, 0..31), size = (32 - Scale)/10 of
-the original (2.6x at the hero's depth on the ground); Size+1 copies stacked upward. The floor and sprite perspectives are separate
+the original (2.6x at depth 100; depth < 100 jumps to 3.2x); Size+1 copies stacked upward by SH = k*H div 10 + 1, none at row
+<= 60. Left edge = column - 4 * ((SW - 1) div 16) with SW = k*W div 10 + 1, bottom row = the projected row. The hero sprite's
+top left is at byte column 31 (124 px), row JumpY + 94. The floor and sprite perspectives are separate
 formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to floor tiles was not measured (HYPOTHESIS: tuned by eye).
 
 ## Player physics (frames at 59.7 Hz)
@@ -97,22 +101,23 @@ formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to fl
 | accelerate | UP (or joystick fire): +1 every other frame to 10; release: -1 every 4th frame (not while dashing); DOWN: -1 every other frame to -8; at speed > 7 on the ground it first snaps to 7 with the skid sound |
 | dash | FIRE key, joystick button 4, or UP tapped twice 2..5 frames apart: DashTimer 60; while > 20 speed climbs +1/frame to 20 and does not decay |
 | jump | JUMP key/button on the ground (FloorDivVel >= 8) or a pad tile: FloorDiv 600, JumpY 0, FloorDivVel -8, JumpVel -4; JumpVel +1 every 8th tick, FloorDivVel +1 every 4th; ends when FloorDivVel reaches 8 (61 frames), peak JumpY -48 lines, FloorDiv bottoms at 488 (simulated; clamp 400 never reached) |
-| step | Speed = ForwardSpeed - JumpY div 16 (jumping adds up to 3), X and Y tested separately against the floor class |
+| step | Speed = ForwardSpeed - JumpY div 16 (jumping adds up to 3, off a pad 4), X and Y tested separately against the floor class, one sub-step ahead of the moved position; a blocked axis stops for the rest of the frame; the first non-zero class of the frame selects the reaction |
 | floor class | colour of the floor texel under the hero, group = pixel shr 4: $70 turntable (5), $C0 wall (1), $D0 (2), $E0 (3), $F0 pad (4), else 0 |
 | class 1 | blocks; if ForwardSpeed > 12 (dash only) and not bumping: BumpAnim 1, speed negated, dash ends, fire key cleared |
 | classes 2, 3 | on the ground (FloorDiv > 530): speed capped at 5 (10 while dashing); class 2 also blocks while FloorDiv < 530 (airborne) |
-| class 4 | on the ground: jump launch as above; class 5: heading +1 per frame and TurnSpeed +1 up to 8 |
+| class 4 | on the ground: jump launch as above, but in `MovePlayer`, after this frame's integration: 64 frames, peak -76, FloorDiv down to 464, ending with a snap from JumpY -24 / FloorDiv 584 to the ground (simulated); class 5: heading +1 per frame and TurnSpeed +1 up to 8 |
 | bump | BumpAnim advances every 4th frame, sprites 38..45, speed forced to 0 from step 9, ends after step 20; keys for turn/accelerate/dash ignored meanwhile |
 | pickups | touched when the projected spot is in screen box x 97..203, y 151..189, depth < 180, and FloorDiv > 530 (or Size > 1): a jump high enough avoids them |
 
-HUD: clock `m:ss` (TimeLeft is decremented by the 70 Hz timer interrupt, saved/restored around pause and ESC), gems shown
+HUD: clock `m:ss` (TimeLeft is decremented by the 70 Hz timer interrupt every 69 ticks, saved/restored around pause and ESC), gems shown
 `!nn/gg` (the displayed value follows BonusGems one step per frame; the goal is a 2-character string, so goals above 99 show their
 first two digits). "GET n GEMS" is wiped by `WarpRows` after 180 frames; pause (P) and ESC are accepted after that. P: PAUSE text
 bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: none (U3 never calls it).
 
 ## Quirks that matter for a port
 - `DrawSprites` tests `FrameInfo[First]` (compiled frame number) where `FrameInfo` is filled per sprite number: sprites 46, 47 work
-  by coincidence, 48 is special-cased, 49 (exit) and 50 depend on stale FrameInfo[142]/[174] left by the main game (not measured).
+  by coincidence, 48 is special-cased, 49 (exit) and 50 depend on stale FrameInfo[142]/[174] left by the main game: those are 1
+  in all HH94 worlds and 0 in a fresh debug start, and both values draw, so 49 and 50 always appear (PROVEN, data).
 - Write-only state: W_2886, B_2888, W_288A, W_289C/E, C_0190/2, W_2F4C, W_2F50, B_2F54, W_2F5E; they only mark where an earlier
   version kept data. `Hits` has 64 entries for 64 cells; U_2EA0 behind it is unused.
 - The three floor routines are one algorithm written out 80 / 160 / 320 times per line: every pass is the same 440 lines
@@ -123,7 +128,4 @@ bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: n
 - The unused animation fields of `AnimDef` (offsets, hot spots) are ignored for events.
 
 ## Experiments proposed (not run)
-1. Start the stage through the debug option `B 28` (fresh DS) and again after playing a level; compare whether the exit sign
-   (sprite 49) and bumpers draw in both cases (FrameInfo staleness).
-2. In map 028 jump while touching a class-2 tile ($D0 texels) at apex and on the ground to confirm which case blocks.
-3. Stand near a gem and compare its screen position against the floor tile it was placed on (registration of the two perspectives).
+1. Stand near a gem and compare its screen position against the floor tile it was placed on (registration of the two perspectives).

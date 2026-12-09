@@ -54,6 +54,19 @@
     }
    ],
    "types": [
+    "const",
+    "VgaSeqIndex = $3C4;",
+    "VgaSeqData = $3C5;",
+    "VgaGcIndex = $3CE;",
+    "SeqAllPlanes = $0F02;",
+    "GcModeCpuWrite = $4005;",
+    "GcModeLatchCopy = $4105;",
+    "GcRotateXor = $1803;",
+    "GcRotateNone = $0003;",
+    "GcModeLatchCopyAlt = $5905;",
+    "GcSetReset3F = $3F00;",
+    "GcBitMaskLow = $0F08;",
+    "GcBitMaskAll = $FF08;",
     "var",
     "ScratchSeg: Word;",
     "SongPlaying: Boolean;"
@@ -82,7 +95,7 @@
   },
   {
    "unit": "U4C",
-   "name": "W_3B86",
+   "name": "Unread3B86",
    "storage": "var",
    "type": "Word",
    "offset": "0x3b86",
@@ -90,7 +103,7 @@
   },
   {
    "unit": "U4C",
-   "name": "W_3B88",
+   "name": "Unread3B88",
    "storage": "var",
    "type": "Word",
    "offset": "0x3b88",
@@ -98,7 +111,7 @@
   },
   {
    "unit": "U4C",
-   "name": "W_3B8A",
+   "name": "Unused3B8A",
    "storage": "var",
    "type": "Word",
    "offset": "0x3b8a",

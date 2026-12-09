@@ -14,17 +14,39 @@ procedure InitStatus;
 
 const
   AmmoShown: Word = 213;
-  C_076A: Word = 213;
-  C_076C: Word = 213;
+  Unused076A: Word = 213;
+  Unused076C: Word = 213;
 
 var
-  W_3B86: Word;
-  W_3B88: Word;
-  W_3B8A: Word;
+  Unread3B86: Word;
+  Unread3B88: Word;
+  Unused3B8A: Word;
 
 implementation
 
 uses Crt, U1C, U6B, U6_2CB1, U6_3CD7;
+
+const
+  { The status panel is the first 33 rows of video memory (offset = row * RowBytes + byte column), shown under the split
+    line. A digit is a glyph of 2 bytes by 7 rows; glyph k is copied from PanelDigits + 16 * k by latch copies. Glyphs 0..9
+    are the digits, 10 and 11 the two halves of the infinity sign. }
+  PanelDigits = PanelGlyphVideo + 40 * 16;
+  GlyphInfinityLeft = 10;
+  GlyphInfinityRight = 11;
+  PanelScore = $1FD;       { 7 digits }
+  PanelMinutes = $213;     { 1 digit, then PanelSeconds 2 digits; the tenth of a second PanelTenths 1 digit }
+  PanelSeconds = $216;
+  PanelTenths = $21B;
+  PanelWorld = $6BA;       { 2 digits, then PanelLevel 1 digit }
+  PanelLevel = $6BF;
+  PanelLives = $6AB;       { 2 digits }
+  PanelAmmo = $6C8;        { 3 digits, the third at $6CC }
+  PanelPortrait = $13A;    { the weapon picture: PortraitCols bytes by PortraitRows rows in every plane }
+  PanelBar = $695;         { the energy bar: one row of 16 bytes is built here, then copied to the next six rows }
+  PanelBlank = $51;        { a byte in the unseen margin column of the panel row 0, latched to blank a digit }
+  PortraitCols = 16;
+  PortraitRows = 26;
+  PortraitFaceSize = $800; { bytes of one picture in PortraitBank: four planes of PortraitCols * PortraitRows, padded }
 
 { Copies one 2x7 byte digit glyph from video memory to Dst (write mode 1, latches). }
 procedure DrawGlyph(Dst, Digit: Word); assembler;
@@ -32,37 +54,37 @@ asm
   mov dx, ds
   mov si, Digit
   shl si, 4
-  add si, 0FF3Fh
+  add si, PanelDigits
   mov di, Dst
   mov ax, SegA000
   mov es, ax
   mov ds, ax
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   movsb
   movsb
-  add di, 52h
+  add di, RowBytes - 2
   mov ds, dx
 end;
 
-{ Draws Value right-aligned in Width digit glyphs (2 video bytes = 8 pixels apart) at video offset Pos. Digits come from the
-  glyph strip at the end of video memory; a space is drawn like a 0, so counters show leading zeros. }
+{ Draws Value right-aligned in Width digit glyphs (2 video bytes = 8 pixels apart) at video offset Pos. Digits come
+  from the glyph strip at the end of video memory; a space is drawn like a 0, so counters show leading zeros. }
 procedure DrawWord(Pos, Width: Integer; Value: Word);
 var
   I: Integer;
@@ -97,32 +119,38 @@ begin
 end;
 
 { Latches one video byte and copies it into 7 rows (write mode 1). }
-procedure BlankIcon(Dst: Word); assembler;
+procedure BlankDigit(Dst: Word); assembler;
 asm
   mov ax, SegA000
   mov es, ax
   mov di, Dst
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   xor ax, ax
-  mov al, es:[51h]
+  mov al, es:[PanelBlank]
   mov es:[di], ax
-  mov es:[di+54h], ax
-  mov es:[di+0A8h], ax
-  mov es:[di+0FCh], ax
-  mov es:[di+150h], ax
-  mov es:[di+1A4h], ax
-  mov es:[di+1F8h], ax
+  mov es:[di+RowBytes], ax
+  mov es:[di+RowBytes * 2], ax
+  mov es:[di+RowBytes * 3], ax
+  mov es:[di+RowBytes * 4], ax
+  mov es:[di+RowBytes * 5], ax
+  mov es:[di+RowBytes * 6], ax
 end;
 
-{ Energy bar for the three difficulties (BarEasy, BarNormal, BarHard): not proportional but one step per 8 energy units
-  (MaxEnergy $20, $18, $10), the target length in pixels (max 63) and colour taken from PlayerEnergy; EnergyShown
-  follows it by one pixel per call. Below 8 the short bar blinks colour with GameTick; energy < 0 draws nothing. The bar
-  is drawn into a 16-byte strip and copied into 6 rows. Easy lengths 63/50/37/20/10, Normal 63/47/31/15, Hard 63/42/21. }
+{ Energy bar, one variant per difficulty (BarEasy, BarNormal, BarHard; same code, other table). The bar is 64 pixels
+  (16 bytes) wide and 7 rows high at PanelBar. It is not proportional to PlayerEnergy but a step per 8 energy units (a
+  full bar is MaxEnergy $20 / $18 / $10): the energy band gives the palette colour and the length in pixels the bar is
+  heading for, EnergyShown follows that length by one pixel per call (the caller runs it every second frame) and the bar
+  is redrawn whenever EnergyShown changes. Equal lengths redraw only in the last band, whose colour blinks ($20 +
+  GameTick and $F). Energy below 0 gives length 0: the bar empties. The row is built in the first line (black $1F, then
+  EnergyShown pixels in the colour, written by plane masks, the last byte only on its first planes) and copied by latch
+  copies to the six rows below. Quirk: the plane mask starts as $1F, so the first byte shows 4 pixels at once, whatever
+  the length. BarEasy: energy >= $20 colour $18 length 63; >= $18 colour $11 length 50; >= $10 colour $50 length 37; >=
+  8 colour $20 length 20; >= 0 blinking, length 10. }
 procedure BarEasy; assembler;
 var
-  Spare, Color, Level: Integer; { Spare keeps frame size }
+  Unused, Color, Level: Integer; { Unused keeps the frame size; Level is written, never read }
 asm
   mov cx, PlayerEnergy
   mov Level, cx
@@ -178,12 +206,12 @@ asm
   mov si, EnergyShown
 @draw:
   push ds
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
-  mov di, 695h
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov di, PanelBar
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   inc dx
   mov cx, 8
@@ -217,43 +245,45 @@ asm
 @fin:
   mov al, 0Fh
   out dx, al
-  mov dx, 3CEh
-  mov ax, 4105h
+  mov dx, VgaGcIndex
+  mov ax, GcModeLatchCopy
   out dx, ax
   mov cx, 10h
-  mov si, 695h
-  mov di, 6E9h
+  mov si, PanelBar
+  mov di, PanelBar + RowBytes * 1
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 73Dh
+  mov di, PanelBar + RowBytes * 2
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 791h
+  mov di, PanelBar + RowBytes * 3
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 7E5h
+  mov di, PanelBar + RowBytes * 4
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 839h
+  mov di, PanelBar + RowBytes * 5
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 88Dh
+  mov di, PanelBar + RowBytes * 6
   rep movsb
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
   pop ds
 @done:
 end;
 
+{ The energy bar for Normal (full bar MaxEnergy $18), see BarEasy. Energy >= $18 colour $18 length 63; >= $10 colour $11
+  length 47; >= 8 colour $50 length 31; >= 0 blinking, length 15. }
 procedure BarNormal; assembler;
 var
-  Spare, Color, Level: Integer; { Spare keeps frame size }
+  Unused, Color, Level: Integer; { Unused keeps the frame size; Level is written, never read }
 asm
   mov cx, PlayerEnergy
   mov Level, cx
@@ -303,12 +333,12 @@ asm
   mov si, EnergyShown
 @draw:
   push ds
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
-  mov di, 695h
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov di, PanelBar
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   inc dx
   mov cx, 8
@@ -342,43 +372,45 @@ asm
 @fin:
   mov al, 0Fh
   out dx, al
-  mov dx, 3CEh
-  mov ax, 4105h
+  mov dx, VgaGcIndex
+  mov ax, GcModeLatchCopy
   out dx, ax
   mov cx, 10h
-  mov si, 695h
-  mov di, 6E9h
+  mov si, PanelBar
+  mov di, PanelBar + RowBytes * 1
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 73Dh
+  mov di, PanelBar + RowBytes * 2
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 791h
+  mov di, PanelBar + RowBytes * 3
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 7E5h
+  mov di, PanelBar + RowBytes * 4
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 839h
+  mov di, PanelBar + RowBytes * 5
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 88Dh
+  mov di, PanelBar + RowBytes * 6
   rep movsb
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
   pop ds
 @done:
 end;
 
+{ The energy bar for Hard and Turbo (full bar MaxEnergy $10), see BarEasy. Energy >= $10 colour $18 length 63; >= 8 colour
+  $11 length 42; >= 0 blinking, length 21. }
 procedure BarHard; assembler;
 var
-  Spare, Color, Level: Integer; { Spare keeps frame size }
+  Unused, Color, Level: Integer; { Unused keeps the frame size; Level is written, never read }
 asm
   mov cx, PlayerEnergy
   mov Level, cx
@@ -422,12 +454,12 @@ asm
   mov si, EnergyShown
 @draw:
   push ds
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
-  mov di, 695h
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov di, PanelBar
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   inc dx
   mov cx, 8
@@ -461,60 +493,62 @@ asm
 @fin:
   mov al, 0Fh
   out dx, al
-  mov dx, 3CEh
-  mov ax, 4105h
+  mov dx, VgaGcIndex
+  mov ax, GcModeLatchCopy
   out dx, ax
   mov cx, 10h
-  mov si, 695h
-  mov di, 6E9h
+  mov si, PanelBar
+  mov di, PanelBar + RowBytes * 1
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 73Dh
+  mov di, PanelBar + RowBytes * 2
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 791h
+  mov di, PanelBar + RowBytes * 3
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 7E5h
+  mov di, PanelBar + RowBytes * 4
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 839h
+  mov di, PanelBar + RowBytes * 5
   rep movsb
   mov cx, 10h
   sub si, cx
-  mov di, 88Dh
+  mov di, PanelBar + RowBytes * 6
   rep movsb
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
   pop ds
 @done:
 end;
 
-{ Writes two arithmetic sequences of words into 26 rows of video memory (planes 0-1, then 2-3) with XOR
-  function: the sparkle effect. }
+{ The sparkle of the weapon icon: with the graphics controller function XOR, the portrait area (PanelPortrait, 26 rows
+  of 16 bytes) is overwritten with words of an arithmetic sequence (first word and step SeedA + $100, the step doubling
+  by rotation every row): planes 0 and 1 with SeedA, then planes 2 and 3 with SeedB. UpdateStatus calls it with random
+  seeds, so the picture dissolves into noise. }
 procedure SparkleFill(SeedA, SeedB: Word); assembler;
 var
-  Spare: Word; { keeps frame size }
+  Unused: Word; { keeps frame size }
 asm
   push ds
   mov ds, SegA000
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
-  mov ax, 1803h
+  mov ax, GcRotateXor
   out dx, ax
-  mov ax, 3F00h
+  mov ax, GcSetReset3F
   out dx, ax
-  mov ax, 0F08h
+  mov ax, GcBitMaskLow
   out dx, ax
-  mov di, 13Ah
-  mov cx, 1Ah
-  mov dx, 3C5h
+  mov di, PanelPortrait
+  mov cx, PortraitRows
+  mov dx, VgaSeqData
   mov al, ds:[50h]
   mov al, 3
   out dx, al
@@ -537,14 +571,14 @@ asm
   mov [di+0Ch], ax
   add ax, si
   mov [di+0Eh], ax
-  add di, 54h
+  add di, RowBytes
   rol si, 1
   dec cx
   jne @a
   mov al, 0Ch
   out dx, al
-  mov di, 13Ah
-  mov cx, 1Ah
+  mov di, PanelPortrait
+  mov cx, PortraitRows
   mov ax, SeedB
   add ax, 100h
   mov si, ax
@@ -564,47 +598,48 @@ asm
   mov [di+0Ch], ax
   add ax, si
   mov [di+0Eh], ax
-  add di, 54h
+  add di, RowBytes
   rol si, 1
   dec cx
   jne @b
-  mov dx, 3CEh
-  mov ax, 3
+  mov dx, VgaGcIndex
+  mov ax, GcRotateNone
   out dx, ax
-  mov ax, 4005h
+  mov ax, GcModeCpuWrite
   out dx, ax
-  mov ax, 0FF08h
+  mov ax, GcBitMaskAll
   out dx, ax
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   pop ds
 end;
 
-{ Copies a 64x26 portrait from the image bank at PortraitBank into video memory, plane by plane. }
+{ Copies the 64 x 26 picture of Face (the weapon slot, one picture of PortraitFaceSize bytes in PortraitBank) to
+  PanelPortrait, four planes of 16 bytes per row, and records Face as the picture shown (WeaponIconId). }
 procedure LoadPortrait(Face: Word); assembler;
 var
-  Spare: Word;
+  RowSrc: Word;
 asm
   push ds
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   mov ax, SegA000
   mov es, ax
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
   mov ax, Face
   shl ax, 0Bh
   lds si, PortraitBank
   add si, ax
-  mov Spare, si
-  mov bx, 13Ah
-  mov cx, 1Ah
-  mov dx, 3C5h
+  mov RowSrc, si
+  mov bx, PanelPortrait
+  mov cx, PortraitRows
+  mov dx, VgaSeqData
 @row:
-  mov si, Spare
+  mov si, RowSrc
   mov al, 1
   out dx, al
   mov di, bx
@@ -681,8 +716,8 @@ asm
   movsb
   movsb
   movsb
-  add bx, 54h
-  add Spare, 40h
+  add bx, RowBytes
+  add RowSrc, PortraitCols * 4
   dec cx
   jne @row
   pop ds
@@ -690,30 +725,33 @@ asm
   mov WeaponIconId, al
 end;
 
-{ Copies the portrait rows scrolled in so far: the old rows are moved down by one row, the new row comes from the image. }
+{ One step of the weapon picture sliding in from the top (UpdateStatus calls it once per frame with Rows = 0, 1, ..
+  25): the Rows rows shown so far move down by one row (latch copies, last row first), and image row 25 - Rows of Face
+  is written into the top row, so the picture's bottom row comes first and ends on the last row after 26 steps. Rows = 0
+  only writes the top row. }
 procedure LoadPortraitRows(Rows: Integer; Face: Word); assembler;
 var
-  Spare: Word; { keeps frame size }
+  Unused: Word; { keeps frame size }
 asm
   push ds
-  mov dx, 3C4h
-  mov ax, 0F02h
+  mov dx, VgaSeqIndex
+  mov ax, SeqAllPlanes
   out dx, ax
   mov ax, SegA000
   mov es, ax
   cmp Rows, 0
   je @new
   mov ds, ax
-  mov dx, 3CEh
-  mov ax, 5905h
+  mov dx, VgaGcIndex
+  mov ax, GcModeLatchCopyAlt
   out dx, ax
-  mov di, 13Ah
+  mov di, PanelPortrait
   mov ax, Rows
-  mov cx, 54h
+  mov cx, RowBytes
   mul cx
   add di, ax
   mov si, di
-  sub si, 54h
+  sub si, RowBytes
   mov cx, Rows
 @mv:
   movsb
@@ -732,28 +770,28 @@ asm
   movsb
   movsb
   movsb
-  sub di, 64h
-  sub si, 64h
+  sub di, RowBytes + PortraitCols
+  sub si, RowBytes + PortraitCols
   dec cx
   jne @mv
   pop ds
   push ds
 @new:
-  mov dx, 3CEh
-  mov ax, 4005h
+  mov dx, VgaGcIndex
+  mov ax, GcModeCpuWrite
   out dx, ax
   mov ax, Face
   shl ax, 0Bh
-  mov cx, 19h
+  mov cx, PortraitRows - 1
   sub cx, Rows
   shl cx, 6
   add ax, cx
   lds si, PortraitBank
   add si, ax
-  mov dx, 3C5h
+  mov dx, VgaSeqData
   mov al, 1
   out dx, al
-  mov di, 13Ah
+  mov di, PanelPortrait
   movsb
   movsb
   movsb
@@ -772,7 +810,7 @@ asm
   movsb
   inc al
   out dx, al
-  mov di, 13Ah
+  mov di, PanelPortrait
   movsb
   movsb
   movsb
@@ -791,7 +829,7 @@ asm
   movsb
   shl al, 1
   out dx, al
-  mov di, 13Ah
+  mov di, PanelPortrait
   movsb
   movsb
   movsb
@@ -810,7 +848,7 @@ asm
   movsb
   shl al, 1
   out dx, al
-  mov di, 13Ah
+  mov di, PanelPortrait
   movsb
   movsb
   movsb
@@ -830,34 +868,40 @@ asm
   pop ds
 end;
 
-{ Per-frame panel refresh (called once per frame by PlayLevel): seconds tenths digit (SubSecond div 7) and, when TimeLeft
-  changed, m:ss (TimeLeft is clamped to $257 = 9:59), skipped in the end-of-level camera and while respawning; lives; the
-  score counts down by 10 per frame and up by 50 (1 when close) on every second frame; ammo counts by 2 per frame
-  (the blaster shows two infinity glyphs); the weapon icon sparkles away and back when the weapon changes
-  (WeaponIconRows/WeaponIconId drive it); the energy bar every second frame. }
+{ Per-frame panel refresh (called once per frame by PlayLevel): the tenths digit (SubSecond div 7) and, when TimeLeft changed,
+  m:ss (TimeLeft is clamped to $257 = 9:59), skipped in the end-of-level camera and while respawning; lives; the score
+  counts down by 10 per frame and up by 50 (1 when close) on every second frame; ammo counts by 2 per frame (the blaster
+  shows the infinity sign and a blank); the energy bar every second frame. Only digits that changed are redrawn.
+  The weapon picture is driven by WeaponIconId (the weapon whose picture is shown, or $F2..$FF during the sparkle) and
+  WeaponIconRows (rows of the picture already slid in, 26 = complete):
+    Weapon <> WeaponIconId     the new picture slides in from the top, one row per frame (Rows := 0, LoadPortraitRows)
+    WeaponIconRows = -1        set by PlayLevel when the weapon key finds no other weapon with ammo: the picture sparkles
+                               (SparkleFill with random seeds) for 14 frames (WeaponIconId counts down from $FF to $F1),
+                               then it is redrawn whole (LoadPortrait)
+  Weapon 0 shows no ammo count but the infinity sign. }
 procedure UpdateStatus;
 var
-  J1, J2, J3, J4: Integer; { keeps frame size }
+  Unused1, Unused2, Unused3, Unused4: Integer; { keeps frame size }
 begin
   SetLatchCopyMode;
   SelectAllPlanes;
   if (CamMode = 0) and (RespawnTimer = 0) then
   begin
     if TimeLeft > 0 then
-      DrawWord($21B, 1, SubSecond div 7);
+      DrawWord(PanelTenths, 1, SubSecond div 7);
     if ShownTime <> TimeLeft then
     begin
       if TimeLeft > $257 then
         TimeLeft := $257;
       if TimeLeft < 0 then
       begin
-        DrawWord($213, 1, 0);
-        DrawWord($216, 2, 0);
+        DrawWord(PanelMinutes, 1, 0);
+        DrawWord(PanelSeconds, 2, 0);
       end
       else
       begin
-        DrawWord($213, 1, TimeLeft div 60);
-        DrawWord($216, 2, TimeLeft mod 60);
+        DrawWord(PanelMinutes, 1, TimeLeft div 60);
+        DrawWord(PanelSeconds, 2, TimeLeft mod 60);
       end;
       ShownTime := TimeLeft;
     end;
@@ -865,9 +909,9 @@ begin
   if ShownLives <> LivesLeft then
   begin
     if LivesLeft <= 0 then
-      DrawWord($6AB, 2, 0)
+      DrawWord(PanelLives, 2, 0)
     else
-      DrawWord($6AB, 2, LivesLeft);
+      DrawWord(PanelLives, 2, LivesLeft);
     ShownLives := LivesLeft;
   end;
   if ShownScore > PlayerScore then
@@ -876,7 +920,7 @@ begin
       Dec(ShownScore, 10)
     else
       Dec(ShownScore);
-    DrawLong($1FD, 7, ShownScore);
+    DrawLong(PanelScore, 7, ShownScore);
   end
   else if FrameParity <> 0 then
     if ShownScore < PlayerScore then
@@ -885,16 +929,16 @@ begin
         Inc(ShownScore, 50)
       else
         Inc(ShownScore);
-      DrawLong($1FD, 7, ShownScore);
+      DrawLong(PanelScore, 7, ShownScore);
       if SpeakerOnly then
         if SpeakerSfxOn > 0 then
           Sound(100);
     end;
   if Weapon = 0 then
   begin
-    DrawGlyph($6C8, 10);
-    DrawGlyph($6CA, 11);
-    BlankIcon($6CC);
+    DrawGlyph(PanelAmmo, GlyphInfinityLeft);
+    DrawGlyph(PanelAmmo + 2, GlyphInfinityRight);
+    BlankDigit(PanelAmmo + 4);
     AmmoShown := 0;
   end
   else if WeaponAmmo[Weapon] <> AmmoShown then
@@ -913,7 +957,7 @@ begin
       if WeaponAmmo[Weapon] < AmmoShown then
         Dec(AmmoShown);
     end;
-    DrawWord($6C8, 3, AmmoShown);
+    DrawWord(PanelAmmo, 3, AmmoShown);
   end;
   if WeaponIconId > $F1 then
   begin
@@ -957,46 +1001,46 @@ end;
 { Draws the whole panel at level start: clock, lives, score, ammo, world and level number, weapon icon, energy bar. }
 procedure InitStatus;
 var
-  J1: Integer; { keeps frame size }
+  Unused: Integer; { keeps frame size }
 begin
-  W_3B88 := 0;
-  W_3B86 := 0;
+  Unread3B88 := 0;
+  Unread3B86 := 0;
   SetLatchCopyMode;
   SelectAllPlanes;
   if TimeLeft > $257 then
     TimeLeft := $257;
   if TimeLeft < 0 then
   begin
-    DrawWord($213, 1, 0);
-    DrawWord($216, 2, 0);
+    DrawWord(PanelMinutes, 1, 0);
+    DrawWord(PanelSeconds, 2, 0);
   end
   else
   begin
-    DrawWord($213, 1, TimeLeft div 60);
-    DrawWord($216, 2, TimeLeft mod 60);
+    DrawWord(PanelMinutes, 1, TimeLeft div 60);
+    DrawWord(PanelSeconds, 2, TimeLeft mod 60);
   end;
   ShownTime := TimeLeft;
   if LivesLeft <= 0 then
-    DrawWord($6AB, 2, 0)
+    DrawWord(PanelLives, 2, 0)
   else
-    DrawWord($6AB, 2, LivesLeft);
+    DrawWord(PanelLives, 2, LivesLeft);
   ShownLives := LivesLeft;
-  DrawLong($1FD, 7, PlayerScore);
+  DrawLong(PanelScore, 7, PlayerScore);
   ShownScore := PlayerScore;
   if Weapon = 0 then
   begin
-    DrawGlyph($6C8, 10);
-    DrawGlyph($6CA, 11);
-    BlankIcon($6CC);
+    DrawGlyph(PanelAmmo, GlyphInfinityLeft);
+    DrawGlyph(PanelAmmo + 2, GlyphInfinityRight);
+    BlankDigit(PanelAmmo + 4);
     AmmoShown := 0;
   end
   else
   begin
-    DrawWord($6C8, 3, WeaponAmmo[Weapon]);
+    DrawWord(PanelAmmo, 3, WeaponAmmo[Weapon]);
     AmmoShown := WeaponAmmo[Weapon];
   end;
-  DrawWord($6BA, 2, WorldCount);
-  DrawWord($6BF, 1, LevelNo + 1);
+  DrawWord(PanelWorld, 2, WorldCount);
+  DrawWord(PanelLevel, 1, LevelNo + 1);
   LoadPortraitRows(WeaponIconRows, Weapon);
   Inc(WeaponIconRows);
   EnergyShown := 0;

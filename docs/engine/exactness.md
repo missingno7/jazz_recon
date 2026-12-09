@@ -16,7 +16,7 @@ BPC), RUN (also seen in the running original, traces of 1 700 passes), STRONG, H
 Why 59.7: `SetModeX` (U7B) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keeps mode 13h's 25.175 MHz / 800 dots. The switch `/VGA`
 (`ProgramModeXAlt`) keeps 449 lines: 70.09 Hz (RUN: 70.0). On Turbo `UnchainMode13` also gives 70 Hz, but only when the mode is set
 by `SetUpVideoMode`; the planet approach always ends in `SetModeX`. So Turbo starts a planet at 59.7 Hz and goes to 70 Hz after the
-next scene screen (code PROVEN, not measured). **For game logic only passes matter; 59.7 Hz is the authentic speed.**
+next scene screen (code PROVEN, not measured). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
 
 - A pass that misses a refresh costs a whole refresh: nothing is skipped or caught up. Play and music slow down; `TimeLeft` does not.
   If drawing ends inside the retrace the rest of that retrace plus a full refresh is waited. SlowMotion (T) adds one refresh.
@@ -147,7 +147,7 @@ picture (128); snow from 1 November to 14 January (DOS date): 3 x 512, then 3 pe
 | shots, effects, sparks | none | keep | |
 | `GameTick`, `RandSeed` | 0 | keep | |
 | `EnemiesKilled`, `ItemsCollected`, `TimeLeft` | 0, 0, full | same | |
-| checkpoint | level start | keep | 31 passes of `RespawnTimer`: input and `HeroVsActors` already run at the place of death |
+| checkpoint | level start | keep | 31 passes of `RespawnTimer`: input and `HeroVsActors` already run at the place of death. STRONG (not run): after a fall out of the map (y = $7FF) in a column whose tile row 0 is free they arm `DeathTimer` again: a second life is lost at the checkpoint |
 
 Carried over by accident (neither reset nor meant; a fresh start of the program gives the first-level value):
 
@@ -207,7 +207,7 @@ the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $
 | 1 | Turbo at 70 Hz after a scene screen (17 % faster) | observe `GameTick` against `Ticks` in the second level of a planet on Turbo |
 | 2 | whether music tempo follows the poll rate (59.7 per s in levels, 70 in menus and loads) | listen / log driver request 4 in both; needs the driver's timing code |
 | 3 | start value of `FrameParity` and of the pre-level random stream for an authentic first level | trace of a normal start through the menus (not LAMEPLAY) |
-| 4 | hero carried by a platform: `PlatformActor` is overwritten by any actor starting in that pass (`ActivateTileEvent`) | trace on a moving platform while scrolling |
+| 4 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
 | 5 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |
 | 6 | bird positions after a level change (section 4) | trace `BirdX`, `BirdY` with a bird carried over |
 | 7 | owl boss hang (actors.md), kinds $36..$3F | CD level files, which we do not hold |

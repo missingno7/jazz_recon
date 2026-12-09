@@ -38,7 +38,7 @@ import kb as kbmod  # noqa: E402
 HEADERS = kbmod.HEADERS
 
 # layout fillers carry no meaning: they get no KB row
-FILLER = re.compile(r'(?:U|HG)_[0-9A-F]{4}$|Fill\d+$')
+FILLER = re.compile(r'(?:U|HG)_[0-9A-F]{4}$|Unused[0-9A-F]{4}$|Fill\d+$')
 
 FOREIGN_UNITS = {'System', 'Crt', 'WinAPI', 'Dos', 'VGA29', 'ReadLBMTest', ''}
 HEX = re.compile(r'^[0-9A-F]+$')

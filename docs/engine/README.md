@@ -8,6 +8,7 @@ these pages do not repeat it.
 |---|---|---|
 | [player.md](player.md) | main loop and update order, timing, player physics, input, camera | U5 U1C U1B U4C |
 | [exactness.md](exactness.md) | for exact reimplementation: clocks, arithmetic rules, random numbers, state carried between levels, MACRO.n replay, open points | all |
+| [symmap.md](symmap.md) | original addresses of every variable, field and routine (tools/symmap.py); finding them in a running game | all |
 | [actors.md](actors.md) | level events, live actors, movement kinds, bosses, pickups' effects | U8 |
 | [shots.md](shots.md) | shots, effects, sparks, sprite compilation and drawing | U9 U4D U4A U6A |
 | [world.md](world.md) | level files, tiles, collision, palettes, scrolling and rendering | U1A U6_0994 U6_2CB1 |

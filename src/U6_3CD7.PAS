@@ -178,6 +178,37 @@ type
   TileFlags = array[0..255] of array[0..63] of Byte;
 
 const
+  { VGA ports and graphics controller register values: an OUT of the word writes index = low byte, value = high byte.
+    Write mode 0 stores a CPU byte into the planes of the map mask; write mode 1 stores the four latched bytes. }
+  VgaAttrIndex = $3C0;
+  VgaSeqIndex = $3C4;
+  VgaSeqData = $3C5;
+  VgaGcIndex = $3CE;
+  VgaCrtcIndex = $3D4;
+  VgaStatus = $3DA;
+  SeqAllPlanes = $0F02;
+  GcModeCpuWrite = $4005;
+  GcModeLatchCopy = $4105;
+  GcRotateAnd = $0803;
+  GcRotateOr = $1003;
+  GcRotateXor = $1803;
+  GcRotateNone = $0003;
+  GcModeLatchCopyAlt = $5905;
+  GcSetReset3F = $3F00;
+  GcBitMaskLow = $0F08;
+  GcBitMaskAll = $FF08;
+  { DrawRec.Mode values >= $80: queue entries that are not sprites; DrawEntry hands them to their own routine. Only
+    dmSkyOrb, dmTile, dmMirrorA and dmMirrorB are queued by the shipped code; the others have a drawing routine but no
+    user in the program (PROVEN: no assignment in src). Modes 0..3 are the pixel shift of an ordinary sprite. }
+  dmSkyOrb      = $FF;  { block SprNo over sky pixels only (the sky orb of LevelKind 1), 8 x 28, not clipped }
+  dmBlockPacked = $FE;  { block SprNo in packed form ($FF = same as pixel 0 of its group), opaque; unused }
+  dmBlockKeyed  = $FD;  { block SprNo, $7F transparent; unused }
+  dmTile        = $FC;  { block SprNo painted into all three pages of the ring: a tile replaced in the level }
+  dmSkyBlock    = $FB;  { as dmSkyOrb, clipped; unused }
+  dmMirrorA     = $FA;  { mirrored copy of the screen above, recoloured to palette $20.. }
+  dmMirrorB     = $F9;  { the same, palette $30.. }
+  dmNoSpan      = $F0;  { sprite drawn without a restore span: stays in the page; unused }
+  dmSkip        = $80;  { entry ignored; unused }
   { EventRec.IntelType: movement kind, the index of the jump table in UpdateActors. Kinds marked "tile" never become
     actors: the tile itself acts. Names are descriptive; the editor's kinds 5, 9, 10 and 17..20 do nothing here. }
   itStill          = $00;  { stands, faces the hero }

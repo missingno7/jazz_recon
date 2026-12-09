@@ -40,44 +40,44 @@
    "decl": "procedure FillFixedElement"
   },
   "5:0811": {
-   "name": "DrawDitherStrip",
-   "decl": "procedure DrawDitherStrip(N: Integer)"
+   "name": "DrawMirrorStrip",
+   "decl": "procedure DrawMirrorStrip(N: Integer)"
   },
   "5:09D5": {
-   "name": "DrawEntryFF",
-   "decl": "procedure DrawEntryFF(N: Integer)"
+   "name": "DrawSkyOrb",
+   "decl": "procedure DrawSkyOrb(N: Integer)"
   },
   "5:0B1B": {
-   "name": "DrawEntryFB",
-   "decl": "procedure DrawEntryFB(N: Integer)"
+   "name": "DrawSkyBlock",
+   "decl": "procedure DrawSkyBlock(N: Integer)"
   },
   "5:0CE7": {
-   "name": "DrawEntryFD",
-   "decl": "procedure DrawEntryFD(N: Integer)"
+   "name": "DrawBlockKeyed",
+   "decl": "procedure DrawBlockKeyed(N: Integer)"
   },
   "5:0E91": {
-   "name": "DrawEntryFE",
-   "decl": "procedure DrawEntryFE(N: Integer)"
+   "name": "DrawBlockPacked",
+   "decl": "procedure DrawBlockPacked(N: Integer)"
   },
   "5:1038": {
-   "name": "DrawEntryFC",
-   "decl": "procedure DrawEntryFC(N: Integer)"
+   "name": "DrawTileToPages",
+   "decl": "procedure DrawTileToPages(N: Integer)"
   },
   "5:1252": {
-   "name": "FillTileAnd",
-   "decl": "procedure FillTileAnd(Spr, Ofs, Src, Wd, Ht: Word)"
+   "name": "FillTileXray",
+   "decl": "procedure FillTileXray(Spr, Ofs, Src, Wd, Ht: Word)"
   },
   "5:12B7": {
-   "name": "BlitTileFF",
-   "decl": "procedure BlitTileFF(Spr, Ofs, Src, Wd, Ht: Word)"
+   "name": "BlitTileOpaque",
+   "decl": "procedure BlitTileOpaque(Spr, Ofs, Src, Wd, Ht: Word)"
   },
   "5:134E": {
-   "name": "BlitTile7FMerge",
-   "decl": "procedure BlitTile7FMerge(Spr, Ofs, Src, Wd, Ht: Word)"
+   "name": "BlitTileTinted",
+   "decl": "procedure BlitTileTinted(Spr, Ofs, Src, Wd, Ht: Word)"
   },
   "5:1403": {
-   "name": "BlitTile7F",
-   "decl": "procedure BlitTile7F(Spr, Ofs, Src, Wd, Ht: Word)"
+   "name": "BlitTileKeyed",
+   "decl": "procedure BlitTileKeyed(Spr, Ofs, Src, Wd, Ht: Word)"
   },
   "5:60D9": {
    "name": "ScrollBy",
@@ -144,8 +144,8 @@
    "decl": "procedure QueueValueRight(X, Y: Integer; S: string)"
   },
   "5:1499": {
-   "name": "DrawSpanTiles",
-   "decl": "procedure DrawSpanTiles(N: Integer)"
+   "name": "DrawForegroundTiles",
+   "decl": "procedure DrawForegroundTiles(N: Integer)"
   },
   "5:2CF9": {
    "name": "DetonateAllActors",
@@ -295,7 +295,7 @@
     "unit": "U5"
    },
    {
-    "name": "B_3644",
+    "name": "Unread3644",
     "storage": "var",
     "type": "Byte",
     "offset": "0x3644",
@@ -327,7 +327,7 @@
     "unit": "U5"
    },
    {
-    "name": "B_364E",
+    "name": "Unread364E",
     "storage": "var",
     "type": "Byte",
     "offset": "0x364e",
@@ -423,7 +423,7 @@
     "unit": "U5"
    },
    {
-    "name": "MsgX",
+    "name": "MsgRow",
     "storage": "var",
     "type": "Integer",
     "offset": "0x362c",
@@ -431,7 +431,7 @@
     "unit": "U5"
    },
    {
-    "name": "MsgY",
+    "name": "MsgTimer",
     "storage": "var",
     "type": "Integer",
     "offset": "0x362e",
@@ -655,7 +655,7 @@
     "unit": "U5"
    },
    {
-    "name": "B_3650",
+    "name": "Unread3650",
     "storage": "var",
     "type": "Boolean",
     "offset": "0x3650",

@@ -622,3 +622,23 @@ weapon-slot,3,WeaponLauncher,IMPL,"S20:src/U5.PAS PlayLevel, CollectPickup (w11_
 weapon-slot,4,WeaponLevelSpecific,IMPL,"S20:src/U5.PAS PlayLevel, CollectPickup (w11_player)",,index of Weapon / WeaponAmmo: pickups 39 and 40; shot type Weapon4Shot (level header). Names after the COMM pickup terms; the HUD icon is portrait Weapon
 weapon-slot,5,WeaponTnt,IMPL,"S20:src/U5.PAS PlayLevel, CollectPickup (w11_player)",,index of Weapon / WeaponAmmo: pickup 30; firing it detonates all actors (DetonateAllActors) and switches to the best other weapon. Names after the COMM pickup terms; the HUD icon is portrait Weapon
 weapon-slot,6,WeaponUnused,IMPL,"S20:src/U5.PAS PlayLevel, CollectPickup (w11_player)",,index of Weapon / WeaponAmmo: pickups 14 and 21; selectable but firing does nothing. Names after the COMM pickup terms; the HUD icon is portrait Weapon
+draw-mode,FF,dmSkyOrb,IMPL,S20:src/U5.PAS DrawSkyOrb (w12_u5),,"block drawn only over sky pixels (>= $7F), 8 columns x 28 rows, unclipped; queued by RenderFrame for the sky orb (LevelKind 1). PROVEN"
+draw-mode,FE,dmBlockPacked,IMPL,S20:src/U5.PAS DrawBlockPacked (w12_u5),,"packed block (BlockFlags 0), opaque, clipped; never queued (PROVEN: no assignment of the mode in src)"
+draw-mode,FD,dmBlockKeyed,IMPL,S20:src/U5.PAS DrawBlockKeyed (w12_u5),,"raw block with $7F transparent, clipped; never queued"
+draw-mode,FC,dmTile,IMPL,S20:src/U5.PAS DrawTileToPages (w12_u5),,"packed block painted into all three ring pages, sky -> black $1F, + $80 below the water line: a tile replaced in the level (SetTile, destroyed scenery). PROVEN"
+draw-mode,FB,dmSkyBlock,IMPL,S20:src/U5.PAS DrawSkyBlock (w12_u5),,"as FF, clipped, 32 rows; never queued"
+draw-mode,FA,dmMirrorA,IMPL,S20:src/U5.PAS DrawMirrorStrip (w12_u5),,8 x 16 strip: row k = low nibble of the screen row 4k rows above + $20; mirror floor itMirrorA. STRONG (palette not inspected)
+draw-mode,F9,dmMirrorB,IMPL,S20:src/U5.PAS DrawMirrorStrip (w12_u5),,as FA with + $30; itMirrorB
+draw-mode,F0,dmNoSpan,IMPL,S20:src/U5.PAS DrawEntry (w12_u5),,sprite drawn without a restore span; never queued
+draw-mode,80,dmSkip,IMPL,S20:src/U5.PAS DrawEntry (w12_u5),,entry ignored; never queued
+tile-event,7B,EventFrontFlip,IMPL,S20:src/U5.PAS DrawForegroundTiles (w12_u5),,"event number of a tile: two blocks EventDefs[$7B].Par16/Par17 alternate with FrameParity, foreground over sprites (detail >= 1). PROVEN"
+tile-event,7C,EventFrontOpaque,IMPL,S20:src/U5.PAS DrawForegroundTiles (w12_u5),,"foreground tile, packed block drawn opaque over sprites (BlitTileOpaque). PROVEN"
+tile-event,7D,EventFrontKeyed,IMPL,S20:src/U5.PAS DrawForegroundTiles (w12_u5),,"foreground tile, raw block with $7F transparent over sprites (BlitTileKeyed). PROVEN"
+keycfg,0,KeyUp,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,1,KeyDown,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,2,KeyLeft,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,3,KeyRight,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,4,KeyFire,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,5,KeySpecial,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index; ORIG label SPECIAL in the key dialog: next weapon. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+keycfg,6,KeyJump,IMPL,S20:src/U5.PAS PlayLevel (w12_u5) ; S20:src/U2.PAS KeySetupMenu,,"KeyCfg index. PROVEN (key dialog item order LEFT RIGHT UP DOWN JUMP FIRE SPECIAL writes KeyCfg[2,3,0,1,6,4,5])"
+status-panel,FF,WeaponIconId sparkle start,IMPL,S20:src/U4C.PAS UpdateStatus (w12_u5),,"a failed weapon switch sets WeaponIconRows -1, UpdateStatus sets WeaponIconId $FF and counts it down to $F1 while SparkleFill runs (14 passes), then redraws the picture. PROVEN"
