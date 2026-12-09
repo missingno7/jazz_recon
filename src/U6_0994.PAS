@@ -1,14 +1,45 @@
 unit U6_0994;
-{ Sprite drawing: palette animation and screen-column scroll helpers (Pascal part) and the assembler object
-  U6_0994.OBJ with the eight sprite-strip drawing cores and their sixteen far entry points (provisional unit name). }
+{ Level background: palette animation, full redraw and (U6_0994.OBJ) the strips drawn at the edges of the window when
+  it scrolls (provisional unit name).
+
+  Window and ring.  The playfield is a window of 81 byte columns by 167 rows.  Its top left corner, level pixel
+  (ScrollX, ScrollY), is at PageBaseOfs, which runs from FirstPage to RingLast; scrolling moves PageBaseOfs, so only
+  the strip that comes into view is drawn.  Three pages of PageBytes follow each other in a ring: the two display
+  pages (PageBaseOfs and PageBaseOfs + PageBytes, shown alternately) and a clean copy of the background without
+  sprites (PageBaseOfs + 2 * PageBytes).  The background is always drawn into all three.
+
+  Blocks.  A block is 32 x 32 pixels stored row by row.  Pixel 0 of each group of four is written to all planes, and
+  LoadBlocks has replaced pixels 1..3 of the same colour by SameAs0, which is skipped.  Pixel SkyColor is the sky;
+  bit 15 of the map word turns it into BlackColor. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 {$C MOVEABLE PRELOAD PERMANENT}
 
 interface
 
+const
+  { LevelTheme.  The shipped levels use 0, 2, 6, 8, 9 and 10. }
+  ThemePlain = 0;
+  ThemeDarkBlocks = 1;       { map words with bit 15: no sky }
+  ThemeSkyGradient = 2;      { sky of 100 colours, loaded from a table of 768 as the window scrolls }
+  ThemeBlueWater = 3;        { 3..7, 11: colours 80h..FFh are the under-water version of 0..7Fh }
+  ThemeGreenWater = 4;
+  ThemeNegativeWater = 5;
+  ThemeVioletWater = 6;
+  ThemeYellowWater = 7;
+  ThemePatternSky = 8;       { 8..10: backgrounds made of colour cycling }
+  ThemeDiagonalSky = 9;
+  ThemeCyclingSky = 10;
+  ThemeDeepWater = 11;       { as ThemeBlueWater, darker with depth }
+
+  SameAs0 = $FF;             { block pixels: see above }
+  SkyColor = $7F;
+  BlackColor = $1F;
+  FirstShade = $9C;          { sky gradient: colours 9Ch..FFh }
+  ShadeCount = 100;
+
 procedure AnimateLevelPalette;
-procedure RedrawBackground(Flag: Boolean);
+procedure RedrawBackground(PalBefore: Boolean);
 procedure RightStripB;
 procedure LeftStripB;
 procedure TopStripB;
@@ -28,36 +59,38 @@ procedure BottomStripD;
 
 var
   CycleStep: Byte;
-  StripColOfs, StripCellRow, StripLineOfs, StripCellCol, StripPlane, StripDest, StripRun, StripCount, StripCountInit: Word;
+  { work variables of the strip code }
+  StripColOfs, StripCellRow, StripLineOfs, StripCellCol: Word;
+  StripPlane, StripDest, StripRun, StripCount, StripCountInit: Word;
   StripRowsLeft: Byte;
 
 implementation
 
 uses U6_2CB1, U6_3CD7, U7A;
 
-{ Level palette animation, selected by the theme byte LevelTheme: scales or rebuilds the colour ranges of the shadow
-  palette PalA from the tables LevelPal/BlockPal/Pal517C/Pal547C and loads them into the DAC (ports 3C8h/3C9h)
-  unless a fade is running; FrameParity enables the extra colour-cycling range (colours 70h.. and F0h..). }
+{ Palette animation, once per frame: first the colours of the theme, then in every second frame the cycling colours
+  70h..7Eh (a ring of 4, one of 8 and one of 3) and, in water themes with water in the window, F0h..FEh.  Colours go to
+  PalA and, unless a fade is running, which loads the DAC itself, straight to the DAC. }
 procedure AnimateLevelPalette;
 type
   PalBytes = array[0..767] of Byte;
 var
-  A, B: Word;
-  C: Byte;
-  D, E: Word;
-  F, G: Integer;
+  PalOfs, CycleOfs: Word;
+  Color: Byte;
+  M, N: Word; { sky gradient: sizes of the two parts in bytes; else counters and byte offset in PalA }
+  Row, Light: Integer;
   Spare: Word; { keeps frame size }
-  I, J: Word;
+  FromOfs, ToOfs: Word;
 begin
   if (ColorAnimOn = 0) or ((Test8086 = 2) and (DetailLevel = 0)) then Exit;
-  if LevelTheme = 11 then
-  begin
-    G := ScrollY - WaterLevel;
-    if G >= 0 then
+  if LevelTheme = ThemeDeepWater then
+  begin { below the water line: colours 80h..EFh times Light / 256; FFh blue, darkening likewise }
+    Light := ScrollY - WaterLevel;
+    if Light >= 0 then
     begin
-      if G > 510 then G := 0 else G := 255 - G shr 1;
-      I := Ofs(LevelPal[128]);
-      J := Ofs(PalA[128]);
+      if Light > 510 then Light := 0 else Light := 255 - Light shr 1;
+      FromOfs := Ofs(LevelPal[128]);
+      ToOfs := Ofs(PalA[128]);
       if not FadeOn then
         asm
           cld
@@ -65,13 +98,13 @@ begin
           mov al, 80h
           out dx, al
           inc dx
-          mov di, I
-          mov si, J
+          mov di, FromOfs
+          mov si, ToOfs
           mov cx, 150h
           xor ah, ah
         @loop:
           mov al, [di]
-          mul byte ptr G
+          mul byte ptr Light
           shr ax, 8
           mov [si], al
           out dx, al
@@ -85,25 +118,25 @@ begin
           inc dx
           xor ax, ax
           out dx, al
-          mov si, J
+          mov si, ToOfs
           xor ax, ax
           out dx, al
           mov al, 3Fh
-          mul byte ptr G
+          mul byte ptr Light
           shr ax, 8
-          mov [si + 2FFh], al
+          mov [si + 2FFh], al    { colour FFh of PalA would be at +17Fh }
           out dx, al
         end
       else
         asm
           cld
-          mov di, I
-          mov si, J
+          mov di, FromOfs
+          mov si, ToOfs
           mov cx, 150h
           xor ah, ah
         @loop:
           mov al, [di]
-          mul byte ptr G
+          mul byte ptr Light
           shr ax, 8
           mov [si], al
           inc si
@@ -111,202 +144,204 @@ begin
           dec cx
           jne @loop
           mov al, 3Fh
-          mul byte ptr G
+          mul byte ptr Light
           shr ax, 8
-          mov si, J
+          mov si, ToOfs
           mov [si + 2FFh], al
         end;
     end;
   end
-  else if (ScrollDirty or FadeOn) and (LevelTheme = 2) then
+  else if (ScrollDirty or FadeOn) and (LevelTheme = ThemeSkyGradient) then
   begin
-    F := ScrollY - 10;
-    if F < 0 then F := 0;
-    A := Ofs(BlockPal[0][F div 3]);
-    C := RowShade[F];
-    D := $300 - C * 2 - C;
-    E := $12C - D;
+    { Colours 9Ch..FFh := 100 entries of the sky table from entry Row / 3 on, rotated so that the first one is the
+      colour with which row Row of the level is drawn (RowShade). }
+    Row := ScrollY - 10;
+    if Row < 0 then Row := 0;
+    PalOfs := Ofs(BlockPal[0][Row div 3]);
+    Color := RowShade[Row];
+    M := 256 * 3 - Color * 2 - Color;
+    N := ShadeCount * 3 - M;
     if not FadeOn then
       asm
         cld
-        mov cx, D
-        mov si, A
+        mov cx, M
+        mov si, PalOfs
         mov dx, 3C8h
-        mov al, C
+        mov al, Color
         out dx, al
         inc dl
         jcxz @mid
         cmp ColorAnimSlow, 1
-        jne @slow1
-      @fast1:
+        jne @fast1
+      @slow1:
         lodsb
         out dx, al
-        loop @fast1
-        jmp @mid
-      @slow1:
-        outsb
         loop @slow1
+        jmp @mid
+      @fast1:
+        outsb
+        loop @fast1
       @mid:
-        mov cx, E
+        mov cx, N
         dec dl
-        mov al, 9Ch
+        mov al, FirstShade
         out dx, al
         inc dl
         jcxz @done
         cmp ColorAnimSlow, 1
-        jne @slow2
-      @fast2:
+        jne @fast2
+      @slow2:
         lodsb
         out dx, al
-        loop @fast2
-        jmp @done
-      @slow2:
-        outsb
         loop @slow2
+        jmp @done
+      @fast2:
+        outsb
+        loop @fast2
       @done:
       end;
-    MoveBytes(Mem[DSeg:A], PalBytes(PalA)[C * 3], D);
-    MoveBytes(Mem[DSeg:A + D], PalA[156], E);
+    MoveBytes(Mem[DSeg:PalOfs], PalBytes(PalA)[Color * 3], M);
+    MoveBytes(Mem[DSeg:PalOfs + M], PalA[FirstShade], N);
   end
   else
   begin
-    if LevelTheme = 8 then
-    begin
-      A := Ofs(PalA[128]);
-      for D := 0 to 7 do
-        for E := 0 to 7 do
-          Move(Pal517C[D + $80 + E shl 3],
-            PalBytes(PalA)[(((E + ScrollY shr 2) and 7) * 8 + ((ScrollX shr 2 + D) and 7)) * 3 + $180], 3);
-      C := (GameTick and $1F) + $C0;
-      E := $240;
-      for D := 0 to 31 do
+    if LevelTheme = ThemePatternSky then
+    begin { colours 80h..BFh: an 8 x 8 pattern that moves with the window; C0h..DFh cycle }
+      PalOfs := Ofs(PalA[128]);
+      for M := 0 to 7 do
+        for N := 0 to 7 do
+          Move(Pal517C[M + $80 + N shl 3],
+            PalBytes(PalA)[(((N + ScrollY shr 2) and 7) * 8 + ((ScrollX shr 2 + M) and 7)) * 3 + $180], 3);
+      Color := (GameTick and $1F) + $C0;
+      N := $240;
+      for M := 0 to 31 do
       begin
-        Move(Pal517C[C], PalBytes(PalA)[E], 3);
-        Inc(C);
-        Inc(E, 3);
-        if C > $DF then C := $C0;
+        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Inc(Color);
+        Inc(N, 3);
+        if Color > $DF then Color := $C0;
       end;
       if not FadeOn then
         asm
-          mov si, A
+          mov si, PalOfs
           mov cx, 120h
           mov dx, 3C8h
           mov al, 80h
           out dx, al
           inc dl
           cmp ColorAnimSlow, 1
-          jne @slow
-        @fast:
+          jne @fast
+        @slow:
           lodsb
           out dx, al
-          loop @fast
-          jmp @done
-        @slow:
-          outsb
           loop @slow
+          jmp @done
+        @fast:
+          outsb
+          loop @fast
         @done:
         end;
     end;
-    if LevelTheme = 9 then
-    begin
-      A := Ofs(PalA[128]);
-      for D := 0 to 31 do
-        Move(Pal517C[D + $80], PalBytes(PalA)[((ScrollX shr 1 + D + ScrollY) and $1F) * 3 + $180], 3);
+    if LevelTheme = ThemeDiagonalSky then
+    begin { colours 80h..9Fh: diagonal bands that move with the window }
+      PalOfs := Ofs(PalA[128]);
+      for M := 0 to 31 do
+        Move(Pal517C[M + $80], PalBytes(PalA)[((ScrollX shr 1 + M + ScrollY) and $1F) * 3 + $180], 3);
       if not FadeOn then
         asm
-          mov si, A
+          mov si, PalOfs
           mov cx, 60h
           mov dx, 3C8h
           mov al, 80h
           out dx, al
           inc dl
           cmp ColorAnimSlow, 1
-          jne @slow
-        @fast:
+          jne @fast
+        @slow:
           lodsb
           out dx, al
-          loop @fast
-          jmp @done
-        @slow:
-          outsb
           loop @slow
+          jmp @done
+        @fast:
+          outsb
+          loop @fast
         @done:
         end;
     end;
     case LevelTheme of
-      9..10:
-    begin
-      A := Ofs(PalA[160]);
-      C := (GameTick and $1F) + $C0;
-      E := $240;
-      for D := 0 to 31 do
+      ThemeDiagonalSky..ThemeCyclingSky:
+    begin { colours A0h..BFh and C0h..DFh cycle }
+      PalOfs := Ofs(PalA[160]);
+      Color := (GameTick and $1F) + $C0;
+      N := $240;
+      for M := 0 to 31 do
       begin
-        Move(Pal517C[C], PalBytes(PalA)[E], 3);
-        Inc(C);
-        Inc(E, 3);
-        if C > $DF then C := $C0;
+        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Inc(Color);
+        Inc(N, 3);
+        if Color > $DF then Color := $C0;
       end;
-      C := (GameTick and $1F) + $A0;
-      E := $1E0;
-      for D := 0 to 31 do
+      Color := (GameTick and $1F) + $A0;
+      N := $1E0;
+      for M := 0 to 31 do
       begin
-        Move(Pal517C[C], PalBytes(PalA)[E], 3);
-        Inc(C);
-        Inc(E, 3);
-        if C > $BF then C := $A0;
+        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Inc(Color);
+        Inc(N, 3);
+        if Color > $BF then Color := $A0;
       end;
       if not FadeOn then
         asm
-          mov si, A
+          mov si, PalOfs
           mov cx, 0C0h
           mov dx, 3C8h
           mov al, 0A0h
           out dx, al
           inc dl
           cmp ColorAnimSlow, 1
-          jne @slow
-        @fast:
+          jne @fast
+        @slow:
           lodsb
           out dx, al
-          loop @fast
-          jmp @done
-        @slow:
-          outsb
           loop @slow
+          jmp @done
+        @fast:
+          outsb
+          loop @fast
         @done:
         end;
     end;
     end;
-    if LevelTheme = 10 then
-    begin
-      A := Ofs(PalA[128]);
-      C := (GameTick and $1F) + $80;
-      E := $180;
-      for D := 0 to 31 do
+    if LevelTheme = ThemeCyclingSky then
+    begin { colours 80h..9Fh cycle }
+      PalOfs := Ofs(PalA[128]);
+      Color := (GameTick and $1F) + $80;
+      N := $180;
+      for M := 0 to 31 do
       begin
-        Move(Pal517C[C], PalBytes(PalA)[E], 3);
-        Inc(C);
-        Inc(E, 3);
-        if C > $9F then C := $80;
+        Move(Pal517C[Color], PalBytes(PalA)[N], 3);
+        Inc(Color);
+        Inc(N, 3);
+        if Color > $9F then Color := $80;
       end;
       if not FadeOn then
         asm
-          mov si, A
+          mov si, PalOfs
           mov cx, 60h
           mov dx, 3C8h
           mov al, 80h
           out dx, al
           inc dl
           cmp ColorAnimSlow, 1
-          jne @slow
-        @fast:
+          jne @fast
+        @slow:
           lodsb
           out dx, al
-          loop @fast
-          jmp @done
-        @slow:
-          outsb
           loop @slow
+          jmp @done
+        @fast:
+          outsb
+          loop @fast
         @done:
         end;
     end;
@@ -315,78 +350,78 @@ begin
   begin
     Inc(CycleStep, $10);
     if CycleStep > $70 then CycleStep := 0;
-    B := Ofs(Pal547C[CycleStep]);
+    CycleOfs := Ofs(Pal547C[CycleStep]);
     if not FadeOn then
       asm
         mov dx, 3C8h
         mov cx, 2Dh
-        mov si, B
+        mov si, CycleOfs
         mov al, 70h
         out dx, al
         inc dx
         cmp ColorAnimSlow, 1
-        jne @slow
-      @fast:
+        jne @fast
+      @slow:
         lodsb
         out dx, al
-        loop @fast
-        jmp @done
-      @slow:
-        outsb
         loop @slow
+        jmp @done
+      @fast:
+        outsb
+        loop @fast
       @done:
       end;
-    MoveBytes(Mem[DSeg:B], PalA[112], $2D);
-    if ((LevelTheme >= 3) and (LevelTheme < 8)) or (LevelTheme = 11) then
+    MoveBytes(Mem[DSeg:CycleOfs], PalA[112], $2D);
+    if ((LevelTheme >= ThemeBlueWater) and (LevelTheme < ThemePatternSky)) or (LevelTheme = ThemeDeepWater) then
       if ScrollY + $A7 >= WaterLevel then
       begin
-        B := Ofs(Pal547C[CycleStep + $80]);
+        CycleOfs := Ofs(Pal547C[CycleStep + $80]);
         if not FadeOn then
           asm
             mov dx, 3C8h
             mov cx, 2Dh
-            mov si, B
+            mov si, CycleOfs
             mov al, 0F0h
             out dx, al
             inc dx
             cmp ColorAnimSlow, 1
-            jne @slow
-          @fast:
+            jne @fast
+          @slow:
             lodsb
             out dx, al
-            loop @fast
-            jmp @done
-          @slow:
-            outsb
             loop @slow
+            jmp @done
+          @fast:
+            outsb
+            loop @fast
           @done:
           end;
-        MoveBytes(Mem[DSeg:B], PalA[240], $2D);
+        MoveBytes(Mem[DSeg:CycleOfs], PalA[240], $2D);
       end;
   end;
 end;
 
-{ Draws the 167 rows of the background tile strip, one video plane at a time, into the three page copies of the
-  Mode X screen (offsets +0, +3ABCh, +7578h). PalBefore is not used by this variant. }
+{ Draws the whole background window, row by row and in each row plane by plane.  Rows below the water line get the
+  upper half of the palette (colour + 80h).  PalBefore is not used. }
 procedure DrawBackgroundFlat(PalBefore: Boolean);
 var
-  I, Col, Lin, Cell, Sub, SaveA: Word;
+  Row, MapRowOfs, PixelOfs, MapCol, BlockX, SavedBlockSeg: Word; { SavedBlockSeg is not used }
   Shade: Byte;
-  SaveOfs: Word;
-  Src: Pointer;
-  Hi: Byte;
+  SavedBase: Word;
+  Map: Pointer;
+  WaterBit: Byte;
 begin
-  SaveA := W_8DFE;
-  SaveOfs := PageBaseOfs;
+  SavedBlockSeg := W_8DFE;
+  SavedBase := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
   ScrollDirty := True;
-  Src := TileMapRaw;
-  for I := 0 to 166 do
+  Map := TileMapRaw;
+  for Row := 0 to 166 do
   begin
-    Lin := ((ScrollY + I) and 31) shl 5;
-    Col := ((ScrollY + I) shr 5) shl 1;
-    Shade := RowShade[ScrollY + I];
-    if WaterLevel <= ScrollY + I then Hi := $80 else Hi := 0;
+    PixelOfs := ((ScrollY + Row) and 31) shl 5;
+    MapRowOfs := ((ScrollY + Row) shr 5) shl 1;
+    Shade := RowShade[ScrollY + Row];
+    if WaterLevel <= ScrollY + Row then WaterBit := $80 else WaterBit := 0;
     for StripPlaneNo := 0 to 3 do
     begin
       if StripPlaneNo = 0 then
@@ -403,21 +438,21 @@ begin
           shl al, cl
           out dx, al
         end;
-      Cell := ScrollCol shr 3;
-      Sub := (ScrollCol and 7) shl 2;
+      MapCol := ScrollCol shr 3;
+      BlockX := (ScrollCol and 7) shl 2;
       asm
         push ds
         mov ax, SegA000
         mov es, ax
         mov di, PageBaseOfs
-        mov ch, Hi
-        mov cl, 54h
-        lds si, Src
-        mov ax, Cell
+        mov ch, WaterBit
+        mov cl, RowBytes
+        lds si, Map
+        mov ax, MapCol
         shl ax, 7
-        add ax, Col
+        add ax, MapRowOfs
         add si, ax
-        lodsw
+        lodsw                  { ax = map word }
         push ds
         xor bh, bh
         mov bl, al
@@ -428,20 +463,20 @@ begin
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
-        add bx, Sub
-        add bx, Lin
+        add bx, BlockX
+        add bx, PixelOfs
       @loop:
-        cmp Sub, 1Ch
+        cmp BlockX, 28         { next block? }
         jle @pix
-        mov Sub, 0
-        inc Cell
+        mov BlockX, 0
+        inc MapCol
         pop ds
-        lds si, Src
-        mov ax, Cell
+        lds si, Map
+        mov ax, MapCol
         shl ax, 7
-        add ax, Col
+        add ax, MapRowOfs
         add si, ax
-        lodsw
+        lodsw                  { ax = map word }
         push ds
         xor bh, bh
         mov bl, al
@@ -452,27 +487,27 @@ begin
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
-        add bx, Lin
+        add bx, PixelOfs
       @pix:
         mov al, [bx]
-        cmp al, 0FFh
+        cmp al, SameAs0
         je @skip
-        cmp al, 7Fh
+        cmp al, SkyColor
         jne @put
         test ah, 80h
         je @put
-        mov al, 1Fh
+        mov al, BlackColor
       @put:
         add al, ch
-        cmp di, 4590h
+        cmp di, RingLast
         jle @store
-        sub di, 3ABCh
+        sub di, PageBytes
       @store:
         mov es:[di], al
-        mov es:[di + 3ABCh], al
-        mov es:[di + 7578h], al
+        mov es:[di + PageBytes], al
+        mov es:[di + 2 * PageBytes], al
       @skip:
-        add Sub, 4
+        add BlockX, 4
         add bx, 4
         inc di
         dec cl
@@ -480,35 +515,34 @@ begin
         pop ds
         pop ds
       end;
-      Inc(Lin);
+      Inc(PixelOfs);
     end;
-    Inc(PageBaseOfs, $54);
+    Inc(PageBaseOfs, RowBytes);
   end;
-  PageBaseOfs := SaveOfs;
+  PageBaseOfs := SavedBase;
 end;
 
-{ As DrawBackgroundFlat, with a uniform shade (ClipTab entry RowShade) instead of the row flag; runs the
- palette routine AnimateLevelPalette
-  before (PalBefore) or after the strip is drawn. }
+{ As DrawBackgroundFlat, without water: sky pixels get the gradient colour of their level row (RowShade; SkyColor
+  itself in themes without a gradient).  Animates the palette before (PalBefore) or after it. }
 procedure DrawBackgroundGradient(PalBefore: Boolean);
 var
-  I, Col, Lin, Cell, Sub, SaveA: Word;
+  Row, MapRowOfs, PixelOfs, MapCol, BlockX, SavedBlockSeg: Word; { SavedBlockSeg is not used }
   Shade: Byte;
-  SaveOfs: Word;
-  Src: Pointer;
-  Hi: Byte;
+  SavedBase: Word;
+  Map: Pointer;
+  WaterBit: Byte;
 begin
-  Src := TileMapRaw;
-  SaveA := W_8DFE;
-  SaveOfs := PageBaseOfs;
+  Map := TileMapRaw;
+  SavedBlockSeg := W_8DFE;
+  SavedBase := PageBaseOfs;
   SetStartAddrSync(PageBaseOfs);
   ScrollDirty := True;
   if PalBefore then AnimateLevelPalette;
-  for I := 0 to 166 do
+  for Row := 0 to 166 do
   begin
-    Lin := ((ScrollY + I) and 31) shl 5;
-    Col := ((ScrollY + I) shr 5) shl 1;
-    Shade := RowShade[ScrollY + I];
+    PixelOfs := ((ScrollY + Row) and 31) shl 5;
+    MapRowOfs := ((ScrollY + Row) shr 5) shl 1;
+    Shade := RowShade[ScrollY + Row];
     for StripPlaneNo := 0 to 3 do
     begin
       if StripPlaneNo = 0 then
@@ -525,21 +559,21 @@ begin
           shl al, cl
           out dx, al
         end;
-      Cell := ScrollCol shr 3;
-      Sub := (ScrollCol and 7) shl 2;
+      MapCol := ScrollCol shr 3;
+      BlockX := (ScrollCol and 7) shl 2;
       asm
         push ds
         mov ax, SegA000
         mov es, ax
         mov di, PageBaseOfs
         mov ch, Shade
-        mov cl, 54h
-        lds si, Src
-        mov ax, Cell
+        mov cl, RowBytes
+        lds si, Map
+        mov ax, MapCol
         shl ax, 7
-        add ax, Col
+        add ax, MapRowOfs
         add si, ax
-        lodsw
+        lodsw                  { ax = map word }
         push ds
         xor bh, bh
         mov bl, al
@@ -550,20 +584,20 @@ begin
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
-        add bx, Sub
-        add bx, Lin
+        add bx, BlockX
+        add bx, PixelOfs
       @loop:
-        cmp Sub, 1Ch
+        cmp BlockX, 28         { next block? }
         jle @pix
-        mov Sub, 0
-        inc Cell
+        mov BlockX, 0
+        inc MapCol
         pop ds
-        lds si, Src
-        mov ax, Cell
+        lds si, Map
+        mov ax, MapCol
         shl ax, 7
-        add ax, Col
+        add ax, MapRowOfs
         add si, ax
-        lodsw
+        lodsw                  { ax = map word }
         push ds
         xor bh, bh
         mov bl, al
@@ -574,27 +608,27 @@ begin
         mov dx, word ptr [bx + 2]
         mov bx, word ptr [bx]
         mov ds, dx
-        add bx, Lin
+        add bx, PixelOfs
       @pix:
         mov al, [bx]
-        cmp al, 0FFh
+        cmp al, SameAs0
         je @skip
-        cmp al, 7Fh
+        cmp al, SkyColor
         jne @put
         mov al, ch
         test ah, 80h
         je @put
-        mov al, 1Fh
+        mov al, BlackColor
       @put:
-        cmp di, 4590h
+        cmp di, RingLast
         jle @store
-        sub di, 3ABCh
+        sub di, PageBytes
       @store:
         mov es:[di], al
-        mov es:[di + 3ABCh], al
-        mov es:[di + 7578h], al
+        mov es:[di + PageBytes], al
+        mov es:[di + 2 * PageBytes], al
       @skip:
-        add Sub, 4
+        add BlockX, 4
         add bx, 4
         inc di
         dec cl
@@ -602,18 +636,18 @@ begin
         pop ds
         pop ds
       end;
-      Inc(Lin);
+      Inc(PixelOfs);
     end;
-    Inc(PageBaseOfs, $54);
+    Inc(PageBaseOfs, RowBytes);
   end;
-  PageBaseOfs := SaveOfs;
+  PageBaseOfs := SavedBase;
   if not PalBefore then AnimateLevelPalette;
 end;
 
-{ Chooses the strip variant by the scroll row. }
-procedure RedrawBackground(Flag: Boolean);
+{ Draws the whole background; WaterShadeRow is the first ScrollY with water in the window. }
+procedure RedrawBackground(PalBefore: Boolean);
 begin
-  if ScrollY >= WaterShadeRow then DrawBackgroundFlat(Flag) else DrawBackgroundGradient(Flag);
+  if ScrollY >= WaterShadeRow then DrawBackgroundFlat(PalBefore) else DrawBackgroundGradient(PalBefore);
 end;
 
 {$L U6_0994.OBJ}

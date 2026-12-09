@@ -1,6 +1,16 @@
 unit U1A;
-{ Startup and loader: banner, command line, exit and heap-error handlers, sprite/font/panel loading, the
-  mode X screen set-up and the level start (provisional name). }
+{ Program start-up and level start: banner, command line, memory, exit and heap-error handlers; loading of the level,
+  block, sprite, font and panel files; split-screen set-up; palettes of the level themes (provisional name).
+
+  Memory is taken in 17 segments, segscr[1..17]:
+      1       scratch: file input, sprite compiler output
+      2       panel picture, EventSpawned at BA00h
+      3..6    blocks, 60 in each
+      7..15   sprite data and compiled sprite code, filled in order
+      16, 17  scratch: fonts, video memory saved by SavePlanes
+
+  Run-length chunks (ReadRleChunk): a word with the packed length, then control bytes: 1..7Fh = that many bytes
+  follow, 80h + n = the next byte n times; a 0 control byte is followed by one last byte and ends the chunk. }
 
 {$A+,B-,F-,G+,I-,Q-,R-,S-,V+,X+}
 
@@ -27,7 +37,16 @@ uses Crt, Dos, WinAPI, U6A, U6_2CB1, U6_3CD7, U4E, U6B, U7B, MASI, U7_3530, U1C,
 
 const
   LevelCheat = False;
+  FirstSpriteSeg = 7;
+  LastSpriteSeg = 15;
+  SpriteSegLimit = $FA00;    { a block must end below it }
+  MaxFrame = 292;
+  FontFrames = $100;         { frames 256.. are the glyphs of FONTS.000 }
+  SavedBytes = 20000;        { per plane: sprites, panel glyphs and, past 64K, the first 928h bytes of the }
+                             { status panel }
 
+{ Saves the video memory from SpriteVideo on in segments 16 (planes 0, 1) and 17 (planes 2, 3) while a full-screen
+  scene is shown. }
 procedure SavePlanes;
 var
   Dest: Word;
@@ -42,14 +61,14 @@ begin
     mov dx, $3CE
     mov ax, $0004
     out dx, ax
-    mov si, $BB08
-    mov cx, 20000
+    mov si, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     mov dx, $3CE
     mov ax, $0104
     out dx, ax
-    mov si, $BB08
-    mov cx, 20000
+    mov si, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     pop ds
   end;
@@ -63,19 +82,20 @@ begin
     mov dx, $3CE
     mov ax, $0204
     out dx, ax
-    mov si, $BB08
-    mov cx, 20000
+    mov si, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     mov dx, $3CE
     mov ax, $0304
     out dx, ax
-    mov si, $BB08
-    mov cx, 20000
+    mov si, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     pop ds
   end;
 end;
 
+{ Brings back what SavePlanes saved. }
 procedure RestorePlanes;
 var
   Src: Word;
@@ -90,14 +110,14 @@ begin
     mov dx, $3C4
     mov ax, $0102
     out dx, ax
-    mov di, $BB08
-    mov cx, 20000
+    mov di, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     mov dx, $3C4
     mov ax, $0202
     out dx, ax
-    mov di, $BB08
-    mov cx, 20000
+    mov di, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     pop ds
   end;
@@ -111,19 +131,21 @@ begin
     mov dx, $3C4
     mov ax, $0402
     out dx, ax
-    mov di, $BB08
-    mov cx, 20000
+    mov di, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     mov dx, $3C4
     mov ax, $0802
     out dx, ax
-    mov di, $BB08
-    mov cx, 20000
+    mov di, SpriteVideo
+    mov cx, SavedBytes
     rep movsb
     pop ds
   end;
 end;
 
+{ Display start at FirstPage, pixel pan 0, video rows of RowBytes, and a split after 167 picture rows: below it the
+  display continues with the status panel at offset 0, which does not scroll (pan reset at the split). }
 procedure SetSplitScreen;
 var
   LineCmp: Word;
@@ -135,7 +157,7 @@ begin
     test al, 8
     jne @1
     mov dx, $3D4
-    mov bx, $0AD4
+    mov bx, FirstPage
     mov ah, bh
     mov al, $0C
     out dx, ax
@@ -153,9 +175,9 @@ begin
     mov al, 0
     out dx, al
   end;
-  Mem[Seg0040:$4A] := $2A;
-  PortW[$3D4] := $2A13;
-  LineCmp := $4D18;
+  Mem[Seg0040:$4A] := RowBytes div 2;
+  PortW[$3D4] := $2A13;   { CRTC offset: RowBytes / 2 words }
+  LineCmp := $4D18;       { line compare 14Dh, bit 8 in register 7 and bit 9 (cleared) in register 9 }
   asm
     mov dx, $3D4
     mov al, 7
@@ -184,66 +206,87 @@ begin
   end;
 end;
 
+{ Loads and compiles the sprites of world N: MAINCHAR.000 (frames of all worlds), then SPRITES.nnn, then the glyphs of
+  FONTS.000 and of the status font FONTMN2.
+
+  SPRITES.nnn: word FrameOffCount; FrameOffX and FrameOffY, one byte per frame; then the frames.  MAINCHAR.000: word
+  count; then the frames; those with FrameOffX = FrameOffY = $FF are replaced by a frame of SPRITES.nnn and skipped.
+
+  A frame is the word $FFFF (no such frame) or
+      word  width in groups of 4 pixels
+      word  height
+      word  Size: bytes of a plane or of the mask table
+      word  RowTabSize
+      word  PlaneSize, which selects the form:
+        0      Size bytes of data (FrameInfo 0; not used by the shipped files)
+        $FFFF  drawn by the CPU: 4 planes of Size = width * height bytes, $FE = transparent.  In memory one byte is
+               left free after each plane (FrameInfo 1)
+        else   drawn by latch copies: RowTabSize bytes, a word per row = index of its first group; Size bytes, plane
+               mask of each group; 4 planes of PlaneSize bytes, the groups that are not empty, which go into video
+               memory (FrameInfo = their offset)
+
+  FONTS.000: word count; per glyph width, height, Size and an unused word, and 4 planes of Size bytes.  Only the
+  compiled code of the glyphs is kept (FrameInfo 3). }
 procedure LoadSprites(N: Integer);
 var
   I: Integer;
   FontCount: Word;
   Size: Word;
-  Last: Word;
-  Id: Word;
+  LastGlyph: Word;
+  Cols: Word;
   Height: Word;
   VOfs: Word;
   PlaneSize: Word;
-  W12: Word;
-  SegW: Word;
-  OfsW: Word;
+  RowTabSize: Word;
+  DataSeg: Word;
+  DataOfs: Word;
   Unused18: Word; { keeps frame size }
   F: File;
   Unused118: File; { keeps frame size }
-  S: string[3];
-  SegM: Word;
+  Ext: string[3];
+  TempSeg: Word;
   Count: Word;
   VTotal: Longint;
-  L: Longint;
-  BmpW: Word;
-  BmpH: Word;
+  EndOfs: Longint;
+  GlyphW: Word;
+  GlyphH: Word;
   Unused130: Pointer; { keeps frame size }
-  P: Pointer;
+  Glyph: Pointer;
 begin
-  VOfs := $BB08;
+  VOfs := SpriteVideo;
   VTotal := VOfs;
   VideoSpriteBytes := 0;
   W_C53E := 0;
   SpriteBytes := 0;
-  LoadSegIdx := 7;
+  LoadSegIdx := FirstSpriteSeg;
   LoadSegSel := segscr[LoadSegIdx];
   LoadSegOfs := 0;
   FillBytes(FrameInfo, SizeOf(FrameInfo), 0);
   FillBytes(FrameData, SizeOf(FrameData), 0);
   FillBytes(P_8E54, SizeOf(P_8E54), 0);
   FillBytes(FrameCode, SizeOf(FrameCode), 0);
-  Str(N, S);
-  if Length(S) = 1 then
-    S := '00' + S
-  else if Length(S) = 2 then
-    S := '0' + S;
-  OpenFile('SPRITES.' + S, F);
+  Str(N, Ext);
+  if Length(Ext) = 1 then
+    Ext := '00' + Ext
+  else if Length(Ext) = 2 then
+    Ext := '0' + Ext;
+  OpenFile('SPRITES.' + Ext, F);
   ReadBlock(F, FrameOffCount, 2);
   ReadBlock(F, FrameOffX, FrameOffCount);
   ReadBlock(F, FrameOffY, FrameOffCount);
   Close(F);
-  SegM := segscr[1];
+  TempSeg := segscr[1];
   OpenFile('MAINCHAR.000', F);
   ReadBlock(F, Count, 2);
   for I := 0 to Count - 1 do
   begin
-    ReadBlock(F, Id, 2);
-    if Id <> $FFFF then
+    ReadBlock(F, Cols, 2);
+    if Cols <> $FFFF then
     begin
-      FrameWidth[I] := Id;
+      FrameWidth[I] := Cols;
       ReadBlock(F, Height, 2);
       ReadBlock(F, Size, 2);
-      ReadBlock(F, W12, 2);
+      ReadBlock(F, RowTabSize, 2);
       ReadBlock(F, PlaneSize, 2);
       FrameHeight[I] := Height;
       if PlaneSize = $FFFF then
@@ -255,55 +298,55 @@ begin
           Continue;
         end;
           P_8E54[I] := nil;
-          L := LoadSegOfs;
-          Inc(L, (Size + 1) * 4);
-          if L >= $FA00 then
+          EndOfs := LoadSegOfs;
+          Inc(EndOfs, (Size + 1) * 4);
+          if EndOfs >= SpriteSegLimit then
           begin
             Inc(LoadSegIdx);
-            if LoadSegIdx > 15 then Fatal(0, '');
+            if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
             LoadSegSel := segscr[LoadSegIdx];
             LoadSegOfs := 0;
           end;
           FrameData[I] := Ptr(LoadSegSel, LoadSegOfs);
           Inc(SpriteBytes, (Size + 1) * 4);
           Inc(LoadSegOfs, (Size + 1) * 4);
-          SegW := Seg(FrameData[I]^);
-          OfsW := Ofs(FrameData[I]^);
-          ReadBlock(F, Mem[SegW:OfsW], Size);
-          Inc(OfsW, Size + 1);
-          ReadBlock(F, Mem[SegW:OfsW], Size);
-          Inc(OfsW, Size + 1);
-          ReadBlock(F, Mem[SegW:OfsW], Size);
-          Inc(OfsW, Size + 1);
-          ReadBlock(F, Mem[SegW:OfsW], Size);
+          DataSeg := Seg(FrameData[I]^);
+          DataOfs := Ofs(FrameData[I]^);
+          ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+          Inc(DataOfs, Size + 1);
+          ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+          Inc(DataOfs, Size + 1);
+          ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+          Inc(DataOfs, Size + 1);
+          ReadBlock(F, Mem[DataSeg:DataOfs], Size);
           FrameInfo[I] := 1;
       end
       else
       begin
         if (FrameOffX[I] = $FF) and (FrameOffY[I] = $FF) then
         begin
-          SeekPos(F, FilePos(F) + W12 + Size + PlaneSize * 4);
+          SeekPos(F, FilePos(F) + RowTabSize + Size + PlaneSize * 4);
           Continue;
         end;
-          L := LoadSegOfs;
-          Inc(L, W12);
-          if L >= $FA00 then
+          EndOfs := LoadSegOfs;
+          Inc(EndOfs, RowTabSize);
+          if EndOfs >= SpriteSegLimit then
           begin
             Inc(LoadSegIdx);
-            if LoadSegIdx > 15 then Fatal(0, '');
+            if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
             LoadSegSel := segscr[LoadSegIdx];
             LoadSegOfs := 0;
           end;
           P_8E54[I] := Ptr(LoadSegSel, LoadSegOfs);
-          Inc(SpriteBytes, W12);
-          Inc(LoadSegOfs, W12);
-          ReadBlock(F, P_8E54[I]^, W12);
-          L := LoadSegOfs;
-          Inc(L, Size);
-          if L >= $FA00 then
+          Inc(SpriteBytes, RowTabSize);
+          Inc(LoadSegOfs, RowTabSize);
+          ReadBlock(F, P_8E54[I]^, RowTabSize);
+          EndOfs := LoadSegOfs;
+          Inc(EndOfs, Size);
+          if EndOfs >= SpriteSegLimit then
           begin
             Inc(LoadSegIdx);
-            if LoadSegIdx > 15 then Fatal(0, '');
+            if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
             LoadSegSel := segscr[LoadSegIdx];
             LoadSegOfs := 0;
           end;
@@ -328,35 +371,35 @@ begin
   end;
   Close(F);
   if IOResult <> 0 then Fatal(8, 'MAINCHAR.000');
-  Str(N, S);
-  if Length(S) = 1 then
-    S := '00' + S
-  else if Length(S) = 2 then
-    S := '0' + S;
-  OpenFile('SPRITES.' + S, F);
+  Str(N, Ext);
+  if Length(Ext) = 1 then
+    Ext := '00' + Ext
+  else if Length(Ext) = 2 then
+    Ext := '0' + Ext;
+  OpenFile('SPRITES.' + Ext, F);
   ReadBlock(F, FrameOffCount, 2);
   ReadBlock(F, FrameOffX, FrameOffCount);
   ReadBlock(F, FrameOffY, FrameOffCount);
   for I := 0 to FrameOffCount - 1 do
   begin
-    ReadBlock(F, Id, 2);
-    if Id <> $FFFF then
+    ReadBlock(F, Cols, 2);
+    if Cols <> $FFFF then
     begin
-      FrameWidth[I] := Id;
+      FrameWidth[I] := Cols;
       ReadBlock(F, Height, 2);
       FrameHeight[I] := Height;
       ReadBlock(F, Size, 2);
-      ReadBlock(F, W12, 2);
+      ReadBlock(F, RowTabSize, 2);
       ReadBlock(F, PlaneSize, 2);
       if PlaneSize = 0 then
       begin
         P_8E54[I] := nil;
-        L := LoadSegOfs;
-        Inc(L, Size);
-        if L >= $FA00 then
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, Size);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
@@ -369,50 +412,50 @@ begin
       else if PlaneSize = $FFFF then
       begin
         P_8E54[I] := nil;
-        L := LoadSegOfs;
-        Inc(L, (Size + 1) * 4);
-        if L >= $FA00 then
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, (Size + 1) * 4);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
         FrameData[I] := Ptr(LoadSegSel, LoadSegOfs);
         Inc(SpriteBytes, (Size + 1) * 4);
         Inc(LoadSegOfs, (Size + 1) * 4);
-        SegW := Seg(FrameData[I]^);
-        OfsW := Ofs(FrameData[I]^);
-        ReadBlock(F, Mem[SegW:OfsW], Size);
-        Inc(OfsW, Size + 1);
-        ReadBlock(F, Mem[SegW:OfsW], Size);
-        Inc(OfsW, Size + 1);
-        ReadBlock(F, Mem[SegW:OfsW], Size);
-        Inc(OfsW, Size + 1);
-        ReadBlock(F, Mem[SegW:OfsW], Size);
+        DataSeg := Seg(FrameData[I]^);
+        DataOfs := Ofs(FrameData[I]^);
+        ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+        Inc(DataOfs, Size + 1);
+        ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+        Inc(DataOfs, Size + 1);
+        ReadBlock(F, Mem[DataSeg:DataOfs], Size);
+        Inc(DataOfs, Size + 1);
+        ReadBlock(F, Mem[DataSeg:DataOfs], Size);
         FrameInfo[I] := 1;
       end
       else
       begin
-        L := LoadSegOfs;
-        Inc(L, W12);
-        if L >= $FA00 then
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, RowTabSize);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
         P_8E54[I] := Ptr(LoadSegSel, LoadSegOfs);
-        Inc(SpriteBytes, W12);
-        Inc(LoadSegOfs, W12);
-        ReadBlock(F, P_8E54[I]^, W12);
-        L := LoadSegOfs;
-        Inc(L, Size);
-        if L >= $FA00 then
+        Inc(SpriteBytes, RowTabSize);
+        Inc(LoadSegOfs, RowTabSize);
+        ReadBlock(F, P_8E54[I]^, RowTabSize);
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, Size);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
@@ -438,22 +481,23 @@ begin
   {$I+}
   Close(F);
   {$I-}
-  if IOResult <> 0 then Fatal(8, 'SPRITES.' + S);
-  if VTotal > $FCBF then Fatal(7, '');
+  if IOResult <> 0 then Fatal(8, 'SPRITES.' + Ext);
+  if VTotal > PanelGlyphVideo then Fatal(7, '');
   if FrameOffCount > $FE then Fatal(0, '');
   CodeBytes := 0;
-  for I := 0 to 292 do
+  { compile every frame into segment 1 and append the code to the sprite segments }
+  for I := 0 to MaxFrame do
     if FrameData[I] <> nil then
     begin
-      if FrameInfo[I] >= $BB08 then
+      if FrameInfo[I] >= SpriteVideo then
       begin
         Size := CompileSpriteA(I, segscr[1], 0);
-        L := LoadSegOfs;
-        Inc(L, Size);
-        if L >= $FA00 then
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, Size);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
@@ -465,12 +509,12 @@ begin
       else if FrameInfo[I] in [1, 3] then
       begin
         Size := CompileSpriteB(I, segscr[1], 0);
-        L := LoadSegOfs;
-        Inc(L, Size);
-        if L >= $FA00 then
+        EndOfs := LoadSegOfs;
+        Inc(EndOfs, Size);
+        if EndOfs >= SpriteSegLimit then
         begin
           Inc(LoadSegIdx);
-          if LoadSegIdx > 15 then Fatal(0, '');
+          if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
           LoadSegSel := segscr[LoadSegIdx];
           LoadSegOfs := 0;
         end;
@@ -484,38 +528,39 @@ begin
     end
     else
       FrameCode[I] := nil;
+  { font of the bonus level }
   OpenFile('FONTS.000', F);
   ReadBlock(F, FontCount, 2);
-  BonusFontBase := $100;
-  SegM := segscr[16];
-  Last := FontCount + $100 - 1;
-  if Last > 292 then Last := 292;
-  for I := $100 to Last do
+  BonusFontBase := FontFrames;
+  TempSeg := segscr[16];
+  LastGlyph := FontCount + FontFrames - 1;
+  if LastGlyph > MaxFrame then LastGlyph := MaxFrame;
+  for I := FontFrames to LastGlyph do
   begin
-    ReadBlock(F, Id, 2);
-    FrameWidth[I] := Id;
+    ReadBlock(F, Cols, 2);
+    FrameWidth[I] := Cols;
     ReadBlock(F, Height, 2);
     FrameHeight[I] := Height;
     ReadBlock(F, Size, 2);
-    ReadBlock(F, W12, 2);
+    ReadBlock(F, RowTabSize, 2);
     P_8E54[I] := nil;
-    OfsW := 0;
-    ReadBlock(F, Mem[SegM:OfsW], Size);
-    Inc(OfsW, Size + 1);
-    ReadBlock(F, Mem[SegM:OfsW], Size);
-    Inc(OfsW, Size + 1);
-    ReadBlock(F, Mem[SegM:OfsW], Size);
-    Inc(OfsW, Size + 1);
-    ReadBlock(F, Mem[SegM:OfsW], Size);
+    DataOfs := 0;
+    ReadBlock(F, Mem[TempSeg:DataOfs], Size);
+    Inc(DataOfs, Size + 1);
+    ReadBlock(F, Mem[TempSeg:DataOfs], Size);
+    Inc(DataOfs, Size + 1);
+    ReadBlock(F, Mem[TempSeg:DataOfs], Size);
+    Inc(DataOfs, Size + 1);
+    ReadBlock(F, Mem[TempSeg:DataOfs], Size);
     FrameInfo[I] := 3;
-    FrameData[I] := Ptr(SegM, 0);
+    FrameData[I] := Ptr(TempSeg, 0);
     Size := CompileSpriteB(I, segscr[1], 0);
-    L := LoadSegOfs;
-    Inc(L, Size);
-    if L >= $FA00 then
+    EndOfs := LoadSegOfs;
+    Inc(EndOfs, Size);
+    if EndOfs >= SpriteSegLimit then
     begin
       Inc(LoadSegIdx);
-      if LoadSegIdx > 15 then Fatal(0, '');
+      if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
       LoadSegSel := segscr[LoadSegIdx];
       LoadSegOfs := 0;
     end;
@@ -531,7 +576,7 @@ begin
   asm
     mov ax, ds
     mov es, ax
-    mov di, offset XlatTab
+    mov di, offset XlatTab   { font colours: F0h..F7h to the greys 0Fh..00h, all others transparent }
     mov cx, $80
     mov ax, $FFFF
     cld
@@ -546,6 +591,7 @@ begin
     mov byte ptr es:[di + $F6], $02
     mov byte ptr es:[di + $F7], $00
   end;
+  { status font }
   GlyphBytes := 0;
   ClearFont(0);
   LoadFont('FONTMN2', 0);
@@ -555,19 +601,19 @@ begin
   for I := 1 to 62 do
     if GlyphOfs[0, I] <> $FFFF then
     begin
-      P := Ptr(FontDataSeg[0], GlyphOfs[0, I] + 4);
+      Glyph := Ptr(FontDataSeg[0], GlyphOfs[0, I] + 4);
       asm
-        les di, P
+        les di, Glyph
         sub di, 4
         mov ax, es:[di]
-        mov BmpW, ax
+        mov GlyphW, ax
         mov ax, es:[di + 2]
-        mov BmpH, ax
+        mov GlyphH, ax
       end;
-      Size := BmpW * BmpH;
-      GlyphWidth[I] := BmpW + 1;
+      Size := GlyphW * GlyphH;
+      GlyphWidth[I] := GlyphW + 1;
       asm
-        les di, P
+        les di, Glyph
         mov cx, Size
         cld
         mov bx, offset XlatTab
@@ -578,13 +624,13 @@ begin
         dec cx
         jne @1
       end;
-      Size := CompileBitmap(P^, BmpW, BmpH, $FF, $80, segscr[1]);
-      L := LoadSegOfs;
-      Inc(L, Size);
-      if L >= $FA00 then
+      Size := CompileBitmap(Glyph^, GlyphW, GlyphH, $FF, $80, segscr[1]);
+      EndOfs := LoadSegOfs;
+      Inc(EndOfs, Size);
+      if EndOfs >= SpriteSegLimit then
       begin
         Inc(LoadSegIdx);
-        if LoadSegIdx > 15 then Fatal(0, '');
+        if LoadSegIdx > LastSpriteSeg then Fatal(0, '');
         LoadSegSel := segscr[LoadSegIdx];
         LoadSegOfs := 0;
       end;
@@ -596,24 +642,46 @@ begin
     end;
 end;
 
+{ Loads LEVELn.eee: level n of world eee.  File layout (sizes in hex; * = run-length chunk, unpacked size):
+
+      0013  header: text; at 13h the signature 'gamepackage v 3.00' (14 bytes read)
+      8000* LevelTiles: map words by columns: block in bits 0..7, event in bits 8..14, bit 15 = no sky here
+      0100* BlockFlags
+      0800* BlockMask
+      2000* Paths
+      0FE0* EventDefs        07F0* event names (editor)
+      2000* AnimDefs         0800* animation names (editor)
+      0099  not used
+      0040  SfxRate
+      0120  SfxName
+      000D  song             000D  scene before the level       000D  scene after it
+      0027  not used
+      000F  start column and row (tiles), next level and world, jump power, time limit (not used: PlayLevel sets
+            it from the difficulty), water line, idle limit, shot type of the bird
+      0160* HeroAnimSets
+      0004  animation numbers: spark, boss bar, two not used
+      0280* ShotTypes        02A0* shot names (editor)
+      0019  theme, level kind, sky orb block, kind of death fade, sounds, animations of the hero, slippery ground
+      0020* not used
+      0013  three bytes not used; level number check; enemies in the level for each difficulty; items; block file }
 procedure LoadLevel(Episode, Level: Integer);
 var
   Unused2, Unused4, Unused6: Word; { keep frame size }
   Name: string;
-  S1: string;
-  S2: string;
+  EpisodeStr: string;
+  LevelStr: string;
   Unused30A: Longint; { keeps frame size }
-  Chk: Integer;
+  Check: Integer;
   Unused30E: Word; { keeps frame size }
 begin
-  Str(Episode, S1);
-  if Length(S1) = 1 then
-    S1 := '00' + S1
-  else if Length(S1) = 2 then
-    S1 := '0' + S1;
-  Str(Level, S2);
-  S2[0] := #1;
-  Name := 'LEVEL' + S2 + '.' + S1;
+  Str(Episode, EpisodeStr);
+  if Length(EpisodeStr) = 1 then
+    EpisodeStr := '00' + EpisodeStr
+  else if Length(EpisodeStr) = 2 then
+    EpisodeStr := '0' + EpisodeStr;
+  Str(Level, LevelStr);
+  LevelStr[0] := #1;
+  Name := 'LEVEL' + LevelStr + '.' + EpisodeStr;
   OpenFile(Name, LevelFile);
   SeekPos(LevelFile, $13);
   ReadBlock(LevelFile, LevelSignature[1], 20);
@@ -622,7 +690,7 @@ begin
   ReadRleChunk(LevelFile, LevelTiles^, $8000);
   ReadRleChunk(LevelFile, BlockFlags, $100);
   ReadRleChunk(LevelFile, BlockMask, $800);
-  FillBytes(BlockMask[254], 8, 0);
+  FillBytes(BlockMask[254], 8, 0);    { an empty and a solid block }
   FillBytes(BlockMask[255], 8, $FF);
   ReadRleChunk(LevelFile, Paths, $2000);
   ReadRleChunk(LevelFile, EventDefs, $FE0);
@@ -646,10 +714,10 @@ begin
     mov es, ax
     xor si, si
     seges lodsw
-    shl ax, 3
+    shl ax, 3                { tiles to byte columns }
     mov PlayerStartX, ax
     seges lodsw
-    shl ax, 5
+    shl ax, 5                { tiles to pixels }
     mov PlayerStartY, ax
     seges lodsb
     mov NextLevel, al
@@ -753,7 +821,7 @@ begin
     seges lodsb
     mov B_E5F0, al
     seges lodsw
-    mov Chk, ax
+    mov Check, ax
     seges lodsw
     and ax, ax
     jns @1
@@ -781,8 +849,8 @@ begin
     mov ax, es:[si + 4]
     mov word ptr TileSetNo[4], ax
   end;
-  Chk := Chk xor 1234;
-  if ((Chk and $FF) <> Level) or (Chk div 256 <> Episode) then Fatal(8, Name);
+  Check := Check xor 1234;
+  if ((Check and $FF) <> Level) or (Check div 256 <> Episode) then Fatal(8, Name);
   if TileSetNo = '9.999' then TileSetNo := '999';
   {$I+}
   Close(LevelFile);
@@ -790,8 +858,9 @@ begin
   if IOResult <> 0 then Fatal(8, Name);
   MoveBytes(HeroAnimSets, HeroAnimTab, $58);
   asm
+    { shot class of ShotTypes: 0..3 to bits 6..7; 4 (start an actor) stays }
     mov si, offset ShotTypes
-    add si, 12
+    add si, ShotType.Mode
     mov cx, 32
   @Row:
     mov al, [si]
@@ -828,78 +897,79 @@ begin
     add si, 17
     dec cx
     jne @Row
+    { event definitions 1..126 }
     mov si, offset EventDefs
     add si, 32
     mov cx, 126
     mov dx, 1
     cld
-  @Ev:
+  @Ev: { a boss has 20, 30 or 40 more hit points on difficulties 1..3 }
     mov ah, byte ptr DifficultyLevel
     and ah, ah
     je @E3
-    mov al, [si + 10]
+    mov al, [si].EventRec.Modifier
     cmp al, 8
     jne @E3
-    mov al, [si + 9]
+    mov al, [si].EventRec.Hitpoints
     cmp ah, 1
     jne @E1
     add al, 20
-    mov [si + 9], al
+    mov [si].EventRec.Hitpoints, al
     jmp @E3
   @E1:
     cmp ah, 2
     jne @E2
     add al, 30
-    mov [si + 9], al
+    mov [si].EventRec.Hitpoints, al
     jmp @E3
   @E2:
     cmp ah, 3
     jne @E3
     add al, 40
-    mov [si + 9], al
-  @E3:
-    mov al, [si + 10]
+    mov [si].EventRec.Hitpoints, al
+  @E3: { faces left unless the file says otherwise; not sky objects (32) and types 37, 38 }
+    mov al, [si].EventRec.Modifier
     cmp al, 32
     je @E4
-    mov al, [si + 4]
+    mov al, [si].EventRec.IntelType
     cmp al, 37
     je @E4
     cmp al, 38
     je @E4
-    mov al, [si + 8]
+    mov al, [si].EventRec.Facing
     and al, al
     jne @E4
     dec al
-    mov [si + 8], al
-  @E4:
+    mov [si].EventRec.Facing, al
+  @E4: { enemies: one more hit point on the highest difficulty }
     mov al, byte ptr DifficultyLevel
     cmp al, 3
     jne @E5
-    mov al, [si + 10]
+    mov al, [si].EventRec.Modifier
     and al, al
     jne @E5
-    mov al, [si + 9]
+    mov al, [si].EventRec.Hitpoints
     and al, al
     jle @E5
     inc al
-    mov [si + 9], al
-  @E5:
+    mov [si].EventRec.Hitpoints, al
+  @E5: { clear the run-time fields, number the event, make Tint 0 or 80h }
     xor al, al
-    mov [si + 7], al
-    mov [si + 18], al
-    mov [si + 16], al
-    mov [si + 20], dl
-    mov al, [si + 2]
+    mov [si].EventRec.AnimFrame, al
+    mov [si].EventRec.AnimTimer, al
+    mov [si].EventRec.MoveTimer, al
+    mov [si].EventRec.EventNo, dl
+    mov al, [si].EventRec.Tint
     and al, al
     je @E6
     mov al, $80
-    mov [si + 2], al
-  @E6:
-    mov al, [si + 4]
+    mov [si].EventRec.Tint, al
+  @E6: { type 21, block that can be destroyed: animation 128, the size of a block and not visible }
+    mov al, [si].EventRec.IntelType
     cmp al, 21
     jne @E7
     mov ax, $8080
-    mov [si + 5], ax
+    mov word ptr [si].EventRec.WalkL, ax
   @E7:
     add si, 32
     inc dl
@@ -910,6 +980,8 @@ begin
   end;
 end;
 
+{ Loads PANEL.000, a run-length picture 320 pixels wide, into segment 2: rows 0..1Fh the status panel, 28h..2Fh and
+  30h..36h digits and letters, from 44C0h on the portraits and weapon pictures. }
 procedure LoadPanel;
 var
   Unused2: Word; { keeps frame size }
@@ -924,42 +996,49 @@ begin
   if IOResult <> 0 then Fatal(8, 'PANEL.000');
 end;
 
+{ Loads the block pictures BLOCKS.nnn of the level's own tile set or else of world N.  The file holds the level palette
+  and two sky palettes (run-length chunks of 300h bytes), then four groups of up to 60 blocks: 'ok' and 60 chunks of
+  400h bytes, or another two bytes when the group is missing.
+
+  Blocks with BlockFlags 0 are prepared for background drawing: in each group of four pixels, those equal to pixel 0
+  become SameAs0.  Blocks with BlockFlags 1 keep all pixels: they are also drawn over or behind sprites, one plane at a
+  time.  Blocks 240..255 have no picture of their own; they are the slots of SavedBlockPtr. }
 procedure LoadBlocks(N: Integer);
 var
   Unused2: Word; { keeps frame size }
-  I, J, Cnt, SegV, OfsV, K: Word;
+  Group, J, Repeats, SegV, OfsV, Block: Word;
   F: File;
-  S: string[3];
+  Num: string[3];
   Name: string[12];
 begin
   if TileSetNo <> '999' then
     Name := 'BLOCKS.' + TileSetNo
   else
   begin
-    Str(N, S);
-    if Length(S) = 1 then
-      S := '00' + S
-    else if Length(S) = 2 then
-      S := '0' + S;
-    Name := 'BLOCKS.' + S;
+    Str(N, Num);
+    if Length(Num) = 1 then
+      Num := '00' + Num
+    else if Length(Num) = 2 then
+      Num := '0' + Num;
+    Name := 'BLOCKS.' + Num;
   end;
   OpenFile(Name, F);
   ReadRleChunk(F, LevelPal, $300);
   ReadRleChunk(F, BlockPal[0], $300);
   ReadRleChunk(F, BlockPal[1], $300);
-  K := 0;
-  for I := 0 to 3 do
+  Block := 0;
+  for Group := 0 to 3 do
   begin
-    ReadBlock(F, S[1], 2);
-    S[0] := #2;
-    if S = 'ok' then
+    ReadBlock(F, Num[1], 2);
+    Num[0] := #2;
+    if Num = 'ok' then
       for J := 0 to 59 do
       begin
-        SegV := segscr[I + 3];
+        SegV := segscr[Group + 3];
         OfsV := J shl 10;
-        BlockPtrs[K] := Ptr(SegV, OfsV);
-        ReadRleChunk(F, BlockPtrs[K]^, $400);
-        if BlockFlags[K] = 0 then
+        BlockPtrs[Block] := Ptr(SegV, OfsV);
+        ReadRleChunk(F, BlockPtrs[Block]^, $400);
+        if BlockFlags[Block] = 0 then
         begin
           asm
             push ds
@@ -972,36 +1051,37 @@ begin
             mov ah, [di]
             cmp [di + 1], ah
             jne @2
-            mov byte ptr [di + 1], $FF
+            mov byte ptr [di + 1], SameAs0
             inc dx
           @2:
             cmp [di + 2], ah
             jne @3
-            mov byte ptr [di + 2], $FF
+            mov byte ptr [di + 2], SameAs0
             inc dx
           @3:
             cmp [di + 3], ah
             jne @4
-            mov byte ptr [di + 3], $FF
+            mov byte ptr [di + 3], SameAs0
             inc dx
           @4:
             add di, 4
             dec cx
             jne @1
-            mov Cnt, dx
+            mov Repeats, dx
             pop ds
           end;
-          if Cnt = 0 then BlockFlags[K] := 1;
+          if Repeats = 0 then BlockFlags[Block] := 1;
         end;
-        Inc(K);
+        Inc(Block);
       end;
   end;
   Close(F);
-  for K := $F0 to $FF do
-    BlockPtrs[K] := Ptr(segscr[3], 0);
+  for Block := $F0 to $FF do
+    BlockPtrs[Block] := Ptr(segscr[3], 0);
   if IOResult <> 0 then Fatal(8, Name);
 end;
 
+{ True when the video BIOS reports a VGA as the active display. }
 function IsVGA: Boolean;
 var
   Regs: Registers;
@@ -1015,6 +1095,7 @@ begin
   IsVGA := Ok;
 end;
 
+{ Exit procedure: gives back keyboard, timer, sound and memory, and shows the message of a fatal error. }
 procedure JazzExit; far;
 begin
   NoSound;
@@ -1046,11 +1127,13 @@ begin
   ExitProc := SaveExit;
 end;
 
+{ Heap error handler: every failure is fatal. }
 function HeapFunc(Size: Word): Integer; far;
 begin
   if Size <> 0 then Fatal(6, '');
 end;
 
+{ Loads everything for a level and adjusts the animations to its sprites. }
 procedure LoadWorld(Episode, Level: Integer);
 var
   Unused2: Word; { keeps frame size }
@@ -1066,6 +1149,7 @@ begin
   FillBytes(FrameWidth, SizeOf(FrameWidth), 0);
   FillBytes(FrameHeight, SizeOf(FrameHeight), 0);
   LoadSprites(WorldNo);
+  { frame 254 is as large as a block and not visible; animation 128 shows it }
   FrameWidth[254] := 8;
   FrameHeight[254] := 32;
   with AnimDefs^[128] do
@@ -1092,6 +1176,7 @@ begin
           Inc(OffY[J], FrameOffY[Frames[J]]);
         end;
     end;
+  { these events can be touched in all frames: empty frames become the invisible one }
   for I := 1 to 126 do
     with EventDefs[I] do
       if (IntelType = $1A) and (Modifier = $1D) then
@@ -1105,6 +1190,7 @@ begin
       end;
 end;
 
+{ State of the hero at the start of a game. }
 procedure ResetPlayer;
 begin
   CheatUsed := 0;
@@ -1124,6 +1210,7 @@ begin
   FlyMode := 0;
 end;
 
+{ Program start: hardware checks, command line, memory, keyboard and timer. }
 procedure InitJazz;
 var
   Unused2: array[1..$AC] of Byte; { keeps frame size }
@@ -1304,31 +1391,33 @@ begin
   StartTimer($46);
 end;
 
-{ Level start: loads the world, derives the theme palettes (LevelTheme) and the colour-cycling tables, reloads the
-  level music and sounds, clears the actor/shot/effect lists, shows the planet approach on a new episode and sets
-  up the split screen with the status panel before fading in. }
+{ Level start: loads the world, derives the palettes of the theme (LevelTheme) and the colour-cycling tables, reloads
+  the music and sounds of the level, clears the actor, shot and effect lists, shows the approach to a new planet, sets
+  up the split screen and the panel, places hero and window and starts the fade-in. }
 procedure StartLevel;
 var
   Unused2, Unused4, Unused6: Word; { keep frame size }
   J, I: Integer;
 begin
   LoadWorld(WorldNo, LevelNo);
-  if (ColorAnimOn = 0) and (LevelTheme = 2) then
-    for I := 0 to 50 do
+  if (ColorAnimOn = 0) and (LevelTheme = ThemeSkyGradient) then
+    for I := 0 to 50 do { fixed gradient }
     begin
-      LevelPal[I + $9C] := BlockPal[0][I * 2];
+      LevelPal[I + FirstShade] := BlockPal[0][I * 2];
       LevelPal[$FF - I] := BlockPal[0][I * 2 + 1];
     end;
+  { sky table: each of the three parts ends with the first colour of the next }
   BlockPal[0][255] := BlockPal[1][0];
   BlockPal[1][255] := BlockPal[0][0];
   BlockPal[2] := BlockPal[0];
+  { no water (9999 in the file): a line below the level; WaterShadeRow = first ScrollY that shows water }
   if WaterLevel > $7FF then WaterLevel := $8A6;
   if WaterLevel > $A7 then WaterShadeRow := WaterLevel - $A7 else WaterShadeRow := 0;
   WaterBase := WaterLevel;
   WaterBaseInit := WaterLevel;
   Pal517C := LevelPal;
-  FillBytes(RowShade, $7FF, $7F);
-  if LevelTheme = 0 then
+  FillBytes(RowShade, $7FF, SkyColor);
+  if LevelTheme = ThemePlain then
     asm { clear bit 15 of the $4000 words at TileMapRaw^ }
       les di, TileMapRaw
       mov cx, $4000
@@ -1340,12 +1429,13 @@ begin
       dec cx
       jne @1
     end
-  else if LevelTheme = 2 then
-    for I := 0 to $7FF do RowShade[I] := I shr 1 mod 100 + $9C
-  else if LevelTheme in [3..7, 11] then
+  else if LevelTheme = ThemeSkyGradient then
+    for I := 0 to $7FF do RowShade[I] := I shr 1 mod ShadeCount + FirstShade
+  else if LevelTheme in [ThemeBlueWater..ThemeYellowWater, ThemeDeepWater] then
   begin
-    for I := 0 to WaterShadeRow do RowShade[I] := I shr 1 mod 100 + $9C;
-    for I := WaterShadeRow to $7FF do RowShade[I] := $7F;
+    for I := 0 to WaterShadeRow do RowShade[I] := I shr 1 mod ShadeCount + FirstShade;
+    for I := WaterShadeRow to $7FF do RowShade[I] := SkyColor;
+    { sky table below the water line: one colour, as that of SkyColor }
     if WaterShadeRow div 3 > $1FF then
     begin
       LevelPal[127] := BlockPal[2][WaterShadeRow div 3 - $1FF];
@@ -1364,7 +1454,8 @@ begin
       for I := 0 to $FF do BlockPal[1][I] := LevelPal[127];
       for I := 0 to $FF do BlockPal[2][I] := LevelPal[127];
     end;
-    if LevelTheme = 3 then
+    { colours 80h..FFh: 0..7Fh as seen under water }
+    if LevelTheme = ThemeBlueWater then
       for I := 0 to $7F do
         with LevelPal[I + $80] do
         begin
@@ -1373,7 +1464,7 @@ begin
           B := Pal517C[I].B - Pal517C[I].B shr 2;
           if B > $3F then B := $3F;
         end
-    else if LevelTheme = 11 then
+    else if LevelTheme = ThemeDeepWater then
     begin
       for I := 0 to $7F do
         with LevelPal[I + $80] do
@@ -1387,28 +1478,28 @@ begin
       LevelPal[255].G := 0;
       LevelPal[255].B := $3F;
     end
-    else if LevelTheme = 4 then
+    else if LevelTheme = ThemeGreenWater then
       for I := 0 to $7F do
       begin
         LevelPal[I + $80].R := Pal517C[I].R shr 2 + 0;
         LevelPal[I + $80].G := Pal517C[I].G * 2 shr 2 + 30;
         LevelPal[I + $80].B := Pal517C[I].B * 2 shr 2 + 10;
       end
-    else if LevelTheme = 5 then
+    else if LevelTheme = ThemeNegativeWater then
       for I := 0 to $7F do
       begin
         LevelPal[I + $80].R := $17 - Pal517C[I].R shr 2;
         LevelPal[I + $80].G := $2B - Pal517C[I].G shr 1;
         LevelPal[I + $80].B := $21 - Pal517C[I].B shr 1;
       end
-    else if LevelTheme = 6 then
+    else if LevelTheme = ThemeVioletWater then
       for I := 0 to $7F do
       begin
         LevelPal[I + $80].R := Pal517C[I].R * 3 shr 2 + $0F;
         LevelPal[I + $80].G := Pal517C[I].G * 2 div 3;
         LevelPal[I + $80].B := Pal517C[I].B * 3 shr 2 + $0F;
       end
-    else if LevelTheme = 7 then
+    else if LevelTheme = ThemeYellowWater then
       for I := 0 to $7F do
         with LevelPal[I + $80] do
         begin
@@ -1418,7 +1509,7 @@ begin
           if G > $3F then G := $3F;
           B := Pal517C[I].B shr 2;
         end
-    else if LevelTheme = 8 then
+    else if LevelTheme = ThemePatternSky then { never true here: clears bit 15 as for ThemePlain }
       asm
         les di, TileMapRaw
         mov cx, $4000
@@ -1431,6 +1522,7 @@ begin
         jne @1
       end;
   end;
+  { colour cycling: step I of the rings 70h..73h, 74h..7Bh and 7Ch..7Eh; in water themes also of F0h..FEh }
   for I := 0 to 7 do
     for J := 0 to 3 do
       Pal547C[I * 16 + J] := LevelPal[(I + 4 - J) and 3 + $70];
@@ -1440,7 +1532,7 @@ begin
   for I := 0 to 7 do
     for J := 0 to 2 do
       Pal547C[I * 16 + $0C + J] := LevelPal[(I + 3 - J) mod 3 + $7C];
-  if LevelTheme in [3..7, 11] then
+  if LevelTheme in [ThemeBlueWater..ThemeYellowWater, ThemeDeepWater] then
   begin
     for I := 0 to 7 do
       for J := 0 to 3 do
@@ -1508,21 +1600,22 @@ begin
   MoveBytes(LevelPal, PalA, $300);
   StartFade(@PalA, @FadePal, $3F);
   SetSplitScreen;
-  PageBaseOfs := $AD4;
+  PageBaseOfs := FirstPage;
   SetPage(2);
   SelectAllPlanes;
-  I := BlitToPlanes(sseg, 0, 0, $150, $1F, 0);
+  I := BlitToPlanes(sseg, 0, 0, 4 * RowBytes, $1F, 0);
   SelectAllPlanes;
+  { one-byte constants for the draw code, in the unseen columns 80..83 of the panel, and its last row }
   Mem[SegA000:$50] := 2;
   Mem[SegA000:$51] := $1F;
   Mem[SegA000:$52] := $20;
   Mem[SegA000:$53] := $30;
   Mem[SegA000:$A4] := $80;
-  FillBytes(Mem[SegA000:$A80], $54, $1F1F);
+  FillBytes(Mem[SegA000:32 * RowBytes], RowBytes, $1F1F);
   for J := 0 to $27 do
-    I := BlitToPlanes(sseg, J * 8, $28, J * 8 + 8, $2F, J * 16 + $FCBF);
+    I := BlitToPlanes(sseg, J * 8, $28, J * 8 + 8, $2F, J * 16 + PanelGlyphVideo);
   for J := 0 to 11 do
-    I := BlitToPlanes(sseg, J * 8 + 8, $30, J * 8 + $10, $36, J * 16 + $FF3F);
+    I := BlitToPlanes(sseg, J * 8 + 8, $30, J * 8 + $10, $36, J * 16 + (PanelGlyphVideo + 40 * 16));
   C_1486 := 0;
   ShieldOneHit := 0;
   ScrollCol := PlayerStartX;

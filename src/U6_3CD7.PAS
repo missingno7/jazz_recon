@@ -170,7 +170,11 @@ type
     Mode: array[0..3] of Byte;
     HitAnim, HitSfx, Pattern, FireSfx: Byte;
   end;
+  { The level: 256 columns of 64 map words.  Bits 0..7 = block, bits 8..14 = event number, bit 15 = draw the sky
+    pixels of the block black.  Event numbers above $79 have no actor: $7A = the hero can jump through it, $7B = foreground,
+    two blocks alternating, $7C and $7D = foreground, $7E = hurts the hero. }
   TileMap = array[0..255] of array[0..63] of Word;
+  { For each map word: whether its event has been started. }
   TileFlags = array[0..255] of array[0..63] of Byte;
 
 const
@@ -387,10 +391,10 @@ var
   AnimDefs: ^AnimArr;
   EventSpawned: ^TileFlags;
   BonusGems: Word;
-  RowShade: array[0..2047] of Byte;
-  BlockMask: array[0..255] of array[0..7] of Byte;
-  BlockFlags: array[0..255] of Byte;
-  BlockPtrs: array[0..255] of Pointer;
+  RowShade: array[0..2047] of Byte;                { sky colour of each pixel row of the level }
+  BlockMask: array[0..255] of array[0..7] of Byte; { solid cells of 4 x 4 pixels: a byte per row, bit 0 = left }
+  BlockFlags: array[0..255] of Byte;               { 1 = picture kept complete, see LoadBlocks }
+  BlockPtrs: array[0..255] of Pointer;             { block pictures, 32 x 32 bytes }
   CpuName: string[9];
   TileMapRaw: Pointer;
   U_8DF4: array[$8DF4..$8DF7] of Byte;
@@ -647,8 +651,7 @@ var
   B_E5F0: Byte;
   U_E5F2: array[$E5F2..$E5FB] of Byte;
   EndScreenName: string[12];
-  SegCodeAlias: array[0..15] of Word;
-  U_E62A: array[$E62A..$E633] of Byte;
+  SegCodeAlias: array[0..20] of Word; { code selectors of segscr }
   PlanetName: string[17];
   TileSetNo: string[5];
   LevelSignature: string[21];

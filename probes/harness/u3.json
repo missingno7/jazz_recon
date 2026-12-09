@@ -252,9 +252,9 @@
    "unit": "U6_3CD7",
    "name": "SegCodeAlias",
    "storage": "var",
-   "type": "array[0..15] of Word",
+   "type": "array[0..20] of Word",
    "offset": "0xe60a",
-   "size": 32
+   "size": 42
   },
   {
    "unit": "System",
