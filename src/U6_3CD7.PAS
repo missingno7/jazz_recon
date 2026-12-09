@@ -170,7 +170,10 @@ var
   P_8DF0: Pointer;
   U_8DF4: array[$8DF4..$8DFB] of Byte;
   W_8DFC: Word;
-  U_8DFE: array[$8DFE..$A09D] of Byte;
+  U_8DFE: array[$8DFE..$92E7] of Byte;
+  P_92E8: array[0..293] of Pointer;
+  U_9780: array[$9780..$9E53] of Byte;
+  W_9E54: array[0..292] of Word;
   B_A09E: array[0..293] of Byte;
   B_A1C4: array[0..293] of Byte;
   U_A2EA: array[$A2EA..$C535] of Byte;

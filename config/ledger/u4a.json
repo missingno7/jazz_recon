@@ -1,0 +1,41 @@
+{
+  "area": "u4a",
+  "proof": [
+    "python",
+    "tools/prove_u4a.py"
+  ],
+  "entries": [
+    {
+      "name": "U4A.ScaleBitmap",
+      "oracle": "4:0002",
+      "length": 167,
+      "class": "RELOCATION EQUIVALENT",
+      "category": "application",
+      "source": "src/U4A.PAS"
+    },
+    {
+      "name": "U4A.CompileSpriteA",
+      "oracle": "4:00A9",
+      "length": 474,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4A.PAS"
+    },
+    {
+      "name": "U4A.CompileSpriteB",
+      "oracle": "4:0283",
+      "length": 333,
+      "class": "PARTIAL",
+      "category": "application",
+      "source": "src/U4A.PAS"
+    },
+    {
+      "name": "U4A.CompileBitmap",
+      "oracle": "4:03D0",
+      "length": 323,
+      "class": "STRICT EXACT",
+      "category": "application",
+      "source": "src/U4A.PAS"
+    }
+  ]
+}

@@ -712,3 +712,9 @@ DS:6908,var,FadeOn,U6_2CB1,Boolean,IMPL,S20:tools/prove_u6_2cb1.py,,a non-blocki
 DS:690A,var,W_690A,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,cleared by StartFade when Steps<0; no other user in this unit
 DS:690E,var,FadeStep,U6_2CB1,Integer,IMPL,S20:tools/prove_u6_2cb1.py,,current fade step
 DS:6910,var,FadeSteps,U6_2CB1,Word,IMPL,S20:tools/prove_u6_2cb1.py,,number of fade steps
+4:0002,proc,ScaleBitmap,U4A,"(SrcSeg, Pad: Word; Dest: Pointer; SrcW, SrcH: Byte; DstW, DstH: Word); far",PROV,S20:tools/prove_u4a.py,,nearest-neighbour scaling of a bitmap with 320-byte source rows into rows of 128 bytes (zero-filled); 16.16 steps
+4:00A9,func,CompileSpriteA,U4A,(Frame: Word; Dest: Pointer): Word; far,PROV,S20:tools/prove_u4a.py,,compiles sprite Frame (DS tables P_92E8/W_9E54/B_A09E/B_A1C4) to x86 code for 15 colours (colour loop 1..15); returns code size
+4:0284,func,CompileSpriteB,U4A,(Frame: Word; Dest: Pointer): Word; far,PROV,S20:tools/prove_u4a.py,,compiles sprite Frame to x86 code for 4 phases (0..3); Fatal(4
+4:03D0,func,CompileBitmap,U4A,"(Src: Pointer; W, H, Key: Byte; Skip, DstSeg: Word): Word; far",PROV,S20:tools/prove_u4a.py,,compiles a W*H bitmap (transparent key) in 4 lanes to x86 code at DstSeg:0; returns size
+DS:92E8,var,P_92E8,U6_3CD7,array[0..293] of Pointer,PROV,S20:tools/prove_u4a.py,,per-frame pointer table read by U4A.CompileSpriteA/B (split from filler U_8DFE)
+DS:9E54,var,W_9E54,U6_3CD7,array[0..292] of Word,PROV,S20:tools/prove_u4a.py,,per-frame word table read by U4A.CompileSpriteA (split from filler U_8DFE)

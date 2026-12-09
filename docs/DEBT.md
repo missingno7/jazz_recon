@@ -12,3 +12,5 @@ replacing it with a better-supported natural form (proof unchanged) or by eviden
 | U6_2CB1 | unused locals (`J`, `U`, ...) kept for frame size | several routines | may be genuine leftovers | low |
 | U6_2CB1 | unit cut: U6A + U6_2CB1 landed as one unit | 6:2222-2CDC | two-unit variant also matches; link order and RowOfs use favour two units (HYPOTHESIS) | layout |
 | U6_3CD7 | unit start 39F0 vs own unit at 39F0-3A33 | 6:39F0 | builds cannot decide | layout |
+| U4A | unused local `Unused` and unused parameter `Pad` in ScaleBitmap | src/U4A.PAS | frame `enter 0x10` with [bp-2] never read; `retf 0x10` with [bp+0x12] unused - possibly a genuine leftover | low |
+| U6_3CD7 | tables `P_92E8: array[0..293] of Pointer`, `W_9E54: array[0..292] of Word` and filler `U_9780` split out of `U_8DFE` | DS 92E8-A09D | U4A reads both tables (4:00A9, 4:0284); lengths fill the gap to the next known var, no bounds evidence | shared-layout |

@@ -11,6 +11,7 @@ A log line is appended to build/workers/LANDED.log. Fails closed.
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime
 import json
 import shutil
@@ -41,6 +42,39 @@ def run(argv, timeout=3600):
     return p.returncode, (p.stdout + p.stderr)
 
 
+FORMS = ROOT / 'research/data/source_forms.csv'
+
+
+def record_forms(d, wd):
+    """Append the delivery's forms rows to research/data/source_forms.csv (self-contained evidence text)."""
+    rows = d.get('forms', [])
+    if not rows:
+        return
+    trials = wd / 'trials.jsonl'
+    tl = trials.read_text(encoding='utf-8').splitlines() if trials.is_file() else []
+    unit = next((Path(k).stem for k in d.get('files', {}) if k.upper().endswith('.PAS') and k.startswith('src/')), '?')
+    old = list(csv.DictReader(open(FORMS, newline='', encoding='utf-8')))
+    keep = {r['routine'].lower() for r in rows}
+    out = [r for r in old if r['routine'].split('.')[-1].lower() not in keep or not r['routine'].startswith(unit + '.')]
+    import formcensus as fc
+    fc.load_model()
+    for r in rows:
+        ev = r['evidence']
+        if ev == 'hard':
+            seg, off = (int(x, 16) for x in r['loc'].split(':'))
+            framed, tells = fc.hard_evidence(fc.routine_code(seg, off, int(r['length']) if r.get('length') else None))
+            text, label = ('frameless; ' if not framed else '') + ('hard: ' + ', '.join(tells) if tells else 'hard'), 'PROVEN'
+        else:
+            n = int(ev[6:])
+            change = json.loads(tl[n - 1]).get('change', '') if 0 < n <= len(tl) else ''
+            text, label = f'failed Pascal trial ({wd.name} trials.jsonl line {n}): {change}'[:400], 'STRONG'
+        out.append(dict(loc=r['loc'], routine=f"{unit}.{r['routine']}", form=r['form'], label=label, evidence=text))
+    with open(FORMS, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=['loc', 'routine', 'form', 'label', 'evidence'])
+        w.writeheader()
+        w.writerows(out)
+
+
 def check_forms(d, plan, wd):
     """Pascal where the original was compiled: every delivered routine with an `assembler` body or an `asm`
     statement needs a deliver.json "forms" row {routine, loc, form, evidence}. Evidence is "hard" (frameless entry,
@@ -48,6 +82,9 @@ def check_forms(d, plan, wd):
     tools/formcensus.py) or "trial:N" (a trials.jsonl entry where the Pascal form was tried and failed)."""
     import formcensus as fc
     rows = {r['routine'].lower(): r for r in d.get('forms', [])}
+    landed = {}  # forms of routines landed earlier (research/data/source_forms.csv, unit-qualified)
+    for r in csv.DictReader(open(FORMS, newline='', encoding='utf-8')):
+        landed[r['routine'].lower()] = r
     trials = wd / 'trials.jsonl'
     ntrials = len(trials.read_text(encoding='utf-8').splitlines()) if trials.is_file() else 0
     model = fc.load_model()
@@ -56,6 +93,8 @@ def check_forms(d, plan, wd):
             continue
         for name in fc.asm_routines(src.read_text('latin-1')):
             r = rows.get(name.lower())
+            if not r and f'{dest.stem}.{name}'.lower() in landed:
+                continue  # unchanged routine whose form evidence was recorded when it landed
             if not r:
                 fail(f'{dest.name}: {name} uses asm but deliver.json "forms" has no row for it (docs/workers/COMMON.md '
                      f'"Source form": Pascal first; asm needs hard evidence or a failed Pascal trial)')
@@ -123,7 +162,7 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     bdir = ROOT / 'build' / 'landing_backup' / f'{wd.name}-{stamp}'
     bdir.mkdir(parents=True)
-    touched = list(touched) + [ROOT / 'docs' / 'STATUS.md']   # regenerated below, restored on rollback
+    touched = list(touched) + [ROOT / 'docs' / 'STATUS.md', FORMS]   # regenerated below, restored on rollback
     existed = {}
     for p in touched:
         existed[p] = p.exists()
@@ -150,6 +189,7 @@ def main():
             keys = {(e['oracle'].upper(), e['length']) for e in led['entries']}
             cur['entries'] = [e for e in cur['entries'] if (e['oracle'].upper(), e['length']) not in keys] + led['entries']
             ledpath.write_text(json.dumps(cur, indent=2) + '\n', encoding='utf-8')
+        record_forms(d, wd)
         for t, p in kbrows.items():
             rc, out = run([sys.executable, '-P', 'tools/kb_merge.py', t, str(p)])
             print(out.strip())

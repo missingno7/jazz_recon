@@ -1,12 +1,44 @@
 loc,routine,form,label,evidence
 7:3702,U7_38A2.PollJoystick,BASM assembler procedure,PROVEN,"frameless (BP-FORM: no Pascal procedure lacks push bp/mov bp,sp); cli/sti, BP as data register; lies between Pascal routines and before the unit init, so not {$L} object code (BP-INITEND)"
 7:379B,U7_38A2.ButtonDown,BASM assembler function,PROVEN,"push bp/mov bp,sp..leave/retf 2 with result in AL and no result slot (BP-ASMFN contrast: a Pascal function with an asm statement gets enter 2,0 and mov al,[bp-1]); cli/sti; between Pascal routines (BP-INITEND)"
-7:38C6,U7B.SetTextMode,BASM assembler procedure,STRONG,"frameless (BP-FORM); BASM vs {$L} object not decidable by placement (unit has no Pascal code); BASM by precedent: VGA29.PAS (LBM.EXE TDInfo) writes such VGA port routines as assembler procedures in the .PAS; unit declares Pascal typed consts; same code frameless in v0.9/v1.0/v1.1"
+7:38C6,U7B.SetTextMode,BASM assembler procedure,STRONG,frameless (BP-FORM); BASM vs {$L} object not decidable by placement (unit has no Pascal code); BASM by precedent: VGA29.PAS (LBM.EXE TDInfo) writes such VGA port routines as assembler procedures in the .PAS; unit declares Pascal typed consts; same code frameless in v0.9/v1.0/v1.1
 7:3919,U7B.SetMode13,BASM assembler procedure,STRONG,same as U7B.SetTextMode
 7:3953,U7B.ProgramModeXAlt,BASM assembler procedure,STRONG,same as U7B.SetTextMode
 7:3978,U7B.SetModeX,BASM assembler procedure,STRONG,same as U7B.SetTextMode
 7:39D7,U7B.UnchainMode13,BASM assembler procedure,STRONG,same as U7B.SetTextMode
 7:3A2B,U7B.SetUpVideoMode,BASM assembler procedure,STRONG,same as U7B.SetTextMode
-9:279E,MASI.GetLong,BASM assembler function,PROVEN,"Longint result in DX:AX without a result slot (BP-ASMFN)"
-9:2787,MASI.PutLong,BASM assembler procedure,HYPOTHESIS,"framed; body not contrasted against a Pascal form"
-9:2686,MASI.DisposeMem,Pascal with asm statement,STRONG,"Pascal frame with a local; asm statement body"
+9:279E,MASI.GetLong,BASM assembler function,PROVEN,Longint result in DX:AX without a result slot (BP-ASMFN)
+9:2787,MASI.PutLong,BASM assembler procedure,HYPOTHESIS,framed; body not contrasted against a Pascal form
+9:2686,MASI.DisposeMem,Pascal with asm statement,STRONG,Pascal frame with a local; asm statement body
+6:39F0,U6_3CD7.SinMul,assembler,STRONG,"failed Pascal trial (u6_3cd7 trials.jsonl line 18): SinMul as Pascal: SinMul := (Longint(R * 2) * SinPtr^[Angle and $3FF]) shr 16 (predict LongMul+LongShr calls, no imul bx/mov ax,dx)"
+6:3A10,U6_3CD7.CosMul,assembler,STRONG,"failed Pascal trial (u6_3cd7 trials.jsonl line 22): CosMul as Pascal (redo of trial 21, whose source edit failed): CosMul := (Longint(R * 2) * SinPtr^[(Angle + $FF) and $3FF]) shr 16 (predict LongMul/LongShr calls)"
+6:225B,U6_2CB1.ReadRleChunk,asm statement,PROVEN,"hard: jcxz, movsb, rep stosb"
+6:23DB,U6_2CB1.WaitRetrace,assembler,PROVEN,frameless; hard
+6:240D,U6_2CB1.Dissolve,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 17): Pascal attempt: Seed := Src; for K,J := 0..255 do Seed := Seed + $2B0F; Pos := Word(Longint(Seed)*$35C5); if Pos < $FA00 then Mem[SegA000:Pos] := Mem[Src:Pos]; FAIL: enter 0xc with stack locals and LongMul call; original is push bp/mov bp,sp with ds=Src, 16-bit mul dx, ax carried in a register across the loop, bl/bh counters, cx delay counter"
+6:245B,U6_2CB1.Plot,assembler,PROVEN,hard: js
+6:25A0,U6_2CB1.CircleWipe,asm statement,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 14): Pascal attempt: replace the asm statement with while Port[$3DA] and 8 <> 0 do; while Port[$3DA] and 8 = 0 do; FAIL: BPC reloads dx per read and emits and al,8; or al,al; je/jmp instead of test al,8; jne with dx kept"
+6:25F6,U6_2CB1.ScrollClear,assembler,PROVEN,frameless; hard: loop
+6:266B,U6_2CB1.SelectAllPlanes,assembler,PROVEN,frameless; hard
+6:2673,U6_2CB1.SetWriteMode0,assembler,PROVEN,frameless; hard
+6:267B,U6_2CB1.SetWriteMode1,assembler,PROVEN,frameless; hard
+6:2683,U6_2CB1.MoveBytes,assembler,PROVEN,hard: rep movsw
+6:269F,U6_2CB1.FillBytes,assembler,PROVEN,"hard: rep stosb, rep stosw"
+6:26B9,U6_2CB1.SetBorderColor,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 9): Pascal attempt: begin if Port[$3DA] = 0 then; Port[$3C0] := $31; Port[$3C0] := Color; end; FAIL: BPC emits 'or al,al; jne' for the discarded read and loads the value before dx (mov al,31; mov dx,3c0; out) where the original has mov dx,3c0 first, one dx for both writes"
+6:26CE,U6_2CB1.SetGcRotate,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 10): Pascal attempt: PortW[$3CE] := 3 + Value shl 8; FAIL: BPC builds ax from Value (mov al,[bp+6]; xor ah,ah; shl ax,8; add ax,3) and loads dx afterwards; original assembles al:=3, ah:=Value bytewise with dx loaded first"
+6:26DE,U6_2CB1.SelectPlane,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 11): Pascal attempt: Port[$3C4] := 2; Port[$3C5] := 1 shl Plane; FAIL: dx reloaded for each Port[] (3C5 constant) and value computed before dx; original uses inc dx after the first out and mov cl,[bp+6]; shl al,cl"
+6:26F4,U6_2CB1.CopyPlanes,assembler,PROVEN,"hard: loop, movsb"
+6:2766,U6_2CB1.Palette,assembler,PROVEN,"hard: loop, rep movsw"
+6:27B1,U6_2CB1.SetStartAddr,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 12): Pascal attempt: PortW[$3D4] := $0C + Hi(Ofs) shl 8; PortW[$3D4] := $0D + Lo(Ofs) shl 8; FAIL: BPC computes ax with xor ah,ah/shl/add before loading dx; original keeps ofs in bx and does mov ah,bh; mov al,0Ch; out dx,ax with one dx load"
+6:27C8,U6_2CB1.SetStartAddrSync,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 13): Pascal attempt: while Port[$3DA] and 8 <> 0 do; PortW writes as SetStartAddr; while Port[$3DA] and 8 = 0 do; FAIL: same value-before-dx and and/or/jmp instead of test al,8 with dx kept"
+6:27EF,U6_2CB1.FadeOut,asm statement,PROVEN,hard: loop
+6:28A3,U6_2CB1.FadeIn,asm statement,PROVEN,"hard: loop, rep movsw"
+6:2972,U6_2CB1.FadeToPalette,asm statement,PROVEN,hard: loop
+6:2A33,U6_2CB1.StepFadeSync,asm statement,PROVEN,"hard: js, loop, rep movsw"
+6:2B11,U6_2CB1.StepFade,asm statement,PROVEN,"hard: js, loop, rep movsw"
+6:2BB3,U6_2CB1.SetPaletteBios,assembler,PROVEN,"hard: int, rep movsw"
+6:2BD7,U6_2CB1.MapPalette,asm statement,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 18): Pascal attempt: R,G,B := S[N*3+i]*Scale shr 8; nearest search with Abs(Integer diffs) over K, O[N] := Best (S,O absolute Src,Dest); FAIL: enter + stack locals and indexed array code; original keeps ds:si lodsb streams with ds switched in registers, 72 instructions differ"
+6:2C6C,U6_2CB1.RemapRect,assembler,STRONG,"failed Pascal trial (u6_2cb1 trials.jsonl line 15): Pascal attempt: Ofs := Y1*320+X1; for Y := 1 to H do begin for X := 1 to W do begin Mem[DataSeg:Ofs] := T[Mem[DataSeg:Ofs]]; Inc(Ofs) end; Inc(Ofs,320-W) end (T absolute Table) FAIL: BPC gives enter with 7 locals and stack variables; original is push bp; mov bp,sp; push ds with ds=DataSeg held across the loops and si/bx/cx/dx in registers, no loc"
+4:0002,U4A.ScaleBitmap,asm statement,PROVEN,"hard: loop, movsb, rep stosb"
+4:00A9,U4A.CompileSpriteA,asm statement,PROVEN,"hard: loop, stosw"
+4:0283,U4A.CompileSpriteB,asm statement,PROVEN,frameless; hard: stosw
+4:03D0,U4A.CompileBitmap,assembler,STRONG,"failed Pascal trial (w4_u4a trials.jsonl line 6): CompileBitmap in plain Pascal (Mem[] writes, Src^ read): expect no lds/push ds/add di,2 forms, size differs"
