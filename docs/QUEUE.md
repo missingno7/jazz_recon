@@ -1,31 +1,30 @@
 # Queue (integrator-maintained; top = next)
 
-State 2026-12-09 (late): see docs/STATUS.md (generated). Stock RTL proven except WinAPI (54 B); MASI fully
-proven; first Jazz unit U7_38A2 landed (6 STRICT, SaveMacro PARTIAL on the U6_3CD7 stub). Comparator hardened
-(identity rule, tools/selftest_compare.py). Readiness review: docs/notes/readiness_review.md.
+State 2026-12-09 (night): every code byte of segments 1-10 is covered by a ledger proof (docs/STATUS.md):
+application 43.6 KB STRICT EXACT, 68.8 KB RELOCATION EQUIVALENT, 77.2 KB PARTIAL; MASI and stock RTL complete.
+All 22 Pascal units compile against src/ (srccheck); U5 is assembled from skeleton slices (probes/skeleton/u5.json).
+Earlier waves (1-8) and their findings: docs/COMPILER.md, docs/LEDGER.md, git history.
 
-## Wave 1 (running) — Claude subagents, briefs in build/workers/NAME/PROMPT.md
-| Worker | Scope | Kind | Depends |
-|---|---|---|---|
-| `masi_obj` (**landed**) | MASI TASM object 9:31E9-375E (banner, code vars, 39 routines): assembler version/switches, clock for banner, harness placement | matching | — |
-| `masi_unit` (**landed**) | MASI Pascal unit 9:21DB-31E8 (11 far interface routines, near helpers, init 31D7) with DS anchors; stub object in probes until masi_obj lands | matching | stub object |
-| `unitmap` (**landed**: 28 units, research/data/unitmap.csv, routines.csv 492 routines) | unit boundaries for segs 1-9: routines → units, segment packing and `{$C}` attributes, DS ownership; research/data/unitmap.csv + docs/notes/unitmap.md | evidence | — |
-| `vga_names` (**landed**: Palette 6:2766, SetPage 6:2794 XBIN; docs/notes/vga_names.md) | LBM.EXE (VGA29, TDInfo) ↔ Jazz seg 7 code correspondence → XBIN names | naming | — |
+## Running (wave 9)
+| Worker | Scope | Model |
+|---|---|---|
+| `w8_full` | whole-program build prototype (all units, oracle order; report + fixes) | Opus |
+| `w9_pal` | U6_2CB1 palette block 427C-577B as natural declarations; users without aliases | Sonnet |
+| `w9_nmg1`, `w9_nmg2` | names for the U6_3CD7 globals below / from DS:E200 (renames.csv) | Sonnet |
+| `w9_nmr5`, `w9_nmr2` | names for U5 routines/data; U2, U6_0994, U1A, U3, U6B, MASI routines/data | Sonnet |
+
+Naming deliveries are `renames.csv` files applied with `python tools/rename.py FILE --write` (one at a time,
+then `python tools/verify.py`); collisions between workers are settled at landing.
 
 ## Next
-Leafness (far calls into unreconstructed Jazz units, research/unitmap): U7B, U4E, U4D none; U1C, U6_2CB1 only
-MASI (need item 1); U6_3CD7 only U7B (unblocks SaveMacro, U1B, U4A).
-1. **Wave 2 (Sonnet 5.5 medium)**: U7B 7:38C6-3A77 (434 B), U4E 4:3D24-3F81 (606 B), U4D 4:3756-3D23 (1,486 B),
-   MASI interface completion (26 object publics declared, signatures from `retf n` and Jazz call sites).
-2. Then U6_3CD7 6:39F0-3D2E (after U7B; settles its 39F0/3A33 cut), U1C, U6_2CB1 (after MASI interface).
-3. **Escalation test** (pilot left none): the first routine a Sonnet worker leaves DIFF goes to Opus 5.5 with source,
-   trials.jsonl and the handoff packet; record tokens and outcome in readiness_review.md.
-4. **Harness-only skeleton** (`probes/skeleton`) once ~5 units in different segments have landed: whole link with
-   size-exact harness placeholders for the rest, to check DS placement, unit/init order and header fields early.
-   Full build (tools/build_full.py + tools/package.py for the MZ stub names) stays deferred.
-5. **Crt.NoSound content binding**: too short for `content_bindings` (min_len 8); a uniqueness-checked shorter
-   extent or a verified whole-Crt binding at 9:375F. Matters only once SaveMacro's stub is gone.
-6. **Event-record semantics from data** (doc 13 §13.6 item 2) and **G_MAIN/G_EDIT → Jazz** naming (item 5).
-7. **VGA29-style Palette/SetPage compile** (vga_names follow-up) against 6:2766/6:2794. Small, Sonnet.
-8. **Clock-controlled TASM in bpc.py** (`tasm_dosbox(src, date, time)`) from tools/prove_masiasm.py.
-9. **Census/triage tool** on top of rdiff once several units are in flight.
+1. **PARTIAL -> RELOCATION EQUIVALENT (77 KB, 82 entries).** Every PARTIAL has identical bytes; the gap is far
+   calls bound to harness stubs or rejected binds (top targets: DrawText 7:1659 65 sites, Fatal 6:3A7C 50,
+   MASI DrvFn04/26/27/28/15/06 ~80, TextWidth, PlayScene, PlaySfx). Route: the whole-program build (w8_full) binds
+   every call at its real target; otherwise per-harness rebinding with real units (u1a harness: real U7A/U4).
+   Tally script: build/merge/reasons.py (run once; no need to repeat per landing).
+2. **DGROUP initialised data (seg 11, 2,890 B unproven)**: typed constants are proven per unit; the remaining
+   image bytes come with the full build (`verify.py --full`).
+3. **Shared layout debt** (docs/DEBT.md): TMenu tail fields; DrawList 256 vs A_E66A 128; uses order (MASI before
+   U6_3CD7); unit-private `absolute` aliases; spare locals kept for frame size.
+4. **Locals and parameters**: placeholder locals (U1, U2, Spare...) inside routines; a later naming pass per unit.
+5. **Event-record semantics from data** (doc 13 §13.6 item 2) and G_MAIN/G_EDIT -> Jazz naming (item 5).
