@@ -164,6 +164,14 @@ def patch_level(g, world, level, start, events):
     if start: struct.pack_into('<HH', rest, p - p0, *start)
     (g / name).write_bytes(b[:39] + (rle(tiles) if events else b[39:p0]) + rest)
 
+def patch_bonus(g, bonus, start):
+    name = f'BONUSMAP.{bonus:03}'
+    b = bytearray((REG if not (ASSET / name).exists() else ASSET).joinpath(name).read_bytes())
+    p = 90 + 9 + 22 + 13 + 0x800 + 0x200                   # LoadBonusMap: editor text .. animation names, then three chunks
+    for _ in range(3): p += 2 + struct.unpack_from('<H', b, p)[0]
+    struct.pack_into('<HH', b, p + 0x20 + 0x90 + 6, *start)
+    (g / name).write_bytes(b)
+
 def prepare(world, level, macro, diff, bonus=0xFFFF, game='game', data='hh94', start=None, events=()):
     g = HERE / game
     HERE.mkdir(parents=True, exist_ok=True)
@@ -174,6 +182,7 @@ def prepare(world, level, macro, diff, bonus=0xFFFF, game='game', data='hh94', s
             if re.match(r'(LEVEL|BLOCKS|SPRITES|PLANET|BONUS|CDBONUS|SONG|SECRET|SOUNDS|ENDE|BOSS)', f.name) and not (g / f.name).exists():
                 shutil.copy(f, g / f.name)
     if bonus == 0xFFFF and (g / f'LEVEL{level}.{world:03}').exists(): patch_level(g, world, level, start, events)
+    if bonus != 0xFFFF and start: patch_bonus(g, bonus, start)
     drv = (g / 'MDRV002D.MUS').read_bytes()                 # PC speaker "card"
     (g / 'SOUNDCRD.INF').write_bytes(drv[:24] + b'\x0cMDRV002D.MUS\0')
     cfg = bytes([0, 0, 0x4B, 0x4D, 0x48, 0x50, 0x38, 0x39, 0x1D, 0x36]) + struct.pack('<4H', 0, 0, 0, 0) \
@@ -181,29 +190,33 @@ def prepare(world, level, macro, diff, bonus=0xFFFF, game='game', data='hh94', s
     assert len(cfg) == 32
     (g / 'CONFIG.000').write_bytes(cfg)
     for f in g.glob('MACRO.*'): f.unlink()
-    if macro:
-        out = bytearray()
-        for w in macro.split():
-            m = re.match(r'([LRUDFWJE.]+)(\d*)$', w); keys = m[1]; n = int(m[2] or 1)
-            x = 1 - ('L' in keys) + ('R' in keys); y = 1 - ('U' in keys) + ('D' in keys)
-            out += bytes([x | y << 2 | 0x10 * ('F' in keys) | 0x20 * ('W' in keys) | 0x40 * ('J' in keys) | 0x80 * ('E' in keys)]) * n
-        out = out[:1023] + bytes([0x85]) * (1024 - len(out[:1023]))
-        (g / 'MACRO.1').write_bytes(struct.pack('<4H', bonus, level, world, diff) + out)
+    if macro: (g / 'MACRO.1').write_bytes(macro_file(macro, diff, level, world, bonus))
 
-WORDS = ['GameTick', 'PlayerX', 'PlayerY', 'HeroSpeedX', 'HeroSpeedY', 'PlayerVy', 'ScrollX', 'ScrollY', 'MacroPos', 'JumpPower',
-         'WaterLevel', 'FlyMode', 'IdleTimer', 'DeathTimer', 'RespawnTimer']
-BYTES = ['FrameParity', 'FacingRight', 'SlideMode', 'LevelEndTimer', 'FeetFree', 'HeadFree', 'JumpPressed', 'SubSecond']
+def macro_file(macro, diff, level, world, bonus):
+    out = bytearray()
+    for w in macro.split():
+        m = re.match(r'([LRUDFWJE.]+)(\d*)$', w); keys = m[1]; n = int(m[2] or 1)
+        x = 1 - ('L' in keys) + ('R' in keys); y = 1 - ('U' in keys) + ('D' in keys)
+        out += bytes([x | y << 2 | 0x10 * ('F' in keys) | 0x20 * ('W' in keys) | 0x40 * ('J' in keys) | 0x80 * ('E' in keys)]) * n
+    out = out[:1023] + bytes([0x85]) * (1024 - len(out[:1023]))
+    return struct.pack('<4H', bonus, level, world, diff) + out
+
+NAMES = ['GameTick', 'PlayerX', 'PlayerY', 'HeroSpeedX', 'HeroSpeedY', 'PlayerVy', 'ScrollX', 'ScrollY', 'MacroPos', 'JumpPower',
+         'WaterLevel', 'FlyMode', 'IdleTimer', 'DeathTimer', 'RespawnTimer', 'FrameParity', 'FacingRight', 'SlideMode', 'LevelEndTimer',
+         'FeetFree', 'HeadFree', 'JumpPressed', 'SubSecond', 'TimeLeft']
+FORMAT = {'Integer': '<h', 'Word': '<H', 'Byte': '<B', 'ShortInt': '<b', 'Boolean': '<B', 'Longint': '<i'}
+FIELD = {g['name']: (g['off'], FORMAT[g['t']]) for g in json.loads((ROOT / 'research/data/symmap.json').read_text())['globals']
+         if isinstance(g['t'], str) and g['t'] in FORMAT}         # address and Pascal type of every plain variable
+FIELD['RandSeed'] = (SYM['RandSeed'], '<I')                       # System's; here unsigned, as Random uses it
+
+def get(d, name):
+    off, fmt = FIELD[name]; return struct.unpack_from(fmt, d, off)[0]
+
 LO, HI = 0, 0xF710
 
 def snapshot(d):
     r = {}
-    for n in WORDS:
-        if n in SYM: r[n] = struct.unpack_from('<h', d, SYM[n])[0]
-    for n in BYTES:
-        if n in SYM: r[n] = d[SYM[n]]
-    r['RandSeed'] = struct.unpack_from('<I', d, SYM['RandSeed'])[0]
-    r['Ticks'] = struct.unpack_from('<I', d, SYM['Ticks'])[0]
-    r['TimeLeft'] = struct.unpack_from('<h', d, SYM['TimeLeft'])[0]
+    for n in NAMES + ['RandSeed', 'Ticks']: r[n] = get(d, n)
     used = d[SYM['ActorUsed']:SYM['ActorUsed'] + 48]
     acts = []
     for i in range(48):
@@ -226,7 +239,7 @@ def main():
     ap.add_argument('--limit', type=float, default=80); ap.add_argument('--out', default='run.csv')
     ap.add_argument('--cycles', default='fixed 60000'); ap.add_argument('--wait', default='macro')
     ap.add_argument('--dump', default=''); ap.add_argument('--bonus', type=int, default=0xFFFF)
-    ap.add_argument('--trace', default=''); ap.add_argument('--words', default=''); ap.add_argument('--bytes', default='')
+    ap.add_argument('--trace', default=''); ap.add_argument('--words', default='', help='more variables, by name; their types come from the symbol map')
     ap.add_argument('--data', default='hh94', choices=['hh94', 'registered']); ap.add_argument('--game', default='')
     ap.add_argument('--start', type=int, nargs=2); ap.add_argument('--poke', action='append', default=[])
     ap.add_argument('--event', type=int, nargs=3, action='append', default=[])
@@ -236,7 +249,7 @@ def main():
     for s in a.poke:
         rng, *specs = s.split(); lo, dash, hi = rng.partition('-')
         pokes.append((int(lo), int(hi or 1 << 30) if dash else int(lo), specs))
-    WORDS.extend(a.words.split()); BYTES.extend(a.bytes.split())
+    NAMES.extend(a.words.split())
     prepare(a.world, a.level, a.macro, a.diff, a.bonus, a.game, a.data, a.start, a.event)
     g = Game(a.cmd or f'JAZZ LAMEPLAY {a.world} {a.level}', a.limit, a.cycles, a.game)
     rows, missed, torn, tlast, pre = [], 0, 0, None, None

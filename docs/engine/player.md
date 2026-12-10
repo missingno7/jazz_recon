@@ -182,6 +182,6 @@ energy bar, weapon picture. Spaces print as glyph 0 (leading zeros).
   tally then ends with result 9.
 - After loading a saved game with F5/L the screen is blacked out by `PixelDissolve` (65536 pseudo-random pixels) behind a fade.
 
-## Open (would matter to a reimplementation)
-Weapon slot 6; the double death after a fall (above). Settled from the data files: `SlideMode` is only ever 0 or 1 (1 in HH94
-and world 10); no shipped level places Modifier $17, so `FlyMode $8AE` is unreachable. Ranked list of open points: exactness.md, section 6.
+## Open
+None. Settled from the data files: `SlideMode` is only ever 0 or 1 (1 in HH94 and world 10); no shipped level places Modifier $17, so `FlyMode $8AE` is
+unreachable. Original bugs and the last open points: exactness.md, section 6.

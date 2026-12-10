@@ -93,8 +93,8 @@ a level block number.
 | FB, FD, FE, F0, 80 | | clipped sky block / raw block / packed block, sprite without restore span, ignored | nothing in the shipped game (PROVEN) |
 
 The mirror strip row k copies the screen row 4k rows above itself (row 0: itself), keeps the colour's low nibble and adds 20h or
-30h: a 3:1 compressed, upside-down copy of what is above the strip, drawn after the sprites so they appear in it (STRONG; the
-palette entries were not inspected). No span is recorded for it.
+30h: a 3:1 compressed, upside-down copy of what is above the strip, drawn after the sprites so they appear in it (RUN, LEVEL0.004 at
+tile 4, 56: hero and enemies appear upside down and flattened to a third, in dark red). No span is recorded for it.
 
 **Foreground tiles (`DrawForegroundTiles`).** A tile that overlaps a sprite rectangle is blitted again over it, clipped to the rectangle,
 when it is: event 7Dh (raw block, 7Fh transparent) or tube `itTubeOpen`; 7Ch (packed block, opaque) or `itTubeClosed`; with
@@ -120,7 +120,7 @@ The sky orb is drawn only on pixels >= 7Fh, i.e. behind the blocks. Four consecu
 - Start position and time: the time limit in the file is not used. Header check word xor 1234 = world * 256 + level.
 - `TileSetNo` '999' (or '9.999') means BLOCKS.<world>; otherwise it names the file.
 - Last level bytes: `LevelKind` 0 ordinary, 1 sky orb, 3 boss level: hero shown 30 rows lower, 4 (LEVEL0.040) 50 rows; from 3 on
-  bosses stay active off screen (value 2 is in no file; LEVEL0.039 is a boss level with 0). Slippery-ground byte `SlideMode` = 1 in world 10 and HH94 (STRONG).
+  bosses stay active off screen (value 2 is in no file; LEVEL0.039 is a boss level with 0). Slippery-ground byte `SlideMode` = 1 in world 10 and HH94 (RUN in 50/0).
 
 ## Fades
 `StartFade(Target, Start, n)` runs n + 1 steps, one per `StepFade`/`StepFadeSync` call; colour = Start + (Target - Start) * k/256.
@@ -130,13 +130,12 @@ palette animation writes only `CurPal`, which shows through when `CurPal` is the
 ## Quirks
 - `Palette()` copies 768 bytes from offset 6 of the data segment (its own frame offset) instead of the given palette to `CurPal`.
 - `StartLevel` clears bit 15 for theme 8 inside the branch for themes 3..7 and 11: never executed. Scroll strips of themes 8..10
-  ignore bit 15 but the full redraw obeys it, so such blocks can change when a menu closes or a level starts.
+  ignore bit 15 but the full redraw obeys it. Nothing of it shows (RUN): at 18 places of LEVEL0.001 and LEVEL0.002 the settled picture was the same
+  before and after the menu.
 - Theme 11 (LEVEL0.038, 1.038, 0.041) stores the blue of colour FFh 180h bytes too far: in `FadeWork`, colour 7Fh (RUN). The DAC gets the right value.
 - The ring test is `> 4590h`, so a strip byte may land on 4590h, which also belongs to the next page; it is overwritten there.
 
 ## Open
-- (experiment) Themes 8..10, quirk 2: world 1 level 0, colour 7Fh is dark blue (0,0,33). Open and close the in-game menu where
-  bit-15 blocks show sky and watch whether their sky turns black, and turns back after scrolling away and back.
 - Level bytes that the game never reads: the 99h gap before the SFX rates (editor file names: 4 + 12 + 1 string[8]), the
   27h gap (three string[12] editor picture names) and the 20h byte chunk `EditorData`; nonzero only in the 20 early
   files that keep editor names, zero in the others. Also loaded and unread: the spare sounds and animations

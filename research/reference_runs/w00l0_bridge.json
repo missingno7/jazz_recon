@@ -1,0 +1,13 @@
+{
+ "world": 0,
+ "level": 0,
+ "bonus": null,
+ "difficulty": 1,
+ "start": [ 91, 13 ],
+ "seed": null,
+ "macro": ".50 R1 .20 J3 .30 L2 .30 J3 .30 R3 J2 .40 RJ4 .20 LJ4 .30 E",
+ "passes": 1278,
+ "first": 4,
+ "last": 1281,
+ "not_seen": []
+}

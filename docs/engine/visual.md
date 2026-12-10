@@ -44,7 +44,7 @@ Each frame f (`TitleFxFrame`, +1 per call, at most one call per tick) reads the 
 (2j, 2j+1) on scan line 2k + (f & 1); the other lines keep what the previous frame wrote. Which pixels: the word compare tests the
 pair as (right, left) and recolours it unless right > 15, or right = 15 and left > 15: a pair whose left pixel is a picture colour
 and right is a plasma colour loses its left pixel. Plasma colours are 0..15 only, so the pictures (> 15) stay.
-**Snow** (holiday season only, `SeedDrop`, `StepDrops`, `RestoreDrops`; STRONG for the look, PROVEN for the arithmetic): 512 flakes,
+**Snow** (holiday season only, `SeedDrop`, `StepDrops`, `RestoreDrops`; PROVEN, look RUN): 512 flakes,
 0..255 slow (1 row per step), 256..511 fast (2). Column = base + base/4 + `SinMul(16, phase)` clamped to 0..319 (base 0..255 at
 respawn, 0..254 at first seeding); phase changes by -8..-5 per step (fixed per flake), i.e. one sway per 128..205 steps; rows
 0..199, respawn at row 0..9 above. A flake draws `$F7` and remembers the pixel under it. A slow flake whose next pixel is a
@@ -104,11 +104,12 @@ Y counts passes (-140..900); a pass waits for the next tick when it is faster (a
 moves down from row 120 to 187 (+1 per pass), "NOW APPROACHING" up (row 75 - Zoom); from Y > 0 the planet is drawn `Pos` wide (2..64, +1 per pass),
 `Pos * 51 >> 6` rows, nearest-pixel (16.16 steps 64/W and 51/H), sound effect 9 at Pos = 8 (Y = 7); Y > 350: Y := 701,
 sound effect 1, then Accel += ticks, Pos += Accel per pass until Pos > 200 (about 17 passes). Exit: all 256 colours to white, screen cleared,
-so the level start fades in from white. Stars (STRONG, simulated not run): each of 512 stars has an erase slot and a draw slot 16 depth
+so the level start fades in from white. Stars (arithmetic PROVEN, look RUN): each of 512 stars has an erase slot and a draw slot 16 depth
 units behind; position `(x << 8) div z + 160` in 16-bit arithmetic (|x| >= 128 wraps), depth falls by 2 per pass; drawing and erasing are
 byte additions on the pixel (`(v >> 7) * k`, k 1 or 2; only values >= $80, i.e. the background $FF and the cyan ramp, change), so a star is
-a short radial cyan streak between its two slots, larger below depth 400/300/200/100 (1, 1, 2 x 2, 5 and 13 pixels). A Python
-simulation of this arithmetic gives a field of radial cyan streaks; the real look is not verified (experiment 1).
+a short radial cyan streak between its two slots, larger below depth 400/300/200/100 (1, 1, 2 x 2, 5 and 13 pixels). On screen (RUN):
+black background, sparse dim cyan-green points at first, then a dense field of radial cyan dashes that get longer towards the edges; the planet
+and both lines of text are never touched by them.
 
 ## 6. Asset pixels in short (PROVEN against the shipped files unless noted)
 - **Chunk** (`ReadRleChunk`): word stored size, then `UnpackRle` data. **MENU.000**: 20 chunks: 0 palette, 1 menu picture (320 x 200), 2 the same
@@ -152,7 +153,13 @@ colours 1..15 (period 15 frames) with colour 15 repeating colour 0. In `CDBONUS1
 `$E0` green up-down, `$F0` red to yellow. `CDBONUS2` (CD maps 21-23): sky (1, 0, 0) to (42, 16, 10), `$70` red to yellow, `$C0` red to white, `$E0` green
 up-down, `$F0` red to yellow. `CDBONUS3` (24-26): sky (0, 0, 2) to (0, 22, 42), `$70` red to yellow, `$C0` green to white, `$E0` blue, `$F0` red to white.
 
-## 8. Open for runtime checks
-1. The star field: compare the real look with the simulation (streaks of 1..13 pixels, cyan, density grows over about 480 passes).
-2. Slot rate against screen: record the visible frame rate of the two shipped scene animations (expected 11.7 and 6.4 per second).
-3. ORDER.0SC centred text (window left 20): confirm it sits 10 pixels left of the window middle.
+## 8. Checked on the screen (RUN, 2026-12-10)
+The video memory and the palette of the running game were read and looked at:
+- The star field, the menu snow, the mirror floors and the X-ray tiles (world.md) look as the source says.
+- Scene animations: with interval byte 5 a new picture every 6 timer ticks, 11.7 per second (ENDEX, STARTUP): a slot advances when *more than* its
+  interval has passed, so interval n gives 70 / (n + 1) per second. While it plays nothing else on the page changes.
+- Scene pages open with a round mask growing from the middle where the page asks for it (ORDER), or with a palette fade.
+- Centred scene text stands `WinLeft` pixels left of the window's middle, as `DrawTextAligned` computes it: in ORDER.0SC, around column 150 in the pages
+  with the window 10..310 and 145 in those with 20..310. An original quirk, not an uncertainty.
+- The in-game menu leaves nothing behind: after closing it the picture is the same, pixel by pixel, apart from what moved. The level does not run meanwhile.
+- The bonus stage floor: a program that follows bonus.md draws the same floor, pixel by pixel (96 % of the area; the rest is hero and text).

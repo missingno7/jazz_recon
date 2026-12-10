@@ -16,7 +16,7 @@ BPC), RUN (also seen in the running original: traces, and a model that follows t
 Why 59.7: `SetModeX` (VMode) programs 527 lines (CRTC 6 = $0D, 7 = $3E) and keeps mode 13h's 25.175 MHz / 800 dots. The switch `/VGA`
 (`ProgramModeXAlt`) keeps 449 lines: 70.09 Hz (RUN: 70.0). On Turbo `UnchainMode13` also gives 70 Hz, but only when the mode is set
 by `SetUpVideoMode`; the planet approach always ends in `SetModeX`. So Turbo starts a planet at 59.7 Hz and goes to 70 Hz after the
-next scene screen (RUN: 59.7 in 50/0 and 51/0, which have no scene between; 70.1 in a level without approach). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
+next scene screen (RUN: 59.7 in 50/0 and 51/0 and in both levels of world 0, which have no scene between; 70.1 in a level without approach). A loaded save does not set it, and a Hard game after a Turbo one resets it. **For game logic only passes matter; 59.7 Hz is the authentic speed.**
 
 - A pass that misses a refresh costs a whole refresh: nothing is skipped or caught up. Play slows down; `TimeLeft` and the music do not (the music only if the gap exceeds the sound buffer, 23 to 100 ms).
   If drawing ends inside the retrace the rest of that retrace plus a full refresh is waited. SlowMotion (T) adds one refresh.
@@ -206,14 +206,33 @@ difficulty 1 and nothing shows that older physics were identical: staying in syn
 **v1.3 bug** (Holiday Hare only, the CD has the files): the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches (RUN), and with the joystick on
 the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $FFFF, so the next bonus warp fails.
 
-## 6 Gaps, by importance to play
+## 6 Original bugs that show, and what is open
 
-| # | Open point | What settles it |
+**Original bugs.** The source reproduces them, so a difference from what one would expect is usually one of these. They are the game's own, not doubts about
+the reconstruction; whether to fix them is for a fork to decide. In the source they are marked "original bug" (search `src/` for it).
+
+| Seen in play | Where |
+|---|---|
+| an owl boss killed with guarded hits: the level does not end for 36.6 minutes | actors.md, Bosses (RUN) |
+| a fall out of the map costs two lives where tile row 0 of the column is free | section 4 (RUN) |
+| a carried bird flies at the far left of the map for 32 passes at level start | section 4 (RUN) |
+| bridges of earlier levels are never released; with four taken a bridge does not carry | section 4 (RUN, forced) |
+| a level does not repeat exactly, because `FrameParity` and others are carried over | section 4 |
+| standing in a warp never warps | actors.md, quirks (RUN) |
+| a harmless pickup actor touched with a shield: touches at any distance from then on | actors.md, Touch |
+| the bonus stage freezes for a moment when the camera crosses the map's seam | BONUS `UpdateFloorTexture` |
+| bonus objects do not stand on their floor tiles | bonus.md |
+| `TimeLeft` runs in real time, not in passes: 69 ticks of 70 Hz | section 1 (RUN) |
+| refresh 59.7 Hz instead of 70, except on Turbo after a scene page | section 1 (RUN except that last case) |
+| HH94 without its MACRO files: planet approaches skipped after the menu's idle time-out | section 5 (RUN) |
+
+**Limits that no shipped level reaches** (an engine needs none of them): 128 `DrawQueue` entries (at most 113 seen; 142 crash the game), 16 scenery blocks (15),
+48 actors (46 in play).
+
+**Open**, all small:
+
+| Point | Known | Best settled |
 |---|---|---|
-| 1 | music speed: settled (PROVEN, driver code). It does not follow the poll rate: 2 * tempo div 5 ticks per second everywhere, 50 normally and 64 in the speed boost (sound.md section 6) | - |
-| 2 | first level from the menus: settled (RUN). Pass 0 starts with `FrameParity` 1, `RandSeed` 0; parity at `GameTick` 1, 2, 3 is 1, 1, 0 because the ring wraps in passes 0 and 1 | - |
-| 3 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
-| 4 | a 17th scenery actor: settled (RUN, forced): actors.md "quirks". No level we hold has more than 15 destructible tiles in the window, so it does not occur | - |
-| 5 | owl boss hang: settled (RUN), it happens in ordinary play (actors.md, Bosses). Actor slots: 46 of 48 was the most seen on tours of the busiest levels, 48 only by setting the hero down somewhere (LEVEL1.011) and while the boss of LEVEL0.041 dies (bubbles, harmless) | - |
-| 6 | overflow of `DrawQueue` (128 sprites): settled (RUN). All levels of worlds 0-23 swept with the hero set down at 180 places each: at most 113 (world 5 level 0, five snakes at tile 123, 11), else up to 85. Forced over 128 with extra snakes, the game died (142 entries: after 3 passes; 149: after 240): `SpanLast0/1` are overwritten with sprite coordinates and `RestoreSpan` then runs through all of DS. An engine needs no limit, only the same drawing order | - |
-| 7 | Hard / Turbo time-up against a pass-counted clock: `TimeLeft` depends on machine speed | choose: real 70 Hz clock (authentic) or 58.8 passes |
+| Turbo after a scene page | 70 Hz by the code (PROVEN), only the measured run is missing | not needed: pass logic does not change |
+| thrown out of a vertical tube in free air; path flyers with `MoveDelay` 0 | code only | when the engine's own code is compared |
+| the end scenes ENDE7-9 | the same scene player as the others | when scenes are implemented |

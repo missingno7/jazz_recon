@@ -48,7 +48,7 @@ python tools/observe.py --cmd "JAZZ LAMEPLAY B 28 0" --wait none --ticks 400 --d
 | Attract delay | level starts <= 10.5 s after DGROUP appears, loading included | 700 idle loops = about 10 s, one per timer tick (STRONG) |
 | Slope speed limit 5 | uphill 5; downhill stays 6 | PROVEN: the limit is for uphill only |
 
-NEGATIVE / not done: screenshots (`-silent` has no window), sprite-to-floor registration, world.md quirk 2, FlyMode $8AE, `SOUNDS.009`, MASI driver questions.
+NEGATIVE / not done: FlyMode $8AE (screenshots, sprite-to-floor registration and world.md quirk 2 were done later: section 4), `SOUNDS.009`, MASI driver questions.
 
 ## 2b. Follow-up questions (menu start, Turbo, bird)
 Keys through `autotype` before a plain `JAZZ`: `autotype -w 25 -p 1 enter , , , down , down , enter , , , , enter , , , enter` (25 s lets STARTUP.0SC
@@ -80,4 +80,10 @@ With the owner's CD files (`--data registered`) every level of v1.3 runs; `obser
 | Bridges | entries are never released at a level's end; with all four taken the hero falls through a bridge (forced; it needs about three playings of LEVEL0.000 in one program run) |
 | Fall out of the map | two lives where tile row 0 of the column is free, one where it is solid (LEVEL1.016) |
 | Springs, wind, water, ice, jumps, platforms, protection, weapons, tally | as the notes say, with the corrections now made in player.md |
-| Not reached | path flyers with `MoveDelay` 0, the throw out of a vertical tube in free air, Turbo, the end scenes ENDE7-9 |
+| Not reached | path flyers with `MoveDelay` 0, the throw out of a vertical tube in free air, Turbo after a scene page, the end scenes ENDE7-9 |
+
+## 4. Looking at the screen (2026-12-10)
+DOSBox-X's video memory can be read like the game's: it is the committed region of $201000 bytes, starting 64 bytes into it. Unchained pixels lie in order
+(pixel = video address * 4 + plane), chained ones (menus, scenes, approach) at `(n and not 3) * 4 + (n and 3)`; the palette is `CurPal`. Level: 336 bytes
+per row from `VisPageOfs * 4 + (ScrollX and 3)`, 320 x 167, status panel at 0; bonus stage: 336 per row from 0 or `$4440 * 4`. Results: visual.md section 8,
+world.md (mirrors, X-ray, bit 15), bonus.md (objects against the floor). Pictures show the game's art and are not kept here.

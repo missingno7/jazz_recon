@@ -97,7 +97,16 @@ of it. Draw: bubble sort far first; frame = first + 31 - clamp(((600 - FloorDiv)
 the original (2.6x at depth 100; depth < 100 jumps to 3.2x); Size+1 copies stacked upward by SH = k*H div 10 + 1, none at row
 <= 60. Left edge = column - 4 * ((SW - 1) div 16) with SW = k*W div 10 + 1, bottom row = the projected row. The hero sprite's
 top left is at byte column 31 (124 px), row JumpY + 94. The floor and sprite perspectives are separate
-formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to floor tiles was not measured (HYPOTHESIS: tuned by eye).
+formulas (the divisors 446-5r, Z+41 and Z+80 differ); they do not match. An object stands higher
+on the screen and nearer to the middle than the floor spot of its own cell, and reaches it only at the hero (computed; the floor formula RUN). Rows, and
+columns from the middle for a spot 16 texels to the right, at FloorDiv 600:
+
+| texels ahead of the hero | 0 | 8 | 16 | 32 | 48 | 64 | 80 |
+|---|---|---|---|---|---|---|---|
+| floor row / object row | 169 / 161 | 144 / 137 | 134 / 129 | 125 / 122 | 121 / 119 | 119 / 117 | 117 / 116 |
+| floor column / object column | 341 / 192 | 197 / 132 | 139 / 98 | 87 / 66 | 64 / 50 | 53 / 39 | 41 / 33 |
+
+An engine that puts the objects on its floor therefore looks different: in the original they slide across the floor as one drives by.
 
 ## Player physics (frames at 59.7 Hz)
 | thing | rule |
@@ -112,7 +121,7 @@ formulas (the divisors 446-5r, Z+41 and Z+80 differ); the match of objects to fl
 | classes 2, 3 | on the ground (FloorDiv > 530): speed capped at 5 (10 while dashing); class 2 also blocks while FloorDiv < 530 (airborne) |
 | class 4 | on the ground: jump launch as above, but in `MovePlayer`, after this frame's integration: 64 frames, peak -76, FloorDiv down to 464, ending with a snap from JumpY -24 / FloorDiv 584 to the ground (simulated); class 5: heading +1 per frame and TurnSpeed +1 up to 8 |
 | bump | BumpAnim advances every 4th frame, sprites 38..45, speed forced to 0 from step 9, ends after step 20; keys for turn/accelerate/dash ignored meanwhile |
-| pickups | touched when the projected spot is in screen box x 97..203, y 151..189, depth < 180, and FloorDiv > 530 (or Size > 1): a jump high enough avoids them |
+| pickups | touched when the projected spot is in screen box x 97..203, y 151..189, depth < 180, and FloorDiv > 530 (or Size > 1): a jump high enough avoids them. On the map, on the ground, at any heading: the object's cell centre from 3.0 texels behind to 2.0 ahead of the hero and from 5.8 left to 3.8 right (computed from the projection) |
 
 HUD: clock `m:ss` (TimeLeft is decremented by the 70 Hz timer interrupt every 69 ticks, saved/restored around pause and ESC), gems shown
 `!nn/gg` (the displayed value follows BonusGems one step per frame; the goal is a 2-character string, so goals above 99 show their
@@ -131,6 +140,3 @@ bounces up, any key resumes. ESC: QUIT Y/N; Y or Z ends with result 8. Random: n
   but need one file per distinct store form, so the evidence (byte-identical repeated text, no per-pass variation except the
   plane mask and the start shift) fits unrolling by an editor or generator as well as includes: not decidable from the bytes.
 - The unused animation fields of `AnimDef` (offsets, hot spots) are ignored for events.
-
-## Experiments proposed (not run)
-1. Stand near a gem and compare its screen position against the floor tile it was placed on (registration of the two perspectives).
