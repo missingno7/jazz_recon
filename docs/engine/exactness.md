@@ -200,8 +200,11 @@ inputs; `python tools/refrun.py compare` finds the first pass in which another e
 | .3 / .3 (re-recorded for v1.0) | world 1, level 0, difficulty 0 / 1 | 1024 | |
 | .4 / .4 (same file) | world 0, level 1, difficulty 0 | 1024 | |
 
-They name worlds and maps HH94 does not ship (it would stop with "file not found"; on the CD they exist). With older data files they would load, but v1.3 plays them at
-difficulty 1 and nothing shows that older physics were identical: staying in sync is HYPOTHESIS.
+They name worlds and maps HH94 does not ship (it would stop with "file not found"; on the CD they exist). v1.3 plays every demo at difficulty 1, whatever the
+header says. The four of the CD play **in sync** in v1.3 (RUN, all recorded as reference runs `..._demo1` to `_demo4`): .1 collects all 30 gems of bonus map 0 and
+wins at its very end; .2 and .3 go through their levels without losing a life. .4 was recorded on Easy; on Normal it drifts off (the random numbers differ from pass 686,
+the hero's place from 1993), so the game itself shows it wrong: an original quirk. With difficulty set to 0 it goes on to the far end of the level
+(`w00l1_demo4easy`). The v0.9 files .2 and .3 do not play in sync: that version's game was different.
 
 **v1.3 bug** (Holiday Hare only, the CD has the files): the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches (RUN), and with the joystick on
 the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $FFFF, so the next bonus warp fails.

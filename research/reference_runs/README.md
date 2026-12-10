@@ -9,6 +9,8 @@ the 78 levels and for bonus maps 0, 3, 7, 12 and 28, some 60 to 80 seconds of pl
 
 | Run | Shows |
 |---|---|
+| `bonus000_demo1`, `w00l0_demo2`, `w01l0_demo3`, `w00l1_demo4` | **the game's own demos**, MACRO.1 to .4 of the CD: real play by a person. The first wins a bonus stage; the best tests of all |
+| `w00l1_demo4easy` | MACRO.4 on Easy, as it was recorded; on Normal, as v1.3 plays it, it goes astray (the original does so too) |
 | `w50l0_hard`, `w01l0_turbo` | difficulty Hard (2) and Turbo (3) |
 | `w13l0_sidemover`, `w05l1_updown`, `w02l0_pendulum`, `w07l0_jumper`, `w14l0_floater`, `w09l0_drop` | the hero carried by a platform of that kind, with jumps off and on |
 | `w00l0_bridge` | standing, walking and jumping on a bridge |
@@ -17,7 +19,8 @@ the 78 levels and for bonus maps 0, 3, 7, 12 and 28, some 60 to 80 seconds of pl
 Bosses are in the plain runs of worlds 19-23 and 39-41, level ends in those of w07l0, w12l1, w13l0, w16l1, w21l0, w30l1, w33l0, w34l0, w34l1 and w52l0,
 the airboard in w00l2 and w17, the bird in w38l0, the shield in w32l1. A run is two files:
 
-- `.json`: world, level or bonus map, `difficulty` (1 = Normal where absent), the input (`macro`), the number of rows, the first and the last pass and those not
+- `.json`: world, level or bonus map, `difficulty` (0 Easy to 3 Turbo; Normal, 1, where absent; the game plays demos on Normal only, so for the others the variable
+  was set while the level loaded; Turbo changes the rules, not the 59.7 Hz), the input (`macro`, or `file`: one of the game's demo files, not kept here), the number of rows, the first and the last pass and those not
   seen. `start` (if not null) is the tile at which the hero starts in place of the one in the file: the level file's start position, or a bonus map's
   StartTileX/Y.
 - `.csv.gz`: one row per pass.

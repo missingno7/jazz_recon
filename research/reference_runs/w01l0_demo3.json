@@ -1,0 +1,14 @@
+{
+ "world": 1,
+ "level": 0,
+ "bonus": null,
+ "difficulty": 1,
+ "start": null,
+ "seed": null,
+ "file": "assets/dos_v1.3_cd/MACRO.3",
+ "file_sha256": "a5689c14dd78ab3fc18e63050b417497ff29a89f91fc0c7a0577dee674636181",
+ "passes": 4090,
+ "first": 4,
+ "last": 4093,
+ "not_seen": []
+}
