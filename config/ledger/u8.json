@@ -134,7 +134,7 @@
       "source": "src/ACTORS.PAS"
     },
     {
-      "name": "Actors.MoveGunnerBoss",
+      "name": "Actors.MoveZoonikBoss",
       "oracle": "8:279E",
       "length": 1455,
       "class": "STRICT EXACT",
@@ -166,7 +166,7 @@
       "source": "src/ACTORS.PAS"
     },
     {
-      "name": "Actors.MoveHomer",
+      "name": "Actors.MoveDevanBird",
       "oracle": "8:31F0",
       "length": 657,
       "class": "STRICT EXACT",
@@ -174,7 +174,7 @@
       "source": "src/ACTORS.PAS"
     },
     {
-      "name": "Actors.MoveWhirlBoss",
+      "name": "Actors.MoveSubmarineBoss",
       "oracle": "8:3481",
       "length": 1467,
       "class": "STRICT EXACT",
@@ -182,7 +182,7 @@
       "source": "src/ACTORS.PAS"
     },
     {
-      "name": "Actors.MoveOrbiter",
+      "name": "Actors.MoveSpikeMine",
       "oracle": "8:3A3C",
       "length": 501,
       "class": "STRICT EXACT",

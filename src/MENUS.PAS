@@ -1698,8 +1698,9 @@ end;
 { Bonus-only mode (episode BONUS LEVELS, EpisodeNo 999): plays the BONUSMAP.0nn files in order (missing numbers are
   skipped, up to $3C) until LevelResult is 8 (quit), then shows stages finished, total gems and the average time left.
   Only a won stage (LevelResult 0) counts: its remaining time (SavedTimeLeft) goes into A and the next map is tried. A map
-  file without the trailer words keeps the 120 s preset here as its time limit. A holds 27 stages (the shipped set has
-  3; nothing checks the bound). EpisodeNo is 0 while the stages run (sound archive SOUNDS.000) and 999 again at the end. }
+  file without the trailer words keeps the 120 s preset here as its time limit. A holds 27 stages (Holiday Hare has
+  3, the CD 30; nothing checks the bound: the last three overwrite S). EpisodeNo is 0 while the stages run (sound archive
+  SOUNDS.000) and 999 again at the end. }
 procedure BonusStats;
 var
   S: string[20];

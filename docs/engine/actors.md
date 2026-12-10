@@ -42,7 +42,7 @@ Order of work inside one slot (`UpdateActors`):
 `RandSeed` := 0 at level start: all randomness is a function of the frame history (and of the starting `FrameParity`), which the
 demo macros rely on. Wall clock enters in one place: itRoller slows down on `Ticks and $7F = 0`.
 Consumers here: `Random(31)` per started actor (animation step), itStoneRain, itDevonShip debris, boss shakes and
-explosions, itDevanBoss, itHomer start, itWhirlBoss bubbles, itOrbiter bubbles; in ShotFx spark bursts and spread shots.
+explosions, itDevanBoss, itDevanBird start, itSubmarineBoss bubbles, itSpikeMine bubbles; in ShotFx spark bursts and spread shots.
 
 ## Level event and live actor
 
@@ -137,18 +137,19 @@ destructible tile (IntelType $15) was probably meant, so scenery counts only whe
 **Bosses** (Modifier 8). Hit: `BossDeathTimer` := $7E. Dead: explosions while the timer falls every second frame, the body
 sinks to the floor; at 0 all actors are cleared, the level ends (`StartLevelEnd`). Kind $3C (Devan) has its own ending: its slot ends the pass's actor loop (`Break`: higher slots are neither updated nor
 drawn), the first pass rebuilds the machine's tiles and puts the hero at column $88, row $100, and `BossDeathTimer` falls
-every 4th pass (not every 2nd) from $7E. While
+every 4th pass (not every 2nd) from $7E: 500 passes (RUN); Devan stands shocked, then runs off to the left. While
 `BossHitGuard` is set (owl with eggs left) a hit costs energy without arming the timer.
-HYPOTHESIS: an owl whose hits were all guarded (one per frame, eggs left) dies with the timer at 0 or the previous boss's
--10 and has to count through the whole 16-bit range, some 131000 frames: the level seems to hang. TNT does not arm
-the timer either.
+**Original bug** (RUN, LEVEL0.022): an owl whose hits were all guarded dies with the timer at 0 (or the previous boss's -10), which then
+runs through its whole 16-bit range: 131072 frames, 36.6 minutes, in which the level does not end (leave by the menu or by losing a life). Ordinary play
+reaches it: kill the owl with single shots before its fifth egg, about 19 s in. Only the first hit of a frame is guarded, so two hits
+in one frame arm the timer. TNT does not arm it either, but any earlier shot at a boss has.
 
 ## Water line
 
 `WaterLevel` is a moving game value, not only a drawing line: in the water themes (3..7, 11) it is `WaterBase` + 16 +
 15 sin(8 `GameTick`) (period 128 passes, world.md); elsewhere it stays the file value (9999 = none is stored as $8A6).
 `UpdateWaterLine` computes it **after** the frame is drawn, so the physics, itFloater, itBubble, itWaterWalker, itSwimmer,
-itWaterTurret and the whirl boss of a pass test the value of the previous pass. `WaterBase` itself eases by 2 px per pass to
+itBubbleSource and the submarine boss of a pass test the value of the previous pass. `WaterBase` itself eases by 2 px per pass to
 `WaterTarget`, which Modifier $1F (water valve) sets to the actor's Y (only in a level that has water; and only the water
 themes copy `WaterBase` into `WaterLevel`, so elsewhere the valve changes nothing that is seen or tested).
 
@@ -190,7 +191,7 @@ Hero-facing = Facing follows the hero each frame. Par column: file parameters, t
 | 35 36 | itWaterWalker itSwimmer | itLedgeWalker / itPathFlyer under water; idle animations above | 16/17 dry anims, 18 path; 1B |
 | 37 | itTurner | hero-facing every Par16 frames | 16 |
 | 38 | itLauncher | holds a hero above it, throws him up (-15), rests 200 frames; its sideways pull sets only `PlayerCol`, which is recomputed from `PlayerX`: no lasting effect | 16 hold, 18 catch depth; 17, 1B |
-| 39 | itWaterTurret | fires bursts under water, invisible above | 16 burst, FireSpeed pause; 1B |
+| 39 | itBubbleSource | under water: every FireSpeed + Par16 + 1 passes a burst, one shot per 2 passes; in both files that use it the shot is a bubble and it has no picture: decoration | 16 burst, FireSpeed pause; 1B |
 | 3A | itBubble | wobbles up to the water line | ;16 |
 
 Tile-only: 19 itWindZone, 25/26 itTubeOpen/Closed, 28 itXray, 2D itMergeTile (and 17, the flip tile's event).
@@ -202,18 +203,19 @@ Bosses (positions, tiles and animation numbers are fixed, so each works only in 
 |---|---|---|
 | 29 | itDevonShip | figure of eight until half energy; then hops, breaking the floor (row 14) where it lands |
 | 2C | itDashBoss | `DashPhase` 0-2 arches of 128 frames -> 4,5 dash to the hero's tile column -> 6-9 four shots -> 10 dash home |
-| 2E | itBigBoss | 0 walk to column 40 -> 1 leap at the wall -> 2 hop back -> 3 evil eye: pulls the hero, 200 frames -> 4 walk home |
+| 2E | itBigBoss | 0 walk to column 40 -> 1 leap at the wall -> 2 hop back -> 3 evil eye: pulls the hero, 200 frames plus those spent in firing animations (263 seen) -> 4 walk home |
 | 30 | itOwlBoss | 1 fly over the hero -> 2 lay egg (event 4) -> 3 home -> 4 wait 200; after five eggs 5 patrol |
 | 33 | itOwlEgg | 0 fall -> 1 crack, 180 frames harmless -> 2 burst -> 3 fly to the owl -> 4 circle it |
 | 31 | itTankBoss | paces; volleys alternate shot type 4 / 9 (9 starts itBouncer) |
 | 34 | itSlamBoss | 0 walk to the wall -> 1 turn -> 3 leap at the hero, shake -> 2 walk home |
-| 3B | itGunnerBoss | 0/4 burst at right/left place; next by running (3/7) or vanishing (1-2/5-6), alternately |
-| 3C | itDevanBoss | three places at > 2/3, > 1/3, rest of energy; three itHomer (event $74) whenever none is left |
-| 3D | itHomer | one hit; Lissajous around the hero shrinking to OrgY 160 = +-40 px horizontally, +-53 px vertically; dies with the boss |
-| 3E | itWhirlBoss | floats, ring of 3 + difficulty itOrbiter (event $74); 256 frames calm, then 1024 of whirlpool dragging a submerged hero |
-| 3F | itOrbiter | circles the boss; falls when it dies |
+| 3B | itZoonikBoss | 0/4 burst of 4 shots at the right/left place (52 passes); then by turns vanishing (1-2 / 5-6, 24 + 24) or running across (3/7, 112); a cycle is 528 passes |
+| 3C | itDevanBoss | three parts of a machine at > 2/3, > 1/3, rest of energy: left dome (hit only from the left), right dome, middle; three itDevanBird (event $74) whenever none is left |
+| 3D | itDevanBird | one hit; Lissajous around the hero with radii OrgY/4 and OrgY/3 px. OrgY above 160 shrinks to 160, but in its only level it starts at about 77..170 (original bug: signed compare) and mostly stays; dies with the boss |
+| 3E | itSubmarineBoss | floats, ring of 3 + difficulty itSpikeMine (event $74); 256 frames calm, then 1024 of whirlpool dragging a submerged hero |
+| 3F | itSpikeMine | circles the boss, hurts, 100 hit points; falls when the boss dies |
 
-Kinds 36..3F occur in no level file we have (they belong to the CD levels), so their parameters are read from code only;
+Kinds 36, 37 and 38 (and 01, 0E, 16, 18, 20, 2B) occur in no level file of any version, the CD included: read from code only. 0F and 39 (with 3A)
+occur in world 38; 3B-3F are the bosses of worlds 39-41 and their minions (all run). Of the rest,
 the HH94 maps start only kinds 0, 2, 6, 0B and 1A (and use 26).
 
 ## Modifiers
@@ -240,12 +242,13 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
 - `AnimFrame` starts at `Random(31)` and the platform contact test indexes the animation with it unreduced.
 - Actors started by `SpawnActor`/`SpawnMinion` carry their **slot** in `EventNo`; everything that looks the template up
   again (rotation speed, spring speed, jump pause, shot limit, snake segments, tank weapons) then reads event [slot].
-- `ClearActors` clears 47 of 48 slots. When no saved block is free for kind $15, slot 16 is freed instead of its own.
+- `ClearActors` clears 47 of 48 slots. When no saved block is free for kind $15, slot 16 is freed instead of its own, and
+  the new actor, dropped on the next frame, "restores" block slot 0 into tile 0. No known level gets there (at most 15 in the window).
 - itSwimmer out of the water moves down only while *inside* a wall (inverted test).
-- itDevanBoss's crew, itMirror and the bosses queue sprites themselves; the DevonShip tile redraw leaves the
+- itDevanBoss's two figures, itMirror and the bosses queue sprites themselves; the DevonShip tile redraw leaves the
   attribute of its queue entry unset.
-- itGunnerBoss keeps its animation step and alternation flags in its event template, so they survive its restart.
-- itWhirlBoss stores bubbles in the bridge table.
+- itZoonikBoss keeps its animation step and alternation flags in its event template, so they survive its restart.
+- itSubmarineBoss stores bubbles in the bridge table.
 
 ## Difficulty (all places; 0 Easy, 1 Normal, 2 Hard, 3 Turbo)
 
@@ -256,13 +259,11 @@ warp, $29 secret level (Par16, world Par17). No code: $2A.
 | `ActivateTileEvent` | event field Difficulty: 0 all, 1 Normal up, 2 Hard up, 3 Easy and Turbo, 4 Normal only, 5 Easy and Normal |
 | `LoadLevel` | bosses +20/30/40 hit points on Normal/Hard/Turbo; Turbo enemies (Modifier 0, hit points > 0) +1 |
 | `StartLevelEnd` | enemy percentage against `EnemiesTotal0/1/2` (Hard and Turbo share the third) |
-| gunner boss | Hard and Turbo turn round and shoot a standing hero behind them |
-| `MoveHomer` | Easy and Normal 1 px per pass; Hard and Turbo up to 2 where no wall is in the way |
-| whirl boss, orbiters | 3 + difficulty orbiters; orbit speed (difficulty + 2) times the base |
+| `MoveZoonikBoss` | Hard and Turbo turn round and shoot a standing hero behind them |
+| `MoveDevanBird` | Easy and Normal 1 px per pass; Hard and Turbo up to 2 where no wall is in the way |
+| submarine boss | 3 + difficulty spike mines; orbit speed (difficulty + 2) times the base |
 | `UseUnchain` | Turbo: the 70 Hz mode (exactness.md section 1) |
 
 ## Open
 
-- Owl death while eggs are left (above): needs a run. Level $22 (planet 022): keep hitting the owl from the first
-  egg; watch whether the level ends after the energy bar is empty.
-- Kinds 36..3F against real CD level data; names other than the cited labels are ours.
+- None for actors.

@@ -23,9 +23,9 @@ PROVEN (MainMenuLoop, asset listing).
 `LevelResult = 4` is tested but no code sets it (dead branch). After a level's bonus warp only the
 bonus result 0 (gem goal reached) gives the extra life and the next bonus map; 2 (object kind 7), 3 (time out) and 8
 (quit) just go on to the next level.
-Out of lives: `CONTINUE.0SC`; yes = `ResetPlayer` and the same level again, no = `DEAD.0SC`, level 0 of world 0, menu.
+Out of lives: `CONTINUE.0SC`; yes = `ResetPlayer` and the same level again, no = `DEAD.0SC` (a file no version ships: nothing is shown), level 0 of world 0, menu.
 After 5 and 6 `LastWorld` becomes the new world, so no planet approach is shown. `CHEAT.0SC`, `ENDE1` and `ORDER.0SC` follow
-only result 2 in world 18 with next level 99/99; every other ending is that level's `EndScreenName`.
+only result 2 in world 18 with next level 99/99 (on the CD `ORDER.0SC` is left out, LEVEL0.004 being there); every other ending is that level's `EndScreenName`.
 Episode "BONUS LEVELS" is `EpisodeNo` 999 (`BonusStats`; a failed stage, result 2 or 3, is played again).
 PROVEN by grep of all `LevelResult` writers.
 Cheat: F10+F11+F12 held together on the episode menu plays that episode's ending (`ENDE<n>`, `ENDEX`, `BONUS`). PROVEN.
@@ -75,7 +75,7 @@ Decoders, animation timing, text layout and transitions in detail: [visual.md](v
 Header: `Digital Dimensions` + $1A (19 bytes), Longint `TablePos`, Word `PageCount`, then `PageCount` Longint page
 offsets (from byte 25). At `TablePos`: Word `Count` and `Count + 1` Longint chunk offsets (index 0..Count). A chunk is a
 Word packed size and an RLE stream (palette 768 bytes, or bitmap = word width, word height, pixels). Each page is a
-command stream ending with `E`; every command letter and argument size below parses all 25 shipped .0SC files of
+command stream ending with `E`; every command letter and argument size below parses all shipped .0SC files of
 v0.9, v1.0 and v1.3 without remainder (PROVEN, script run on the files).
 
 | Cmd | Args | Meaning |
@@ -130,7 +130,7 @@ keep the maxima) puts the dead zone at the middle third. Button bits $10..$80 ar
 both axes read above 0. PROVEN.
 
 ## Planet approach (PLANET.nnn, Approach)
-Word (50 in PLANET.050; read into a scratch variable and not used), `string` planet name, 768-byte palette, 3520 bytes = 64 x 55 bitmap of which 51 rows
+Word (the artists' planet number, not the world: 50 in 050-052, 18 for every boss; read and not used), `string` planet name, 768-byte palette, 3520 bytes = 64 x 55 bitmap of which 51 rows
 are drawn (PROVEN against PLANET.050: 4300 bytes). 512 stars exist twice (draw and erase slot, one step apart);
 `StarLive` grows and `StarCap` follows. Phases by the frame counter Y (-140..900): stars only up to -20; from -20 the two banner lines zoom in (zoom 2..64 of
 64, the first line sinking to row 187); from 0 the planet grows from 2 to 64 pixels wide; above 350 it accelerates

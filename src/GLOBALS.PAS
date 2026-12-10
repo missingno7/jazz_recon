@@ -233,7 +233,7 @@ const
   itSideMover      = $0C;  { left and right between walls }
   itUpDownMover    = $0D;  { up and down between walls }
   itPacer          = $0E;  { left and right around its origin }
-  itVertChaser     = $0F;  { rises and sinks to the hero's height }
+  itVertChaser     = $0F;  { squid: sinks and rises to the hero's height }
   itFlyAcross      = $10;  { flies straight, rearms its tile when off screen }
   itSlimeDrop      = $14;  { name from the editor; does nothing here }
   itScenery        = $15;  { destructible tile }
@@ -272,13 +272,13 @@ const
   itSwimmer        = $36;  { path flyer while under water }
   itTurner         = $37;  { turns to the hero at intervals }
   itLauncher       = $38;  { catches the hero and throws him up }
-  itWaterTurret    = $39;  { under water: shoots in bursts; out of it: invisible }
+  itBubbleSource   = $39;  { under water: shoots in bursts (bubbles); out of it: invisible }
   itBubble         = $3A;  { rises to the water line }
-  itGunnerBoss     = $3B;  { boss }
-  itDevanBoss      = $3C;  { final boss }
-  itHomer          = $3D;  { minion of the final boss }
-  itWhirlBoss      = $3E;  { boss }
-  itOrbiter        = $3F;  { minion of the whirlpool boss }
+  itZoonikBoss     = $3B;  { boss }
+  itDevanBoss      = $3C;  { boss: Devan's machine }
+  itDevanBird      = $3D;  { bird let out by Devan's machine }
+  itSubmarineBoss  = $3E;  { boss: Devan in a bubble submarine }
+  itSpikeMine      = $3F;  { circles the submarine boss }
   { EventRec.Modifier outside CollectPickup's list: what touching the actor (or standing in the tile) does. }
   mdEnemy          = 0;    { hurts while Hitpoints > 0 }
   mdPlatform       = 6;    { carries the hero }
@@ -595,7 +595,7 @@ var
   GravityTick: Byte;            { 1 on every fourth frame, else 0: an acceleration that is added to speeds }
   IdleTimer: Word;              { frames without input; from $7FFF on the bored animation plays }
   JumpAnimPhase: Word;          { animation of this jump, 0..10: below 3 = spinning }
-  JumpActive: Boolean;          { in the air by his own jump: releasing the button cuts it short }
+  JumpActive: Boolean;          { set by a jump, not cleared by landing: releasing the button cuts it }
   FacingRight: Boolean;
   KnockedBack: Boolean;         { thrown back by a hit }
   HitFacing: Boolean;           { FacingRight at that moment }
@@ -687,7 +687,7 @@ var
 var
   { Look of the level (level file) }
   LevelTheme: Byte;             { background and water, ThemeXxx constants of Backgrnd }
-  LevelKind: Byte;              { 0 and 2 ordinary, 1 sky orb, 3 (and more, unused) boss: camera, bosses stay off screen }
+  LevelKind: Byte;              { 0 and 2 ordinary, 1 sky orb, 3 and 4 boss: camera, bosses stay off screen }
   SkyOrbBlock: Byte;            { sprite number of the sky orb }
 var
   Weapon: Byte;                 { current weapon 0..5 (WeaponXxx constants of Game) }

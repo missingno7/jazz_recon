@@ -3633,8 +3633,9 @@ begin
     QueueAnim(HeroAnimTab[HeroDie], PlayerCol, PY, AnimDefs^[HeroAnimTab[HeroDie]].Count - 1, PlayerX and 3, 0);
     Exit;
   end;
-  { World $21 only (hard-coded): under water, every 64th pass one bubble (actor from event $12) leaves the hero's mouth
-    side; once IdleTimer is above IdleLimit it is reset and one time in ten a burst of 16 bubbles comes instead. }
+  { World $21 only (hard-coded; none of its levels has water): under water, every 64th pass one bubble (actor from
+    event $12) leaves the hero's mouth side; once IdleTimer is above IdleLimit it is reset and one time in ten a burst
+    of 16 bubbles comes instead. }
   if (WorldNo = $21) and (PlayerY > WaterLevel) and (GameTick and $3F = 0) then
   begin
     K := -1;
@@ -3881,7 +3882,7 @@ begin
       if I > $F then
       begin
         { original bug: I is now the block index 16, not the new actor's slot: slot 16 is freed (possibly a live actor),
-          the new actor stays used with the template's position and EventSpawned returns to 0 (leaks again on re-entry) }
+          the new actor is dropped in the next frame and then "restores" block slot 0 into tile 0 }
         EventSpawned^[X][Y] := 0;
         ActorUsed[I] := False;
         Exit;

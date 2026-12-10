@@ -16,7 +16,7 @@ Par16 / Par17 / Par18 / Par19 / Par1A; byte 27 (Par1B) is not loaded by OpenJazz
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 1 | Speed grows 0.25 px/step every step; the top speed 5.08 is reached after 21 steps (0.35 s) (frame:249-275, player.h:81-91). | Whole numbers. From rest 1 at once, then +1 only when GameTick and 7 = 0; the top speed is **6 px per pass**, after about 40 passes (0.67 s). Speed is capped at 5 while walking uphill. Game.PlayLevel steps 4 and 7. |
-| 1 | Letting go stops in 21 steps; pressing the other way brakes 0.44 px per step (12 steps) (frame:255, 269, 277-291). | Letting go: -1 per 4 passes (24 passes from 6). Pressing the other way: -3 per 4 passes (about 8 passes). |
+| 1 | Letting go stops in 21 steps (49 px); pressing the other way brakes 0.44 px per step: 12 steps (27 px) (frame:255, 269, 277-291). Holding left and right runs right. | Letting go: -1 per 4 passes, 21-24 passes from 6 (60-78 px). Pressing the other way: 3 per 4 passes, 7-8 passes (16-26 px). Holding both slows down like letting go. Same in the air. Table: [issues.md](issues.md). |
 | 1 | The "icy" byte is loaded as levelAnims[LA_ICY] and never used (grep of all src). | It is SlideMode. 1 = ice: letting go costs 1 per 8 passes, reversing 3 per 8. It is 1 in **all four HH94 levels** and in world 10. Jazz also trembles by 1 px when standing (Game.UpdateHero). |
 | 1 | Fast feet always last 25 s, and multiply **both** x and y movement by 1.5 (frame:611-614, player.h:66), so jumps and falls are also faster. | SpeedBoostTime = Par16 * 60 passes (Par16 is 20 in every level, so 20 s). +-1 every second pass; top speed 8 / 10 / 12 px (Easy / Normal / Hard and Turbo), 4 in water; jump 2 stronger; falling cap 8 instead of 5; airboard up/down 4 instead of 2. Nothing else vertical changes. |
 | 2 | The music returns to normal tempo 6.25 s before the boost ends (frame:618). | Tempo returns when the boost ends (or at death). |
@@ -26,12 +26,13 @@ Par16 / Par17 / Par18 / Par19 / Par1A; byte 27 (Par1B) is not loaded by OpenJazz
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 1 | Falling starts at once at the full 5.47 px per step (`dy = PYS_FALL`, frame:449-451). | Falling speeds up: HeroSpeedY +1 every second pass, cap 5 (8 with fast feet or wind), and the move is **speed + 1** px: 2,2,3,3,4,4,5,5,6,6... px per pass. |
-| 1 | Holding Down in the air does nothing (only C_DOWN in water, airboard, floats). | Holding Down in the air adds 1 to HeroSpeedY every pass: a fast drop. |
+| 1 | Holding Down in the air does nothing (only C_DOWN in water, airboard, floats). | Holding Down in the air adds 1 to HeroSpeedY every pass: the same cap (6 px, 9 with fast feet) reached in 2-3 passes instead of 10; nothing while a jump still rises. |
 | 1 | Rise is a target height (84 px + dx/8) at a constant 5.47 px per step (frame:390-399, 421-429). About 98 px standing, 140 at full speed. | PlayerVy := JumpPower - abs(speed) div 2 (JumpPower = -11 in every level). +1 every second pass; rising at most 6 px per pass. About 100 px standing, 136 px at speed 6, so the heights nearly agree, the curve does not. |
 | 1 | Releasing the key: gravity 36/64 px per step (frame:405-411). | Releasing the key: PlayerVy +1 more on every pass. Shortest hop about 37 px (OpenJazz about 29). |
 | 1 | High-jump feet add 16 px (player:505). | JumpPower - 1 each, worth about 12 px (100, 112, 124 px). Lost at death (JumpPower := SavedJumpPower). |
 | 1 | A jump needs a free point 36 px above the feet in the middle only (frame:391). | HeadFree: 4 px cells at columns +3 and +5 of the hero's top row both free, and a floor within about 3 px (NoFloorNear). Game.CheckPlayerTiles. |
 | 3 | The level's jump power is read (load:888) but never used. | JumpPower, -11 in all known levels. |
+| 1 | Jump held while rising through a one-way tile jumps again in mid-air: the jump only asks for something solid 4 px below the feet (frame:390, 298). | A jump needs HeroSpeedY >= 0, so never while rising. A held key does jump again on landing, in both. Game.PlayLevel step 4. |
 
 ## 3. Walls, slopes, ceilings, hit box
 
@@ -40,22 +41,24 @@ Par16 / Par17 / Par18 / Par19 / Par1A; byte 27 (Par1B) is not loaded by OpenJazz
 | 1 | A wall is one point 10 px above the feet, at the edges of a 24 px wide hero (frame:730, 770). A step higher than about 10 px stops him. | A wall only when **both** rows PlayerY+6 and +18 (26 and 14 px above the feet) are solid at column +0 (left) or +8 (right) of the 32 px box. Otherwise he moves the full speed, and if cell row PlayerY+$1E is solid he is lifted by the same number of px. So steps and kerbs OpenJazz stops at are walked up. Game.PlayLevel step 7. |
 | 1 | The head is 24 px above the feet; three points are tested while rising (frame:474, 638). | The head is the top of the 32 px box. At the start of a rising pass columns +3 and +5 must be free (HeadFree); inside the pass only both +3 and +6 solid stops him. Low ceilings OpenJazz lets him into are closed. |
 | 1 | Touch box for enemies, shots and pickups is fixed: 24 x 20 px (player.h:71-76). | The sprite of the current animation frame (Anims.AnimHitsBox, AnimHitsRectA), so crouching, jumping and running change what hits him. |
-| 1 | Spikes: the mask must be solid at one of 4 points next to the body (frame:822-825). | No mask: any of the points (x+10 or x+20, top or top+27) inside a tile with event $7E hurts, if not invincible. Game.UpdateTileWindow. |
+| 1 | Spikes: hurt when one of 4 points 4 px outside the body is **solid** in a $7E tile (frame:822-825, jj1level.cpp:215), so every solid side hurts, the top too. | Hurt when one of 4 points **inside** him (x+10 or x+20, y or y+27) is in a $7E tile, whatever the mask. He cannot get those points into solid cells, so a spike tile hurts only through its open cells: the top of a solid one is a floor, a blunt side is a wall. 521 of 1648 spike tiles have a solid top. Game.UpdateTileWindow. |
 | 1 | One-way tiles (event 122) are open sideways too, because the side test uses checkMaskUp (frame:730, 770). | Only rising through them is free. For walking they are as solid as their mask (CellFree does not know them). |
 | 1 | Downhill: 4 px corrections while the horizontal move is made in 4 px parts (frame:83-91). | After the move, if not rising: down by up to abs(speed) px while the cell below the middle is free, but only when there is floor within abs(speed) px (PlayLevel step 7, the `for I` loops). |
+| 1 | At a wall only dx becomes 0; udx, which moves and animates him, keeps growing (frame:730-753, 770-793). He flies off at full speed where the wall ends, and shows the run animation while pushing. | HeroSpeedX := 0 in every blocked pass; the walk animation. Game.PlayLevel steps 7 and 10. |
 
 ## 4. Springs, wind, tubes, belts, warps
 
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 1 | Spring: rises to 21 px * magnitude above the spring's tile, at multiA * 20/64 px per step (player:778; frame:434-440). multiA is really the number of the spring's *animation*, so speeds run from 2 to 39 px per step by accident. | PlayerVy := Facing, PlayerY - 4, no early release. +1 every second pass, at most **13 px per pass**. Height above the last contact: -9: 92-102 px, **-15: 236-249, -20: 366-379**, -30: 626-639, -40: 886-899. OpenJazz gives about 237, **362, 467**, 677, 888 px (from feet at the bottom of the tile). Facing -15 is by far the commonest spring. Game.HeroVsActors. |
-| 1 | Tube or wind upward: rises to a target 3 px (tube) or 17 px (float) * multiA above the tile (player:685-695, 791-798). | Every pass in the tile: WindY = -Par16 when Par17 = 1, else +Par16 (pushes **down**). Par18 <> 0: the speed is set at once; else +-1 per pass towards it, and a key held against it only slows that (1 per 8 passes). Caps: 8/10/12 px sideways, 9 px down, 13 px up (6 px after a jump). Game.CheckPlayerTiles, PlayLevel step 6. |
+| 1 | Tube or wind upward: rises to a target 3 px (tube) or 17 px (float) * multiA above the tile (player:685-695, 791-798). | Every pass in the tile: WindY = -Par16 when Par17 = 1, else +Par16 (pushes **down**). Par18 <> 0: the speed is set at once; else +-1 per pass towards it; a key held against a sideways wind or belt stops the push: he walks against it at 1 px per pass, however strong it is. Caps: 8/10/12 px sideways, 9 px down, 13 px up (6 px while JumpActive, which landing does **not** clear: after any earlier jump, until a spring, an upward wind's end or a hit). Every zone in the levels has Par17 = 1. Game.CheckPlayerTiles, PlayLevel step 6. |
 | 1 | Sideways tube = magnitude * 40/64 px per step, sideways wind = magnitude * 10/64 (frame:212). Wind 5 is 0.8 px, wind 10 is 1.6 px. | The speed goes to Facing px per pass (cap 8/10/12): wind 5 pulls up to 5 px, wind 10 up to the cap; tubes jump to it at once. |
-| 1 | Leaving the top of an upward tube: no extra push. | Leaving an upward wind or tube gives HeroSpeedY := WindY * 4 (thrown out), JumpActive off. A vertical tube also centres Jazz on the 32 px column. |
+| 1 | Leaving the top of an upward tube: no extra push. | Leaving an upward wind or tube gives HeroSpeedY := WindY * 4 (thrown out), JumpActive off. (A vertical tube with Facing 0 would also centre Jazz on the 32 px column; no level has one.) |
 | 1 | A belt (modifier 28) moves the hero magnitude/16 px per step, on contact and without changing his speed (player:752-768). | It is wind that works only with feet on the floor: speed +-1 per pass up to Facing (1, 2 or 30 in the level data; cap 8/10/12). It is found by the tile at his centre. |
 | 1 | Warp: 1 second after the first touch, white flash, no protection after it (player:745-756). | **15 passes** (0.25 s) after the last pass of contact, cyan fade (0,63,63), then 120 passes invincible. |
 | 1 | Byte 27 is not loaded, so one-shot springs stay. Modifier 43 is not handled. | Par1B = 1: the spring vanishes after use. Modifier 43 = spring without animation. Neither occurs in the levels we have (v1.1 and HH94/HH95). |
 | 1 | The airboard, carrots, shields and gem stay lying when not needed, by default (leaveUnneeded, setup.cpp:56). | Always taken, always score. |
+| 2 | Tubes, winds and belts are silent (player:684-708, 752-768, 791-798). | The tile event's Sample on entering, and every 32 passes inside; pan $14 facing right, $3C left. Not silent in world 1 (ELECTR11), 5 and 30 (SPRING1). Game.CheckPlayerTiles. |
 
 ## 5. Water
 
@@ -91,6 +94,8 @@ Par16 / Par17 / Par18 / Par19 / Par1A; byte 27 (Par1B) is not loaded by OpenJazz
 | 1 | The shield is dropped at each new level (new JJ1LevelPlayer). | The 4-hit shield and bird go on to the next level; the one-hit shield does not (but it survives a death). |
 | 2 | The hurt sound also plays when the bird is lost (player:321). | Only the bird sound then; a shield hit is silent. |
 | 2 | Red flash for hurt; it always replays SE::INVULN in the last 2.2 s (frame:581, "FIXME hardcoded"; frame:970). | Blinks 3 of 6 passes, only when energy is below maximum. The pickup's own sound plays with 120 and 60 passes left. |
+| 2 | Invincible: four stars circle him (frame:1022-1043). | One star left behind per pass, life 15 passes, wobbling; none while HurtTimer > 0. Game.UpdateSparkles. |
+| 2 | Shield gems turn once per 1.02 s (frame:1049-1099). | OrbitPhase (128 a turn): +-2 per pass standing, by facing; + HeroSpeedX when moving, so 21 passes a turn at speed 6. Game.UpdateSparkles. |
 
 ## 8. Death
 
@@ -136,7 +141,7 @@ Lives, time and messages: [level.md](level.md) section 2; score and tally: secti
 | 2 | Every frame lasts 75 ms (frame:952). | FrameDivTab[speed] passes: 5, 5, 5, 4, 4, 4, 3 for speeds 0-6. |
 | 2 | Missing: spinning jump. | JumpAnimPhase < 3: at speed 4 or more, 3 of 10 jumps; always with fast feet. |
 | 2 | Missing: bored animation. | After IdleLimit (375) passes without input, with sound, for 513 passes. |
-| 2 | Missing: pushing a wall. | More than 52 passes against a wall: lean animation, with sound every 64 passes (OpenJazz's LSND_UNKNOWN6). |
+| 2 | Missing: pushing a wall. | After about 106 passes (1.8 s) against a wall the lean animation; SfxPush (OpenJazz's LSND_UNKNOWN6) then and every 128 passes (the counter runs every second pass). The count starts again when no direction is held or he shoots. |
 | 2 | Stop animation when still moving against his facing (frame:854-855). | Key pressed against the motion = skid slots 32/33 (OpenJazz's "SUCK"); no key but still moving = stop slots 34/35; both are slots 16/17 when SlideMode = 1. |
 | 3 | Uses die slot 31 when facing right (frame:833). | Only slot 30. Both hold the same animation in the data, so nothing is seen. |
 | 2 | One afterimage with fast feet (frame:982). | Two from the last 4 and 2 passes (one at detail level 2). |
@@ -156,9 +161,7 @@ Lives, time and messages: [level.md](level.md) section 2; score and tally: secti
 
 ## Unsure
 
-- Spring heights are computed from the code for free air. The exact start (how many passes Jazz touches the spring) was not measured.
 - The shield-ends-level bug: it was followed for a boss that is an ordinary OpenJazz event (movement 0, LEVEL0.017 and 1.017). For the special class with movement 60 it was not followed.
-- The stop height of rising water: OpenJazz uses the bottom of the tile, the original WaterTarget := the valve actor's ActY. The difference in px was not settled.
 - Enemy touch differs in shape, but the size of the difference depends on each sprite; only the rule is given.
 
 ## Extras

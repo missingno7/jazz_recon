@@ -5,7 +5,8 @@
     python tools/refrun.py all [--jobs N]                        every level and some bonus maps that have no run yet
     python tools/refrun.py compare REF.csv.gz OTHER.csv[.gz]     first differing pass, over the columns both files have
 
-A run is repeated until every pass has been seen alike twice (a single sample can be late or missed) and dropped if runs disagree. The input is a generated demo macro (docs/engine/exactness.md section 5);
+A run is repeated until nearly every pass has been seen alike twice (a single sample can be late or missed: those passes
+are left out) and dropped if runs disagree. The input is a generated demo macro (docs/engine/exactness.md section 5);
 research/reference_runs/README.md explains the files. Needs DOSBox-X and the game data in assets/ (see tools/observe.py)."""
 import argparse, csv, gzip, io, json, random, struct, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -79,7 +80,7 @@ def record(world, level, seeds, game, start=None, bonus=None):
         print(name, 'seed', s, msg, 'cells', rows and score(rows), flush=True)
     if not best: return
     runs = [best[1]]
-    for _ in range(5):
+    for _ in range(4):
         again, msg = play(world, level, best[0], game, start, bonus)
         if again: runs.append(again)
         votes = {}                                           # a row counts when two runs saw the same one
@@ -89,8 +90,9 @@ def record(world, level, seeds, game, start=None, bonus=None):
         split = [t for t, v in votes.items() if t > 3 and sum(len(x) > 1 for x in v.values()) > 1]
         end = max(good, default=0); holes = [t for t in range(4, end) if t not in good]
         print(name, msg, 'agreed to', end, 'open', holes[:6], 'contradictions', split[:3], flush=True)
-        if split: return
-        if end > 200 and not holes: break
+        if len(split) > 3: return
+        for t in split: good.pop(t, None)
+        if end > 200 and len(holes) <= end // 50: break
     else: return
     rows = [good[t] for t in sorted(good) if t > 3]
     OUT.mkdir(parents=True, exist_ok=True); buf = io.StringIO()

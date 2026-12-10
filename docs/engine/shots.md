@@ -104,9 +104,9 @@ pixels X1+p, X1+p+4, ... with a packed pitch equal to the plane width. RLE chunk
 ## Quirks and open points
 - **Timed shots** (Tag bit 7, file gravity 2/3: types 5 entry 1 and 31): FireShot always sets Timer := 0 and nothing else writes it, so the
   Timer > 0 path (falling bomb) never runs; the shot blasts at once (hero: damage rectangle = first sprite of HitAnim; enemy: it flies on and
-  repeats the blast each frame, Vx 20 for type 31). Looks like a trail of explosions (HYPOTHESIS: intended). Experiment: fire type 31 from an
-  enemy (bombs) and watch ShotTab[i].Timer and the sparks.
+  repeats the blast each frame, Vx 20 for type 31). Seen as a short trail of explosions
+  (RUN, forced); no level we hold, CD included, ever fires one.
 - SpawnSpark scans index 16 when all 16 entries are busy (SparkAnim[16] is SparkFrame[0]; a write reaches the low byte of FrameOffCount):
-  PROVEN code, effect only when the list is full.
+  one TNT among 11 or more actors of 1-2 hit points does it (RUN, LEVEL1.013); one spark is lost, nothing else.
 - ShotAim divides by VelY[k] (a zero VelY with a sprite is a runtime error 200); QueueAnim has no DrawQueue bound check.
 - SpawnFxRise leaves Vx untouched; FxSprite alternates its draw attribute with FrameParity (see table).

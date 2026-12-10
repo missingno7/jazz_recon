@@ -22,6 +22,7 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 | 2 | Zero enemies/items: shows 0 %, no perfect (FIXME, jj1level.cpp:873). | Confirms it: 0 enemies killed or a total of 0 gives 0 % and no bonus (ACTORS.StartLevelEnd). |
 | 2 | White-out of 1 s at the end (jj1level.cpp:898). | Fade to black in 32 passes (0.54 s), music and effects ramp down meanwhile (music -2, effects -4 of 240 per pass, then faster) (GAME.UpdateResultTally, PlayLevel). |
 | 2 | Values right-aligned at x 284, same row as the label (jj1level.cpp:908-922); HUD clock keeps running. | Labels x 10, y 40/60/80/100/140; values 4 rows lower (44/64/84/104/144), right edge 286, percentages 310 including the %; the HUD clock stands still (GAME.DrawResultsScreen, PANEL.UpdateStatus). |
+| 3 | Jungrock's invisible items can be collected, so 100 % is possible. | 164 of LEVEL1.011's 291 items and 11 of LEVEL0.011's 66 have no sprite and cannot be touched: 100 % is impossible (original data error). |
 
 ## 2 Death, lives, time
 
@@ -57,9 +58,9 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 1 | Surface is a parabola of about +-15 px, 100 steps = 1.67 s, about file + 17 px, in every level (jj1levelframe.cpp:185-190, jj1levelload.cpp:896). | `WaterLevel = WaterBase + 16 + SinMul(15, GameTick*8)`: +-15 px sine, 128 passes = 2.14 s; only in themes 3-7 and 11. 9999 in the file = none (GAME.UpdateWaterLine, LOADER.StartLevel). |
-| 1 | A valve in tile row y sets the target surface 32y + 34 px; it accelerates there, up to 1.22 px/step (jj1levelplayer.cpp:595, jj1level.cpp:572). | WaterTarget := ActY of the valve = 32y + 32 - FootOfs, so with FootOfs 31 the mean surface is 32y + 17 (the +16 above), 17 px higher than OJ; WaterBase moves 2 px/pass (GAME.HeroVsActors, PlayLevel 2). |
+| 1 | A valve in tile row y sets the target surface 32y + 34 px; it accelerates there, up to 1.22 px/step (jj1levelplayer.cpp:595, jj1level.cpp:572). | WaterTarget := ActY of the valve = 32y + 32 - FootOfs, and the mean surface is 16 px below that: 32y + 16 for the 3 registered valves worked by touch (FootOfs 32; 18 px higher than OJ), 32y + 29 for the 18 that must be shot (FootOfs 19; 5 px higher); WaterBase moves 2 px/pass (GAME.HeroVsActors, PlayLevel 2). |
 | 2 | Water is four "temporary" lines, no tint (jj1levelframe.cpp:407-411). | Every pixel below the line, background and sprites, gets colour +$80; colours 80h-FFh are 0-7Fh tinted per theme. Theme 6: R = 3R/4+15, G = 2G/3, B = 3B/4+15 (6-bit); rings at F0h-FEh run there too. Other themes: formulas in LOADER.StartLevel (GAME.UpdateWaterLine, MarkSpanUnderwater). |
-| 2 | Theme 6 is logged as "Unknown palette effect" and theme 11 uses depth 32 tiles (jj1levelload.cpp:1002-1011). | Themes 3-7 = blue, ..., violet (6), yellow (7) water with the sky gradient above the line; 11 = blue water that darkens by `(255 - depth/2)/256` with the scroll. Only 6 occurs: LEVEL0.014, 1.014, 2.002 (LOADER.StartLevel, BACKGRND.AnimateLevelPalette). |
+| 2 | Theme 6 is logged as "Unknown palette effect" and theme 11 uses depth 32 tiles (jj1levelload.cpp:1002-1011). | Themes 3-7 = blue, ..., violet (6), yellow (7) water with the sky gradient above the line; 11 = blue water that darkens by `(255 - depth/2)/256` with the scroll. 6 occurs in LEVEL0.014, 1.014, 2.002 and 11 in LEVEL0.038, 1.038, 0.041 (darkening RUN: colours $80-$EF, depth = ScrollY - WaterLevel) (LOADER.StartLevel, BACKGRND.AnimateLevelPalette). |
 
 ## 6 Palette animation and sky
 
@@ -77,7 +78,7 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
-| 1 | Spikes hurt only where the probed point is inside the tile's mask; 4 points around the hero (jj1level.cpp:215-230, jj1levelplayerframe.cpp:822-825). | Any of (x+10 or x+20, y or y+27) inside a $7E tile hurts, whatever the mask; not while invincible (GAME.UpdateTileWindow). |
+| 1 | Spikes hurt on their solid sides. | Only through their open cells: [player.md](player.md) 3. (Game.UpdateTileWindow) |
 | 2 | Draw order: events, player, bullets, then foreground tiles over all (jj1levelframe.cpp:345-400). EventRec byte 2 is stored as "reflection" and never used (jj1level.h:162). | Byte 2 = InFront: if not 0 the actor is drawn after all other sprites and in front of the foreground tiles. Order otherwise actors, hero, shots, sparks, effects, orb, sparkles/shield, bird, boss bar (always in front). Set in about 25 episode levels, e.g. LEVEL1.000, 0.007, 0.008 **[ep]** (GAME.RenderFrame). |
 | 2 | Event 123: the tile is replaced everywhere by multiA/multiB, changing every 64 ms, the map's own tile is never shown (jj1levelframe.cpp:322, 369-376). | The background shows the map's tile; only where a sprite overlaps the cell, Par16/Par17 (7Fh transparent) are drawn over it, alternating every pass, so the sprite shimmers through (LEVEL0.000, 1.000: map tile 59, pair 56/57) **[ep]** (GAME.DrawForegroundTiles). |
 | 2 | Movement 40 ("Monochrome") does nothing (jj1standardevent.cpp:85, 481). | itXray ($28): inside the sprite's rectangle every pixel of that tile is ANDed with 8Fh (colours 0-15 and 80h-8Fh only). LEVEL0.003 **[ep]** (GAME.FillTileXray). |
@@ -93,7 +94,7 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 2 | Hero held at screen x 152, following almost rigidly: the lag is at most some 20-40 ms (jj1levelplayerframe.cpp:906-933). | Horizontal: request = hero x - (ScrollX + 146), no smoothing, capped at 8 (Easy), 10 (Normal), 12 (Hard, Turbo) px/pass (GAME.PlayLevel 12). |
-| 2 | Vertical: follows every step and jump the same way, no dead zone. | Dead zone: hero top between ScrollY+78 and +80 (minus LookOffset). Request capped at 7 (Easy) or 8 px/pass, then smoothed: new = (req div 2 + req + previous new) div 2. LevelKind 3 shows the hero 30 rows lower, 4 and up 50 **[ep]**. |
+| 2 | Vertical: follows every step and jump the same way, no dead zone. | Dead zone: hero top between ScrollY+78 and +80 (minus LookOffset). Request capped at 7 (Easy) or 8 px/pass, then smoothed: new = (req div 2 + req + previous new) div 2. LevelKind 3 shows the hero 30 rows lower, 4 (LEVEL0.040) 50 **[ep]**. |
 | 2 | Look up/down starts after 1000 ms, 64 px/s, up to 64 px both ways (jj1levelplayerframe.cpp:909-921). | Starts after 60 passes (1.0 s), 2 px/pass = 119 px/s, up to 74 px up and 60 px down; springs back at once on release (limited by the cap above) (GAME.PlayLevel 4). |
 | 2 | No screen shake (no code for it). | TNT: 10 steps, one every 4 passes; each sets a random offset -10..+9 px in X and Y that decays by 1 per pass and is added to the scroll request (GAME.DetonateAllActors, PlayLevel 12). |
 | 3 | End-of-level glide about 156 px/s to the goal's centre (jj1levelframe.cpp:233). | 2 px/pass = 119 px/s to the sign's (x - 148, y - 100) (GAME.CollectPickup GetLevelEnd, PlayLevel 12). |
@@ -108,6 +109,7 @@ drawn by the same v1.3 code but only occur in the episode 1-6 level files (check
 | 2 | Energy bar lengths Easy 63/50/37/24/11, Normal 63/47/31/15, Hard 63/41/19; moves 39 px/s (jj1levelframe.cpp:558-600). | Easy 63/50/37/20/10, Normal 63/47/31/15, Hard 63/42/21; moves 1 px per 2 passes = 29.9 px/s; last-hit blink is colour 20h + (GameTick and 15) each pass, OJ 4 colours at 75 ms (PANEL.BarEasy/BarNormal/BarHard). |
 | 2 | Nothing when there is no other weapon to change to. | The weapon picture sparkles with random pixels for 14 passes (PANEL.UpdateStatus, SparkleFill; started by GAME.PlayLevel with WeaponIconRows := -1). |
 | 2 | Boss bar: height = percent of the hits left, at most 100 px, head at x 276 (jj1event.cpp:326-342) **[ep]**. | Height = the boss's hit points in pixels (file value + 20/30/40 by difficulty), bottom at y 140, x 280, 12 px wide, colour 20h, black while hit; head queued at x 280 at the top of the bar and plays its other frames once per hit; drawn in front of everything (GAME.RenderFrame, DrawBossBar). |
+| 2 | The classic bar on a wide screen is drawn over the level, whose lowest 33 rows are hidden (jj1levelframe.cpp:56, 238); the "FPS" bar is not. | The view ends above the panel. |
 
 ## 10 Flashes and pause
 
@@ -167,7 +169,6 @@ Offsets follow LOADER.LoadLevel (its header comment is the full layout).
 ## Unsure
 
 - Boss bar head: the vertical offset in OJ depends on its animation's FootOfs, not worked out; use the rule in section 9.
-- Spikes: the probe points are in different hero coordinates on the two sides; only the mask test and the number of points were compared.
 
 ## Extras
 

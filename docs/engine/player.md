@@ -103,8 +103,8 @@ HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur 
 - Wind (`InWind`): belts (Modifier $1C, standing), float zones (Modifier $20), tubes (IntelType $25/$26) from the cell
   at the hero's centre: `WindX := Facing`, `WindY := -Par16` if Par17 = 1, else `+Par16`, `WindSnap := Par18` (non-zero:
   speed set outright; else the speed approaches the wind by 1 per pass; with opposing input it instead grows by 1 in the wind's
-  direction every 8th pass, uncapped). Leaving an upward wind sets `HeroSpeedY := WindY * 4`. Vertical tubes centre the hero
-  on the 32 px column.
+  direction every 8th pass, uncapped, which the hero's own +1 cancels: he walks against it at 1 px per pass, RUN). Leaving an upward wind sets `HeroSpeedY := WindY * 4`. Vertical tubes with Facing 0 (in no
+  level) centre the hero on the 32 px column.
 - Hurt (`HurtHero`, ShotFx): ignored while dying, respawning, `InvincibleTime`, `HeroHurt` or ending. Knockback sets
   `HeroSpeedX` +-4 and `PlayerVy` -5 with controls off until `HurtTimer` ($79 passes) < $3C or landing; `InvincibleTime` = 120.
   A hit is absorbed by the bird (it leaves), else by the one-hit shield, else by `ShieldHits`, else costs energy; only
@@ -115,8 +115,8 @@ HH94 levels (RUN). Water, wind, airboard, platforms and level end did not occur 
   hero sinks while `FeetFree`: 1 px per pass (`UpdateHero`), 2 more on gravity passes. y > $7FF ends it at once. Then
   `LivesLeft - 1`; below 0 the game ends, else `LoadLevelMap` reloads the level (items, kills, ammo, weapon, costume, bird, shield, fast fire, boost are
   lost; `JumpPower := SavedJumpPower`), a 31-pass fade (black; red when `DeathFadeKind` = 1), then respawn at the checkpoint
-  with 120 passes invincible. STRONG (code, not run): movement also runs during the 31 passes, so after a fall out of the map
-  (y left at $7FF) in a column whose tile row 0 is free, `DeathTimer` is armed again and a **second life** is lost. Probably
+  with 120 passes invincible. RUN (LEVEL1.016, tiles 70-75): movement also runs during the 31 passes, so after a fall out of the map
+  (y left at $7FF) in a column whose tile row 0 is free, `DeathTimer` is armed again and a **second life** is lost; where row 0 is solid (tiles 53-58) he stops at y $7E0 and loses one. Probably
   never in HH94: a search over the collision masks found no way out of the map in any of its four levels (STRONG).
 - Platforms (Modifier 6): first one under the feet wins; the hero is set to its top and carried by `PlatformDX/DY` one
   px at a time with wall tests; a rising platform against a ceiling pushes the hero down 13 px and sideways.

@@ -1,7 +1,8 @@
 # Bonus stage (Bonus)
 
 Source: `src/BONUS.PAS`. Labels: PROVEN (data flow in the source or the shipped files) / STRONG / HYPOTHESIS.
-Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000` tile set, `BONUS.000`).
+Everything below is for the v1.3 HH94 files (`BONUSMAP.027..029`, `CDBONUS1.000` tile set, `BONUS.000`), checked against the CD's 30 maps (018..020 = 027..029; 024 RUN):
+floor class 3 (soft) and 5 (turntable) occur in `CDBONUS2/3` and the registered sets, class 2 nowhere.
 
 ## Entry, frame order, results
 `BonusLevel` is entered from `RunGameSession` (hidden warp, LevelResult 9; debug start `B n`), from the bonus statistics
@@ -25,12 +26,12 @@ so file byte i is map offset (i + $4040) mod $10000: the map is a torus rotated 
 stosb` wrap, $FFFF chunk). The engine indexes it as `Mem[MapSeg: row shl 8 + column]`; the community note that the file is
 stored column by column is consistent with that and means file "x" is the engine row (HYPOTHESIS, not needed by the code).
 Trailer words (first = $FFFF marker, else the three values keep their earlier contents): time s, gem goal, start tile X,
-start tile Y. Shipped: 027 = 120 s / 35 gems / (19, 7); 028 = 120 / 45 / (1, 1); 029 = 15 / 35 / (1, 1) (PROVEN, data).
+start tile Y. Shipped: 027 = 120 s / 35 gems / (19, 7); 028 = 120 / 45 / (1, 1); 029 = 15 / 35 / (1, 1) (PROVEN, data). CD: 021 = 120 / 45 / (1, 1); 022 = 120 / 45 / (13, 7); 023 = 120 / 45 / (1, 1); 024 = 100 / 50 / (1, 1); 025 = 100 / 35 / (1, 1); 026 = 30 / 45 / (1, 1).
 The hero starts at map cell (StartTileX + 64, StartTileY + 64) = file cell (StartTileX, StartTileY): the camera starts at
 x StartTileX + 52.5 tiles, `ResetFloorTexture` moves it on by 8 ($80000), and the hero is 4 tiles ahead (64.5; likewise y,
 + 60.5 + 4). In the files that cell holds the start tile (3) in maps 027 and 028. Heading $80 after the opening spin.
 
-Event table (16 x 16 bytes, identical in all three maps; `BonusEvent`):
+Event table (16 x 16 bytes, identical in maps 018..029; `BonusEvent`):
 
 | ev | anim | sprite | Kind | Sound | meaning |
 |----|------|--------|------|-------|---------|

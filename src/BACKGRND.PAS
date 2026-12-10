@@ -18,7 +18,7 @@ unit Backgrnd;
 interface
 
 const
-  { LevelTheme.  The shipped levels use 0, 2, 6, 8, 9 and 10. }
+  { LevelTheme.  The shipped levels use 0, 2, 6, 8, 9, 10 and 11. }
   ThemePlain = 0;
   ThemeDarkBlocks = 1;       { map words with bit 15: no sky }
   ThemeSkyGradient = 2;      { sky of 100 colours, loaded from a table of 768 as the window scrolls }

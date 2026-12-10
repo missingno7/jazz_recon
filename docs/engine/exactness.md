@@ -54,8 +54,8 @@ all 508 extra flips of nine traces of the four HH94 levels, deaths included):
 - Parity is not reset per level (1 at program start; the bonus stage overwrites it): its relation to `GameTick` in a new level is history.
 
 Play that reads it: speed-boost acceleration; sinking under water; hero animation choice (hence hit box, muzzle position); bridge planks
-rising; falling of `itWalker`, `itHeroWalker`, `itSinker`, `itDropPlatform`, `itOrbiter`; `itBouncer` (vertical speed and x step 1 or 2);
-`itWaterTurret` firing; boss death; shots of class bit 6 (Vy + 1). Presentation: effects, sparks, score and energy display, palette.
+rising; falling of `itWalker`, `itHeroWalker`, `itSinker`, `itDropPlatform`, `itSpikeMine`; `itBouncer` (vertical speed and x step 1 or 2);
+`itBubbleSource` firing; boss death; shots of class bit 6 (Vy + 1). Presentation: effects, sparks, score and energy display, palette.
 
 ## 2 Arithmetic
 
@@ -83,7 +83,7 @@ in play; the only use is the title-screen plasma (`DrawTitleFx`).
 | ShotFx `FireShot`, pattern 4 | `Dir := $80 and Dir`: a spawned actor's `Facing` is 0 or -128, so later tests `Facing = -1` fail; `Dir >= 0` always holds (pan) |
 | ShotFx `ShotAim`, `FireShot` | 16-bit products `HeroDy * VelX`; an aimed entry with VelY 0 divides by zero |
 | Actors `MoveGlider`, `MovePendulum`, chains | rest `3 - (-DX and 3)` and quotient `(DX - 4) div 4` do not match: 1 px hitch at the centre |
-| Actors `MoveDashBoss`, `MoveHomer` | 16-bit products before `div`; `OrgX` / `OrgY` are Word: `OrgY shr 2`, `OrgY div 3` unsigned |
+| Actors `MoveDashBoss`, `MoveDevanBird` | 16-bit products before `div`; `OrgX` / `OrgY` are Word: `OrgY shr 2`, `OrgY div 3` unsigned |
 | Actors `MoveOwlBoss`, `MoveBigBoss` | `OrgY - $64`, `OrgX - $10` are unsigned: a boss placed in the first 3 rows / columns would misbehave |
 | Actors `StartLevelEnd` | `EnemiesKilled * 100` wraps from 656 kills, `ItemsCollected * 100` from 328 items (largest level: 291, so never seen) |
 | Actors, ShotFx hit points | ShortInt; boss bonus + 40 on a template above 87 would become negative = dead |
@@ -118,11 +118,11 @@ Consumers in one pass, in order (W, H = size of the actor's sprite):
 | 1 | respawn / warp: `InitTileWindow` | Random(31) per actor started, columns left to right, rows top to bottom; none for kinds $15, $1C |
 | 2 | ground jump | Random(10) if not speed-boosted and abs(`HeroSpeedX`) >= 4 |
 | 3 | bird's, then hero's `FireShot` | patterns 2 and 3: per shot Random(4), Random(abs VelY[0]). TNT: see 9 for every actor it kills |
-| 4 | `UpdateActors`, slots 0..47 | in slot order: enemy `FireShot` as 3; `MoveDevonShip` per broken tile and `MoveOwlEgg` 6 times: (5), ($14), (4), ($10); `MoveBigBoss` ($14) while shaking; `MoveOwlEgg` (10), `MoveOwlBoss` / `MoveSlamBoss` ($14) while shaking; `MoveDevanBoss` (4) if `Par18` = 0 and n and $3F = 0; `MoveHomer` start ($64), ($40); `MoveWhirlBoss` start 32 x ($50), ($C); `MoveOrbiter` ($A) per pass while falling; `itStoneRain` ($40) per shot and per restart; `itBouncer` ($11) per x / y shake |
+| 4 | `UpdateActors`, slots 0..47 | in slot order: enemy `FireShot` as 3; `MoveDevonShip` per broken tile and `MoveOwlEgg` 6 times: (5), ($14), (4), ($10); `MoveBigBoss` ($14) while shaking; `MoveOwlEgg` (10), `MoveOwlBoss` / `MoveSlamBoss` ($14) while shaking; `MoveDevanBoss` (4) if `Par18` = 0 and n and $3F = 0; `MoveDevanBird` start ($64), ($40); `MoveSubmarineBoss` start 32 x ($50), ($C); `MoveSpikeMine` ($A) per pass while falling; `itStoneRain` ($40) per shot and per restart; `itBouncer` ($11) per x / y shake |
 | 4b | dying boss in its slot (`CamMode` 0) | final blast ($10), ($20) twice; every other 4 passes: (8), (8), (3) then result 0 or 2: (W), (H); 1: (W), (H), (5), (10) |
 | 5 | `ShakeFrames` > 0 and n and 3 = 0 | ($14), ($14) |
 | 6 | `UpdateTileWindow` | Random(31) per actor started: new column, then new row |
-| 7 | `UpdateHero`, world $21 only (not in our files) | idle bubbles: (10), then 16 x (2), (10) on 0 |
+| 7 | `UpdateHero`, world $21 only (it has no water: never) | idle bubbles: (10), then 16 x (2), (10) on 0 |
 | 8 | `HeroVsActors` | spark bursts as 9 |
 | 9 | any `SpawnSpark` with animation bit 7 | 6 x Random(6), also when no effect slot is free |
 | 10 | `UpdateShots` | 9 for kills and hits, slot order |
@@ -144,12 +144,12 @@ picture (128); snow from 1 November to 14 January (DOS date): 3 x 512, then 3 pe
 | `PlayerEnergy` | full | full | `MaxEnergy` by difficulty |
 | `FlyMode` | 0 | airboard lost, costume $8AE kept | |
 | tile map, `EventSpawned` | loaded | reloaded (`LoadLevelMap`; the theme-0 clearing of bit 15 is not repeated) | all items and enemies return |
-| `EventDefs` | loaded | **keep changes** (gunner boss template, cheats) | |
+| `EventDefs` | loaded | **keep changes** (Zoonik boss template, cheats) | |
 | actors | none | slots 0..46 cleared, slot 47 lives on | bug in `ClearActors` |
 | shots, effects, sparks | none | keep | |
 | `GameTick`, `RandSeed` | 0 | keep | |
 | `EnemiesKilled`, `ItemsCollected`, `TimeLeft` | 0, 0, full | same | |
-| checkpoint | level start | keep | 31 passes of `RespawnTimer`: input and `HeroVsActors` already run at the place of death. STRONG (not run): after a fall out of the map (y = $7FF) in a column whose tile row 0 is free they arm `DeathTimer` again: a second life is lost at the checkpoint |
+| checkpoint | level start | keep | 31 passes of `RespawnTimer`: input and `HeroVsActors` already run at the place of death. RUN: after a fall out of the map (y = $7FF) in a column whose tile row 0 is free they arm `DeathTimer` again: a second life is lost at the checkpoint |
 
 Carried over by accident (neither reset nor meant; a fresh start of the program gives the first-level value):
 
@@ -187,7 +187,10 @@ outside November 1 - January 14), Easy or Normal if the run is near the time lim
 once; with no joystick fitted (port reads $FF) the poll times out with x = -32768, so **pass 0 runs with "left" held** (x only; RUN: `HeroSpeedX` = -1
 after pass 0). The time-out also clears `JoyOn`: after the macro's $80 byte nothing is polled any more and no direction is held (RUN).
 
-**Shipped macros** (none in v1.3). All have the v1.3 format (1032 bytes, one $80, no stray bits): format-compatible.
+**Reference runs**: [research/reference_runs](../../research/reference_runs/README.md) holds recorded state, pass by pass, for every level and a few bonus maps under such
+inputs; `python tools/refrun.py compare` finds the first pass in which another engine differs.
+
+**Shipped macros** (none in HH94; the v1.3 CD has the four of v1.1). All have the v1.3 format (1032 bytes, one $80, no stray bits): format-compatible.
 
 | File (v0.9 / v1.0 and v1.1) | Header | Bytes | Content |
 |---|---|---|---|
@@ -197,10 +200,10 @@ after pass 0). The time-out also clears `JoyOn`: after the macro's $80 byte noth
 | .3 / .3 (re-recorded for v1.0) | world 1, level 0, difficulty 0 / 1 | 1024 | |
 | .4 / .4 (same file) | world 0, level 1, difficulty 0 | 1024 | |
 
-They name worlds and maps HH94 does not ship (it would stop with "file not found"). With older data files they would load, but v1.3 plays them at
+They name worlds and maps HH94 does not ship (it would stop with "file not found"; on the CD they exist). With older data files they would load, but v1.3 plays them at
 difficulty 1 and nothing shows that older physics were identical: staying in sync is HYPOTHESIS.
 
-**v1.3 bug**: the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches (RUN), and with the joystick on
+**v1.3 bug** (Holiday Hare only, the CD has the files): the missing MACRO file leaves `MacroNo` = -1. After one idle time-out in the menu, games skip the planet approaches (RUN), and with the joystick on
 the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $FFFF, so the next bonus warp fails.
 
 ## 6 Gaps, by importance to play
@@ -210,7 +213,7 @@ the next game records MACRO.1 (beep after about 69 s) and sets `BonusMapNo` to $
 | 1 | music speed: settled (PROVEN, driver code). It does not follow the poll rate: 2 * tempo div 5 ticks per second everywhere, 50 normally and 64 in the speed boost (sound.md section 6) | - |
 | 2 | first level from the menus: settled (RUN). Pass 0 starts with `FrameParity` 1, `RandSeed` 0; parity at `GameTick` 1, 2, 3 is 1, 1, 0 because the ring wraps in passes 0 and 1 | - |
 | 3 | hero carried by a platform: settled from the code. `ActivateTileEvent` runs before `HeroVsActors`, which sets `PlatformActor` again, so it is harmless; only `SpawnActor` / `SpawnMinion` from a slot below the platform's in `UpdateActors` drop the carry of that pass | - |
-| 4 | a 17th scenery actor: `ActivateTileEvent` frees slot 16 instead of its own, leaving a half-filled actor | level with more than 16 destructible tiles in the window |
-| 5 | owl boss hang (actors.md); kinds $36..$3F | a run of level 022, whose files we hold only from v1.0/v1.1 (registered); the kinds need CD level files, which we do not hold |
-| 6 | behaviour on queue overflow: `DrawQueue` (128) is not checked; a 129th sprite overwrites `SpanLast0` and following variables | count of `DrawQueueLen` in the busiest levels |
+| 4 | a 17th scenery actor: settled (RUN, forced): actors.md "quirks". No level we hold has more than 15 destructible tiles in the window, so it does not occur | - |
+| 5 | owl boss hang: settled (RUN), it happens in ordinary play (actors.md, Bosses). Actor slots: 46 of 48 was the most seen on tours of the busiest levels, 48 only by setting the hero down somewhere (LEVEL1.011) and while the boss of LEVEL0.041 dies (bubbles, harmless) | - |
+| 6 | overflow of `DrawQueue` (128 sprites): settled (RUN). All levels of worlds 0-23 swept with the hero set down at 180 places each: at most 113 (world 5 level 0, five snakes at tile 123, 11), else up to 85. Forced over 128 with extra snakes, the game died (142 entries: after 3 passes; 149: after 240): `SpanLast0/1` are overwritten with sprite coordinates and `RestoreSpan` then runs through all of DS. An engine needs no limit, only the same drawing order | - |
 | 7 | Hard / Turbo time-up against a pass-counted clock: `TimeLeft` depends on machine speed | choose: real 70 Hz clock (authentic) or 58.8 passes |

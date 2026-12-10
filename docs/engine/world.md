@@ -1,6 +1,6 @@
 # Levels, background and rendering (Loader, Backgrnd, Vga; drawing in Game, sprite compiler in U6A)
 
-Labels: PROVEN = complete data flow, or decoded from every shipped file (54 level files of v0.9, v1.0, v1.3 and HH95, all
+Labels: PROVEN = complete data flow, or decoded from every shipped file (54 level files of v0.9, v1.0, v1.3 and HH95 and the CD's 25 others, all
 BLOCKS, a sample of 7 SPRITES and 2 MAINCHAR files, read with no bytes left over); STRONG; HYPOTHESIS. File layouts are in the comments of
 `LoadLevel`, `LoadBlocks`, `LoadSprites`, `LoadPanel` (Loader).
 
@@ -54,7 +54,7 @@ Game rules depend on `FrameParity`, so this toggle changes play (exactness.md).
 | 3..7, 11 | Water | above water gradient code, else + 80h | F0h..FEh cycle too; 11 darkens with depth |
 | 8, 9, 10 | Plain | as 0 | 80h..DFh: pattern, diagonal bands, plain cycling |
 
-Shipped levels use 0, 2, 6, 8, 9, 10. All themes: every second frame colours 70h-73h, 74h-7Bh, 7Ch-7Eh rotate.
+Shipped levels use 0, 2, 6, 8, 9, 10 and (CD worlds 38 and 41) 11. All themes: every second frame colours 70h-73h, 74h-7Bh, 7Ch-7Eh rotate.
 
 **Sky gradient (theme 2).** Each level row has a fixed colour number; every two rows use the next of 100 numbers. Per frame the
 100 colours are loaded from sky table entry (ScrollY - 10)/3, rotated to fit the numbering. The sky thus moves at 1/3 of
@@ -119,8 +119,8 @@ The sky orb is drawn only on pixels >= 7Fh, i.e. behind the blocks. Four consecu
   animation's own, so `Frames`/`OffX`/`OffY` are final positions.
 - Start position and time: the time limit in the file is not used. Header check word xor 1234 = world * 256 + level.
 - `TileSetNo` '999' (or '9.999') means BLOCKS.<world>; otherwise it names the file.
-- Last level bytes: `LevelKind` 0 ordinary, 1 sky orb, 3 boss level: hero shown 30 rows lower, bosses stay active off screen
-  (STRONG; value 2 and values above 3 occur in code only). Slippery-ground byte `SlideMode` = 1 in world 10 and HH94 (STRONG).
+- Last level bytes: `LevelKind` 0 ordinary, 1 sky orb, 3 boss level: hero shown 30 rows lower, 4 (LEVEL0.040) 50 rows; from 3 on
+  bosses stay active off screen (value 2 is in no file; LEVEL0.039 is a boss level with 0). Slippery-ground byte `SlideMode` = 1 in world 10 and HH94 (STRONG).
 
 ## Fades
 `StartFade(Target, Start, n)` runs n + 1 steps, one per `StepFade`/`StepFadeSync` call; colour = Start + (Target - Start) * k/256.
@@ -131,7 +131,7 @@ palette animation writes only `CurPal`, which shows through when `CurPal` is the
 - `Palette()` copies 768 bytes from offset 6 of the data segment (its own frame offset) instead of the given palette to `CurPal`.
 - `StartLevel` clears bit 15 for theme 8 inside the branch for themes 3..7 and 11: never executed. Scroll strips of themes 8..10
   ignore bit 15 but the full redraw obeys it, so such blocks can change when a menu closes or a level starts.
-- Theme 11 stores its colour FFh 180h bytes past `CurPal`. No shipped level uses it.
+- Theme 11 (LEVEL0.038, 1.038, 0.041) stores the blue of colour FFh 180h bytes too far: in `FadeWork`, colour 7Fh (RUN). The DAC gets the right value.
 - The ring test is `> 4590h`, so a strip byte may land on 4590h, which also belongs to the next page; it is overwritten there.
 
 ## Open

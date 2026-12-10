@@ -6,7 +6,7 @@ OpenJazz files are under `src/jj1/level/`: **SE** = event/jj1standardevent.cpp, 
 
 Units: an original pass is 1/59.7 s (16.75 ms); an OpenJazz step is 1/60 s, so one pass is taken as one step. `ES_FAST` = 3.75 px/step,
 `ES_SLOW` = 1.25 px/step, both divided by `speed` (= MoveDelay + 1). Original columns (4 px) are converted to px. 1024 = a full turn.
-Tile counts come from a scan of 54 level files (v1.0 registered and v1.3 HH94; **not** the CD levels). "Unused" = in none of them.
+Tile counts cover all levels of v1.3: episodes 1-6, A-C (the CD) and Holiday Hare 1994. "Unused" = in none of them.
 Grade 1 = changes play, 2 = seen or heard, 3 = data fields, naming, rare.
 
 ## 1. Timing that touches every actor
@@ -35,6 +35,7 @@ Grade 1 = changes play, 2 = seen or heard, 3 = data fields, naming, rare.
 | 1 | No contact test in MedGuardian / DeckGuardian, and movement 37..44 never hurts: bosses $29 and $2C are harmless to touch (GU:72-387, LP:723). | Modifier 8 with Hitpoints > 0 always runs HurtHero. (Game.HeroVsActors) |
 | 2 | Hit that does not kill: no spark, no sound (EV:145-162). | SpawnSpark(ShotTypes[IntelType and $1F].HitAnim) at the shot + ShotTypes[IntelType and $1F].HitSfx, panned. The index is the victim's kind, not the shot's. (ShotFx.UpdateShots) |
 | 2 | Hit flash: sprite in colour 0, blinking, 100 ms (SE:1079). | Sprite in one solid palette colour, 4 then 3, 2, 1 on 4 successive passes. (Actors.UpdateActors, ActorHitTimer) |
+| 1 | An empty sprite gets a 32 x 32 box (EV:207, SE:1084): invisible pickups and enemies can be touched, and an enemy can be shot and hurts in steps where nothing is drawn (the hands of LEVEL0.034, 1.034 and 0.052). | Sprite $FF has no box: nothing can touch or shoot it. Only springs keep one: their empty sprites become sprite $FE, 32 x 32. (Anims.AnimHitsBox, AnimHitsRectB, Loader.LoadWorld) |
 
 ## 3. Start, removal, order
 
@@ -45,6 +46,8 @@ Grade 1 = changes play, 2 = seen or heard, 3 = data fields, naming, rare.
 | 1 | An event whose tile is in range and which has no live event is created at once, e.g. at its tile again after it was removed. | Removal only clears EventSpawned; it restarts when its tile is scrolled in again. (Actors.UpdateActors) |
 | 1 | A child made by a shot (type 4) has the shooter's grid cell, hence the shooter's hits and event time: shooting it wounds the boss in LEVEL0.023 (jj1bullet.cpp, SE:54, EV:150). | SpawnActor copies a fresh event into its own slot; Facing is 0 or -128, EventNo = the slot number (original quirk). (ShotFx.SpawnActor) |
 | 2 | Step order: shots, hero control, events, hero movement (LF:128-139). | Hero physics, actors in slot order 0..47, camera, start window, contact (slots 0..47), then shots, sparks, effects. (Game.PlayLevel) |
+| 1 | Each animation is placed by its own FootOfs, except kinds $02, $04 (left one for both) and $1A (**right** one for both) (SE:70, 99, 1094-1098). Springs stand 3 px too low and need feet at tile top + 27, so those with the floor at + 24 (1 in LEVEL1.037, 6 in LEVEL2.037) never work; invisible springs are 15 px too high. | Placed once, at its start: ActY = tile bottom - FootOfs of **WalkL**, for every kind; all its animations are drawn from there. A spring covers tile top + 20..32. (Game.ActivateTileEvent, Actors.UpdateActors DoSpring) |
+| 2 | + 1 px in x and y on every event (SE:1112-1118); the y pixel is usually lost in rounding. | No such offset. |
 
 ## 4. Movement kinds (IntelType)
 
@@ -54,16 +57,16 @@ A kind not in this table is the same apart from sections 1-2, or is unused and h
 |---|---|---|
 | 1 | **$06** path flyer (416 tiles): one path entry per step, MoveDelay ignored (SE:196-210). | One entry every MoveDelay+1 passes; 49 tiles have MoveDelay 0, 140 have 1, 227 have 2, so most fly too fast. The path index starts at entry 2 and wraps to 2, so OpenJazz's first entry is never played. (Actors.UpdateActors DoPathFlyer) |
 | 1 | **$07** snake (79 tiles): head only, dies at the first kill (SE:196-210). | Head + Par17 segments (animation Par19) + tail (Par18), Par1A path entries apart. Each lethal hit removes a segment and restores the hit points, so 10, 4 or 2 extra lives. (Actors.MoveSnake, ShotFx.UpdateShots) |
-| 1 | **$22** launcher (149 tiles, 11 levels): rises Par16*12 px with eased speed, divided by MoveDelay+1, then waits Par17*50 ms (SE:404-426, 800-815). | Jumps at Par16 px/pass, every 4th pass +1 (down to +5 at most), so the height is 2v^2+v px: v=10 -> 210 (OpenJazz 120), 5 -> 55 (60), 3 -> 21 (36), 2 -> 10 (24). Rests Par17 passes (60 = 1 s, OpenJazz 3 s), Sample at each take-off, the base is OrgY, the tile's top. (Actors.UpdateActors DoJumper) |
-| 1 | **$1F** (36 tiles, 21 of them platforms): walks horizontally from wall to wall at 3.75 px (SE:366-373, 755-765). | Lissajous round its tile: x = Par16*sin(Par18*t + 4*Par1A), y = Par17*cos(Par19*t + 4*Par1B) px, t = GameTick; negative Facing reverses. Typical: Par16 114 or 132, Par18 6, Par17 0 = a smooth ride of +-114 px in 171 passes. (Actors.MoveGlider) |
+| 1 | **$22** launcher (162 tiles, 13 levels): rises Par16*12 px with eased speed, divided by MoveDelay+1, then waits Par17*50 ms (SE:404-426, 800-815). | Jumps at Par16 px/pass, every 4th pass +1 (down to +5 at most), so the height is 2v^2+v px: v=10 -> 210 (OpenJazz 120), 5 -> 55 (60), 3 -> 21 (36), 2 -> 10 (24). Rests Par17 passes (60 = 1 s, OpenJazz 3 s), Sample at each take-off, the base is OrgY, the tile's top. (Actors.UpdateActors DoJumper) |
+| 1 | **$1F** (62 tiles, 47 of them platforms): walks horizontally from wall to wall at 3.75 px (SE:366-373, 755-765). | Lissajous round its tile: x = Par16*sin(Par18*t + 4*Par1A), y = Par17*cos(Par19*t + 4*Par1B) px, t = GameTick; negative Facing reverses. Typical: Par16 114 or 132, Par18 6, Par17 0 = a smooth ride of +-114 px in 171 passes. (Actors.MoveGlider) |
 | 1 | **$1E** (21 tiles): the same turning as $1D with abs(cos): it bounces at the horizontal (SE:349-364). | A real pendulum: angle = 256*sin(phase), phase = 4*Par1A + t*(template Facing+1); swings a quarter turn to each side. Hub and chain drawn. (Actors.MoveChainPendulum) |
 | 1 | **$1D** (29 tiles): angle = 4*angle + magnitude*ms/13 (= 1.28*Facing per step), centre pushed down by the radius, only the ball drawn (SE:332-347). | Angle = 4*Par1A + GameTick*(template Facing+1): Facing -13 turns 12 per pass (OpenJazz 16.7). Radius = Par19*(Par18+1) (OpenJazz one spacing short); centre = the tile's top left. Hub sprite Par16 and Par18 chain links (sprite Par17) are drawn. (Actors.MoveChainSpinner) |
-| 1 | **$27** (37 tiles, LEVEL0.009/1.009): todo, never falls (SE:475-479). | When ridden, or the hero is in its columns at any height, counts Par16 (60) passes, then plays Sample and falls: speed +1 px every 2nd pass, up to 6. When the hero leaves, it stops and the count starts again. (Actors.UpdateActors DoDropPlatform) |
-| 1 | **$0C** (185 tiles) and **$10** (130): 1.25 px per MoveDelay step (SE:238-245, 268-274). | 4 px per MoveDelay step, 3.2 times as fast. $10 keeps its starting Facing, passes through everything and is freed one screen off the screen. (Actors.UpdateActors) |
+| 1 | **$27** (37 tiles, LEVEL0.009/1.009): todo, never falls (SE:475-479). | When ridden, or the hero is in its columns at any height, counts Par16 (60) passes, then plays Sample and falls: speed +1 px every 2nd pass, up to 6. When the hero leaves, it stops and the count starts again, but the speed is kept: after the next 60 passes it falls on at that speed. (Actors.UpdateActors DoDropPlatform) |
+| 1 | **$0C** (232 tiles) and **$10** (228, 33 of them shootable platforms in LEVEL1.031): 1.25 px per MoveDelay step (SE:238-245, 268-274). | 4 px per MoveDelay step, 3.2 times as fast. $10 keeps its starting Facing, passes through everything and is freed one screen off the screen. (Actors.UpdateActors) |
 | 1 | **$35** (75 tiles): 1.25 px, under water only, turns at walls (SE:523-535, 844-860). | Ledge walker ($02) at 4 px per step while ActY+FootOfs-3 > WaterLevel, so it also turns at ledges. Above water it stands and shows animations Par16/Par17. (Actors.UpdateActors DoWaterWalker) |
 | 1 | **$1B** (36 tiles, incl. platforms): static (SE:538-547). | While the water line is on the screen, moves 1 px per pass until its feet are on the line; faces the hero. While the line is off the screen it stands at its start height. (Actors.UpdateActors DoFloater) |
 | 1 | **$03**: walks to the hero through walls and over edges (SE:159-166). | Moves 4 px per step towards the hero, stops at a wall or ledge and when within 10 columns. Includes the boss of LEVEL2.000. (Actors.UpdateActors DoLedgeChaser) |
-| 1 | **$04**, **$24**: fall at 3.75/(MoveDelay+1) px per step (SE:168-188, 454-473). | Fall speed grows 1, 2, 3 px per **pass**, independent of MoveDelay. (Actors.UpdateActors DoWalker) |
+| 1 | **$04**, **$24**: fall at 3.75/(MoveDelay+1) px per step (SE:168-188, 454-473). | Falls 1, 2, 2, 3, 3, 3... px per **pass**, independent of MoveDelay. (Actors.UpdateActors DoWalker) |
 | 1 | **$24** (68 tiles): turns at the edges of the screen (SE:819-840). | Turns at walls, and when it is more than 30 columns (120 px) past the hero. (Actors.UpdateActors DoHeroWalker) |
 | 1 | **$0B** (403 tiles, all modifier 7): sinks 3.75/(MoveDelay+1) px per step (SE:230-236). | Sinks 1 and 2 px on alternate passes (1.5 on average), MoveDelay ignored. (Actors.UpdateActors DoSinker) |
 | 2 | **$0D** (139 tiles): 1.25 px per step (SE:247-254). | 1 px per step. (Actors.UpdateActors DoUpDownMover) |
@@ -75,13 +78,15 @@ A kind not in this table is the same apart from sections 1-2, or is unused and h
 | 3 | **$16** todo (unused). | Falls 4 px per pass; below the screen it restarts above it at a random column of 64; shoots from the screen top every MoveDelay+1 passes. (Actors.UpdateActors DoStoneRain) |
 | 3 | **$18** todo (unused). | Rolls between walls; MoveDelay +1 at every 128th PIT tick; with Par1B = 1 it rests until shot. (Actors.UpdateActors DoRoller) |
 | 3 | **$0E** todo (unused). | Walks +-Par16 columns round its origin, 4 px per step. (Actors.UpdateActors DoPacer) |
-| 3 | **$0F** todo (unused). | 1 px per step up or down to the hero's height, stops at walls. (Actors.UpdateActors DoVertChaser) |
+| 1 | **$0F** (85 tiles, LEVEL0.038 and 1.038: a squid, 3 HP): todo, does not move. | 1 px per MoveDelay + 1 = 2 passes up or down to the hero's height, stops at walls. (Actors.UpdateActors DoVertChaser) |
 | 3 | **$20**: horizontal, +-pieceSize tiles (SE:771-778; unused). | Pendulum without chain, radii Par16/Par17, start angle 4*Par1A. (Actors.MovePendulum) |
 | 3 | **$01**: 3.75 px per step (SE:143; unused). | 1 px per step through everything; Par16 = 1 wraps it to the top of the screen. (Actors.UpdateActors DoFaller) |
 | 1 | **$2F**: no case (only made by the boss shots of LEVEL0.023). | Shot that runs along the floor (shot type mode 4). (Actors.UpdateActors DoCrawlShot) |
 | 1 | **$32**: no case (made by boss $31). | Ball that rebounds lower each time and dies at a wall. (Actors.UpdateActors DoBouncer) |
 | 1 | **$33**: no case (made by boss $30). | Owl egg: falls, cracks, 180 passes harmless, bursts, the bird flies to the owl and circles it. (Actors.MoveOwlEgg) |
-| 3 | **$36-$3A**, **$3D**, **$3F**: no case (unused, CD levels). | $36 path flyer under water; $37 turns to the hero every Par16 passes; $38 catches the hero and throws him up at -15; $39 fires bursts under water; $3A bubble rising to the water line; $3D homer circling in on the hero; $3F circles boss $3E. (Actors: DoSwimmer, DoTurner, DoLauncher, DoWaterTurret, DoBubble, MoveHomer, MoveOrbiter) |
+| 1 | **$3D**, **$3F** (minions of the bosses of worlds 40 and 41): no case. | $3D a bird circling in on the hero (1 HP, hurts); $3F a spiked mine round boss $3E (hurts, 100 HP). (Actors.MoveDevanBird, MoveSpikeMine) |
+| 2 | **$39** (17 tiles, LEVEL0.038, 1.038), **$3A**: no case. | An invisible source of harmless bubbles that rise 1 px per pass to the water line. (Actors: DoBubbleSource, DoBubble) |
+| 3 | **$36-$38**: no case (in no level). | $36 path flyer under water; $37 turns to the hero every Par16 passes; $38 catches the hero and throws him up at -15. (Actors: DoSwimmer, DoTurner, DoLauncher) |
 | 3 | $05 $09 $0A $11 $12 $13 $14 $17: todo or guessed behaviour (SE:190, 218, 224, 230, 256, 276). | No code: such an actor stands still. $17 only names the event of a flip tile. (Actors.UpdateActors) |
 | 3 | Any kind without its own case turns to the hero (SE:864-869). | Only $00, $0B (on the floor), $1B and $37 turn to the hero. (Actors.UpdateActors) |
 
@@ -89,7 +94,7 @@ A kind not in this table is the same apart from sections 1-2, or is unused and h
 
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
-| 1 | **$1F** water valve works by touch, whatever its hit points, and stays (LP:785). | Works only with Hitpoints <= 0: 18 of the 21 valves (LEVEL0.014/1.014) have 1 hit point and must be shot. It then vanishes with spark and Sample. (Game.HeroVsActors) |
+| 1 | **$1F** water valve works by touch, whatever its hit points, and stays (LP:785). | Works only with Hitpoints <= 0: 18 of the 40 valves (LEVEL0.014/1.014) have 1 hit point and must be shot. It then vanishes with spark and Sample. (Game.HeroVsActors) |
 | 2 | Water target = the bottom edge of the valve's tile (+2 px) (LP:787). | WaterTarget := ActY (the sprite's top); the surface is then that + 16 + 15*sin(8*GameTick). (Game.HeroVsActors, Game.UpdateWaterLine) |
 | 1 | **6** platform: catches when the feet are -4..+9.5 px round its top, and the head is free (SE:952-963). | Catches when PlayerY is between top-30 and top+5 (feet at PlayerY+29 snap to the top), hero column +6 > left and hero column < right-2 columns; the hero's vertical speed is not tested; one platform at a time, lowest slot first. He is carried by the px it moved in this pass, stopped by walls; a ceiling throws him off. (Game.HeroVsActors, Game.PlayLevel step 11) |
 | 2 | **$26** board off: only clears the flag (LP:810). | The board flies off as an effect. (Game.HeroVsActors, Game.PlayLevel) |
@@ -105,7 +110,7 @@ A kind not in this table is the same apart from sections 1-2, or is unused and h
 |---|---|---|
 | 1 | Bosses have the file's hit points at every difficulty (SE:883-888). | +20 on Normal, +30 on Hard, +40 on Turbo for modifier 8 (so a 20-point boss has 40/50/60). (Loader.LoadLevel) |
 | 2 | Kills are counted for modifier 0 only (LP:664). | Every actor that dies by a shot except kind $15 counts, including platforms and the boss. (ShotFx.UpdateShots) |
-| 3 | Difficulty byte is only a minimum (LF:75). | Also 3 = Easy and Turbo, 4 = Normal only, 5 = Easy and Normal. In no known level. (Game.ActivateTileEvent) |
+| 3 | Difficulty byte is only a minimum (LF:75). | Also 3 = Easy and Turbo, 4 = Normal only, 5 = Easy and Normal. 3 is used: 25 pickups in LEVEL0.038/1.038, which OpenJazz shows on Turbo only; 4 and 5 nowhere. (Game.ActivateTileEvent) |
 
 ## 7. Bosses
 
@@ -121,16 +126,16 @@ A kind not in this table is the same apart from sections 1-2, or is unused and h
 | 1 | **$29** MedGuardian (LEVEL0.018, 25 HP), first half: eight of +-192 x +-64 px, 4.1 s, a shot every FireSpeed*25 ms = 1.9 s (GU:186-279). | +-160 x +-60 px, 256 passes (4.3 s), a shot every FireSpeed (75) passes = 1.26 s. (Actors.MoveDevonShip) |
 | 1 | **$29**, second half: hops along a sine; the block it breaks becomes tile `magnitude` (GU:285-371). | Throws off its upper part; hops 4 px per pass with gravity; on landing trembles 20 passes, then the tile under it in row 14 becomes tile 5 and it hops on. It does not shoot. (Actors.MoveDevonShip) |
 | 1 | **$03 modifier 8** (LEVEL2.000, 20 HP): walks through walls. | Ledge chaser, stops at walls and ledges (section 4). (Actors.UpdateActors DoLedgeChaser) |
-| 3 | **$3C** DeckGuardian: parts after 8, 16, 24 hits; no helpers, harmless (GU:72-160). CD levels. | Places by thirds of the full hit points; starts three homers (event $74, kind $3D) whenever none is left; own ending that rebuilds the machine's tiles, timer every 4th pass. (Actors.MoveDevanBoss) |
-| 3 | **$3B**, **$3E**: stand still. CD levels. | $3B runs or vanishes between two places and fires bursts (Hard and Turbo turn on a hero behind it); $3E floats with 3 + difficulty orbiters, 256 passes calm, then a 1024-pass whirlpool that drags a hero under water. (Actors.MoveGunnerBoss, Actors.MoveWhirlBoss) |
+| 1 | **$3C** (LEVEL0.040) DeckGuardian: parts after 8, 16, 24 hits; no helpers, harmless (GU:72-160). | 24 HP + 20 on Normal, parts by thirds of it (44, 29, 14); starts three birds (event $74, kind $3D) whenever none is left; own ending that rebuilds the machine's tiles, timer every 4th pass. (Actors.MoveDevanBoss) |
+| 1 | **$3B** (LEVEL0.039), **$3E** (LEVEL0.041), 20 HP + 20: stand still. | $3B runs or vanishes between two places and fires bursts (Hard and Turbo turn on a hero behind it); $3E floats with 3 + difficulty spiked mines, 256 passes calm, then a 1024-pass whirlpool that drags a hero under water. (Actors.MoveGunnerBoss, Actors.MoveWhirlBoss) |
 
-## 8. Bridges ($1C, 22 tiles)
+## 8. Bridges ($1C, 32 tiles)
 
 | Grade | OpenJazz does (file:line) | The original does (UNIT.Routine) |
 |---|---|---|
 | 1 | Sag under the hero = distance to the nearer end / 8 (at most length/16), at once; Par17 is not used for it (BR:81-96). | The plank under the hero sinks 1 px per pass down to Par17 * sin (half wave over the length) and rises 1 px per 2 passes; the other planks follow in quarter sines to both ends. Par17 30: 30 px deep, OpenJazz 12. (Actors.UpdateBridge) |
 | 1 | Par17 is used as a y offset: top = tile top + Par17 - 10 (BR:42, 131). | Height does not depend on Par17: tile top + 32 - FootOfs (normally +1). Data Par17 7/10/30: OpenJazz is 4 px too high / about right / about 20 px too low. (Actors.StartBridge) |
-| 3 | No limit. | At most 32 planks and 4 bridges at once. (Actors.StartBridge) |
+| 3 | No limit. | At most 32 planks and 4 bridges at once; with the 4 entries taken, the hero falls through the bridge that has none of its own. Planks sink 1 px per pass and rise 1 px per 2. (Actors.StartBridge) |
 
 ## 9. Pictures and sounds of dying
 
@@ -202,10 +207,8 @@ Bytes 22-27 hold radii up to 132: read them unsigned for $1F.
 ## Unsure
 
 - Event number 121: OpenJazz starts < 121 (LF:74), the original < 122. Only use found: 5 belt tiles ($1C) in LEVEL3.020, which the original reads from the tile; there OpenJazz has no belt. Other effects not checked.
-- Kind $32 balls in LEVEL0.020: the v1.0 file's events 17 and 119 are empty, so where the ball's event comes from in that version was not settled.
-- Whether the OpenJazz-only damage tiles (section 2) can be reached by the hero. Whether blank-sprite gems (164 of modifier $0B in LEVEL1.011) can be collected in either program.
+- Whether the OpenJazz-only damage tiles (section 2) can be reached by the hero.
 - Jumping off a moving platform (interplay of the jump code with the catch test) was not compared.
-- CD levels: not scanned; "unused" may be wrong for them.
 
 ## Extras
 

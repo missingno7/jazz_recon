@@ -27,7 +27,7 @@ ROUTINES = [  # name, oracle offset in seg 8, length
     ('StartLevelEnd', 0x0002, 306), ('StartBridge', 0x0134, 337), ('ReleaseBridge', 0x0285, 26),
     ('UpdateBridge', 0x029F, 764), ('MoveGlider', 0x059B, 574), ('MovePendulum', 0x07D9, 430),
     ('MoveChainSpinner', 0x0987, 729), ('MoveChainPendulum', 0x0C60, 709),
-    ('MoveSnake', 0x0F25, 614), ('MoveDevonShip', 0x118B, 969), ('MoveDashBoss', 0x1554, 647), ('MoveBigBoss', 0x17DB, 999), ('MoveOwlEgg', 0x1BC2, 877), ('MoveOwlBoss', 0x1F2F, 1077), ('MoveTankBoss', 0x2364, 285), ('MoveSlamBoss', 0x2481, 797), ('MoveGunnerBoss', 0x279E, 1455), ('SetTile', 0x2D4D, 83), ('SpawnMinion', 0x2DA0, 238), ('MoveDevanBoss', 0x2E8E, 866), ('MoveHomer', 0x31F0, 657), ('MoveWhirlBoss', 0x3481, 1467), ('MoveOrbiter', 0x3A3C, 501), ('ClearActors', 0x3C31, 250),
+    ('MoveSnake', 0x0F25, 614), ('MoveDevonShip', 0x118B, 969), ('MoveDashBoss', 0x1554, 647), ('MoveBigBoss', 0x17DB, 999), ('MoveOwlEgg', 0x1BC2, 877), ('MoveOwlBoss', 0x1F2F, 1077), ('MoveTankBoss', 0x2364, 285), ('MoveSlamBoss', 0x2481, 797), ('MoveZoonikBoss', 0x279E, 1455), ('SetTile', 0x2D4D, 83), ('SpawnMinion', 0x2DA0, 238), ('MoveDevanBoss', 0x2E8E, 866), ('MoveDevanBird', 0x31F0, 657), ('MoveSubmarineBoss', 0x3481, 1467), ('MoveSpikeMine', 0x3A3C, 501), ('ClearActors', 0x3C31, 250),
     ('UpdateActors', 0x3D2B, 12193),
 ]
 KEEP = []  # implementation-only (near) routines, called by the harness-only tail

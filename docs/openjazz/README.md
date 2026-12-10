@@ -10,14 +10,18 @@ the DOS game (v1.3, Holiday Hare 1994), and what the original does instead. Open
 | [level.md](level.md) | end-of-level tally, time, level file, palettes, sky, water, drawing, camera, status bar, sound |
 | [bonus.md](bonus.md) | the bonus stage |
 | [shell.md](shell.md) | menus, episodes, saves, demos, scenes, planet approach, keys, cheats |
+| [issues.md](issues.md) | OpenJazz's own issue list, answered from the source |
 
 **Grades**: 1 = changes play, 2 = seen or heard, 3 = data fields or rare. The right-hand column names the routine in `src/`
 (`Game.PlayLevel` = `src/GAME.PAS`). Each page ends with what is confirmed equal and what is unsure.
 
-**How far to trust it**: every row comes from reading both programs' code (and, where said, the level files). Neither program
-was run for it. The claims listed below were checked a second time, as was a sample of the others; heights and
-distances worked out from code are the least certain. Tile counts come from the v1.0/v1.1 registered and HH94 levels; we have no CD levels,
-so "unused" may be wrong for those. A difference may also be a v1.3 change that OpenJazz, made for all versions, never saw.
+**How far to trust it**: every row comes from reading both programs' code (and, where said, the level files). OpenJazz was
+not run for it; of the original, bosses, springs, wind, water, ice, moving platforms, weapons and the end of a level were.
+The claims listed below were checked a second time, as was a sample of the others; heights and distances worked out from code are the least certain. Tile counts cover all levels of v1.3: episodes 1-6, A-C (CD) and
+Holiday Hare 1994. A difference may also be a v1.3 change that OpenJazz, made for all versions, never saw.
+
+**To test a fork**: [research/reference_runs](../../research/reference_runs/README.md) holds what the original did pass by pass in every level, to be
+compared with the fork's own state. Many rows here are also confirmed by running the original (marked RUN in the engine notes).
 
 ## Before anything else: the step
 
@@ -43,13 +47,18 @@ Constants, conditions or a few lines each.
 | Safe time after a hit | 1 s | 120 passes (2 s), also after a death or warp | player 7 |
 | Invincibility, fast feet | 10 s, 25 s | event byte 22 (`Par16`) in seconds: 15 or 20, and 20 | player 1, 7 |
 | Enemy immunity after a hit | 100 ms | none | actors 2 |
+| Empty sprites | a 32 x 32 hit box: invisible things hurt, hidden hands can be shot | no box at all (springs excepted) | actors 2 |
+| Spikes | hurt on their solid sides | hurt only through their open cells; the top of a solid one is a floor | player 3 |
+| Running against a wall | speed builds up | speed 0 | player 3 |
+| Holding jump while rising through a platform | jumps again | no jump while rising | player 2 |
+| Springs | 3 px too low, some never work | placed by the left animation's FootOfs | actors 3 |
 | TNT | events nearby | every started actor | player 9 |
 | Sand timer | + 120 s | + 60 s | level 2 |
 | Game over | 3rd death | 4th death, then "continue?" | level 2 |
 | Items counted | everything that scores | modifier 11 only | level 1 |
 | Enemy totals (3 words) | Easy + Normal, Hard, Turbo | Easy, Normal, Hard + Turbo | level 1 |
 | Perfect bonus | never paid | 10000 points for each 100 % | level 1 |
-| Water valves | work by touch | 18 of 21 must be shot | actors 5 |
+| Water valves | work by touch | 18 of 40 must be shot | actors 5 |
 | Path flyers (kind $06) | one path entry per step | one per `MoveDelay` + 1 passes | actors 4 |
 | Kinds $0C, $10 | 1.25 px per move | 4 px per move | actors 4 |
 | Bonus map | `BONUSMAP.<episode>`, missing for HH94 | a counter: 3 maps per episode, + 1 per win | bonus 1 |
@@ -68,7 +77,7 @@ Too different to patch; each is a self-contained job. In the order in which they
 2. **Actor bookkeeping** (`Game.UpdateTileWindow`, `Actors.UpdateActors`): 48 slots, started when a tile scrolls into a window of 17 x 11 tiles,
    hit points in the slot and not in the map.
 3. **Platforms and moving kinds** $1B, $1D, $1E, $1F, $22, $24, $27, $35 and the snake $07.
-4. **Bosses** $2C, $2E, $30, $31, $34, which in OpenJazz stand still (some shoot), with what they throw ($2F, $32, $33); and the death scene of all bosses.
+4. **Bosses** $2C, $2E, $30, $31, $34, $3B, $3E, which in OpenJazz stand still (some shoot), and $3C, with what they throw ($2F, $32, $33, $3D, $3F); and the death scene of all bosses.
 5. **Bonus stage**: speeds (OpenJazz walks at half speed), jump pads, bounce-back poles, pickup test, object placement.
 6. **Bridges** (`Actors.UpdateBridge`).
 7. **Drawing**: actors in front of the foreground, X-ray, mirror and tinting tiles, the water tint.

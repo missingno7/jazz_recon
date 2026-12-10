@@ -46,7 +46,7 @@ uses Clock, Anims, Audio, Vga, Globals, ShotFx;
 
 const
   AnimNoMask = $7F; { stored animation byte: number (bit 7 is a flag in other fields) }
-  MaxBridgePt = $1F; { last plank of a bridge, last point of the whirlpool boss's Bridges entries }
+  MaxBridgePt = $1F; { last plank of a bridge, last point of the submarine boss's Bridges entries }
   LevelMax  = $7FF; { last column and last pixel row of a level }
   WalkMax   = $FA6; { right limit of walkers (beyond the 2048 columns: no effect) }
 
@@ -1219,11 +1219,11 @@ begin
   end;
 end;
 
-{ itGunnerBoss: fires bursts of 32 frames (Par19 counts them down, a shot every 8) from its origin and from column 16,
+{ itZoonikBoss: fires bursts of 32 frames (Par19 counts them down, a shot every 8) from its origin and from column 16,
   changing places in turn by running and by vanishing. On hard and turbo it turns round to shoot a standing hero
   behind it. The animation step and the two "which way next time" flags live in its event template (AnimFrame, Par16,
   Par17), StateTime only marks a state as entered. }
-procedure MoveGunnerBoss(ActorNo: Integer);
+procedure MoveZoonikBoss(ActorNo: Integer);
 var
   Frame, Anim, Pad: Integer;
 begin
@@ -1502,13 +1502,14 @@ begin
   end;
 end;
 
-{ itDevanBoss: three targets in turn by remaining hit points (above 2/3, above 1/3, the rest); leaving a place breaks
-  its tiles. Whenever no itHomer lives, three more (event $74) come out of the hatch. Two figures are only decoration:
-  one is animated at random times (Par18), one flashes when the boss is hit (Par17). Par19 = full hit points.
+{ itDevanBoss: three targets in turn by remaining hit points (above 2/3, above 1/3, the rest): the left dome, the right
+  dome and the middle of the machine; leaving one breaks its tiles. Whenever no itDevanBird lives, three more (event $74)
+  come out of the hatch. Two figures are only decoration: the guard holding the princess, moving at random times (Par18),
+  and Devan, shocked when the machine is hit (Par17). Par19 = full hit points.
   Positions, tiles and animations belong to one level. }
 procedure MoveDevanBoss(ActorNo: Integer);
 var
-  Unused, I, Stage, Frame, J, Homers: Integer;
+  Unused, I, Stage, Frame, J, Birds: Integer;
 begin
   Unused := 0;
   with ActorTab[ActorNo] do
@@ -1565,14 +1566,14 @@ begin
     QueueAnim(3, $A4, $B0, Frame, 0, 0);
     if Frame = 4 then
     begin
-      Homers := 0;
+      Birds := 0;
       for J := 0 to MaxActor do
-        if ActorUsed[J] and (ActorTab[J].IntelType = itHomer) then
+        if ActorUsed[J] and (ActorTab[J].IntelType = itDevanBird) then
         begin
-          Inc(Homers);
+          Inc(Birds);
           Break;
         end;
-      if Homers = 0 then
+      if Birds = 0 then
       begin
         SpawnMinion($74, $A8, $BE, ActorNo, 0);
         SpawnMinion($74, $A8, $BE, ActorNo, 0);
@@ -1614,11 +1615,11 @@ begin
   end;
 end;
 
-{ itHomer: wanders towards the hero on a drifting Lissajous figure around him that tightens over time. OrgX holds its
+{ itDevanBird: wanders towards the hero on a drifting Lissajous figure around him that tightens over time. OrgX holds its
   x in pixels, OrgY the figure's size (at first the distance to the hero, down to 160), Par19 its angle. One hit
   point, none once its parent is dead. Up to two pixels per frame on hard and turbo where no wall is in the way.
   Original bug: the start size compares the signed offsets Dx > Dy where |Dx| > |Dy| was meant. }
-procedure MoveHomer(ActorNo: Integer);
+procedure MoveDevanBird(ActorNo: Integer);
 var
   Pad: array[0..3] of Integer;
   Dx, Dy, Tx, Ty: Integer;
@@ -1687,13 +1688,13 @@ begin
   end;
 end;
 
-{ itWhirlBoss: floats on the water line (column StartX, swaying 160 pixels) ringed by 3 + DifficultyLevel itOrbiters
-  (event $74); Par18 = radius of the ring, pulsating. 256 calm frames alternate with 1024 frames of whirlpool of 32
+{ itSubmarineBoss: floats on the water line (column StartX, swaying 160 pixels) ringed by 3 + DifficultyLevel
+  itSpikeMines (event $74); Par18 = radius of the ring, pulsating. 256 calm frames alternate with 1024 of whirlpool of 32
   bubbles (Par17 = animation period, counts down; the first 900 draw a submerged hero within 120 pixels one pixel per
   frame towards the boss once the spin is fast, then the bubbles die down). OrgX is x in pixels, OrgY the frame counter of
   the state, Par19 = 1 once started. The bubbles borrow the bridge table: Bridges[0].Pts[I] = angle and radius,
   Bridges[1].Pts[I].Y0 = height above Bridges[0].Y, so such a level can have no bridges. }
-procedure MoveWhirlBoss(ActorNo: Integer);
+procedure MoveSubmarineBoss(ActorNo: Integer);
 var
   Step, I: Integer;
   Pad: array[0..4] of Integer;
@@ -1814,9 +1815,9 @@ begin
   end;
 end;
 
-{ itOrbiter: circles its parent at the parent's radius Par18, in its Facing direction, faster on higher difficulty;
+{ itSpikeMine: circles its parent at the parent's radius Par18, in its Facing direction, faster on higher difficulty;
   when the parent dies it falls to the floor (Par19 = 1), leaving bubbles (event $12). }
-procedure MoveOrbiter(ActorNo: Integer);
+procedure MoveSpikeMine(ActorNo: Integer);
 var
   Px, I, Ang: Integer;
 begin
@@ -1897,8 +1898,8 @@ label
   DoStoneRain, DoRoller, DoSpring, DoFloater, DoBridge, DoChainSpinner, DoChainPendulum, DoGlider, DoPendulum,
   DoShyFlyer, DoJumper, DoShyWalker, DoHeroWalker, DoDropPlatform, DoDevonShip, DoMirrorA, DoMirrorB,
   DoDashBoss, DoBigBoss, DoCrawlShot, DoOwlBoss, DoTankBoss, DoBouncer, DoOwlEgg, DoSlamBoss, DoWaterWalker,
-  DoSwimmer, DoTurner, DoLauncher, DoWaterTurret, DoBubble, DoGunnerBoss, DoDevanBoss, DoHomer, DoWhirlBoss,
-  DoOrbiter;
+  DoSwimmer, DoTurner, DoLauncher, DoBubbleSource, DoBubble, DoZoonikBoss, DoDevanBoss, DoDevanBird, DoSubmarineBoss,
+  DoSpikeMine;
 var
   I: Word;
   FireAt, Roll: Integer;
@@ -2201,8 +2202,8 @@ begin
           dw DoDashBoss, Drawn, DoBigBoss, DoCrawlShot  { $2C }
           dw DoOwlBoss, DoTankBoss, DoBouncer, DoOwlEgg  { $30 }
           dw DoSlamBoss, DoWaterWalker, DoSwimmer, DoTurner  { $34 }
-          dw DoLauncher, DoWaterTurret, DoBubble, DoGunnerBoss  { $38 }
-          dw DoDevanBoss, DoHomer, DoWhirlBoss, DoOrbiter  { $3C }
+          dw DoLauncher, DoBubbleSource, DoBubble, DoZoonikBoss  { $38 }
+          dw DoDevanBoss, DoDevanBird, DoSubmarineBoss, DoSpikeMine  { $3C }
         end;
       DoStill:  { faces the hero; so do several kinds below }
         if ActX < PlayerCol then
@@ -2922,7 +2923,7 @@ begin
           end;
         end;
         goto Drawn;
-      DoWaterTurret:  { every second frame for BurstLen frames, pause FireSpeed }
+      DoBubbleSource:  { every second frame for BurstLen frames, pause FireSpeed }
         if ActY + Foot < WaterLevel then
         begin
           FireTimer := 0;
@@ -2976,20 +2977,20 @@ begin
         ActorShift := Px and 3;
         if ActY < WaterLevel then ActorUsed[I] := False;
         goto Drawn;
-      DoGunnerBoss:
-        MoveGunnerBoss(I);
+      DoZoonikBoss:
+        MoveZoonikBoss(I);
         goto Drawn;
       DoDevanBoss:
         MoveDevanBoss(I);
         goto Drawn;
-      DoHomer:
-        MoveHomer(I);
+      DoDevanBird:
+        MoveDevanBird(I);
         goto Drawn;
-      DoWhirlBoss:
-        MoveWhirlBoss(I);
+      DoSubmarineBoss:
+        MoveSubmarineBoss(I);
         goto Drawn;
-      DoOrbiter:
-        MoveOrbiter(I);
+      DoSpikeMine:
+        MoveSpikeMine(I);
       Drawn:
         { far from the screen the actor is dropped and its tile may start it again, undamaged; the more actors there
           were in the last frame the narrower the margin. Platforms keep theirs, bosses stay from LevelKind = 3 on }

@@ -86,7 +86,7 @@ Chunk tags in an animation: first image `11` / `1L` / `FF` (decoded at offset 0 
 `RN`, `1L`, `][`, `RL`, `00` (empty frame), `ST` sound, `_E` end, `RR` restart at the image; `RB`, `RC`, `RL` are the last frame of a loop: after
 drawing they rewind to `LoopPos` (the chunk after the first image). Frame time: a slot with rate R shows a frame when more than
 `70 div R` ticks have passed since the last one, i.e. every `70 div R + 1` ticks (R 14: 6 ticks, 11.7/s; R 7: 11 ticks, 6.4/s);
-ticks restart at 0 with every page. The shipped scenes use slot 1 at (0, 0) only. Page time-out: `]` time n resets `ChainCount` and the page
+ticks restart at 0 with every page. The scenes use slot 1 at (0, 0), ENDE6 slot 0; rates 7, 10 and 14. Page time-out: `]` time n resets `ChainCount` and the page
 ends when it exceeds 18 n (about n seconds from the command, a transition after the command counts).
 **Text**: a glyph is width + 1 pixels wide (advance), 0 transparent, drawn without clipping at the cursor; line = height + `LineSpacing`;
 `J` 1: right edge at `WinRight`; `J` 2: centred at `(WinRight - WinLeft + 1) div 2` ignoring `WinLeft` (so a window not starting at 0 is
@@ -149,7 +149,8 @@ truncate).
 line 95; in `CDBONUS1` a (1, 0, 0) to (55, 42, 53) gradient). `CyclePalette` every frame rotates the 16-colour ranges `$70`, `$C0`, `$D0`, `$E0`,
 `$F0`: colour k := k + 1 for k = 0..14 and colour 15 := the new colour 0, so colour 0 of a range is lost at the first step and the rest is a ring of
 colours 1..15 (period 15 frames) with colour 15 repeating colour 0. In `CDBONUS1`, `$70` and `$D0` are constant (63, 32, 63); `$C0` is a yellow ramp,
-`$E0` green up-down, `$F0` red to yellow.
+`$E0` green up-down, `$F0` red to yellow. `CDBONUS2` (CD maps 21-23): sky (1, 0, 0) to (42, 16, 10), `$70` red to yellow, `$C0` red to white, `$E0` green
+up-down, `$F0` red to yellow. `CDBONUS3` (24-26): sky (0, 0, 2) to (0, 22, 42), `$70` red to yellow, `$C0` green to white, `$E0` blue, `$F0` red to white.
 
 ## 8. Open for runtime checks
 1. The star field: compare the real look with the simulation (streaks of 1..13 pixels, cyan, density grows over about 480 passes).

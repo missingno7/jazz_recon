@@ -48,8 +48,7 @@ python tools/observe.py --cmd "JAZZ LAMEPLAY B 28 0" --wait none --ticks 400 --d
 | Attract delay | level starts <= 10.5 s after DGROUP appears, loading included | 700 idle loops = about 10 s, one per timer tick (STRONG) |
 | Slope speed limit 5 | uphill 5; downhill stays 6 | PROVEN: the limit is for uphill only |
 
-NEGATIVE / not done: screenshots (`-silent` has no window), bonus class-2 tiles, sprite-to-floor registration, owl boss and
-world.md quirk 2 (no such world in HH94), FlyMode $8AE, `SOUNDS.009`, MASI driver questions.
+NEGATIVE / not done: screenshots (`-silent` has no window), sprite-to-floor registration, world.md quirk 2, FlyMode $8AE, `SOUNDS.009`, MASI driver questions.
 
 ## 2b. Follow-up questions (menu start, Turbo, bird)
 Keys through `autotype` before a plain `JAZZ`: `autotype -w 25 -p 1 enter , , , down , down , enter , , , , enter , , , enter` (25 s lets STARTUP.0SC
@@ -68,3 +67,17 @@ end by itself; difficulty; episode 9 is preselected). `--trace "MacroNo ModeKind
 Moving an event: decode the first chunk of the level file in the copy, change the event bits (8..14) of a map word, encode it again
 with literals and runs (`UnpackRle`, visual.md section 4); the original file in `assets/` stays untouched. Useful for any object that no
 macro reaches.
+
+## 3. The registered and CD levels (2026-12-10)
+With the owner's CD files (`--data registered`) every level of v1.3 runs; `observe.py` can also move the start, change an event and hold variables
+(`--start`, `--event`, `--poke`). The findings are in the engine notes, marked RUN. In short:
+
+| Question | Observation |
+|---|---|
+| Owl boss (LEVEL0.022) | the hang is real and ordinary play reaches it: dead after 10.5 s with 3 eggs left, the level then goes on for 36.6 min (the start, the wrap and the end were run) |
+| Other bosses | all can be finished, worlds 39-41 and v1.0's LEVEL0.019, 0.020 included; none crashes (most fights with `InvincibleTime` held, some hit points poked down) |
+| `DrawQueue`, scenery slots, actor slots | at most 113 of 128, 15 of 16, and 46 of 48 in play: no overflow in the shipped levels |
+| Bridges | entries are never released at a level's end; with all four taken the hero falls through a bridge (forced; it needs about three playings of LEVEL0.000 in one program run) |
+| Fall out of the map | two lives where tile row 0 of the column is free, one where it is solid (LEVEL1.016) |
+| Springs, wind, water, ice, jumps, platforms, protection, weapons, tally | as the notes say, with the corrections now made in player.md |
+| Not reached | path flyers with `MoveDelay` 0, the throw out of a vertical tube in free air, Turbo, the end scenes ENDE7-9 |
