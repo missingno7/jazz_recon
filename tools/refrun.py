@@ -121,7 +121,8 @@ def main():
     if a.what == 'compare': return compare(*a.args)
     if a.what == 'record': return record(int(a.args[0]), int(a.args[1]), a.seed, 'ref0', a.start)
     if a.what == 'bonus': return record(50, 0, a.seed, 'ref0', None, int(a.args[0]))
-    jobs = [(int(f.name[7:]), int(f.name[5]), None) for d in (o.ASSET, o.REG) for f in sorted(d.glob('LEVEL?.0*'))]
+    jobs = [(int(f.name[7:]), int(f.name[5]), None) for d in (o.ASSET, o.REG) for f in sorted(d.glob('LEVEL?.0*'))
+            if f.name != 'LEVEL7.030']                    # an editor's copy of LEVEL0.000 that the game refuses to load
     jobs += [(50, 0, b) for b in (0, 3, 7, 12, 28)]
     jobs = [j for j in jobs if not (OUT / ((f'bonus{j[2]:03}' if j[2] is not None else f'w{j[0]:02}l{j[1]}') + '.csv.gz')).exists()]
     free = [f'ref{i}' for i in range(a.jobs)]

@@ -4,8 +4,8 @@ What the original v1.3 game does, pass by pass, while it plays a fixed input. An
 against it: `python tools/refrun.py compare REF.csv.gz OTHER.csv` prints the first pass that differs. Made by `tools/refrun.py` with the
 pinned JAZZ.EXE in DOSBox-X; no game data is in here.
 
-`wNNlM` = level M of world NN (worlds 0-41 with the CD's files, 50-52 with Holiday Hare 1994's); `bonusNNN` = bonus map NNN. Each run is
-two files:
+`wNNlM` = level M of world NN (worlds 0-41 with the CD's files, 50-52 with Holiday Hare 1994's); `bonusNNN` = bonus map NNN. There is one for each of
+the 78 levels and for bonus maps 0, 3, 7, 12 and 28, some 60 to 80 seconds of play each. A run is two files:
 
 - `.json`: world, level or bonus map, the number of rows, and the input (`macro`).
 - `.csv.gz`: one row per pass.
